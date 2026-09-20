@@ -1,7 +1,8 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
 Status: in progress; AD01–AD06R complete with reviewed transitional costs
-accepted, and AD07 is next.
+accepted. The first AD07 cutover attempt was rolled back after the complete
+compiler suite exposed coverage gaps; AD07C is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -61,6 +62,7 @@ architecture to LA06 register allocation.
 - [x] AD06 — Measure and decide foundation adoption cost (no-go)
 - [x] AD06C — Correct checked-backend emission scalability
 - [x] AD06R — Repeat and decide foundation adoption cost
+- [ ] AD07C — Close full-suite cutover gaps
 - [ ] AD07 — Adopt the checked production default
 - [ ] AD08 — Retire direct lowering and transition scaffolding
 - [ ] AD09 — Publish living contracts and reconcile migration records
@@ -507,6 +509,68 @@ and runtime probes, and a nonqualifying current-default foundation smoke.
 default and all adoption gates pass. The direct source remains temporarily
 available only as AD08 deletion material and is unreachable from production.
 
+The first cutover attempt on 2026-09-20 started from committed AD06R baseline
+`0b1230af`. The facade, ordinary driver reporting and inspection were switched
+without a selector or fallback; focused public-shaped backend, inspection and
+request tests passed after replacing direct-emitter symbol assertions with
+observable behavior. The complete `skald-compiler` library suite then reported
+3,401 passes and 146 failures. At least 20 failures were checked-pipeline
+compilation errors: 11 in lowering, six in selection and three in planning.
+The remaining failures include direct-backend assembly-shape assertions, but
+also native behavioral witnesses, so they cannot all be dismissed as AD08 test
+migration.
+
+Per the checkpoint rule below, the facade and all attempted source/test changes
+were restored to `0b1230af`. No production selector, fallback, partial cutover,
+or residual transition code remains. The restored tree passes the five-test
+private candidate adoption suite, `make check`, `make docs-check`, and
+`git diff --check`. Long and MSRV cutover gates were not run because the
+complete compiler gate had already made the attempt a no-go. The failure
+inventory is recorded as
+[discovery D03](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md#d03--ad07-cutover-coverage-gaps);
+AD07 remains incomplete until AD07C resolves it and the full gate is rerun.
+
+### AD07C — Close full-suite cutover gaps
+
+**Purpose:** turn the failed cutover into explicit checked-pipeline coverage
+before retrying the production-boundary change.
+
+- [x] Capture a stable manifest of every failed full-suite witness and classify
+  each as a checked planning/lowering/selection defect, native behavior defect,
+  durable implementation-neutral contract, or direct-emitter shape assertion.
+- [ ] Repair checked-pipeline defects under their phase owners with focused
+  regressions. Preserve independent verification and do not add fallback,
+  eligibility, or production selection logic.
+- [ ] Move durable behavior witnesses onto public or phase-owned checked paths.
+  Keep direct-emitter spelling/offset/register tests isolated as AD08 deletion
+  input rather than weakening them or treating them as production contracts.
+- [ ] Reapply the minimal cutover in an isolated working diff and prove the
+  complete compiler suite passes before retrying AD07. Record the exact test
+  count and remaining direct-only witness disposition.
+- [x] Decide whether the size of the classified work requires a focused design
+  proposal and child roadmap; do so before implementation if failures cross
+  several independent phase owners.
+
+**Tests:** focused regressions for every corrected phase defect; checked native,
+ABI, trace and ownership witnesses; the complete `skald-compiler` library suite
+under the isolated cutover; `make check`; and `git diff --check`.
+
+**Exit criteria:** the same unconditional cutover that failed from `0b1230af`
+passes the complete compiler suite with every former failure either corrected
+or deliberately reassigned as a direct-only AD08 deletion witness. AD07 may
+then be retried without broadening its boundary-only scope.
+
+The stable
+[146-witness manifest](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md)
+classifies the first observed barriers as three planning defects, eleven
+lowering defects, six selection defects, six durable contracts, and 120
+direct-emitter shape dependencies. Several shape-coupled tests contain later
+native assertions, so their behavior remains an explicit migration obligation.
+Because correction crosses independent phase and test owners, the work is
+split by the proposed [focused design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
+and [child roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md). Parent
+AD07C remains open until that roadmap proves the isolated cutover and closes.
+
 ### AD08 — Retire direct lowering and transition scaffolding
 
 **Purpose:** remove duplicate backend ownership once the checked default has a
@@ -623,7 +687,7 @@ AD05, AD06/AD06R, AD07, and AD08 are mandatory checkpoints, not informational ta
 | --- | --- | --- |
 | AD05 public-adapter readiness | Complete public-shaped parity, observation correctness, determinism, and portability review | Keep legacy default; retain sound adapters/tests; insert corrective tasks before measurement |
 | AD06/AD06R foundation cost | Two compatible full pairs; every workload resolved; repeated review triggers corrected or explicitly accepted | Keep legacy default; retain valid evidence; remove rejected bridges; complete AD06C and retry before cutover |
-| AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | Restore facade selection to direct entry while it still exists; diagnose and retry without fallback |
+| AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | First attempt from `0b1230af` restored the direct facade after 146 compiler-suite failures; AD07C owns diagnosis and correction before retry, without fallback |
 | AD08 legacy retirement | No production caller or unique invariant remains; replacement witnesses and owner searches complete | Leave source temporarily unreachable but present; add corrective task; do not call LA05 complete |
 
 A no-go does not discard independently accepted phase contracts, private
@@ -662,9 +726,10 @@ normal pipeline/error boundary that AD03 reporting and AD04 inspection adapt;
 those two tasks may be split further but both must finish before AD05. AD05
 proves correctness and portability while rollback is trivial. AD06 recorded a
 cost no-go, so AD06C corrected emission scalability and AD06R repeated the
-checkpoint using the final candidate. Its reviewed go permits AD07's one-line
-architectural cutover plus its surrounding integration. AD08 removes the direct
-path after the cutover commit is validated. AD09 publishes the final contracts,
+checkpoint using the final candidate. Its reviewed go permitted AD07's first
+cutover attempt; full-suite failures caused the specified rollback, so AD07C
+must close those gaps before AD07 is retried. AD08 removes the direct path after
+the cutover commit is validated. AD09 publishes the final contracts,
 and AD10 reviews the complete committed history and archives the records.
 
 Do not begin LA06 allocation design until AD10 closes this roadmap. Allocation

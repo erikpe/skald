@@ -394,9 +394,10 @@ its eleven inconclusive short compile timings. The
 [AD05 public-adapter readiness review](LOW_LEVEL_COMPILER_ADOPTION_READINESS.md)
 reconciles this matrix with normal driver services and the synthetic target
 contracts. The candidate remains deliberately unavailable through production
-`skac` until AD07. The indexed AD06R pairs accept its measured transitional
-costs and retain this matrix as the correctness/compatibility authority for
-cutover.
+`skac`. The indexed AD06R pairs accept its measured transitional costs, while
+the rolled-back first AD07 attempt proves that this matrix did not cover the
+complete repository transition surface. AD07C owns that gap before cutover is
+retried.
 
 Analyses borrow exact immutable products or belong to phase-local sessions;
 mutation invalidates them. IDs alone do not certify freshness. Shared immutable
@@ -685,7 +686,7 @@ Carry these accepted constraints into the native design:
 | LA02 | Complete: checked declarations, full lowered vocabulary/verification/publication, program inventories/target extensions, selected structural and mandatory target verification, consuming edits, snapshot analysis and deterministic inspection; native obligations transferred above |
 | LA03 | Complete private scalar/control-flow/call pipeline: target resources, selection, checked baseline placement, symbolic frames, physical verification/closure, hardened x86 execution and synthetic target contract witnesses. Its private gate and observation adapters transfer to LA05 |
 | LA04 | Complete: the [accepted design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) deliver full operation/helper migration and native parity for lifecycle, objects, optionals, arrays, strings, I/O, aggregate calls/results, dispatch, generated helpers, entry/static initialization/shutdown and complete-mode inactive statics |
-| LA05 | In progress: public requested observations, reporting/determinism parity and frozen foundation cost acceptance are complete; AD07–AD10 own production cutover, private-gate/direct-path removal, living contracts and cumulative review |
+| LA05 | In progress: public requested observations, reporting/determinism parity and frozen foundation cost acceptance are complete; AD07C closes full-suite cutover gaps before AD07–AD10 own production cutover, private-gate/direct-path removal, living contracts and cumulative review |
 | LA06 | Separate allocation design, implementation/checking and measured adoption after foundation consolidation |
 
 Use the existing named witnesses, acceptance walkthroughs and future negative-test

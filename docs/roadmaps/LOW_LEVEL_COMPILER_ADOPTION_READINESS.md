@@ -1,7 +1,8 @@
 # Low-Level Compiler Public-Adapter Readiness
 
-Status: go, reviewed 2026-09-20 from AD05 baseline `fa3b61a8`; AD06R cost
-acceptance is complete and AD07 is next.
+Status: public-adapter and cost readiness remain accepted, but production
+adoption is blocked by the full-suite gaps found in the first AD07 attempt.
+AD07C is next.
 
 This record reconciles the checked native pipeline with the public compiler
 shape and the target-neutral low-level contracts before cost measurement. The
@@ -109,6 +110,10 @@ supplement. Its indexed decision is a go with explicit transitional tradeoffs:
 checked phase work owns the compile-time/RSS follow-up, and LA06 register
 allocation owns baseline-placement native, text and frame costs. Qualification
 also added focused optional-box payload and transitive nested-array/literal
-artifact-closure regressions. Production remains on direct lowering only until
-AD07 performs and validates the unconditional cutover; the private candidate
-seam remains temporary through that boundary.
+artifact-closure regressions. The first AD07 attempt from `0b1230af` restored
+direct lowering after the complete compiler suite reported 146 failures,
+including 20 structured checked planning/lowering/selection errors.
+Public-adapter and cost evidence remains valid within its measured scope, but
+it did not cover the repository-wide transition surface. AD07C now owns that
+gap; the private candidate seam remains temporary until a corrected
+unconditional cutover passes the complete gate.

@@ -1,0 +1,211 @@
+# Low-Level Compiler Cutover Correction Roadmap
+
+Status: planned; CC01 is next after review of the proposed design.
+Implementation baseline: `0b1230af`.
+Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
+Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
+
+Close the complete-suite gaps discovered by the first checked-pipeline cutover,
+then hand a proven boundary-only change back to AD07. This roadmap is the
+focused implementation of parent task AD07C.
+
+## Scope and invariants
+
+- Production remains on direct lowering until AD07; correction work uses
+  private checked or phase-owned test paths.
+- Structured failures are fixed by their owning phase without fallback,
+  eligibility, retries, or weaker verification.
+- Durable behavior is retained through checked or public tests. Direct symbol,
+  register, offset, instruction, frame, and helper shape is isolated for AD08.
+- Native assertions hidden behind shape failures are rerun before final
+  disposition.
+- The final proof uses the same unconditional cutover boundary as the failed
+  attempt and is rolled back after evidence is recorded.
+- Register allocation, new optimization, performance recovery, and unrelated
+  backend cleanup remain out of scope.
+
+## Progress
+
+- [ ] CC01 — Freeze reproducer and witness ownership
+- [ ] CC02 — Correct planning-domain coverage
+- [ ] CC03 — Correct selected-reference publication
+- [ ] CC04 — Correct optional-box and trace lowering coverage
+- [ ] CC05 — Isolate direct x86 emitter witnesses
+- [ ] CC06 — Migrate public and cross-phase contracts
+- [ ] CC07 — Prove the complete suite under isolated cutover
+- [ ] CC08 — Cumulative review, cleanup, and closure
+
+## PR-sized implementation sequence
+
+### CC01 — Freeze reproducer and witness ownership
+
+**Purpose:** make the 146-test result reproducible and assign every witness
+before corrections change the failure surface.
+
+- [ ] Reproduce the minimal cutover from `0b1230af` and verify the retained raw
+  log and 146-row manifest against a fresh complete compiler-library run.
+- [ ] Add final-intent columns that identify the phase regression, durable
+  checked/public test, or direct-only AD08 owner for every row.
+- [ ] Identify tests containing native assertions after a shape barrier so no
+  behavior witness is discarded or mistakenly declared covered.
+- [ ] Record the exact cutover patch and toolchain with the evidence bundle.
+
+**Tests:** manifest count/hash checks, focused facade/candidate tests, fresh
+`cargo test -p skald-compiler --lib` under the isolated cutover, and
+`git diff --check`.
+
+**Exit criteria:** all 146 witnesses reproduce or have an explained stable
+replacement, and each has one correction or deletion owner.
+
+### CC02 — Correct planning-domain coverage
+
+**Purpose:** make planning accept all supported program-domain shapes exposed by
+module imports and polymorphic static closure.
+
+- [ ] Minimize the three `InvalidDomain` failures into planning-owned fixtures.
+- [ ] Correct canonical domain construction without querying later phases or
+  weakening plan verification.
+- [ ] Prove qualified imports, selective imports, and polymorphic box statics
+  retain their required declarations and artifacts.
+
+**Tests:** focused planning publication/verification tests and the three
+originating repository witnesses through the checked path.
+
+**Exit criteria:** all three planning failures compile through verified plans;
+malformed-domain negatives still fail at planning.
+
+### CC03 — Correct selected-reference publication
+
+**Purpose:** preserve values referenced by failure-only logical branches while
+keeping selected publication independently checked.
+
+- [ ] Minimize the six logical-boundary failures into selection-owned fixtures.
+- [ ] Repair selection/reference publication at the responsible identity or
+  operand projection boundary.
+- [ ] Retain control-flow and unreachable-edge checks, including left-failure
+  short-circuit behavior.
+
+**Tests:** selection publication negatives and the six logical-boundary
+witnesses through the checked path.
+
+**Exit criteria:** all six fixtures publish verified selected programs without
+accepting dangling or cross-snapshot references.
+
+### CC04 — Correct optional-box and trace lowering coverage
+
+**Purpose:** make checked lowering accept the eleven supported MIR shapes that
+the cutover exposed.
+
+- [ ] Group and minimize the failures by missing optional-box, ownership,
+  initializer, and runtime-trace lowering rule.
+- [ ] Add lowering-owned regressions before extending the relevant lowering
+  owner; preserve consuming-edit and snapshot checks.
+- [ ] Rerun the originating compiler, driver, and backend witnesses through the
+  checked pipeline without relying on direct assembly names.
+
+**Tests:** focused lowering verification/publication tests plus all eleven
+originating witnesses.
+
+**Exit criteria:** all eleven supported inputs lower and verify, while adjacent
+invalid MIR continues to fail with typed lowering context.
+
+### CC05 — Isolate direct x86 emitter witnesses
+
+**Purpose:** prevent legacy implementation tests from following the public
+facade across the cutover while preserving useful behavior for migration.
+
+- [ ] Route direct backend unit suites through one narrow test-only direct
+  emitter helper with no production visibility or selection effect.
+- [ ] Split mixed tests so direct symbol/register/offset/instruction assertions
+  remain explicit AD08 deletion input and native/ABI/ownership/trace behavior
+  has a checked-path witness.
+- [ ] Update the transition ledger with exact direct-only modules/helpers and
+  their AD08 removal owner.
+
+**Tests:** affected x86 backend suites against both explicit direct shape and
+checked behavior paths; symbol and visibility searches.
+
+**Exit criteria:** a production facade change cannot silently retarget a direct
+emitter unit test, and every hidden native assertion has run on checked output.
+
+### CC06 — Migrate public and cross-phase contracts
+
+**Purpose:** remove direct assembly details from driver, MIR, pass, resolver,
+and type-checker tests while retaining their actual contracts.
+
+- [ ] Replace private symbol/instruction assertions with owning-product,
+  public-compilation, checked-phase, or native behavior assertions.
+- [ ] Update reporting expectations for checked phase events and retain
+  request-local ordering, quiet mode, failure, repetition, and concurrency.
+- [ ] Specify reachable artifact publication for cyclic module selection and
+  keep deterministic output coverage without whole-assembly equality.
+- [ ] Preserve artifact-mode and runtime-trace behavior without direct symbol
+  vocabulary.
+
+**Tests:** affected driver, MIR, pass, resolver, and type-checker suites through
+the private checked seam; reporting and inspection determinism.
+
+**Exit criteria:** all six durable contracts and all non-backend shape-coupled
+witnesses pass for semantic reasons on the checked path.
+
+### CC07 — Prove the complete suite under isolated cutover
+
+**Purpose:** establish that AD07 can return to a boundary-only production
+change.
+
+- [ ] Reapply the minimal unconditional cutover with no selector or fallback.
+- [ ] Run the complete compiler library suite and reconcile every result with
+  the original 146-row manifest.
+- [ ] Record exact pass/fail counts, remaining direct-only witnesses, patch,
+  toolchain, and hashes in an appended evidence bundle.
+- [ ] Roll back only the isolated facade/test-selection diff after proof,
+  retaining accepted corrections and evidence.
+
+**Tests:** focused default-selection tests,
+`cargo test -p skald-compiler --lib`, `make check`, and `git diff --check`.
+
+**Exit criteria:** the isolated unconditional cutover passes the complete
+compiler suite and repository check; every original failure has a verified
+disposition; production remains unchanged for the AD07 review boundary.
+
+### CC08 — Cumulative review, cleanup, and closure
+
+**Purpose:** review the correction as one change and return a clean cutover
+handoff to the parent roadmap.
+
+- [ ] Review `git diff 0b1230af..HEAD`, including committed history and local
+  changes, for temporary adapters, duplicated fixtures, widened visibility,
+  stale direct assumptions, and task vocabulary outside roadmap records.
+- [ ] Reconcile the manifest, parent transition ledger, discovery D03, design,
+  readiness record, and migration coverage with final source and tests.
+- [ ] Run the final repository and documentation gates from an artifact-free
+  snapshot, archive this design/roadmap, and mark parent AD07C complete.
+- [ ] Record the exact correction endpoint and make AD07 the next task without
+  carrying any production selector or fallback.
+
+**Tests:** all task-focused suites, `make check`, `make docs-check`, supported
+toolchain checks required by changed Rust syntax/manifests, and
+`git diff --check`.
+
+**Exit criteria:** all correction artifacts have a final owner, the complete
+suite proof is retained, this roadmap is archived, and AD07 is again a minimal
+production-boundary task.
+
+## Transition artifact ledger
+
+| Artifact | Introduced | Removal or retention owner | Status |
+| --- | --- | --- | --- |
+| No-go raw log and 146-row manifest | AD07 first attempt / AD07C planning | Retain as immutable evidence through LA05 closure | Active |
+| Private candidate seam | AD01 | CC02–CC06 use; AD07 or AD08 removes | Existing temporary seam |
+| Test-only direct-emitter helper | CC05 | AD08 deletes with direct backend tests | Planned |
+| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | Planned, never production-selectable |
+
+## Ordering and dependencies
+
+CC01 freezes the evidence and exact ownership before fixes alter symptoms.
+Planning, selection, and lowering corrections then proceed under independent
+phase owners. Their order is stable but CC02–CC04 may be separate review
+branches. CC05 isolates legacy backend tests before CC06 changes public and
+cross-phase expectations. CC07 is the mandatory integrated proof. CC08 reviews
+the cumulative committed history and returns control to AD07.
+
