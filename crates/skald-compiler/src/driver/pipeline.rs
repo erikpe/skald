@@ -28,13 +28,19 @@ use crate::{
 };
 
 #[cfg(test)]
-use crate::backend::emit_candidate_assembly;
+use crate::backend::emit_candidate_assembly_observed;
 
 use super::{
     inspection::CompilationInspectors,
-    observation::{observe_mir_pipeline, observe_phase, observe_phase_with_metrics, observe_run},
+    observation::{
+        observe_mir_pipeline, observe_phase, observe_phase_with_metrics,
+        observe_phase_with_observer, observe_run,
+    },
     statistics, CompilationRequest, MirOptimizationConfigurationError, MirOptimizationOptions,
 };
+
+#[cfg(test)]
+use super::observation::BackendReportAdapter;
 
 #[derive(Debug)]
 pub struct CompilationReport {
@@ -73,11 +79,19 @@ enum BackendImplementation {
 }
 
 impl BackendImplementation {
-    fn emit(self, target: Target, input: BackendInput<'_>) -> Result<String, BackendError> {
+    fn emit(
+        self,
+        target: Target,
+        input: BackendInput<'_>,
+        _observer: &mut dyn ReportObserver,
+    ) -> Result<String, BackendError> {
         match self {
             Self::Production => emit_assembly(target, input),
             #[cfg(test)]
-            Self::CheckedCandidate => emit_candidate_assembly(target, input),
+            Self::CheckedCandidate => {
+                let mut observer = BackendReportAdapter::new(_observer);
+                emit_candidate_assembly_observed(target, input, &mut observer)
+            }
         }
     }
 }
@@ -150,6 +164,19 @@ pub(super) fn compile_request_to_assembly_with_candidate_backend(
     compile_request_to_assembly_instrumented(
         request,
         &mut observer,
+        CompilationInspectors::new(),
+        BackendImplementation::CheckedCandidate,
+    )
+}
+
+#[cfg(test)]
+pub(super) fn compile_request_to_assembly_with_candidate_backend_observed(
+    request: &CompilationRequest,
+    observer: &mut dyn ReportObserver,
+) -> Result<AssemblyArtifact, CompilationError> {
+    compile_request_to_assembly_instrumented(
+        request,
+        observer,
         CompilationInspectors::new(),
         BackendImplementation::CheckedCandidate,
     )
@@ -451,16 +478,16 @@ fn finish_compilation(
     let mir = measured_pipeline
         .result
         .map_err(CompilationError::MirPipeline)?;
-    let assembly = observe_phase_with_metrics(
+    let assembly = observe_phase_with_observer(
         observer,
         ReportPhase::BackendEmission,
-        || {
+        |observer| {
             let input = match backend.runtime_trace {
                 RuntimeTracePolicy::Enabled => BackendInput::with_runtime_trace(&mir, &sources),
                 RuntimeTracePolicy::Omitted => BackendInput::without_runtime_trace(&mir),
             }
             .with_reachable_artifacts_only();
-            backend.implementation.emit(backend.target, input)
+            backend.implementation.emit(backend.target, input, observer)
         },
         result_outcome,
         |result, _| statistics::backend_metrics(result),

@@ -41,6 +41,19 @@ pub(in crate::backend) fn place_native_baseline<'s, 'p>(
     placement::place_baseline(selected, &NativeTarget::new(profile)?)
 }
 
+pub(in crate::backend) fn place_native_baseline_with_metrics<'s, 'p>(
+    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
+) -> Result<
+    (
+        CheckedPlacement<'s, 'p, Instruction>,
+        placement::PlacementCheckMetrics,
+    ),
+    CheckFailure,
+> {
+    let profile = selected.draft().context().catalog().plan().profile();
+    placement::place_baseline_profiled(selected, &NativeTarget::new(profile)?)
+}
+
 #[derive(Clone, Debug)]
 #[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct NativePlacementProfile {

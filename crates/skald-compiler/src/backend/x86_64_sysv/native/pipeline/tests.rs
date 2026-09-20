@@ -1,5 +1,8 @@
 use crate::{
-    backend::RuntimeTracePolicy,
+    backend::{
+        BackendReportEvent, BackendReportOutcome, BackendReportPhase, RecordingBackendObserver,
+        RuntimeTracePolicy,
+    },
     test_support::{
         lower_source_to_final_mir_with_sources, lower_source_to_minimal_final_mir_with_sources,
         run_native_assembly_output, run_native_assembly_output_profiled,
@@ -676,17 +679,35 @@ fn post_planning_observation_failure_is_terminal() {
     let planned =
         crate::backend::planning::plan_program(fixture.backend_input(RuntimeTracePolicy::Omitted))
             .expect("fixture must cross the whole-program planning boundary");
-    let error = super::orchestrate::compile_planned(
+    let mut observer = RecordingBackendObserver::phases();
+    let error = super::orchestrate::compile_planned_observed(
         &planned,
         super::NativePipelineInspection {
             lowered: true,
             ..Default::default()
         },
         Some(&mut FailingWriter),
+        &mut observer,
     )
     .expect_err("post-planning failure must remain terminal");
 
     assert!(matches!(error, super::NativePipelineError::Observation(_)));
+    assert!(observer.events().iter().any(|event| matches!(
+        event,
+        BackendReportEvent::PhaseFinished {
+            phase: BackendReportPhase::LirLowering,
+            outcome: BackendReportOutcome::Failed,
+            ..
+        }
+    )));
+    assert!(matches!(
+        observer.events().last(),
+        Some(BackendReportEvent::PhaseFinished {
+            phase: BackendReportPhase::LirLowering,
+            outcome: BackendReportOutcome::Failed,
+            ..
+        })
+    ));
 }
 
 #[test]

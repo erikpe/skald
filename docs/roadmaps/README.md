@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Low-level compiler consolidation and adoption](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md) | In progress; AD01–AD02 complete | Adopt one checked production pipeline, expose requested observations, accept foundation cost, retire direct lowering, and close the cumulative foundation review | AD03 — integrate phase reporting and metrics | Accepted [frozen design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md), frozen [adoption inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md), production-owned candidate orchestration, and scalable checked baseline placement |
+| [Low-level compiler consolidation and adoption](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md) | In progress; AD01–AD03 complete | Adopt one checked production pipeline, expose requested observations, accept foundation cost, retire direct lowering, and close the cumulative foundation review | AD04 — integrate streaming low-level inspection | Accepted [frozen design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md), frozen [adoption inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md), production-owned candidate orchestration and reporting, and scalable checked baseline placement |
 
 ## Pending discovery and planning records
 

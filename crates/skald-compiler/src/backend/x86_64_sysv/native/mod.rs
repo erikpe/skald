@@ -22,10 +22,13 @@ pub(in crate::backend) use physical::{
 #[cfg(test)]
 pub(in crate::backend) use pipeline::compile_native_pipeline;
 #[cfg(test)]
+pub(in crate::backend) use pipeline::compile_native_pipeline_observed;
+#[cfg(test)]
 pub(in crate::backend) use placement::check_native_placement;
 pub(in crate::backend) use placement::place_native_baseline;
 #[cfg(test)]
 pub(in crate::backend) use placement::place_native_baseline_profiled;
+pub(in crate::backend) use placement::place_native_baseline_with_metrics;
 pub(in crate::backend) use resources::{Gpr, NativeResources};
 
 #[cfg(test)]

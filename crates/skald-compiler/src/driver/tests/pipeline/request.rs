@@ -1,6 +1,7 @@
 use std::{
     fs,
     path::{Path, PathBuf},
+    thread,
 };
 
 use crate::{
@@ -15,7 +16,10 @@ use crate::{
     test_support::{canonical_standard_library_sources, TemporaryDirectory},
 };
 
-use crate::driver::pipeline::compile_request_to_assembly_with_candidate_backend;
+use crate::driver::pipeline::{
+    compile_request_to_assembly_with_candidate_backend,
+    compile_request_to_assembly_with_candidate_backend_observed,
+};
 
 fn write_canonical_standard_library(root: &Path) {
     for (relative, source) in canonical_standard_library_sources(&[]) {
@@ -113,6 +117,248 @@ fn checked_candidate_is_injected_only_through_the_private_request_test_seam() {
     assert_ne!(production.assembly, candidate.assembly);
     assert!(production.report.diagnostics.is_empty());
     assert!(candidate.report.diagnostics.is_empty());
+}
+
+#[test]
+fn checked_candidate_reports_real_nested_phases_and_requested_metrics() {
+    let directory = TemporaryDirectory::new("candidate-request-reporting").unwrap();
+    let root = directory.join("modules");
+    fs::create_dir_all(&root).unwrap();
+    fs::write(
+        root.join("app.ska"),
+        "fn twice(value:i64)->i64{return value*2;} fn main()->i64{return twice(21);}",
+    )
+    .unwrap();
+    let request = module_request(
+        &directory,
+        EntrySelector::Module("app".parse().unwrap()),
+        vec![root],
+    );
+    let quiet = compile_request_to_assembly_with_candidate_backend(&request)
+        .unwrap()
+        .assembly;
+
+    for detail in [
+        ReportDetail::Off,
+        ReportDetail::Phases,
+        ReportDetail::Details,
+        ReportDetail::Trace,
+    ] {
+        let mut observer = RecordingObserver::new(detail);
+        let observed =
+            compile_request_to_assembly_with_candidate_backend_observed(&request, &mut observer)
+                .unwrap();
+        assert_eq!(observed.assembly, quiet);
+        if detail == ReportDetail::Off {
+            assert!(observer.events().is_empty());
+            continue;
+        }
+
+        let backend = [
+            ReportPhase::LowLevelPlanning,
+            ReportPhase::LirLowering,
+            ReportPhase::InstructionSelection,
+            ReportPhase::PlacementChecking,
+            ReportPhase::FramePlanning,
+            ReportPhase::PhysicalRealization,
+            ReportPhase::ProgramEmission,
+        ];
+        for phase in backend {
+            assert!(
+                observer.events().iter().any(|event| matches!(
+                    event,
+                    ReportEvent::PhaseFinished {
+                        phase: finished,
+                        ..
+                    } if *finished == phase
+                )),
+                "missing {phase:?}: {:#?}",
+                observer.events()
+            );
+        }
+        assert_balanced_backend_phases(observer.events());
+        assert_backend_emission_encloses_native_phases(observer.events());
+
+        let metric_count = observer
+            .events()
+            .iter()
+            .filter_map(|event| match event {
+                ReportEvent::PhaseFinished { phase, metrics, .. } if backend.contains(phase) => {
+                    Some(metrics.len())
+                }
+                _ => None,
+            })
+            .sum::<usize>();
+        assert_eq!(metric_count > 0, detail >= ReportDetail::Details);
+        if detail >= ReportDetail::Details {
+            for (phase, names) in [
+                (
+                    ReportPhase::LowLevelPlanning,
+                    &["callables", "data artifacts", "artifacts"][..],
+                ),
+                (
+                    ReportPhase::LirLowering,
+                    &["callables", "values", "objects", "blocks", "instructions"][..],
+                ),
+                (
+                    ReportPhase::InstructionSelection,
+                    &["values", "objects", "blocks", "instructions"][..],
+                ),
+                (
+                    ReportPhase::PlacementChecking,
+                    &[
+                        "assignments",
+                        "storage locations",
+                        "transfers",
+                        "check reachable blocks",
+                        "check block visits",
+                        "check edge visits",
+                        "check convergence rounds",
+                    ][..],
+                ),
+                (
+                    ReportPhase::FramePlanning,
+                    &["frame size", "outgoing argument area"][..],
+                ),
+                (
+                    ReportPhase::PhysicalRealization,
+                    &["blocks", "instructions"][..],
+                ),
+                (ReportPhase::ProgramEmission, &["assembly"][..]),
+            ] {
+                assert!(
+                    observer.events().iter().any(|event| matches!(
+                        event,
+                        ReportEvent::PhaseFinished {
+                            phase: finished,
+                            metrics,
+                            ..
+                        } if *finished == phase
+                            && metrics.iter().map(|metric| metric.name()).eq(names.iter().copied())
+                    )),
+                    "missing {phase:?} metrics {names:?}: {:#?}",
+                    observer.events()
+                );
+            }
+        }
+    }
+}
+
+fn assert_balanced_backend_phases(events: &[ReportEvent]) {
+    let backend = |phase: ReportPhase| {
+        matches!(
+            phase,
+            ReportPhase::LowLevelPlanning
+                | ReportPhase::LirLowering
+                | ReportPhase::InstructionSelection
+                | ReportPhase::PlacementChecking
+                | ReportPhase::FramePlanning
+                | ReportPhase::PhysicalRealization
+                | ReportPhase::ProgramEmission
+        )
+    };
+    let mut stack = Vec::new();
+    for event in events {
+        match event {
+            ReportEvent::PhaseStarted { phase } if backend(*phase) => stack.push(*phase),
+            ReportEvent::PhaseFinished { phase, .. } if backend(*phase) => {
+                assert_eq!(stack.pop(), Some(*phase), "unbalanced events: {events:#?}");
+            }
+            _ => {}
+        }
+    }
+    assert!(stack.is_empty(), "unfinished backend phases: {events:#?}");
+}
+
+fn assert_backend_emission_encloses_native_phases(events: &[ReportEvent]) {
+    let emission_start = events
+        .iter()
+        .position(|event| {
+            matches!(
+                event,
+                ReportEvent::PhaseStarted {
+                    phase: ReportPhase::BackendEmission
+                }
+            )
+        })
+        .expect("backend emission must start");
+    let emission_finish = events
+        .iter()
+        .rposition(|event| {
+            matches!(
+                event,
+                ReportEvent::PhaseFinished {
+                    phase: ReportPhase::BackendEmission,
+                    ..
+                }
+            )
+        })
+        .expect("backend emission must finish");
+    for (index, event) in events.iter().enumerate() {
+        let native_phase = match event {
+            ReportEvent::PhaseStarted { phase } | ReportEvent::PhaseFinished { phase, .. } => {
+                matches!(
+                    phase,
+                    ReportPhase::LowLevelPlanning
+                        | ReportPhase::LirLowering
+                        | ReportPhase::InstructionSelection
+                        | ReportPhase::PlacementChecking
+                        | ReportPhase::FramePlanning
+                        | ReportPhase::PhysicalRealization
+                        | ReportPhase::ProgramEmission
+                )
+            }
+            _ => false,
+        };
+        if native_phase {
+            assert!(
+                emission_start < index && index < emission_finish,
+                "native event escaped backend emission: {events:#?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn checked_candidate_observers_are_isolated_across_parallel_requests() {
+    let directory = TemporaryDirectory::new("candidate-parallel-reporting").unwrap();
+    let root = directory.join("modules");
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("app.ska"), "fn main()->i64{return 42;}").unwrap();
+    let request = module_request(
+        &directory,
+        EntrySelector::Module("app".parse().unwrap()),
+        vec![root],
+    );
+
+    let handles = (0..4)
+        .map(|_| {
+            let request = request.clone();
+            thread::spawn(move || {
+                let mut observer = RecordingObserver::new(ReportDetail::Phases);
+                let assembly = compile_request_to_assembly_with_candidate_backend_observed(
+                    &request,
+                    &mut observer,
+                )
+                .unwrap()
+                .assembly;
+                (assembly, observer.into_events())
+            })
+        })
+        .collect::<Vec<_>>();
+
+    let mut results = handles
+        .into_iter()
+        .map(|handle| handle.join().unwrap())
+        .collect::<Vec<_>>();
+    let (expected, events) = results.pop().unwrap();
+    assert_balanced_backend_phases(&events);
+    assert_backend_emission_encloses_native_phases(&events);
+    for (assembly, events) in results {
+        assert_eq!(assembly, expected);
+        assert_balanced_backend_phases(&events);
+        assert_backend_emission_encloses_native_phases(&events);
+    }
 }
 
 #[test]

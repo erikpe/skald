@@ -37,10 +37,11 @@ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
 }
 
 #[cfg(test)]
-pub(in crate::backend) fn emit_candidate_assembly(
+pub(in crate::backend) fn emit_candidate_assembly_observed(
     input: BackendInput<'_>,
+    observer: &mut dyn crate::backend::BackendObserver,
 ) -> Result<String, BackendError> {
-    native::compile_native_pipeline(input).map_err(|error| error.backend_error())
+    native::compile_native_pipeline_observed(input, observer).map_err(|error| error.backend_error())
 }
 
 fn emit_assembly_observed(

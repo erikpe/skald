@@ -115,7 +115,8 @@ their owning row. The 52 top-level test files divide as follows:
 
 | Artifact | Introducing commit | AD01 state | Owner |
 | --- | --- | --- | --- |
-| `native::pipeline`, `compile_native_pipeline`, `NativePipelineError` | `2d252cc3`; production names/error boundary in AD02 | Production-owned orchestration with private candidate access and no fallback | Retain; AD03 reporting and AD04 inspection consume it |
+| `native::pipeline`, `compile_native_pipeline`, `NativePipelineError` | `2d252cc3`; production names/error boundary in AD02 | Production-owned orchestration with private candidate access, request-local phase observation, and no fallback | Retain; AD04 inspection consumes it |
+| `backend::observation` and the private driver report adapter | AD03 | Neutral backend phase events translated into public reports only by the driver | Retain the boundary; AD07 makes the adapter live and AD10 reviews surface |
 | `NativePipelineInspection` and requested checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Complete private deterministic streaming adapter | AD04 replaces with driver inspection |
 | `emit_assembly_observed` / `PlanningObserver` | `7e6557fd` | Direct production/test path | AD07 cutover; AD08 deletion/migration |
 | `begin_semantic_projection` and checked semantic projection | `b0536e52` | Consumed by checked planning through target bridge | AD02/AD08 ownership review |
@@ -161,6 +162,10 @@ After AD02, the same predicate finds 330 annotations across 69 files. The
 `x86_64_sysv/` group fell from 35 to 28 as the production pipeline owner made
 native phase APIs live and test-only re-exports became explicit `cfg(test)`
 surface. No new allowance was introduced.
+
+AD03 leaves this count unchanged at 330 annotations across 69 files. Its new
+observation contract and adapter need no staged dead-code or unused-import
+allowance.
 
 ## AD01 acceptance
 

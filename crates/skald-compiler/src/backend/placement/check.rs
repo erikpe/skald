@@ -55,7 +55,6 @@ pub(in crate::backend) fn check_placement<'s, 'p, P: Payload>(
     check_placement_with_metrics(draft, target, None)
 }
 
-#[cfg(test)]
 pub(in crate::backend) fn check_placement_profiled<'s, 'p, P: Payload>(
     draft: PlacementDraft<'s, 'p, P>,
     target: &impl PlacementTarget,

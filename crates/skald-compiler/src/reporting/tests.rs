@@ -11,7 +11,7 @@ use crate::passes::{
 
 use super::*;
 
-const ALL_PHASES: [ReportPhase; 15] = [
+const ALL_PHASES: [ReportPhase; 22] = [
     ReportPhase::ProviderNormalization,
     ReportPhase::ModuleLoading,
     ReportPhase::Lexing,
@@ -25,6 +25,13 @@ const ALL_PHASES: [ReportPhase; 15] = [
     ReportPhase::StaticLifecycleSynthesis,
     ReportPhase::MirPipeline,
     ReportPhase::BackendEmission,
+    ReportPhase::LowLevelPlanning,
+    ReportPhase::LirLowering,
+    ReportPhase::InstructionSelection,
+    ReportPhase::PlacementChecking,
+    ReportPhase::FramePlanning,
+    ReportPhase::PhysicalRealization,
+    ReportPhase::ProgramEmission,
     ReportPhase::HostLinking,
     ReportPhase::ArtifactPublication,
 ];
@@ -172,6 +179,30 @@ fn phase_rendering_covers_every_typed_identity_and_detail_policy() {
         ),
         ""
     );
+}
+
+#[test]
+fn native_pipeline_phase_labels_are_stable_and_semantic() {
+    for (phase, label) in [
+        (ReportPhase::LowLevelPlanning, "low-level planning"),
+        (ReportPhase::LirLowering, "LIR lowering and publication"),
+        (
+            ReportPhase::InstructionSelection,
+            "instruction selection and closure",
+        ),
+        (ReportPhase::PlacementChecking, "placement and checking"),
+        (ReportPhase::FramePlanning, "frame planning"),
+        (
+            ReportPhase::PhysicalRealization,
+            "physical realization and verification",
+        ),
+        (ReportPhase::ProgramEmission, "program closure and emission"),
+    ] {
+        assert_eq!(
+            render_event(&ReportEvent::PhaseStarted { phase }, ReportDetail::Phases),
+            format!("skac: phase: {label} started\n")
+        );
+    }
 }
 
 #[test]

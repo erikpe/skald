@@ -12,7 +12,7 @@ mod structure;
 mod target;
 mod transfers;
 
-pub(in crate::backend) use baseline::place_baseline;
+pub(in crate::backend) use baseline::{place_baseline, place_baseline_profiled};
 
 #[cfg(test)]
 pub(in crate::backend) use baseline::produce_baseline;

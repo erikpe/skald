@@ -24,6 +24,19 @@ pub(in crate::backend) fn place_baseline<'s, 'p, P: Payload>(
     check_placement(produce_baseline(selected, target)?, target)
 }
 
+pub(in crate::backend) fn place_baseline_profiled<'s, 'p, P: Payload>(
+    selected: &'s VerifiedSelectedCallable<'p, P>,
+    target: &impl PlacementTarget,
+) -> Result<
+    (
+        CheckedPlacement<'s, 'p, P>,
+        super::super::measurement::PlacementCheckMetrics,
+    ),
+    CheckFailure,
+> {
+    super::super::check::check_placement_profiled(produce_baseline(selected, target)?, target)
+}
+
 pub(in crate::backend) fn produce_baseline<'s, 'p, P: Payload>(
     selected: &'s VerifiedSelectedCallable<'p, P>,
     target: &impl PlacementTarget,

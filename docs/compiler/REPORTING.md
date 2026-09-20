@@ -212,6 +212,17 @@ Request compilation emits these boundaries in order:
 10. the target-independent MIR pass pipeline; and
 11. backend assembly emission.
 
+The checked x86-64 candidate, currently selected only by the compiler's private
+adoption seam, nests stable low-level events inside backend assembly emission:
+low-level planning; LIR lowering and publication; instruction selection and
+selected closure; placement and independent checking; frame planning; physical
+realization and verification; and program closure and emission. The streaming
+pipeline can repeat a target phase for individual callables or closure work.
+Each event therefore describes one operation that actually ran; reporting does
+not pretend that callable-local work was reorganized into whole-program passes.
+Every started low-level event closes before its containing event, including on
+failure, and a failed operation produces no events for later work.
+
 Singleton compilation emits lexing and parsing before the same resolution
 through backend sequence. Its `Lexing` and `Parsing` identities are explicit
 because no module loader owns that work. Executable driver composition emits
@@ -265,6 +276,13 @@ The implemented metrics appear in this deterministic owner order:
 | Static-lifecycle synthesis | final MIR definitions, blocks, instructions, followed by lifecycle definitions and activation/shutdown regions when present |
 | MIR pass pipeline | verification executions; normalization execution and deterministic structural counts; pass executions; when passes run, processed and changed callables, structural rewrite counts, and pass-owned counters grouped in first-owner/first-counter order; then successful final MIR definitions, blocks, instructions |
 | Backend emission | assembly bytes, assembly lines |
+| Low-level planning | callables, data artifacts, all artifacts |
+| LIR lowering and publication | callables, values, objects, blocks, instructions; completed discovery inventories also report callable and data-definition counts |
+| Instruction selection and selected closure | values, objects, blocks, instructions for a published selected callable |
+| Placement and checking | assignments, storage locations, transfers, and independent-checker reachable blocks, visits, and convergence rounds |
+| Frame planning | frame size and outgoing argument-area bytes |
+| Physical realization and verification | blocks and physical instructions |
+| Program closure and emission | final assembly bytes |
 
 A failed loader retains completed loader counters before diagnostic counts. A
 failed lifecycle plan retains the dependency and diagnostic counts it actually
@@ -286,6 +304,12 @@ query succeeds. Trace module records are collected only for `Trace`. Quiet and
 phases-only compilation performs no report-only product scan, sort, or text
 formatting; already-known phase execution counts remain local to the observed
 adapter.
+
+Low-level metrics follow the same rule. Structural counts are read from the
+verified immutable callable while it is resident. Independent placement-check
+work counters use the checker's optional measurement path only for details or
+trace. Quiet and phases-only candidate compilation uses the ordinary checker,
+and all report levels produce identical assembly.
 
 The `none` MIR schedule performs proof verification, one mandatory
 normalization with normalized verification, and zero pass executions.

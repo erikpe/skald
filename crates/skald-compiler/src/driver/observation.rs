@@ -7,8 +7,12 @@ use crate::reporting::{
     ReportScope,
 };
 
+#[cfg(test)]
+mod backend;
 mod mir_pipeline;
 
+#[cfg(test)]
+pub(super) use backend::BackendReportAdapter;
 pub(super) use mir_pipeline::observe_mir_pipeline;
 
 /// Runs one scoped operation and emits its total only when phase reporting is enabled.
@@ -46,13 +50,23 @@ pub(super) fn observe_phase_with_metrics<T>(
     outcome: impl FnOnce(&T) -> ReportOutcome,
     metrics: impl FnOnce(&T, &mut dyn ReportObserver) -> Vec<ReportMetric>,
 ) -> T {
+    observe_phase_with_observer(observer, phase, |_| operation(), outcome, metrics)
+}
+
+pub(super) fn observe_phase_with_observer<T>(
+    observer: &mut dyn ReportObserver,
+    phase: ReportPhase,
+    operation: impl FnOnce(&mut dyn ReportObserver) -> T,
+    outcome: impl FnOnce(&T) -> ReportOutcome,
+    metrics: impl FnOnce(&T, &mut dyn ReportObserver) -> Vec<ReportMetric>,
+) -> T {
     if !observer.enabled(ReportDetail::Phases) {
-        return operation();
+        return operation(observer);
     }
 
     let started = Instant::now();
     observer.observe(ReportEvent::PhaseStarted { phase });
-    let result = operation();
+    let result = operation(observer);
     let outcome = outcome(&result);
     let metrics = if observer.enabled(ReportDetail::Details) {
         metrics(&result, observer)

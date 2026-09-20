@@ -1,6 +1,6 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD02 complete and AD03 is next.
+Status: in progress; AD01–AD03 complete and AD04 is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -54,7 +54,7 @@ architecture to LA06 register allocation.
 
 - [x] AD01 — Freeze adoption inventory and comparison authority
 - [x] AD02 — Productionize native orchestration and errors
-- [ ] AD03 — Integrate phase reporting and metrics
+- [x] AD03 — Integrate phase reporting and metrics
 - [ ] AD04 — Integrate streaming low-level inspection
 - [ ] AD05 — Prove public parity and target portability
 - [ ] AD06 — Measure and decide foundation adoption cost
@@ -172,23 +172,23 @@ pipeline/error/privacy tests, `make compiler-test`, `make static-check`, and
 **Purpose:** expose honest operational phase events through the existing
 request-local observer without coupling reporting to internal builders.
 
-- [ ] Add stable report phases for low-level planning; lowering/publication;
+- [x] Add stable report phases for low-level planning; lowering/publication;
   selection/selected closure; placement/checking; frame planning; physical
   realization/verification; and program closure/emission. Keep
   `BackendEmission` as the enclosing total.
-- [ ] Thread a borrowed request-local observer from driver orchestration through
+- [x] Thread a borrowed request-local observer from driver orchestration through
   target dispatch into the candidate pipeline. Do not store it in compiler or
   target global state.
-- [ ] Emit exactly one finish event for every started event. Close the owning
+- [x] Emit exactly one finish event for every started event. Close the owning
   nested and enclosing phases on failure without inventing events for phases
   that did not execute.
-- [ ] Derive requested detail metrics from immutable products or receipts while
+- [x] Derive requested detail metrics from immutable products or receipts while
   resident: callable/data counts, lowered/selected structure, placement/check
   totals, frame sizes, physical instructions, and assembly bytes. Do not perform
   metric traversal in quiet or phase-only modes when details are not requested.
-- [ ] Keep elapsed durations out of deterministic product dumps and keep report
+- [x] Keep elapsed durations out of deterministic product dumps and keep report
   selection from changing assembly, diagnostics, retention, or phase behavior.
-- [ ] Update CLI/report renderers and report tests for the nested phase order,
+- [x] Update CLI/report renderers and report tests for the nested phase order,
   outcome, metric ownership, and stable labels.
 
 **Tests:** driver report phase/metric/failure tests at every candidate failure
@@ -200,6 +200,19 @@ CLI reporting expectations; `make compiler-test`, `make cli-test`, and
 **Exit criteria:** candidate compilation reports accurate nested phases and
 requested metrics through the normal driver observer, while quiet compilation
 does no reporting-only traversal and the production default remains legacy.
+
+Completed on 2026-09-20 from task baseline `c67cc403`. The checked candidate
+now emits seven stable low-level phases through a borrowed, request-local
+observer while `BackendEmission` remains the enclosing driver phase. A neutral
+backend event contract preserves the backend/reporting boundary; a private
+driver adapter maps those events to public reports until AD07 makes the checked
+pipeline the default. Detail metrics come from resident verified products and
+placement-check receipts, and their traversal is absent in Off and Phases
+modes. Failure tests prove every started native phase closes exactly once;
+detail-level and parallel-request tests prove assembly equivalence and observer
+isolation. The allowance inventory remains 330 annotations across 69 files.
+Focused reporting tests, `make compiler-test`, `make cli-test`,
+`make static-check`, `make docs-check`, and `make msrv-check` passed.
 
 ### AD04 — Integrate streaming low-level inspection
 
@@ -480,6 +493,7 @@ retained. A clean working tree never implies that a committed bridge is gone.
 | Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files; 330 across 69 files after AD02 production consumption and trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD03-AD04 consume/trim; AD08/AD10 remove residuals | Active, reduced by 7 |
 | `NativePipelineInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d`; renamed in AD02 | AD04 replaces through driver inspection | Pending |
 | Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
+| `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
 | `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `compile_request_to_assembly_with_candidate_backend` | Test-only public-shaped candidate parity while legacy remains default | `e2461ca0` | AD07 after cutover, mandatory AD08 latest | Active temporary |
 | Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
 | AD06 paired raw reports, comparison and decision | Foundation cost acceptance | AD06 / commit pending | Durable evidence retained through AD10 and future architecture review | Planned |

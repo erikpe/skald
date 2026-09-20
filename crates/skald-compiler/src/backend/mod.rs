@@ -16,6 +16,7 @@ mod frame;
 mod graph;
 mod lir;
 mod lowering;
+mod observation;
 mod placement;
 mod plan;
 mod planning;
@@ -23,6 +24,12 @@ mod retained_domain;
 mod selected;
 mod x86_64_sysv;
 
+pub(crate) use observation::{
+    BackendMetric, BackendObserver, BackendReportEvent, BackendReportOutcome, BackendReportPhase,
+    Unobserved,
+};
+#[cfg(test)]
+pub(crate) use observation::{BackendMetricValue, RecordingBackendObserver};
 pub(crate) use retained_domain::BackendRequiredRuntimeEntity;
 
 // Keep this link guard synchronized with runtime/include/skald_runtime.h and
@@ -384,16 +391,14 @@ pub fn emit_assembly(target: Target, input: BackendInput<'_>) -> Result<String, 
     }
 }
 
-/// Compile through the checked candidate without changing production target
-/// selection. This is deliberately available only to in-crate tests while the
-/// adoption boundary is validated.
 #[cfg(test)]
-pub(crate) fn emit_candidate_assembly(
+pub(crate) fn emit_candidate_assembly_observed(
     target: Target,
     input: BackendInput<'_>,
+    observer: &mut dyn BackendObserver,
 ) -> Result<String, BackendError> {
     match target {
-        Target::X86_64SysV => x86_64_sysv::emit_candidate_assembly(input),
+        Target::X86_64SysV => x86_64_sysv::emit_candidate_assembly_observed(input, observer),
     }
 }
 
