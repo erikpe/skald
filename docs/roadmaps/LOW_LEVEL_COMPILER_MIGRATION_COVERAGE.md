@@ -332,7 +332,7 @@ equivalence evidence; it is not a hidden prerequisite for LA01.
 | Omitted tracing | Facade sources isolation and metadata early omission, E17/E16 | No action/record/lookup/metadata/TLS references; report selection cannot alter policy | Delivered by LM17 |
 | Call attribution: `SourceOperation`, `InheritedSourceOperation`, `SourceBodyFromOmittedHelper`, `NonReporting`, `HardDefectOnly`, `ProcessBoundary` | `lower/call/emission.rs`, E16 | Preserve all six meanings through lowered and selected calls; generated source-body entries remain distinct from helper inheritance | Delivered by LM17 |
 | Backend planning visits | `planning.rs`, E15/E14 | Current callable phases: `ArrayLegality`, `Legality`, `RuntimeTraceActivation`, `Frame`, `InstructionSelection`; static phases: `Declared`, `Active`, `Initializer`, `Finalizer`, `ConservativeFallback`, `Retained`, `Emitted`. Future phase-local observers preserve exact domains without driving semantics | LA02/LA03 interfaces, LA05 observations |
-| Request-local reporting and dump inspection | `reporting`, driver orchestration, E18; private verified checkpoint adapters, E22 | Phase-owned lowered/selected/physical/placement/frame dumps stream only when privately requested; quiet mode has no renderer and observation failure prevents publication. LA05 must add typed public events/adapters and requested-only metrics without fabricated events or timings in deterministic output | LA03 private adapters complete; LA05 production |
+| Request-local reporting and dump inspection | `reporting`, driver orchestration, E18; borrowed verified checkpoint adapters, E22 and the [AD05 readiness record](LOW_LEVEL_COMPILER_ADOPTION_READINESS.md) | Phase-owned lowered/selected/physical/placement/frame dumps stream only when requested; quiet mode has no renderer and observation failure prevents publication. Typed events and requested metrics cross the public-shaped candidate driver without fabricated deterministic timings | LA05 adapter readiness complete; AD07 production cutover |
 | Source diagnostics and driver failure categories | Driver/reporting contract, E18 | Source errors remain frontend-owned; checked phase errors retain their owning context; no error is hidden by filtering or fallback | Private parity complete; LA05 public integration |
 | Invalid generated product, target mismatch, stale placement | No current LIR equivalent | Private stage/origin/local-location invariant failure; verifier-owned seals; not a new source error or emitted runtime trap | LA02 virtual verification, LA03 placement/physical checks |
 
@@ -355,7 +355,7 @@ native consumption are implemented for the complete private language surface.
 | Verified lowered LIR | Shared MIR/lifecycle/helper lowering plus checked plan | Closed callable CFG, single definitions/dominance/edge signatures, memory/effects/trace/artifact references; no opaque lifecycle operation or physical resource; final helper worklist before complete-program publication | Selection consumes immutable executable meaning without reading MIR; edits consume seal and reverify | Canonical dump, requested metrics, stage/origin verifier failure | Delivered by LA02/LA03 and LM05–LM17 |
 | Verified selected LIR | Target selector plus lowered product and plan | All introduced CFG/calls/temporaries/clobbers/fixed/tied/resource constraints explicit; target/context bound; target-specific thunks equally verified | Placement consumes graph/operands/resources, no nominal source semantics | Canonical selected dump and target-selection/verification context | LA02 structural APIs; LA03 target schema/verifier |
 | Checked placement result | Baseline placer from exact selected callable and target resource descriptions | Independent legality/value-flow/transfer checking, exact snapshot binding, legal scratch/object/save requirements | Realization consumes placements and declared recipes; no reinterpretation of semantic operations | Placement dump, counts and stage/local-location defects | LA03 |
-| Verified physical code | Target realization from checked placement, frame requirements and target facts | No remaining virtual/frame references; legal instructions/offsets/edges, alignment/balance/saves and artifact references | Closure/rendering consume code/data references only; no selection, allocation or MIR queries | Independently requested frame/code/placement checkpoints, encoding limits and physical verifier defects | Full private coverage delivered; LA05 production integration |
+| Verified physical code | Target realization from checked placement, frame requirements and target facts | No remaining virtual/frame references; legal instructions/offsets/edges, alignment/balance/saves and artifact references | Closure/rendering consume code/data references only; no selection, allocation or MIR queries | Independently requested frame/code/placement checkpoints, encoding limits and physical verifier defects | Public-shaped readiness delivered; AD07 production cutover |
 
 ## Full private parity checkpoint
 
@@ -389,11 +389,12 @@ aggregate destination/receiver roles, trace TLS presence by policy, recursive
 helper closure and exact data/callable reconciliation. The retained
 [foundation measurement record](../development/LOW_LEVEL_COMPILER_MEASUREMENTS.md)
 still supplies the 21-configuration compile/RSS/text/frame/native baseline and
-its eleven inconclusive short compile timings. The private path is deliberately
-not selectable through production `skac`, so a compatible candidate timing
-capture before LA05 integration would measure the legacy path. LA05 must collect
-the paired candidate evidence after it introduces the reviewed production
-selection boundary; this checkpoint grants no cost clearance.
+its eleven inconclusive short compile timings. The
+[AD05 public-adapter readiness review](LOW_LEVEL_COMPILER_ADOPTION_READINESS.md)
+reconciles this matrix with normal driver services and the synthetic target
+contracts. The candidate remains deliberately unavailable through production
+`skac`; AD06 owns compatible paired candidate measurement and this checkpoint
+grants no cost clearance.
 
 Analyses borrow exact immutable products or belong to phase-local sessions;
 mutation invalidates them. IDs alone do not certify freshness. Shared immutable

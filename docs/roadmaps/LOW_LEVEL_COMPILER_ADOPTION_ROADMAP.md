@@ -1,6 +1,6 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD04 complete and AD05 is next.
+Status: in progress; AD01–AD05 complete and AD06 is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -56,7 +56,7 @@ architecture to LA06 register allocation.
 - [x] AD02 — Productionize native orchestration and errors
 - [x] AD03 — Integrate phase reporting and metrics
 - [x] AD04 — Integrate streaming low-level inspection
-- [ ] AD05 — Prove public parity and target portability
+- [x] AD05 — Prove public parity and target portability
 - [ ] AD06 — Measure and decide foundation adoption cost
 - [ ] AD07 — Adopt the checked production default
 - [ ] AD08 — Retire direct lowering and transition scaffolding
@@ -270,28 +270,28 @@ isolation, renderer ownership, and public API tests passed, followed by
 audit the target boundary while the direct backend remains the recoverable
 default.
 
-- [ ] Run the checked candidate through the same driver request, backend target
+- [x] Run the checked candidate through the same driver request, backend target
   facade, reporting, inspection, artifact publication, assembler, linker, and
   executable boundaries as production using only AD01's private injection.
-- [ ] Cover the full configuration matrix: default/minimal MIR, enabled/omitted
+- [x] Cover the full configuration matrix: default/minimal MIR, enabled/omitted
   runtime tracing, and complete/reachable artifacts. Reconcile every E22 witness
   and relevant public golden/ABI/failure witness in the migration coverage
   record with maintained candidate-path evidence.
-- [ ] Prove exact retained callable/data/link closure, sparse body behavior,
+- [x] Prove exact retained callable/data/link closure, sparse body behavior,
   static initialization/shutdown, generated helpers, object dispatch,
   ownership, optionals, arrays, strings, I/O, failures, and entry behavior.
-- [ ] Prove assembler/linker acceptance, C and runtime ABI behavior, native
+- [x] Prove assembler/linker acceptance, C and runtime ABI behavior, native
   outputs, diagnostic category/context, and independent-process determinism for
   assembly, requested checkpoints, and specified report metrics.
-- [ ] Review shared planning, LIR, selection interfaces, placement checking,
+- [x] Review shared planning, LIR, selection interfaces, placement checking,
   frame contracts, and typed closure for x86 register/ABI/layout/syntax leakage.
   Extend synthetic-target witnesses for scalar, branch, call, aggregate, and
   lifecycle shapes, overlaps, partial preservation, fixed/tied resources,
   stack components, and separate link roles.
-- [ ] Resolve every adapter defect without weakening a phase verifier or adding
+- [x] Resolve every adapter defect without weakening a phase verifier or adding
   fallback. If a target requirement is missing, amend the owning frozen design
   and add a second-target contract witness before continuing.
-- [ ] Record the public-adapter go/no-go decision. On no-go, leave production
+- [x] Record the public-adapter go/no-go decision. On no-go, leave production
   legacy, keep independently sound pipeline/test work, and add explicit
   corrective tasks before AD06.
 
@@ -303,6 +303,22 @@ all golden tests, `make check`, `make golden-determinism-test`, and
 **Exit criteria:** the readiness checkpoint records a go decision with complete
 public-shaped parity and portability evidence. Production still uses direct
 lowering, and no unsupported configuration depends on fallback.
+
+Completed on 2026-09-20 from task baseline `fa3b61a8`. The private candidate
+seam now drives ordinary driver requests through reporting, all low-level
+inspection checkpoints, complete and reachable artifact policies, toolchain
+publication, the system assembler and linker, and native execution. Its eight
+configuration cells cover default/minimal MIR, enabled/omitted runtime tracing,
+and complete/reachable artifacts. Cross-process tests compare assembly,
+checkpoint streams, deterministic report events, and specified metrics. The
+[readiness review](LOW_LEVEL_COMPILER_ADOPTION_READINESS.md) reconciles E22 and
+the public golden, ABI, failure, closure, sparse-body, lifecycle, generated-
+helper, and semantic witnesses; it also audits the shared target contracts
+against the synthetic second-target suites. No target leak, verifier weakening,
+fallback, or frozen-design amendment was required, so AD05 records a go decision
+for AD06 measurement. Production still selects direct lowering. The focused
+candidate suite, `make check`, `make golden-determinism-test`, and
+`make msrv-check` passed.
 
 ### AD06 — Measure and decide foundation adoption cost
 
@@ -513,7 +529,7 @@ retained. A clean working tree never implies that a committed bridge is gone.
 | `LowLevelCheckpoint`, `LowLevelInspectionSelection`, `LowLevelInspector`, and backend presentation session | Borrowed render-only low-level streams composed by `CompilationInspectors` | AD04 / user commit pending | Retain as the request-local inspection boundary; AD07 makes the checked producer the default and AD10 reviews residual surface | Retained production boundary |
 | Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
 | `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
-| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `compile_request_to_assembly_with_candidate_backend` | Test-only public-shaped candidate parity while legacy remains default | `e2461ca0` | AD07 after cutover, mandatory AD08 latest | Active temporary |
+| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `CandidateArtifactPolicy`, and candidate driver helpers | Test-only public-shaped candidate parity across complete/reachable artifact policies while legacy remains default | `e2461ca0`; policy matrix expanded in AD05 / user commit pending | AD07 after cutover, mandatory AD08 latest | Active temporary; AD05 readiness accepted |
 | Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
 | AD06 paired raw reports, comparison and decision | Foundation cost acceptance | AD06 / commit pending | Durable evidence retained through AD10 and future architecture review | Planned |
 | Legacy differential tests and comparison fixtures | Temporary behavioral/cost oracle before deletion | AD01-AD06 as needed | AD08 after replacement witness reconciliation | Planned |

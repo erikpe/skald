@@ -78,7 +78,14 @@ struct BackendSelection {
 enum BackendImplementation {
     Production,
     #[cfg(test)]
-    CheckedCandidate,
+    CheckedCandidate(CandidateArtifactPolicy),
+}
+
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum CandidateArtifactPolicy {
+    Complete,
+    Reachable,
 }
 
 impl BackendImplementation {
@@ -92,10 +99,18 @@ impl BackendImplementation {
         match self {
             Self::Production => emit_assembly(target, input),
             #[cfg(test)]
-            Self::CheckedCandidate => {
+            Self::CheckedCandidate(_) => {
                 let mut observer = BackendReportAdapter::new(_observer);
                 emit_candidate_assembly_observed(target, input, &mut observer, _inspection)
             }
+        }
+    }
+
+    fn retains_reachable_artifacts_only(self) -> bool {
+        match self {
+            Self::Production => true,
+            #[cfg(test)]
+            Self::CheckedCandidate(policy) => policy == CandidateArtifactPolicy::Reachable,
         }
     }
 }
@@ -165,11 +180,11 @@ pub(super) fn compile_request_to_assembly_with_candidate_backend(
     request: &CompilationRequest,
 ) -> Result<AssemblyArtifact, CompilationError> {
     let mut observer = NoopObserver;
-    compile_request_to_assembly_instrumented(
+    compile_request_to_assembly_with_candidate_backend_services(
         request,
         &mut observer,
         CompilationInspectors::new(),
-        BackendImplementation::CheckedCandidate,
+        CandidateArtifactPolicy::Reachable,
     )
 }
 
@@ -178,11 +193,11 @@ pub(super) fn compile_request_to_assembly_with_candidate_backend_observed(
     request: &CompilationRequest,
     observer: &mut dyn ReportObserver,
 ) -> Result<AssemblyArtifact, CompilationError> {
-    compile_request_to_assembly_instrumented(
+    compile_request_to_assembly_with_candidate_backend_services(
         request,
         observer,
         CompilationInspectors::new(),
-        BackendImplementation::CheckedCandidate,
+        CandidateArtifactPolicy::Reachable,
     )
 }
 
@@ -192,11 +207,26 @@ pub(super) fn compile_request_to_assembly_with_candidate_backend_observed_inspec
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
 ) -> Result<AssemblyArtifact, CompilationError> {
+    compile_request_to_assembly_with_candidate_backend_services(
+        request,
+        observer,
+        inspectors,
+        CandidateArtifactPolicy::Reachable,
+    )
+}
+
+#[cfg(test)]
+pub(super) fn compile_request_to_assembly_with_candidate_backend_services(
+    request: &CompilationRequest,
+    observer: &mut dyn ReportObserver,
+    inspectors: CompilationInspectors<'_>,
+    artifact_policy: CandidateArtifactPolicy,
+) -> Result<AssemblyArtifact, CompilationError> {
     compile_request_to_assembly_instrumented(
         request,
         observer,
         inspectors,
-        BackendImplementation::CheckedCandidate,
+        BackendImplementation::CheckedCandidate(artifact_policy),
     )
 }
 
@@ -501,11 +531,13 @@ fn finish_compilation(
         observer,
         ReportPhase::BackendEmission,
         |observer| {
-            let input = match backend.runtime_trace {
+            let mut input = match backend.runtime_trace {
                 RuntimeTracePolicy::Enabled => BackendInput::with_runtime_trace(&mir, &sources),
                 RuntimeTracePolicy::Omitted => BackendInput::without_runtime_trace(&mir),
+            };
+            if backend.implementation.retains_reachable_artifacts_only() {
+                input = input.with_reachable_artifacts_only();
             }
-            .with_reachable_artifacts_only();
             backend
                 .implementation
                 .emit(backend.target, input, observer, low_level_inspection)
