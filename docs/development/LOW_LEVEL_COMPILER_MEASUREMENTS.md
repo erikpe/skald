@@ -320,6 +320,16 @@ The active adoption roadmap owns a backend-emission scalability correction and
 a new two-pair checkpoint. The no-go evidence must not be pooled with or
 substituted for that future qualifying comparison.
 
+AD06C subsequently identified independent placement checking as the owner. It
+replaced full Jacobi rounds and dense materialized top states with deterministic
+worklist propagation over sparse present facts, and indexed immutable mutation
+relations once per callable. The corrected optimized candidate completed the
+same workload in 15.21 seconds with 204,568 KiB peak RSS; a temporary isolated
+probe attributed 10.40 seconds to placement. The exact corrective preflight is
+appended to the retained no-go bundle. It clears the practical collection
+blocker for AD06R without revising the historical no-go or granting cost
+acceptance.
+
 The following compact summary uses the **first capture's baseline role only**;
 it does not pool pairs or compiler roles. Full raw ranges/MADs and the second
 capture are authoritative in the retained reports; comparison remains per

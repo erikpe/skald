@@ -1,12 +1,10 @@
-//! Must-contents lattice and bit-transfer semantics. No producer maps enter here.
+//! Sparse must-contents lattice and transfer semantics. No producer maps enter here.
 use super::{model::*, requirements::*};
-use crate::backend::selected::{AbiArea, BankKind, Payload, Representation, RepresentationKind};
+use crate::backend::selected::{BankKind, Payload, Representation, RepresentationKind};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
 };
-
-const WORD_BITS: usize = u64::BITS as usize;
 
 /// The deterministic mapping from semantic identities to checker-private bits.
 #[derive(Debug, Eq, PartialEq)]
@@ -37,115 +35,17 @@ impl TokenLayout {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
-struct BitMatrix {
-    locations: usize,
-    words_per_location: usize,
-    words: Vec<u64>,
-}
-
-impl BitMatrix {
-    fn empty(locations: usize, bits: usize) -> Option<Self> {
-        Self::filled(locations, bits, 0)
-    }
-
-    fn top(locations: usize, bits: usize) -> Option<Self> {
-        let mut matrix = Self::filled(locations, bits, u64::MAX)?;
-        let remainder = bits % WORD_BITS;
-        if remainder != 0 {
-            let final_mask = (1_u64 << remainder) - 1;
-            for location in 0..locations {
-                let final_word = matrix.range(location).end - 1;
-                matrix.words[final_word] &= final_mask;
-            }
-        }
-        Some(matrix)
-    }
-
-    fn filled(locations: usize, bits: usize, value: u64) -> Option<Self> {
-        let words_per_location =
-            (bits / WORD_BITS).checked_add(usize::from(bits % WORD_BITS != 0))?;
-        let word_count = locations.checked_mul(words_per_location)?;
-        word_count.checked_mul(std::mem::size_of::<u64>())?;
-
-        let mut words = Vec::new();
-        words.try_reserve_exact(word_count).ok()?;
-        words.resize(word_count, value);
-        Some(Self {
-            locations,
-            words_per_location,
-            words,
-        })
-    }
-
-    fn range(&self, location: usize) -> std::ops::Range<usize> {
-        assert!(location < self.locations, "checked location index");
-        let start = location * self.words_per_location;
-        start..start + self.words_per_location
-    }
-
-    fn contains(&self, location: usize, bit: usize) -> bool {
-        let range = self.range(location);
-        self.words[range.start + bit / WORD_BITS] & (1_u64 << (bit % WORD_BITS)) != 0
-    }
-
-    fn clear(&mut self, location: usize) {
-        let range = self.range(location);
-        self.words[range].fill(0);
-    }
-
-    fn insert(&mut self, location: usize, bit: usize) {
-        let range = self.range(location);
-        self.words[range.start + bit / WORD_BITS] |= 1_u64 << (bit % WORD_BITS);
-    }
-
-    fn remove(&mut self, location: usize, bit: usize) {
-        let range = self.range(location);
-        self.words[range.start + bit / WORD_BITS] &= !(1_u64 << (bit % WORD_BITS));
-    }
-
-    fn intersect(&mut self, other: &Self) -> usize {
-        debug_assert_eq!(self.locations, other.locations);
-        debug_assert_eq!(self.words_per_location, other.words_per_location);
-        self.words
-            .iter_mut()
-            .zip(&other.words)
-            .map(|(left, &right)| {
-                let removed = (*left & !right).count_ones() as usize;
-                *left &= right;
-                removed
-            })
-            .sum()
-    }
-
-    fn set_bits(&self, location: usize) -> impl Iterator<Item = usize> + '_ {
-        let range = self.range(location);
-        self.words[range]
-            .iter()
-            .copied()
-            .enumerate()
-            .flat_map(|(word_index, mut word)| {
-                std::iter::from_fn(move || {
-                    if word == 0 {
-                        return None;
-                    }
-                    let offset = word.trailing_zeros() as usize;
-                    word &= word - 1;
-                    Some(word_index * WORD_BITS + offset)
-                })
-            })
-    }
-}
-
 #[derive(Clone, Debug)]
 pub(super) struct State {
     layout: Arc<TokenLayout>,
-    contents: BitMatrix,
+    locations: usize,
+    contents: BTreeMap<usize, Vec<usize>>,
 }
 
 impl PartialEq for State {
     fn eq(&self, other: &Self) -> bool {
         (Arc::ptr_eq(&self.layout, &other.layout) || self.layout == other.layout)
+            && self.locations == other.locations
             && self.contents == other.contents
     }
 }
@@ -154,21 +54,18 @@ impl Eq for State {}
 
 impl State {
     pub fn empty(locations: usize, layout: &Arc<TokenLayout>) -> Option<Self> {
+        locations.checked_mul(layout.tokens.len())?;
         Some(Self {
             layout: Arc::clone(layout),
-            contents: BitMatrix::empty(locations, layout.tokens.len())?,
-        })
-    }
-
-    pub fn top(locations: usize, layout: &Arc<TokenLayout>) -> Option<Self> {
-        Some(Self {
-            layout: Arc::clone(layout),
-            contents: BitMatrix::top(locations, layout.tokens.len())?,
+            locations,
+            contents: BTreeMap::new(),
         })
     }
 
     pub fn contains(&self, location: usize, token: TransferValue) -> bool {
-        self.contents.contains(location, self.layout.bit(token))
+        self.contents
+            .get(&location)
+            .is_some_and(|tokens| tokens.binary_search(&self.layout.bit(token)).is_ok())
     }
 
     pub fn capture(
@@ -177,14 +74,17 @@ impl State {
         mut include: impl FnMut(TransferValue) -> bool,
     ) -> BTreeSet<TransferValue> {
         self.contents
-            .set_bits(location)
-            .map(|bit| self.layout.tokens[bit])
+            .get(&location)
+            .into_iter()
+            .flatten()
+            .map(|&bit| self.layout.tokens[bit])
             .filter(|&token| include(token))
             .collect()
     }
 
     pub fn clear(&mut self, location: usize) {
-        self.contents.clear(location);
+        debug_assert!(location < self.locations);
+        self.contents.remove(&location);
     }
 
     pub fn replace(&mut self, location: usize, tokens: BTreeSet<TransferValue>) {
@@ -195,19 +95,39 @@ impl State {
     }
 
     pub fn insert(&mut self, location: usize, token: TransferValue) {
-        self.contents.insert(location, self.layout.bit(token));
+        debug_assert!(location < self.locations);
+        let bit = self.layout.bit(token);
+        let tokens = self.contents.entry(location).or_default();
+        if let Err(index) = tokens.binary_search(&bit) {
+            tokens.insert(index, bit);
+        }
     }
 
     pub fn intersect(&mut self, other: &Self) -> usize {
         debug_assert!(Arc::ptr_eq(&self.layout, &other.layout) || self.layout == other.layout);
-        self.contents.intersect(&other.contents)
+        debug_assert_eq!(self.locations, other.locations);
+        let mut removed = 0;
+        self.contents.retain(|location, tokens| {
+            let Some(right) = other.contents.get(location) else {
+                removed += tokens.len();
+                return false;
+            };
+            let before = tokens.len();
+            tokens.retain(|token| right.binary_search(token).is_ok());
+            removed += before - tokens.len();
+            !tokens.is_empty()
+        });
+        removed
     }
 
     pub fn forget(&mut self, token: TransferValue) {
         let bit = self.layout.bit(token);
-        for location in 0..self.contents.locations {
-            self.contents.remove(location, bit);
-        }
+        self.contents.retain(|_, tokens| {
+            if let Ok(index) = tokens.binary_search(&bit) {
+                tokens.remove(index);
+            }
+            !tokens.is_empty()
+        });
     }
 }
 
@@ -247,42 +167,25 @@ impl<P: Payload> Requirements<'_, P> {
     ) -> BTreeSet<TransferValue> {
         state.capture(self.index(location), include)
     }
-    pub fn write(
-        &self,
-        draft: &PlacementDraft<'_, '_, P>,
-        state: &mut State,
-        location: Location,
-        tokens: BTreeSet<TransferValue>,
-    ) {
-        for (index, &other) in self.locations.iter().enumerate() {
-            if self.aliases(draft, location, other) {
-                state.clear(index);
-            }
+    pub fn write(&self, state: &mut State, location: Location, tokens: BTreeSet<TransferValue>) {
+        let location = self.index(location);
+        state.clear(location);
+        for &index in &self.alias_indices[location] {
+            state.clear(index);
         }
-        state.replace(self.index(location), tokens);
+        state.replace(location, tokens);
     }
-    pub fn kill_unit(
-        &self,
-        draft: &PlacementDraft<'_, '_, P>,
-        state: &mut State,
-        unit: crate::backend::selected::UnitId,
-    ) {
-        for (index, location) in self.locations.iter().enumerate() {
-            if matches!(location, Location::Resource(view) if draft.selected.draft().context().resources.view_units(*view).expect("checked view").contains(&unit))
-            {
+    pub fn kill_unit(&self, state: &mut State, unit: crate::backend::selected::UnitId) {
+        if let Some(locations) = self.unit_locations.get(&unit) {
+            for &index in locations {
                 state.clear(index);
             }
         }
     }
-    pub fn expire(
-        &self,
-        draft: &PlacementDraft<'_, '_, P>,
-        state: &mut State,
-        point: TransferPoint,
-    ) {
-        for (index, storage) in draft.storage.iter().enumerate() {
-            if storage.lifetime == StorageLifetime::Transfer(point) {
-                state.clear(self.index(Location::Storage(StorageId(index))));
+    pub fn expire(&self, state: &mut State, point: TransferPoint) {
+        if let Some(locations) = self.expiring_locations.get(&point) {
+            for &index in locations {
+                state.clear(index);
             }
         }
     }
@@ -324,7 +227,7 @@ impl<P: Payload> Requirements<'_, P> {
         point: TransferPoint,
         strict: bool,
     ) -> Result<(), CheckFailure> {
-        self.expire(draft, state, point);
+        self.expire(state, point);
         if let Some(transfers) = draft.transfers.get(&point) {
             for (index, transfer) in transfers.iter().enumerate() {
                 let available = self.has(state, transfer.source, transfer.value);
@@ -345,12 +248,12 @@ impl<P: Payload> Requirements<'_, P> {
                     BTreeSet::new()
                 };
                 for &unit in &self.move_kills[&point][index] {
-                    self.kill_unit(draft, state, unit);
+                    self.kill_unit(state, unit);
                 }
-                self.write(draft, state, transfer.destination, captured);
+                self.write(state, transfer.destination, captured);
             }
         }
-        self.expire(draft, state, point);
+        self.expire(state, point);
         Ok(())
     }
     pub fn seed(&mut self, draft: &PlacementDraft<'_, '_, P>) -> Result<(), CheckFailure> {
@@ -381,67 +284,65 @@ impl<P: Payload> Requirements<'_, P> {
         Ok(())
     }
     pub fn kill_call_slots(&self, state: &mut State) {
-        for (index, location) in self.locations.iter().enumerate() {
-            if matches!(
-                location,
-                Location::Abi {
-                    area: AbiArea::Outgoing | AbiArea::Results,
-                    ..
-                }
-            ) {
-                state.clear(index);
-            }
+        for &index in &self.call_slot_locations {
+            state.clear(index);
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{BitMatrix, WORD_BITS};
+    use super::{State, TokenLayout};
+    use crate::backend::{
+        placement::TransferValue,
+        selected::{BankKind, ResourceCatalog},
+    };
 
-    #[test]
-    fn zero_bit_matrices_retain_location_shape() {
-        let empty = BitMatrix::empty(3, 0).unwrap();
-        let top = BitMatrix::top(3, 0).unwrap();
-        assert_eq!(empty, top);
-        assert_eq!(empty.locations, 3);
-        assert_eq!(empty.set_bits(2).collect::<Vec<_>>(), vec![]);
+    fn tokens() -> (TransferValue, TransferValue) {
+        let mut resources = ResourceCatalog::default();
+        let bank = resources.bank(BankKind::Integer);
+        let first_unit = resources.unit().unwrap();
+        let second_unit = resources.unit().unwrap();
+        let first = resources.view(bank, 64, &[first_unit], false).unwrap();
+        let second = resources.view(bank, 64, &[second_unit], false).unwrap();
+        (
+            TransferValue::Preserved(first),
+            TransferValue::Preserved(second),
+        )
     }
 
     #[test]
-    fn top_masks_the_partially_used_final_word() {
-        let matrix = BitMatrix::top(2, WORD_BITS + 3).unwrap();
-        assert_eq!(matrix.set_bits(0).count(), WORD_BITS + 3);
-        assert_eq!(matrix.set_bits(1).count(), WORD_BITS + 3);
-        assert_eq!(matrix.words[1], 0b111);
-        assert_eq!(matrix.words[3], 0b111);
-    }
+    fn sparse_states_intersect_capture_forget_and_clear_exact_facts() {
+        let (first, second) = tokens();
+        let layout = TokenLayout::new(vec![second, first]);
+        let mut left = State::empty(3, &layout).unwrap();
+        left.insert(0, second);
+        left.insert(0, first);
+        left.insert(2, first);
+        assert!(left.contains(0, first));
+        assert_eq!(
+            left.capture(0, |_| true),
+            [first, second].into_iter().collect()
+        );
 
-    #[test]
-    fn operations_cross_word_and_location_boundaries() {
-        let mut left = BitMatrix::empty(2, WORD_BITS + 2).unwrap();
-        for bit in [0, WORD_BITS - 1, WORD_BITS, WORD_BITS + 1] {
-            left.insert(0, bit);
-        }
-        left.insert(1, WORD_BITS);
-        assert!(left.contains(0, WORD_BITS));
-        assert!(left.contains(1, WORD_BITS));
-
-        left.remove(0, WORD_BITS - 1);
-        let mut right = BitMatrix::empty(2, WORD_BITS + 2).unwrap();
-        right.insert(0, 0);
-        right.insert(0, WORD_BITS + 1);
+        let mut right = State::empty(3, &layout).unwrap();
+        right.insert(0, first);
         assert_eq!(left.intersect(&right), 2);
-        assert_eq!(left.set_bits(0).collect::<Vec<_>>(), vec![0, WORD_BITS + 1]);
-        assert!(left.set_bits(1).next().is_none());
+        assert!(left.contains(0, first));
+        assert!(!left.contains(0, second));
+        assert!(!left.contains(2, first));
 
-        left.clear(0);
-        assert!(left.set_bits(0).next().is_none());
+        left.forget(first);
+        assert!(!left.contains(0, first));
+        left.insert(1, second);
+        left.clear(1);
+        assert!(!left.contains(1, second));
     }
 
     #[test]
-    fn dimensions_and_reservations_are_checked() {
-        assert!(BitMatrix::empty(usize::MAX, WORD_BITS + 1).is_none());
-        assert!(BitMatrix::empty(usize::MAX / 4, WORD_BITS * 8).is_none());
+    fn logical_state_dimensions_are_checked_before_sparse_allocation() {
+        let (first, second) = tokens();
+        let layout = TokenLayout::new(vec![first, second]);
+        assert!(State::empty(usize::MAX, &layout).is_none());
     }
 }

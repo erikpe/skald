@@ -7,7 +7,7 @@ use crate::backend::{
     graph::SelectedBlockId,
     selected::{Bundle, Event, Flow, Payload, Phase, SelectedFact, VerifiedSelectedCallable},
 };
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub(in crate::backend) struct CheckedPlacement<'s, 'p, P> {
     draft: PlacementDraft<'s, 'p, P>,
@@ -143,7 +143,7 @@ impl<P: Payload> Requirements<'_, P> {
             for (group, scratch) in scratch.iter().enumerate() {
                 for slot in 0..usize::from(scratch.count.get()) {
                     let location = draft.assignments[&Assignment::Scratch { site, group, slot }];
-                    self.write(draft, state, location, BTreeSet::new());
+                    self.write(state, location, BTreeSet::new());
                 }
             }
         }
@@ -173,7 +173,7 @@ impl<P: Payload> Requirements<'_, P> {
                             killed_slots = true;
                         }
                         state.forget(token);
-                        self.write(draft, state, location, BTreeSet::from([token]));
+                        self.write(state, location, BTreeSet::from([token]));
                     }
                 }
                 Event::Clobber { phase, unit } => {
@@ -184,7 +184,7 @@ impl<P: Payload> Requirements<'_, P> {
                         self.kill_call_slots(state);
                         killed_slots = true;
                     }
-                    self.kill_unit(draft, state, unit);
+                    self.kill_unit(state, unit);
                 }
             }
         }
@@ -293,7 +293,6 @@ impl<P: Payload> Requirements<'_, P> {
         }
         for (destination, (rebound, common)) in destinations {
             self.write(
-                draft,
                 state,
                 destination,
                 if common.is_empty() {
@@ -334,55 +333,71 @@ impl<P: Payload> Requirements<'_, P> {
                 .iter()
                 .map(|block| self.blocks[block].edges.len())
                 .sum();
-            // A full Jacobi round schedules every reachable block, so its
-            // breadth is the deterministic pending-work observation.
-            metrics.peak_pending_blocks = reachable.len();
         }
-        let bound = iteration_bound(reachable.len(), self.locations.len(), self.tokens().len())
+        let bound = visit_bound(reachable.len(), self.locations.len(), self.tokens().len())
             .ok_or_else(|| self.failure(CheckLocation::Entry, CheckReason::Capacity))?;
-        let top = State::top(self.locations.len(), &self.token_layout)
+        State::empty(self.locations.len(), &self.token_layout)
             .ok_or_else(|| self.failure(CheckLocation::Entry, CheckReason::Capacity))?;
-        let mut states: BTreeMap<_, _> = reachable
-            .iter()
-            .map(|&block| (block, top.clone()))
-            .collect();
-        states.insert(self.entry, self.seed.clone());
-        for _ in 0..bound {
+        let mut states: BTreeMap<_, _> = reachable.iter().map(|&block| (block, None)).collect();
+        states.insert(self.entry, Some(self.seed.clone()));
+        let mut pending = VecDeque::from([self.entry]);
+        let mut queued = BTreeSet::from([self.entry]);
+        if let Some(metrics) = metrics.as_deref_mut() {
+            metrics.peak_pending_blocks = 1;
+        }
+        let mut visits = 0;
+        while let Some(block) = pending.pop_front() {
+            queued.remove(&block);
+            visits += 1;
+            if visits > bound {
+                return Err(self.failure(CheckLocation::Entry, CheckReason::Convergence));
+            }
             if let Some(metrics) = metrics.as_deref_mut() {
-                metrics.convergence_rounds += 1;
+                metrics.block_visits += 1;
             }
-            let mut next: BTreeMap<_, _> = reachable
-                .iter()
-                .map(|&block| (block, top.clone()))
-                .collect();
-            next.insert(self.entry, self.seed.clone());
-            for &block in &reachable {
+            let mut output = states[&block]
+                .as_ref()
+                .expect("queued block has an established input state")
+                .clone();
+            self.block(draft, &mut output, block, false)?;
+            for (slot, (target, _)) in self.blocks[&block].edges.iter().enumerate() {
                 if let Some(metrics) = metrics.as_deref_mut() {
-                    metrics.block_visits += 1;
+                    metrics.edge_visits += 1;
                 }
-                let mut output = states[&block].clone();
-                self.block(draft, &mut output, block, false)?;
-                for (slot, (target, _)) in self.blocks[&block].edges.iter().enumerate() {
-                    if let Some(metrics) = metrics.as_deref_mut() {
-                        metrics.edge_visits += 1;
+                let mut outgoing = output.clone();
+                self.edge(draft, &mut outgoing, block, slot, false)?;
+                let target_state = states.get_mut(target).expect("reachable successor");
+                let (changed, removed) = match target_state {
+                    Some(state) => {
+                        let removed = state.intersect(&outgoing);
+                        (removed != 0, removed)
                     }
-                    let mut outgoing = output.clone();
-                    self.edge(draft, &mut outgoing, block, slot, false)?;
-                    let removed = next
-                        .get_mut(target)
-                        .expect("reachable successor")
-                        .intersect(&outgoing);
+                    empty @ None => {
+                        *empty = Some(outgoing);
+                        (true, 0)
+                    }
+                };
+                if let Some(metrics) = metrics.as_deref_mut() {
+                    metrics.fact_removals += removed;
+                    metrics.state_updates += usize::from(changed);
+                }
+                if changed && queued.insert(*target) {
+                    pending.push_back(*target);
                     if let Some(metrics) = metrics.as_deref_mut() {
-                        metrics.fact_removals += removed;
+                        metrics.peak_pending_blocks =
+                            metrics.peak_pending_blocks.max(pending.len());
                     }
                 }
             }
-            if next == states {
-                return Ok(states);
-            }
-            states = next;
         }
-        Err(self.failure(CheckLocation::Entry, CheckReason::Convergence))
+        states
+            .into_iter()
+            .map(|(block, state)| {
+                state
+                    .map(|state| (block, state))
+                    .ok_or_else(|| self.failure(CheckLocation::Entry, CheckReason::Convergence))
+            })
+            .collect()
     }
 
     fn replay(
@@ -402,22 +417,23 @@ impl<P: Payload> Requirements<'_, P> {
     }
 }
 
-pub(super) fn iteration_bound(blocks: usize, locations: usize, tokens: usize) -> Option<usize> {
+pub(super) fn visit_bound(blocks: usize, locations: usize, tokens: usize) -> Option<usize> {
     blocks
         .checked_mul(locations)?
         .checked_mul(tokens)?
-        .checked_add(1)
+        .checked_add(blocks)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::iteration_bound;
+    use super::visit_bound;
     #[test]
-    fn finite_lattice_bound_checks_products_and_final_increment() {
-        assert_eq!(iteration_bound(3, 4, 5), Some(61));
-        assert_eq!(iteration_bound(1, 0, 0), Some(1));
-        assert_eq!(iteration_bound(usize::MAX, 2, 1), None);
-        assert_eq!(iteration_bound(1, usize::MAX, 2), None);
-        assert_eq!(iteration_bound(1, 1, usize::MAX), None);
+    fn finite_worklist_bound_checks_initial_visits_and_strict_removals() {
+        assert_eq!(visit_bound(3, 4, 5), Some(63));
+        assert_eq!(visit_bound(1, 0, 0), Some(1));
+        assert_eq!(visit_bound(usize::MAX, 1, 1), None);
+        assert_eq!(visit_bound(usize::MAX, 2, 1), None);
+        assert_eq!(visit_bound(1, usize::MAX, 2), None);
+        assert_eq!(visit_bound(1, 1, usize::MAX), None);
     }
 }

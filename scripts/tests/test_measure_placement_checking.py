@@ -21,13 +21,13 @@ from measure_placement_checking import (  # noqa: E402
 
 class PlacementCheckingMeasurementTests(unittest.TestCase):
     def test_profile_records_accept_test_harness_prefixes(self) -> None:
-        record = {"format": 1, "total_ns": 7}
+        record = {"format": 2, "total_ns": 7}
         output = f"test example ... {PLACEMENT_MARKER}{json.dumps(record)}\n".encode()
         self.assertEqual(profile_records(output, PLACEMENT_MARKER), [record])
 
     def test_summarize_run_separates_structure_from_time(self) -> None:
         placement = {
-            "format": 1,
+            "format": 2,
             "total_ns": 10,
             "planning_ns": 1,
             "discovery_lowering_ns": 1,
@@ -48,7 +48,7 @@ class PlacementCheckingMeasurementTests(unittest.TestCase):
             "transfers": 9,
             "reachable_blocks": 10,
             "edge_occurrences": 11,
-            "convergence_rounds": 12,
+            "state_updates": 12,
             "block_visits": 13,
             "edge_visits": 14,
             "fact_removals": 15,

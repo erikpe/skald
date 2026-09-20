@@ -213,7 +213,7 @@ fn checked_candidate_reports_real_nested_phases_and_requested_metrics() {
                         "check reachable blocks",
                         "check block visits",
                         "check edge visits",
-                        "check convergence rounds",
+                        "check state updates",
                     ][..],
                 ),
                 (

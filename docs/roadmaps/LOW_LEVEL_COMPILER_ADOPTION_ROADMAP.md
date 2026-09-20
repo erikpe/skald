@@ -1,6 +1,6 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD06 complete with an AD06 cost no-go, and AD06C is next.
+Status: in progress; AD01–AD06C complete with an AD06 cost no-go corrected for remeasurement, and AD06R is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -58,7 +58,7 @@ architecture to LA06 register allocation.
 - [x] AD04 — Integrate streaming low-level inspection
 - [x] AD05 — Prove public parity and target portability
 - [x] AD06 — Measure and decide foundation adoption cost (no-go)
-- [ ] AD06C — Correct checked-backend emission scalability
+- [x] AD06C — Correct checked-backend emission scalability
 - [ ] AD06R — Repeat and decide foundation adoption cost
 - [ ] AD07 — Adopt the checked production default
 - [ ] AD08 — Retire direct lowering and transition scaffolding
@@ -381,14 +381,14 @@ checkpoint after that correction.
 **Purpose:** make the checked backend capable of completing the maintained
 large-CFG workload before another qualifying cost capture.
 
-- [ ] Profile request-local native phase durations and peak retained products on
+- [x] Profile request-local native phase durations and peak retained products on
   `compile/many-modules-large-cfg`; identify the concrete superlinear or
   duplicate-work owner rather than weakening verification.
-- [ ] Add deterministic scale/work counters or a bounded structural regression
+- [x] Add deterministic scale/work counters or a bounded structural regression
   for the cause. Keep long wall-time observation outside ordinary `make check`.
-- [ ] Correct the owner while preserving all phase receipts, independent
+- [x] Correct the owner while preserving all phase receipts, independent
   checking, observation output, exact closure, and target-neutral contracts.
-- [ ] Demonstrate that one optimized candidate preflight completes within a
+- [x] Demonstrate that one optimized candidate preflight completes within a
   practical bound and no longer approaches the recorded memory amplification.
   Record comparable legacy/candidate phase evidence and update the retained
   no-go record with the corrective handoff.
@@ -400,6 +400,26 @@ candidate preflight outside the ordinary gate.
 **Exit criteria:** the corrected candidate completes the maintained large-CFG
 preflight with owned phase-cost evidence, no checker or contract is weakened,
 and AD06R can run two complete pairs in a practical collection window.
+
+Completed on 2026-09-20 from task baseline `a4272c77`. Temporary streaming
+instrumentation in an isolated build assigned the timeout to independent
+placement checking: dense location-by-token states, full Jacobi rounds and
+whole-catalog mutation scans amplified callables with as many as 20,889 storage
+locations/tokens and 586 reachable blocks. The checker now uses sparse
+present-fact states, lazy top inputs and a deduplicated deterministic FIFO
+worklist. Requirement collection precomputes alias, resource-unit, expiration
+and call-slot relations. Static legality, the must lattice, strict replay,
+receipts and all target-neutral boundaries remain unchanged.
+
+The optimized candidate completed `compile/many-modules-large-cfg` in 15.21
+seconds with 204,568 KiB peak RSS, versus 1.74 seconds and 71,076 KiB for the
+preserved legacy compiler. A temporary probe measured 10.40 seconds of placement
+work across 530 callables and was excluded from repository source. The retained
+[AD06C corrective handoff](../../tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41/ad06c-corrective-handoff.json)
+records exact commands, structural counters and hashes without reinterpreting
+the AD06 no-go. The focused checker/profile/evidence tests, candidate parity
+suite, `make check`, `make check-long`, and `make msrv-check` passed. AD06R may
+now perform the unchanged qualifying two-pair checkpoint.
 
 ### AD06R — Repeat and decide foundation adoption cost
 

@@ -105,7 +105,7 @@ STRUCTURAL_SUM_FIELDS = (
     "transfers",
     "reachable_blocks",
     "edge_occurrences",
-    "convergence_rounds",
+    "state_updates",
     "block_visits",
     "edge_visits",
     "fact_removals",
@@ -122,7 +122,8 @@ def profile_records(output: bytes, marker: str) -> list[dict[str, int]]:
             value = json.loads(line[position + len(marker) :])
         except json.JSONDecodeError as error:
             raise MeasurementFailure(f"invalid {marker.strip()} record: {line}") from error
-        if value.get("format") != 1:
+        expected_format = 2 if marker == PLACEMENT_MARKER else 1
+        if value.get("format") != expected_format:
             raise MeasurementFailure(f"unsupported {marker.strip()} format: {value!r}")
         if any(not isinstance(item, int) or item < 0 for item in value.values()):
             raise MeasurementFailure(f"invalid {marker.strip()} values: {value!r}")

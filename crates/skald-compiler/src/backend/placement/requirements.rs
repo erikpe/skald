@@ -7,7 +7,7 @@ use super::{
 use crate::{
     backend::{
         graph::{SelectedBlockId, SelectedValueId},
-        selected::{AbiBinding, Payload, Representation, SelectedFact, UnitId, ViewId},
+        selected::{AbiArea, AbiBinding, Payload, Representation, SelectedFact, UnitId, ViewId},
     },
     source::Span,
 };
@@ -91,6 +91,10 @@ pub(super) struct Requirements<'s, P> {
     pub blocks: BTreeMap<SelectedBlockId, Block<'s, P>>,
     pub origins: BTreeMap<Site, Option<Span>>,
     pub locations: Vec<Location>,
+    pub alias_indices: Vec<Vec<usize>>,
+    pub unit_locations: BTreeMap<UnitId, Vec<usize>>,
+    pub expiring_locations: BTreeMap<TransferPoint, Vec<usize>>,
+    pub call_slot_locations: Vec<usize>,
     pub token_layout: Arc<TokenLayout>,
     pub footprints: BTreeMap<Location, SlotFootprint>,
     pub preserved: Vec<ViewId>,
@@ -224,6 +228,89 @@ impl<'s, P: Payload> Requirements<'s, P> {
             Ok(())
         })?;
         locations.sort();
+
+        // These relations are immutable properties of the checked draft. Building
+        // them once keeps every transfer proportional to the locations it can
+        // actually affect instead of to all storage in the callable.
+        let mut alias_indices = vec![Vec::new(); locations.len()];
+        let resource_indices: Vec<_> = locations
+            .iter()
+            .enumerate()
+            .filter_map(|(index, location)| match location {
+                Location::Resource(view) => Some((index, *view)),
+                _ => None,
+            })
+            .collect();
+        for (position, &(left_index, left_view)) in resource_indices.iter().enumerate() {
+            for &(right_index, right_view) in &resource_indices[position + 1..] {
+                if context
+                    .resources
+                    .overlaps(left_view, right_view)
+                    .expect("checked views")
+                {
+                    alias_indices[left_index].push(right_index);
+                    alias_indices[right_index].push(left_index);
+                }
+            }
+        }
+        for area in [AbiArea::Incoming, AbiArea::Outgoing, AbiArea::Results] {
+            let area_indices: Vec<_> = locations
+                .iter()
+                .enumerate()
+                .filter_map(|(index, location)| match location {
+                    Location::Abi {
+                        area: location_area,
+                        ..
+                    } if *location_area == area => Some((index, *location)),
+                    _ => None,
+                })
+                .collect();
+            for (position, &(left_index, left)) in area_indices.iter().enumerate() {
+                for &(right_index, right) in &area_indices[position + 1..] {
+                    let left = footprints[&left];
+                    let right = footprints[&right];
+                    if left.offset < right.offset + right.bytes
+                        && right.offset < left.offset + left.bytes
+                    {
+                        alias_indices[left_index].push(right_index);
+                        alias_indices[right_index].push(left_index);
+                    }
+                }
+            }
+        }
+        for aliases in &mut alias_indices {
+            aliases.sort_unstable();
+        }
+
+        let mut unit_locations: BTreeMap<UnitId, Vec<usize>> = BTreeMap::new();
+        for &(index, view) in &resource_indices {
+            for &unit in context.resources.view_units(view).expect("checked view") {
+                unit_locations.entry(unit).or_default().push(index);
+            }
+        }
+        let mut expiring_locations: BTreeMap<TransferPoint, Vec<usize>> = BTreeMap::new();
+        for (storage, requirements) in draft.storage.iter().enumerate() {
+            if let StorageLifetime::Transfer(point) = requirements.lifetime {
+                let index = locations
+                    .binary_search(&Location::Storage(StorageId(storage)))
+                    .expect("collected storage location");
+                expiring_locations.entry(point).or_default().push(index);
+            }
+        }
+        let call_slot_locations = locations
+            .iter()
+            .enumerate()
+            .filter_map(|(index, location)| {
+                matches!(
+                    location,
+                    Location::Abi {
+                        area: AbiArea::Outgoing | AbiArea::Results,
+                        ..
+                    }
+                )
+                .then_some(index)
+            })
+            .collect();
         let preserved = target.preserved_views();
         let mut tokens: Vec<_> = values
             .keys()
@@ -242,6 +329,10 @@ impl<'s, P: Payload> Requirements<'s, P> {
             blocks,
             origins,
             locations,
+            alias_indices,
+            unit_locations,
+            expiring_locations,
+            call_slot_locations,
             token_layout,
             footprints,
             preserved,

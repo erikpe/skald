@@ -4,6 +4,13 @@ This bundle records the 2026-09-20 cost-checkpoint no-go for candidate revision
 `ab1b6f41`. It is diagnostic evidence, not a qualifying two-pair foundation
 comparison.
 
+`ad06c-corrective-handoff.json` appends the subsequent owner diagnosis and
+bounded successful preflight without changing that historical decision. The
+checked candidate completed the same large-CFG workload after placement checking
+adopted sparse states, deterministic worklist propagation and immutable relation
+indices. Its temporary phase probe was used only in an isolated tree and is not
+part of production source. AD06R still owns the fresh qualifying comparison.
+
 The initial semantic smoke exposed incorrect shared-array element placement in
 the process-argument path. After that correction, the smoke passed. The first
 full capture then exposed stale scalar-check evidence when array-length lowering

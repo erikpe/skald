@@ -204,3 +204,30 @@ Cleanup therefore preserves the accepted representation result: every D01/D02
 witness remains more than 5x faster than baseline, the worst wall time remains
 below 30 seconds, the worst baseline RSS remains reduced by more than 50%, and
 both controls remain faster than baseline.
+
+## AD06C large-CFG correction
+
+The later adoption preflight exposed a different scale than the PS witness
+matrix. One callable in `compile/many-modules-large-cfg` has 20,889 storage
+locations and tokens, while another has 586 reachable blocks. Dense state for
+the largest callable represents 441,405,459 logical facts. Full Jacobi rounds
+and a materialized top state amplified those dimensions, and transfer handling
+also scanned every location for each write, clobber and lifetime boundary.
+
+AD06C retains the same must analysis and strict replay while changing its
+execution strategy. A deduplicated FIFO worklist visits a block after its input
+changes; an absent input represents top until the first predecessor arrives;
+states store only present facts; and requirement collection builds immutable
+indices for aliases, resource units, transfer expirations and call ABI slots.
+The finite bound is still derived from reachable blocks and the finite
+location-by-token lattice. A 64-block generated chain asserts one visit per
+block and deterministic work counts, independently of elapsed time.
+
+An optimized isolated candidate completed the formerly timing-out workload in
+15.21 seconds with 204,568 KiB peak RSS. The preserved legacy compiler completed
+the same command in 1.74 seconds with 71,076 KiB. A temporary isolated phase
+probe attributed 10.40 of 13.90 seconds to placement across 530 callables; its
+largest placement took 3.08 seconds. The probe is not production code. The
+retained [corrective handoff](../../tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41/ad06c-corrective-handoff.json)
+records commands, structural work and hashes. This successful bounded preflight
+permits AD06R; it is not a qualifying adoption-cost comparison.

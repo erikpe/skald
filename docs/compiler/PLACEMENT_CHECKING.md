@@ -11,10 +11,9 @@ Drafts never authorize code generation.
 
 The test-only specification oracle remains separate from the production checker.
 Neither relies on a producer's availability map or success flag. Focused
-checker tests also compare production convergence with an independently written
-deterministic-round scheduler over the same validated transition semantics.
-They compare a canonical block-entry fixed-point view and complete strict
-failure data; the comparison exposes no mutable state or checked authority.
+checker tests cover bounded generated control-flow shapes, canonical block-entry
+fixed points and complete strict failure data; the comparison exposes no mutable
+state or checked authority.
 
 ## Coordinates and storage
 
@@ -146,15 +145,18 @@ contains a set of identities whose complete bits are **definitely** present:
 
 Multiple identities at a location express proven equal bits, for example two
 parameters receiving the same argument. An empty set means unknown, not zero.
-The top set is all identities, used only to initialize reachable nonentry blocks
-for fixed-point iteration; it is never evidence before convergence. Location/type
-legality is checked separately. Semantic memory contents are not in this lattice.
+An uninitialized block input is the lattice top; its first predecessor installs
+the complete outgoing state without materializing all possible facts. Later
+predecessors intersect that state. Location/type legality is checked separately.
+Semantic memory contents are not in this lattice.
 
-The state representation is private behind location-indexed empty/top,
+The state representation stores only present facts behind location-indexed
 membership, capture, clear, replace, insertion, forgetting and intersection
-operations. Transfer semantics do not inspect its storage. This boundary lets
-representation changes retain the same writes, kills, epochs, aliases and
-strict replay contract.
+operations. Transfer semantics do not inspect its storage. Immutable alias,
+resource-unit, transfer-lifetime and call-slot relations are indexed once while
+requirements are collected, so a transfer visits only locations it can affect.
+This boundary lets representation and scheduling changes retain the same writes,
+kills, epochs, aliases and strict replay contract.
 
 Writes conservatively clear every overlapping location before establishing the
 new complete contents. Resource overlap comes from units, not bank membership or

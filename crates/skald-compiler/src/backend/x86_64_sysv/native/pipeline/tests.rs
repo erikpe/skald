@@ -330,7 +330,7 @@ fn placement_measurement_is_out_of_band() {
 
     assert_eq!(measured, expected);
     let record = profile.render();
-    assert!(record.starts_with("SKALD_PLACEMENT_PROFILE {\"format\":1,"));
+    assert!(record.starts_with("SKALD_PLACEMENT_PROFILE {\"format\":2,"));
     assert!(record.contains("\"placement_production_ns\":"));
     assert!(record.contains("\"placement_checking_ns\":"));
     assert!(record.contains("\"reachable_blocks\":"));

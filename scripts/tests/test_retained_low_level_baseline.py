@@ -124,6 +124,13 @@ class RetainedAdoptionNoGoTests(unittest.TestCase):
         self.assertGreater(preflight["lower_bound"]["elapsed_ratio"], 300)
         self.assertGreater(preflight["lower_bound"]["peak_rss_ratio"], 30)
 
+        handoff = json.loads((ADOPTION_NO_GO / "ad06c-corrective-handoff.json").read_text())
+        self.assertEqual(handoff["decision"], "corrective-preflight-pass")
+        self.assertEqual(handoff["candidate"]["status"], 0)
+        self.assertLess(handoff["candidate"]["elapsed_seconds"], 120)
+        self.assertTrue(handoff["correction"]["strict_replay_preserved"])
+        self.assertFalse(handoff["temporary_phase_probe"]["included_in_repository"])
+
         smoke = read_json(ADOPTION_NO_GO / "corrected-smoke.json.gz")
         self.assertEqual(smoke["qualification"], "smoke")
         self.assertEqual(smoke["compatibility"]["manifest_sha256"], build["manifest_sha256"])

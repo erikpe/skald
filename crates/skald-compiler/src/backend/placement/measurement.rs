@@ -13,7 +13,7 @@ pub(in crate::backend) struct PlacementCheckMetrics {
     pub transfers: usize,
     pub reachable_blocks: usize,
     pub edge_occurrences: usize,
-    pub convergence_rounds: usize,
+    pub state_updates: usize,
     pub block_visits: usize,
     pub edge_visits: usize,
     pub fact_removals: usize,

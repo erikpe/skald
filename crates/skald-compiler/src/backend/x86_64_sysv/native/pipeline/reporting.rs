@@ -141,7 +141,7 @@ pub(super) fn placement(
             count("check reachable blocks", check.reachable_blocks),
             count("check block visits", check.block_visits),
             count("check edge visits", check.edge_visits),
-            count("check convergence rounds", check.convergence_rounds),
+            count("check state updates", check.state_updates),
         ]);
     }
     metrics

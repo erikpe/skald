@@ -65,7 +65,7 @@ impl NativePipelineProfile {
             .unwrap_or(0);
         format!(
             concat!(
-                "SKALD_PLACEMENT_PROFILE {{\"format\":1,",
+                "SKALD_PLACEMENT_PROFILE {{\"format\":2,",
                 "\"total_ns\":{},\"planning_ns\":{},",
                 "\"discovery_lowering_ns\":{},\"executable_lowering_ns\":{},",
                 "\"selection_ns\":{},\"placement_production_ns\":{},",
@@ -75,7 +75,7 @@ impl NativePipelineProfile {
                 "\"storage_locations\":{},\"abi_locations\":{},",
                 "\"tokens\":{},\"state_bits\":{},\"selected_events\":{},",
                 "\"transfers\":{},\"reachable_blocks\":{},",
-                "\"edge_occurrences\":{},\"convergence_rounds\":{},",
+                "\"edge_occurrences\":{},\"state_updates\":{},",
                 "\"block_visits\":{},\"edge_visits\":{},",
                 "\"fact_removals\":{},\"peak_pending_blocks\":{}}}"
             ),
@@ -99,7 +99,7 @@ impl NativePipelineProfile {
             sum(|metrics| metrics.transfers),
             sum(|metrics| metrics.reachable_blocks),
             sum(|metrics| metrics.edge_occurrences),
-            sum(|metrics| metrics.convergence_rounds),
+            sum(|metrics| metrics.state_updates),
             sum(|metrics| metrics.block_visits),
             sum(|metrics| metrics.edge_visits),
             sum(|metrics| metrics.fact_removals),
