@@ -6,7 +6,8 @@ and [roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) are
 implemented and archived, 2026-09-20.
 Model cumulative review covers `f1053782..495df6b9` plus the closing static-effect
 receipt fix and payload-contract/documentation changes. Production full-language
-migration is complete; production adoption and allocation remain pending.
+migration is complete; public readiness and foundation cost are accepted, while
+production cutover, direct-backend retirement and allocation remain pending.
 Archived child roadmaps own validation history; this record owns the LA05 handoff.
 Program implementation baseline: `495debd3`.
 
@@ -393,8 +394,9 @@ its eleven inconclusive short compile timings. The
 [AD05 public-adapter readiness review](LOW_LEVEL_COMPILER_ADOPTION_READINESS.md)
 reconciles this matrix with normal driver services and the synthetic target
 contracts. The candidate remains deliberately unavailable through production
-`skac`; AD06 owns compatible paired candidate measurement and this checkpoint
-grants no cost clearance.
+`skac` until AD07. The indexed AD06R pairs accept its measured transitional
+costs and retain this matrix as the correctness/compatibility authority for
+cutover.
 
 Analyses borrow exact immutable products or belong to phase-local sessions;
 mutation invalidates them. IDs alone do not certify freshness. Shared immutable
@@ -530,7 +532,8 @@ The complete pre-migration baseline at `9e3cebb1` is now
 [durably retained](../development/LOW_LEVEL_COMPILER_MEASUREMENTS.md#reviewed-pre-migration-baseline).
 Its equivalent-build cost comparison remains inconclusive for eleven short
 compile timings; all required metrics and correctness/identity evidence are
-complete. Future architecture adoption still needs cost clearance.
+complete. AD06R recaptured both roles with one compatible current harness and
+accepted the repeated candidate costs explicitly.
 
 Phase preparation closed the six collection/comparison gaps identified by its initial review. The
 [foundation protocol](../development/LOW_LEVEL_COMPILER_MEASUREMENTS.md) is the
@@ -682,7 +685,7 @@ Carry these accepted constraints into the native design:
 | LA02 | Complete: checked declarations, full lowered vocabulary/verification/publication, program inventories/target extensions, selected structural and mandatory target verification, consuming edits, snapshot analysis and deterministic inspection; native obligations transferred above |
 | LA03 | Complete private scalar/control-flow/call pipeline: target resources, selection, checked baseline placement, symbolic frames, physical verification/closure, hardened x86 execution and synthetic target contract witnesses. Its private gate and observation adapters transfer to LA05 |
 | LA04 | Complete: the [accepted design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) deliver full operation/helper migration and native parity for lifecycle, objects, optionals, arrays, strings, I/O, aggregate calls/results, dispatch, generated helpers, entry/static initialization/shutdown and complete-mode inactive statics |
-| LA05 | One production LIR pipeline, public requested observations, reporting/determinism parity, private-gate and legacy-path removal, portability/cumulative review and frozen foundation cost acceptance; preserve all eleven inconclusive timing classifications until compatible paired captures resolve them |
+| LA05 | In progress: public requested observations, reporting/determinism parity and frozen foundation cost acceptance are complete; AD07–AD10 own production cutover, private-gate/direct-path removal, living contracts and cumulative review |
 | LA06 | Separate allocation design, implementation/checking and measured adoption after foundation consolidation |
 
 Use the existing named witnesses, acceptance walkthroughs and future negative-test
@@ -692,9 +695,9 @@ that native recipes, transfers or a placement checker pass.
 The [pre-migration record](../development/LOW_LEVEL_COMPILER_MEASUREMENTS.md#reviewed-pre-migration-baseline)
 at `9e3cebb1` retains all 21 supported configurations, exact observations,
 deterministic artifacts and two full equivalent-build captures. Eleven compile
-timings remain inconclusive under the frozen policy; input readiness does not
-grant future adoption cost clearance. Improve compatible measurement support or
-host control before resolving those uncertainties.
+timings remain inconclusive under the frozen policy. AD06R retains new
+compatible full legacy/candidate pairs, resolves its one noisy native metric,
+and explicitly accepts every repeated review cost for production cutover.
 
 Closing review made stack-register writes in the second operand of `xchg`/`xadd`
 and unsupported `loop` control flow conservatively unsupported. Untimed review

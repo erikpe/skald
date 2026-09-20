@@ -1088,8 +1088,9 @@ private whole-program pipeline. The implemented
 [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
 deliver whole-program, no-fallback private parity across the full language,
-lifecycle, helper, data and artifact surface. Production adoption and allocation
-remain pending; preserved measurements grant no cost clearance.
+lifecycle, helper, data and artifact surface. AD06R accepts the checked
+foundation's explicit transitional costs; production cutover/direct-backend
+retirement and allocation remain pending.
 Scalar promotion and semantic SSA remain separate follow-ups.
 
 **Planning/validation:** use the existing

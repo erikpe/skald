@@ -1,9 +1,10 @@
 # Low-Level Compiler Foundation Measurements
 
-Status: authoritative for the foundation collection/comparison protocol and
-the complete, durably retained pre-migration baseline at `9e3cebb1`.
-The equivalent-build timing comparison is **inconclusive**; no architecture
-performance result or adoption cost clearance is claimed. The
+Status: authoritative for the foundation collection/comparison protocol, the
+durably retained pre-migration baseline at `9e3cebb1`, and the reviewed AD06R
+adoption decision. The equivalent-build timing comparison remains
+**inconclusive**; the later compatible AD06R pairs accept explicit transitional
+costs for production cutover. The
 [completed preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) records
 baseline qualification and durable evidence; the
 [frozen phase design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md#foundation-measurement-and-adoption-policy)
@@ -181,7 +182,9 @@ Static frame accesses count explicit memory operands based directly
 on `rbp`/`rsp`, including outgoing stack argument accesses; `lea`, implicit
 push/pop traffic and accesses through computed pointer aliases are excluded.
 These counts are static direct-operand counts, not execution counts or a full
-alias analysis. New save/frame/address recipes need extraction fixtures before
+alias analysis. Compact and spaced GNU function type directives and canonical
+split `mov rsp, rbp; pop rbp` epilogues are supported. New
+save/frame/address recipes need extraction fixtures before
 they qualify; unknown shapes/missing sections produce **unsupported** metrics,
 and comparison stays inconclusive rather than guessing zero. The target-specific
 metric owner is separate from compiler semantic/artifact-retention logic.
@@ -329,6 +332,36 @@ probe attributed 10.40 seconds to placement. The exact corrective preflight is
 appended to the retained no-go bundle. It clears the practical collection
 blocker for AD06R without revising the historical no-go or granting cost
 acceptance.
+
+### Reviewed AD06R adoption decision
+
+The indexed
+[AD06R evidence bundle](../../tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e/README.md)
+contains two compatible full pairs, `pair-z8t2qwyh` and `pair-eu7e3bsn`, with
+reversed starting order. Each uses one warmup, 15 compile samples and 31 native
+samples per role for all 21 configurations, pinned to CPU 14 with the same
+legacy/candidate binaries, runtime, manifest, toolchain and host notes. Every
+semantic, ABI, trace, artifact and compatibility check passed.
+
+The full comparison has no compatibility or validity issues and reports
+`review-required`. One native timing was noisy in those pairs; independent
+101-sample subset pairs `pair-nfdxn3pf` and `pair-xhjtnova` resolve it within
+review limits. The subset does not replace either qualifying full capture.
+
+AD06R records **go with explicit transitional tradeoffs**. Compile wall time
+and peak RSS reflect the cost of constructing and independently checking the
+new phase products. Native wall time and text size reflect baseline stack
+placement and explicit transfers. Those costs are accepted as the measured
+foundation needed for the AD07 cutover, with phase-local compile work tracked
+separately and stack/native costs assigned to LA06 register allocation and copy
+coalescing. This decision does not describe optimized generated code.
+
+Capture-time frame extraction rejected candidate syntax it did not yet model.
+The corrected extractor recognizes compact GNU function directives, an entry
+jump before the one canonical prologue, and the split canonical epilogue.
+Reanalysis of the exact hashed assemblies supports every function and finds no
+frame-limit failure. Maximum fixed frames are 167,160 candidate bytes and
+10,472 legacy bytes; the growth is accepted under the same LA06 owner.
 
 The following compact summary uses the **first capture's baseline role only**;
 it does not pool pairs or compiler roles. Full raw ranges/MADs and the second

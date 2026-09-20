@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "kind": "low-level-adoption-rerun-builds",
+  "baseline": {
+    "revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+    "dirty": false,
+    "profile": "golden",
+    "compiler_sha256": "28d4557eb172936d294ecfca8e5045f61479cdc8e7c259fc1e80f9f21533a0f4"
+  },
+  "candidate": {
+    "revision": "7c837d6ebc6157df8abbbb6ded61c8b5cd95afa3",
+    "dirty": true,
+    "profile": "golden",
+    "command": "cargo build --profile golden --bin skac in an isolated git archive",
+    "compiler_sha256": "5ba8ca8c78d70b4d4ea99505d0029cdf815a6672759655713b385a65909d977a",
+    "patch": "candidate.patch",
+    "patch_sha256": "b40b4aa9363230017217cc600431d4d479a09591c5585cc86b998864eff1bce1"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "extra_flags": ""
+  },
+  "runtime": {
+    "sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "manifest_sha256": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+  "full_configuration": {
+    "target": "x86_64-sysv",
+    "mir_profile": "default",
+    "compiler_profile": "golden",
+    "mir_exclusions": [],
+    "compile_repeats": 15,
+    "native_repeats": 31,
+    "compile_warmups": 1,
+    "native_warmups": 1,
+    "timeout": 30.0
+  },
+  "resolution_configuration": {
+    "target": "x86_64-sysv",
+    "mir_profile": "default",
+    "compiler_profile": "golden",
+    "mir_exclusions": [],
+    "compile_repeats": 15,
+    "native_repeats": 101,
+    "compile_warmups": 1,
+    "native_warmups": 1,
+    "timeout": 30.0
+  }
+}

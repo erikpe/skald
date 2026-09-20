@@ -486,8 +486,10 @@ symbolic frames, independently verified physical realization and a private
 whole-program pipeline. The implemented
 [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
-deliver private full-language parity. Production adoption and allocation remain
-pending; preserved measurements grant no cost clearance.
+deliver private full-language parity. Public readiness and foundation cost are
+accepted through AD06R; production cutover and allocation remain pending. The
+accepted baseline-placement costs transfer directly to LA06 rather than claiming
+optimized native code.
 ### Optimization possibilities unlocked
 
 - register allocation and copy coalescing;

@@ -1,0 +1,1001 @@
+{
+  "schema": 1,
+  "kind": "low-level-adoption-frame-review",
+  "source_captures": [
+    "pair-z8t2qwyh",
+    "pair-eu7e3bsn"
+  ],
+  "extractor": {
+    "metrics_sha256": "36152c872636bf9bb16444f093dd68d5039f6c6755cd2be8391ba91c33ca2612",
+    "stack_sha256": "49dc5c1d599c666324493d1d9246946f77ea51a312ffb4097e994143d284c385",
+    "reason": "capture-time extractor did not accept compact GNU type directives or the canonical split frame epilogue"
+  },
+  "identity_mapping": "legacy and checked callable symbols differ; review compares complete per-workload distributions and maxima rather than inventing callable correspondence",
+  "captures": [
+    {
+      "run_id": "pair-z8t2qwyh",
+      "workloads": [
+        {
+          "id": "compile/small-source",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "ac8a0f44ffac829f97deea3bf8a0c5f17fecc3eeec86d80e20e9b32796e4bfca",
+              "function_count": 2,
+              "maximum_frame_bytes": 24,
+              "maximum_stack_bytes": 24,
+              "total_static_frame_accesses": 2,
+              "maximum_static_frame_accesses": 2,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "3610ca7b18e5e23db0622b0784bd2299d098cb03e159ee9e3cde1be6599078a0",
+              "function_count": 2,
+              "maximum_frame_bytes": 56,
+              "maximum_stack_bytes": 56,
+              "total_static_frame_accesses": 24,
+              "maximum_static_frame_accesses": 12,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "compile/many-modules-large-cfg",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "c7d9590f6c0b347aa56fdfe196067af51813b42a6b0e4c2c8d8cd932fed74707",
+              "function_count": 480,
+              "maximum_frame_bytes": 10472,
+              "maximum_stack_bytes": 10472,
+              "total_static_frame_accesses": 63199,
+              "maximum_static_frame_accesses": 7826,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "c6ad52f0bd2549114965307c3162b4c24e6fbca23f512b260e1773faf5f048ed",
+              "function_count": 530,
+              "maximum_frame_bytes": 167160,
+              "maximum_stack_bytes": 167160,
+              "total_static_frame_accesses": 290445,
+              "maximum_static_frame_accesses": 40486,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "compile/many-generic-applications",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "a7873c627cf4323c82dbb6fa039f25fe72ba11dfc937de82369789c51df679b1",
+              "function_count": 42,
+              "maximum_frame_bytes": 152,
+              "maximum_stack_bytes": 152,
+              "total_static_frame_accesses": 242,
+              "maximum_static_frame_accesses": 30,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "6a8441a4b3d4ee9f9b35d22e9448582d5271f20de697eac8ed51a0ddfcdac97b",
+              "function_count": 42,
+              "maximum_frame_bytes": 792,
+              "maximum_stack_bytes": 792,
+              "total_static_frame_accesses": 890,
+              "maximum_static_frame_accesses": 182,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "compile/nested-ownership",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "779213bd0a7ef69cdc446a12d0a6b602e57319c7c270f70d74a181d4f6283b4c",
+              "function_count": 315,
+              "maximum_frame_bytes": 1768,
+              "maximum_stack_bytes": 1784,
+              "total_static_frame_accesses": 14949,
+              "maximum_static_frame_accesses": 313,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "08f24b2d8da5f3e3ce66b8cd58c6b4023e05487bed19c06ce2059dddfd6332a8",
+              "function_count": 375,
+              "maximum_frame_bytes": 6840,
+              "maximum_stack_bytes": 6840,
+              "total_static_frame_accesses": 75260,
+              "maximum_static_frame_accesses": 1488,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/generic-vector-growth",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "f470dbeb9419523af720fd4d41e25b4b43dc12cc7b03c80b75b7682272dd4569",
+              "function_count": 20,
+              "maximum_frame_bytes": 552,
+              "maximum_stack_bytes": 584,
+              "total_static_frame_accesses": 710,
+              "maximum_static_frame_accesses": 253,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "ab472a1e271bd99339cd41007d103f0b14c430b393d04d12903c5c3323520eb5",
+              "function_count": 26,
+              "maximum_frame_bytes": 4168,
+              "maximum_stack_bytes": 4168,
+              "total_static_frame_accesses": 3585,
+              "maximum_static_frame_accesses": 1043,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u8-range",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "947a47524c1c351b288bd56c5d674941dd9622dd3046cf5b21c0ed0f317ea3d7",
+              "function_count": 2,
+              "maximum_frame_bytes": 264,
+              "maximum_stack_bytes": 264,
+              "total_static_frame_accesses": 69,
+              "maximum_static_frame_accesses": 69,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "f90336e0eccf32ad0aec1d6bec6133b665dfd68bd4784c6dcff00b4e57bf454d",
+              "function_count": 2,
+              "maximum_frame_bytes": 360,
+              "maximum_stack_bytes": 360,
+              "total_static_frame_accesses": 113,
+              "maximum_static_frame_accesses": 101,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u8-while",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "d1f7e271500f7d692521ef3c8dcd6b320be637dc9af607cc7652f19f645c8a02",
+              "function_count": 2,
+              "maximum_frame_bytes": 264,
+              "maximum_stack_bytes": 264,
+              "total_static_frame_accesses": 69,
+              "maximum_static_frame_accesses": 69,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "261a2ffdda9fb5308adb6f64097f5bdca0ad769c5fa4fa5633c4e6573d17e6f2",
+              "function_count": 2,
+              "maximum_frame_bytes": 360,
+              "maximum_stack_bytes": 360,
+              "total_static_frame_accesses": 113,
+              "maximum_static_frame_accesses": 101,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u64-range",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "39ca2d7a0a5eb490597865e7a668831b140259e0a1261bcfde1db05afb72b86a",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "750897a21c9bf09858c02d678b37cc10f5d085687179bb4e552e03c3cb6e68af",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u64-while",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "6b2ac170d12181bd58542878658cf4f7a6d792cdedb3ea2077d014cf96537a22",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-i64-range",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "2c2980d21f8867ed01dc0ff1b0953d6108124b9c8b9337ac9345876c323585b7",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "3cd90448439f10ee59b0f87717b30ef80b3ef759ba98b7a25cb36345598aedc3",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-i64-while",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "73e9021513fccf13e24a5400046d8c87031907ec1078e32e4e804cabd6267dc6",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "e70c01184359d5a56c18a2bc5865b95c22226a561c44813d868e7c2e29d66430",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-call-recursion-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "eed59dbed8af46a9c23a198adb304b200dcf853d10d5adb5a68d30c1028484d4",
+              "function_count": 3,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 75,
+              "maximum_static_frame_accesses": 47,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "4231560711dd2939a5bd5790576804a993af343ca4470a4c4f02a5b7454c6516",
+              "function_count": 3,
+              "maximum_frame_bytes": 408,
+              "maximum_stack_bytes": 408,
+              "total_static_frame_accesses": 190,
+              "maximum_static_frame_accesses": 100,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-call-recursion-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "3996fd2a9470a75064db94fe529813977d1c7afacb77b1f163bb4d0ffa4d466a",
+              "function_count": 3,
+              "maximum_frame_bytes": 168,
+              "maximum_stack_bytes": 168,
+              "total_static_frame_accesses": 65,
+              "maximum_static_frame_accesses": 42,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "75a5b1b077045844112df1bfcf9e47ffc80104bd6e53e2056699f6125e9e7edf",
+              "function_count": 3,
+              "maximum_frame_bytes": 264,
+              "maximum_stack_bytes": 264,
+              "total_static_frame_accesses": 120,
+              "maximum_static_frame_accesses": 65,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-tight-loop-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "9410d2968e4371593427cbb4f017f10469fbafcb4e391aafd73d92daab5bcf34",
+              "function_count": 2,
+              "maximum_frame_bytes": 360,
+              "maximum_stack_bytes": 360,
+              "total_static_frame_accesses": 99,
+              "maximum_static_frame_accesses": 99,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "49509cfa2ff03fc2956f1cd354689b1152f10dee575e00d5517ea49c793741f1",
+              "function_count": 2,
+              "maximum_frame_bytes": 728,
+              "maximum_stack_bytes": 728,
+              "total_static_frame_accesses": 193,
+              "maximum_static_frame_accesses": 181,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-tight-loop-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "ae2382c451fc20a33c506d6616b413bedb89d25211aaae52030eb57d774b0f82",
+              "function_count": 2,
+              "maximum_frame_bytes": 344,
+              "maximum_stack_bytes": 344,
+              "total_static_frame_accesses": 94,
+              "maximum_static_frame_accesses": 94,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "ced5458bc9b4ae511e668f861ee01e523601c34b145e9ef028bf110a4bbcd41a",
+              "function_count": 2,
+              "maximum_frame_bytes": 568,
+              "maximum_stack_bytes": 568,
+              "total_static_frame_accesses": 158,
+              "maximum_static_frame_accesses": 146,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-allocation-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "a66848fd6a0f553cc619788aa4ae1941ddec5f902c42153d19d73f68e12ab31c",
+              "function_count": 4,
+              "maximum_frame_bytes": 200,
+              "maximum_stack_bytes": 216,
+              "total_static_frame_accesses": 72,
+              "maximum_static_frame_accesses": 60,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "d971325ec46c89e219f3edccb0ca01c6bd35e2eebffad0fa4189f6c2b5398a25",
+              "function_count": 5,
+              "maximum_frame_bytes": 680,
+              "maximum_stack_bytes": 680,
+              "total_static_frame_accesses": 292,
+              "maximum_static_frame_accesses": 166,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-allocation-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "cf71e37d42149d3800ffff2a5b1c75618ad5e0479510b0baa7628a037745f524",
+              "function_count": 4,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 200,
+              "total_static_frame_accesses": 62,
+              "maximum_static_frame_accesses": 53,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "cea66030c0cadf887f19ae5a95697e1a5d70f25b4dbaea6c77b44c1b4001905e",
+              "function_count": 5,
+              "maximum_frame_bytes": 472,
+              "maximum_stack_bytes": 472,
+              "total_static_frame_accesses": 220,
+              "maximum_static_frame_accesses": 115,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-representative-golden-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "4c8c214a5a9474704a454b9d096f7ef6f176b7fcb7e7ac7f4d7193ac1e2b4be6",
+              "function_count": 67,
+              "maximum_frame_bytes": 5528,
+              "maximum_stack_bytes": 5528,
+              "total_static_frame_accesses": 14069,
+              "maximum_static_frame_accesses": 4118,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "0f8bf8a9aed5be4ea10f9ee42ff908e50224888dd2247b743b0430f8607b879d",
+              "function_count": 77,
+              "maximum_frame_bytes": 88056,
+              "maximum_stack_bytes": 88056,
+              "total_static_frame_accesses": 60077,
+              "maximum_static_frame_accesses": 21328,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-representative-golden-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "4f3b53201f92efc87314111c13c06fd1b4c49ae24001a11c76fe4ec82413e0ec",
+              "function_count": 67,
+              "maximum_frame_bytes": 5512,
+              "maximum_stack_bytes": 5512,
+              "total_static_frame_accesses": 13569,
+              "maximum_static_frame_accesses": 4113,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "fef386ea5e8d4b5473c51950ed2cd203a39c6af3eba6d9ee1fd4d489e368d5c3",
+              "function_count": 77,
+              "maximum_frame_bytes": 87896,
+              "maximum_stack_bytes": 87896,
+              "total_static_frame_accesses": 56167,
+              "maximum_static_frame_accesses": 21291,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/scalar-calls-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "9c31794f5b1793441b58092d19f2aceeaefc572e51cf124c84254b4fbb2c9bc8",
+              "function_count": 38,
+              "maximum_frame_bytes": 968,
+              "maximum_stack_bytes": 1000,
+              "total_static_frame_accesses": 2600,
+              "maximum_static_frame_accesses": 334,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "2107e7cd0cc17de8cacab022fac60a6a9f2c0ce354d21cfa0b5a3b3e1abe0204",
+              "function_count": 46,
+              "maximum_frame_bytes": 6952,
+              "maximum_stack_bytes": 6952,
+              "total_static_frame_accesses": 10333,
+              "maximum_static_frame_accesses": 1695,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/scalar-calls-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+              "function_count": 38,
+              "maximum_frame_bytes": 952,
+              "maximum_stack_bytes": 984,
+              "total_static_frame_accesses": 2346,
+              "maximum_static_frame_accesses": 303,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "3dfd5f3da81e0e4d36e1e695904c60534e2c2874b30141ca0772e95cfecee1f1",
+              "function_count": 46,
+              "maximum_frame_bytes": 5864,
+              "maximum_stack_bytes": 5864,
+              "total_static_frame_accesses": 8370,
+              "maximum_static_frame_accesses": 1426,
+              "all_functions_supported": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "pair-eu7e3bsn",
+      "workloads": [
+        {
+          "id": "compile/small-source",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "ac8a0f44ffac829f97deea3bf8a0c5f17fecc3eeec86d80e20e9b32796e4bfca",
+              "function_count": 2,
+              "maximum_frame_bytes": 24,
+              "maximum_stack_bytes": 24,
+              "total_static_frame_accesses": 2,
+              "maximum_static_frame_accesses": 2,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "3610ca7b18e5e23db0622b0784bd2299d098cb03e159ee9e3cde1be6599078a0",
+              "function_count": 2,
+              "maximum_frame_bytes": 56,
+              "maximum_stack_bytes": 56,
+              "total_static_frame_accesses": 24,
+              "maximum_static_frame_accesses": 12,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "compile/many-modules-large-cfg",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "c7d9590f6c0b347aa56fdfe196067af51813b42a6b0e4c2c8d8cd932fed74707",
+              "function_count": 480,
+              "maximum_frame_bytes": 10472,
+              "maximum_stack_bytes": 10472,
+              "total_static_frame_accesses": 63199,
+              "maximum_static_frame_accesses": 7826,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "c6ad52f0bd2549114965307c3162b4c24e6fbca23f512b260e1773faf5f048ed",
+              "function_count": 530,
+              "maximum_frame_bytes": 167160,
+              "maximum_stack_bytes": 167160,
+              "total_static_frame_accesses": 290445,
+              "maximum_static_frame_accesses": 40486,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "compile/many-generic-applications",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "a7873c627cf4323c82dbb6fa039f25fe72ba11dfc937de82369789c51df679b1",
+              "function_count": 42,
+              "maximum_frame_bytes": 152,
+              "maximum_stack_bytes": 152,
+              "total_static_frame_accesses": 242,
+              "maximum_static_frame_accesses": 30,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "6a8441a4b3d4ee9f9b35d22e9448582d5271f20de697eac8ed51a0ddfcdac97b",
+              "function_count": 42,
+              "maximum_frame_bytes": 792,
+              "maximum_stack_bytes": 792,
+              "total_static_frame_accesses": 890,
+              "maximum_static_frame_accesses": 182,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "compile/nested-ownership",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "779213bd0a7ef69cdc446a12d0a6b602e57319c7c270f70d74a181d4f6283b4c",
+              "function_count": 315,
+              "maximum_frame_bytes": 1768,
+              "maximum_stack_bytes": 1784,
+              "total_static_frame_accesses": 14949,
+              "maximum_static_frame_accesses": 313,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "08f24b2d8da5f3e3ce66b8cd58c6b4023e05487bed19c06ce2059dddfd6332a8",
+              "function_count": 375,
+              "maximum_frame_bytes": 6840,
+              "maximum_stack_bytes": 6840,
+              "total_static_frame_accesses": 75260,
+              "maximum_static_frame_accesses": 1488,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/generic-vector-growth",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "f470dbeb9419523af720fd4d41e25b4b43dc12cc7b03c80b75b7682272dd4569",
+              "function_count": 20,
+              "maximum_frame_bytes": 552,
+              "maximum_stack_bytes": 584,
+              "total_static_frame_accesses": 710,
+              "maximum_static_frame_accesses": 253,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "ab472a1e271bd99339cd41007d103f0b14c430b393d04d12903c5c3323520eb5",
+              "function_count": 26,
+              "maximum_frame_bytes": 4168,
+              "maximum_stack_bytes": 4168,
+              "total_static_frame_accesses": 3585,
+              "maximum_static_frame_accesses": 1043,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u8-range",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "947a47524c1c351b288bd56c5d674941dd9622dd3046cf5b21c0ed0f317ea3d7",
+              "function_count": 2,
+              "maximum_frame_bytes": 264,
+              "maximum_stack_bytes": 264,
+              "total_static_frame_accesses": 69,
+              "maximum_static_frame_accesses": 69,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "f90336e0eccf32ad0aec1d6bec6133b665dfd68bd4784c6dcff00b4e57bf454d",
+              "function_count": 2,
+              "maximum_frame_bytes": 360,
+              "maximum_stack_bytes": 360,
+              "total_static_frame_accesses": 113,
+              "maximum_static_frame_accesses": 101,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u8-while",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "d1f7e271500f7d692521ef3c8dcd6b320be637dc9af607cc7652f19f645c8a02",
+              "function_count": 2,
+              "maximum_frame_bytes": 264,
+              "maximum_stack_bytes": 264,
+              "total_static_frame_accesses": 69,
+              "maximum_static_frame_accesses": 69,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "261a2ffdda9fb5308adb6f64097f5bdca0ad769c5fa4fa5633c4e6573d17e6f2",
+              "function_count": 2,
+              "maximum_frame_bytes": 360,
+              "maximum_stack_bytes": 360,
+              "total_static_frame_accesses": 113,
+              "maximum_static_frame_accesses": 101,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u64-range",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "39ca2d7a0a5eb490597865e7a668831b140259e0a1261bcfde1db05afb72b86a",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "750897a21c9bf09858c02d678b37cc10f5d085687179bb4e552e03c3cb6e68af",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-u64-while",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "6b2ac170d12181bd58542878658cf4f7a6d792cdedb3ea2077d014cf96537a22",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-i64-range",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "2c2980d21f8867ed01dc0ff1b0953d6108124b9c8b9337ac9345876c323585b7",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "3cd90448439f10ee59b0f87717b30ef80b3ef759ba98b7a25cb36345598aedc3",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/range-i64-while",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "73e9021513fccf13e24a5400046d8c87031907ec1078e32e4e804cabd6267dc6",
+              "function_count": 2,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 49,
+              "maximum_static_frame_accesses": 49,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "e70c01184359d5a56c18a2bc5865b95c22226a561c44813d868e7c2e29d66430",
+              "function_count": 2,
+              "maximum_frame_bytes": 328,
+              "maximum_stack_bytes": 328,
+              "total_static_frame_accesses": 89,
+              "maximum_static_frame_accesses": 77,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-call-recursion-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "eed59dbed8af46a9c23a198adb304b200dcf853d10d5adb5a68d30c1028484d4",
+              "function_count": 3,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 184,
+              "total_static_frame_accesses": 75,
+              "maximum_static_frame_accesses": 47,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "4231560711dd2939a5bd5790576804a993af343ca4470a4c4f02a5b7454c6516",
+              "function_count": 3,
+              "maximum_frame_bytes": 408,
+              "maximum_stack_bytes": 408,
+              "total_static_frame_accesses": 190,
+              "maximum_static_frame_accesses": 100,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-call-recursion-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "3996fd2a9470a75064db94fe529813977d1c7afacb77b1f163bb4d0ffa4d466a",
+              "function_count": 3,
+              "maximum_frame_bytes": 168,
+              "maximum_stack_bytes": 168,
+              "total_static_frame_accesses": 65,
+              "maximum_static_frame_accesses": 42,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "75a5b1b077045844112df1bfcf9e47ffc80104bd6e53e2056699f6125e9e7edf",
+              "function_count": 3,
+              "maximum_frame_bytes": 264,
+              "maximum_stack_bytes": 264,
+              "total_static_frame_accesses": 120,
+              "maximum_static_frame_accesses": 65,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-tight-loop-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "9410d2968e4371593427cbb4f017f10469fbafcb4e391aafd73d92daab5bcf34",
+              "function_count": 2,
+              "maximum_frame_bytes": 360,
+              "maximum_stack_bytes": 360,
+              "total_static_frame_accesses": 99,
+              "maximum_static_frame_accesses": 99,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "49509cfa2ff03fc2956f1cd354689b1152f10dee575e00d5517ea49c793741f1",
+              "function_count": 2,
+              "maximum_frame_bytes": 728,
+              "maximum_stack_bytes": 728,
+              "total_static_frame_accesses": 193,
+              "maximum_static_frame_accesses": 181,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-tight-loop-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "ae2382c451fc20a33c506d6616b413bedb89d25211aaae52030eb57d774b0f82",
+              "function_count": 2,
+              "maximum_frame_bytes": 344,
+              "maximum_stack_bytes": 344,
+              "total_static_frame_accesses": 94,
+              "maximum_static_frame_accesses": 94,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "ced5458bc9b4ae511e668f861ee01e523601c34b145e9ef028bf110a4bbcd41a",
+              "function_count": 2,
+              "maximum_frame_bytes": 568,
+              "maximum_stack_bytes": 568,
+              "total_static_frame_accesses": 158,
+              "maximum_static_frame_accesses": 146,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-allocation-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "a66848fd6a0f553cc619788aa4ae1941ddec5f902c42153d19d73f68e12ab31c",
+              "function_count": 4,
+              "maximum_frame_bytes": 200,
+              "maximum_stack_bytes": 216,
+              "total_static_frame_accesses": 72,
+              "maximum_static_frame_accesses": 60,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "d971325ec46c89e219f3edccb0ca01c6bd35e2eebffad0fa4189f6c2b5398a25",
+              "function_count": 5,
+              "maximum_frame_bytes": 680,
+              "maximum_stack_bytes": 680,
+              "total_static_frame_accesses": 292,
+              "maximum_static_frame_accesses": 166,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-allocation-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "cf71e37d42149d3800ffff2a5b1c75618ad5e0479510b0baa7628a037745f524",
+              "function_count": 4,
+              "maximum_frame_bytes": 184,
+              "maximum_stack_bytes": 200,
+              "total_static_frame_accesses": 62,
+              "maximum_static_frame_accesses": 53,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "cea66030c0cadf887f19ae5a95697e1a5d70f25b4dbaea6c77b44c1b4001905e",
+              "function_count": 5,
+              "maximum_frame_bytes": 472,
+              "maximum_stack_bytes": 472,
+              "total_static_frame_accesses": 220,
+              "maximum_static_frame_accesses": 115,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-representative-golden-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "4c8c214a5a9474704a454b9d096f7ef6f176b7fcb7e7ac7f4d7193ac1e2b4be6",
+              "function_count": 67,
+              "maximum_frame_bytes": 5528,
+              "maximum_stack_bytes": 5528,
+              "total_static_frame_accesses": 14069,
+              "maximum_static_frame_accesses": 4118,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "0f8bf8a9aed5be4ea10f9ee42ff908e50224888dd2247b743b0430f8607b879d",
+              "function_count": 77,
+              "maximum_frame_bytes": 88056,
+              "maximum_stack_bytes": 88056,
+              "total_static_frame_accesses": 60077,
+              "maximum_static_frame_accesses": 21328,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/runtime-trace-representative-golden-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "4f3b53201f92efc87314111c13c06fd1b4c49ae24001a11c76fe4ec82413e0ec",
+              "function_count": 67,
+              "maximum_frame_bytes": 5512,
+              "maximum_stack_bytes": 5512,
+              "total_static_frame_accesses": 13569,
+              "maximum_static_frame_accesses": 4113,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "fef386ea5e8d4b5473c51950ed2cd203a39c6af3eba6d9ee1fd4d489e368d5c3",
+              "function_count": 77,
+              "maximum_frame_bytes": 87896,
+              "maximum_stack_bytes": 87896,
+              "total_static_frame_accesses": 56167,
+              "maximum_static_frame_accesses": 21291,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/scalar-calls-enabled",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "9c31794f5b1793441b58092d19f2aceeaefc572e51cf124c84254b4fbb2c9bc8",
+              "function_count": 38,
+              "maximum_frame_bytes": 968,
+              "maximum_stack_bytes": 1000,
+              "total_static_frame_accesses": 2600,
+              "maximum_static_frame_accesses": 334,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "2107e7cd0cc17de8cacab022fac60a6a9f2c0ce354d21cfa0b5a3b3e1abe0204",
+              "function_count": 46,
+              "maximum_frame_bytes": 6952,
+              "maximum_stack_bytes": 6952,
+              "total_static_frame_accesses": 10333,
+              "maximum_static_frame_accesses": 1695,
+              "all_functions_supported": true
+            }
+          }
+        },
+        {
+          "id": "native/scalar-calls-omitted",
+          "roles": {
+            "baseline": {
+              "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+              "function_count": 38,
+              "maximum_frame_bytes": 952,
+              "maximum_stack_bytes": 984,
+              "total_static_frame_accesses": 2346,
+              "maximum_static_frame_accesses": 303,
+              "all_functions_supported": true
+            },
+            "candidate": {
+              "assembly_sha256": "3dfd5f3da81e0e4d36e1e695904c60534e2c2874b30141ca0772e95cfecee1f1",
+              "function_count": 46,
+              "maximum_frame_bytes": 5864,
+              "maximum_stack_bytes": 5864,
+              "total_static_frame_accesses": 8370,
+              "maximum_static_frame_accesses": 1426,
+              "all_functions_supported": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "decision": {
+    "outcome": "reviewed-growth-accepted",
+    "maximum_candidate_frame_bytes": 167160,
+    "maximum_legacy_frame_bytes": 10472,
+    "frame_limit_failures": 0,
+    "cause": "baseline checked placement gives every selected value a stack home; lowering expands MIR operations into explicit low-level values",
+    "effect": "larger frames and more static frame traffic until allocation replaces baseline placement",
+    "owner": "LA06 register allocation and copy coalescing through the adopted placement boundary"
+  }
+}

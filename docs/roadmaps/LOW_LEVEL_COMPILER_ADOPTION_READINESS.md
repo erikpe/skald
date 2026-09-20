@@ -1,10 +1,11 @@
 # Low-Level Compiler Public-Adapter Readiness
 
-Status: go, reviewed 2026-09-20 from AD05 baseline `fa3b61a8`.
+Status: go, reviewed 2026-09-20 from AD05 baseline `fa3b61a8`; AD06R cost
+acceptance is complete and AD07 is next.
 
 This record reconciles the checked native pipeline with the public compiler
 shape and the target-neutral low-level contracts before cost measurement. The
-production target entry remains on direct lowering. Candidate selection remains
+production target entry remains on direct lowering until AD07. Candidate selection remains
 available only to compiler tests through the private driver injection created
 for the adoption roadmap; there is no CLI, request, environment, feature, or
 failure-triggered selector.
@@ -100,3 +101,14 @@ candidate, but the cost checkpoint recorded a separate no-go because the
 large-CFG backend preflight did not complete within its ten-minute bound and
 consumed more than 2.3 GiB. The active roadmap therefore requires scalability
 correction and a fresh cost checkpoint before production adoption.
+
+AD06C corrected independent placement checking without weakening the must
+lattice or strict replay. AD06R then completed two compatible full 21-workload
+pairs and resolved the sole noisy native timing with an independent 101-sample
+supplement. Its indexed decision is a go with explicit transitional tradeoffs:
+checked phase work owns the compile-time/RSS follow-up, and LA06 register
+allocation owns baseline-placement native, text and frame costs. Qualification
+also added focused optional-box payload and transitive nested-array/literal
+artifact-closure regressions. Production remains on direct lowering only until
+AD07 performs and validates the unconditional cutover; the private candidate
+seam remains temporary through that boundary.

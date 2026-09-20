@@ -43,6 +43,25 @@ class FoundationMetricTests(unittest.TestCase):
         self.assertEqual(metrics["functions"][".Lska.second"]["frame_bytes"], 56)
         self.assertEqual(len(metrics["functions"]), 2)
 
+    def test_compact_gnu_function_directive_is_recognized(self):
+        compact = ASSEMBLY.replace("example, @function", "example,@function")
+        self.assertEqual(assembly_metrics(compact), assembly_metrics(ASSEMBLY))
+
+    def test_split_frame_epilogue_is_recognized(self):
+        split = ASSEMBLY.replace("    leave\n", "    mov rsp, rbp\n    pop rbp\n")
+        self.assertEqual(assembly_metrics(split), assembly_metrics(ASSEMBLY))
+
+    def test_entry_can_jump_to_a_trailing_canonical_prologue(self):
+        split = ASSEMBLY.replace(
+            "example:\n    push rbp\n    mov rbp, rsp\n    sub rsp, 32\n",
+            "example:\n    jmp .Lprologue\n.Lbody:\n",
+        ).replace(
+            "    leave\n    ret\n",
+            "    mov rsp, rbp\n    pop rbp\n    ret\n.Lprologue:\n"
+            "    push rbp\n    mov rbp, rsp\n    sub rsp, 32\n    jmp .Lbody\n",
+        )
+        self.assertEqual(assembly_metrics(split), assembly_metrics(ASSEMBLY))
+
     def test_lifecycle_address_prefix_and_stack_neutral_leaves(self):
         prefixed = ASSEMBLY.replace("    push rbp", "    lea rdi, [rdi + 16]\n    push rbp")
         self.assertEqual(assembly_metrics(prefixed)["functions"]["example"]["frame_bytes"], 40)

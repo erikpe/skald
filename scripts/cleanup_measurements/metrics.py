@@ -14,7 +14,7 @@ def unsupported(reason: str) -> dict[str, object]:
 def assembly_metrics(assembly: str) -> dict[str, object]:
     """Recognize the current x86 frame recipe; never infer an unknown frame as zero."""
     functions = {}
-    pattern = r"^\.type ([^,\s]+), @function\n(.*?)^\.size \1,[^\n]*$"
+    pattern = r"^\.type ([^,\s]+),\s*@function\n(.*?)^\.size \1,[^\n]*$"
     for match in re.finditer(pattern, assembly, re.MULTILINE | re.DOTALL):
         name, body = match.groups()
         instructions = [line.strip() for line in body.splitlines()
@@ -34,8 +34,8 @@ def assembly_metrics(assembly: str) -> dict[str, object]:
             body_instructions = instructions
         else:
             start = instructions.index("push rbp")
-            if (instructions[start:start + 2] != ["push rbp", "mov rbp, rsp"] or any(
-                re.search(r"\b(?:rbp|rsp)\b", line) for line in instructions[:start])):
+            if (instructions.count("push rbp") != 1
+                    or instructions[start:start + 2] != ["push rbp", "mov rbp, rsp"]):
                 functions[name] = unsupported("unrecognized frame prologue")
                 continue
             body_instructions = instructions[:start] + instructions[start + 2:]
@@ -49,10 +49,11 @@ def assembly_metrics(assembly: str) -> dict[str, object]:
                 continue
             local_bytes = int(reserve[1])
         # Other save/alignment/frame-base recipes need their own extraction tests.
-        if any(re.match(r"(?:push\w*|pop\w*|enter)\b", line) for line in body_instructions) or any(
+        if any(re.match(r"(?:push\w*|pop\w*|enter)\b", line) and line != "pop rbp"
+               for line in body_instructions) or any(
             re.match(r"(?:mov|lea|and|add) (?:rbp|rsp),", line)
             for line in body_instructions
-            if not re.fullmatch(r"add rsp, \d+", line)
+            if not re.fullmatch(r"(?:add rsp, \d+|mov rsp, rbp)", line)
         ):
             functions[name] = unsupported("unrecognized frame/save recipe")
             continue
@@ -75,7 +76,7 @@ def assembly_metrics(assembly: str) -> dict[str, object]:
             "max_stack_bytes": peak,
             "static_frame_accesses": accesses,
         })
-    declared = re.findall(r"^\.type ([^,\s]+), @function$", assembly, re.MULTILINE)
+    declared = re.findall(r"^\.type ([^,\s]+),\s*@function$", assembly, re.MULTILINE)
     for name in declared:
         functions.setdefault(name, unsupported("missing function end marker"))
     if not functions:

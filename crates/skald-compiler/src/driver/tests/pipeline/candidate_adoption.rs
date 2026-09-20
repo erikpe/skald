@@ -195,6 +195,49 @@ fn candidate_executes_installed_process_arguments_with_shared_string_storage() {
 }
 
 #[test]
+fn candidate_closes_nested_generic_array_lifecycle_artifacts() {
+    let directory = TemporaryDirectory::new("candidate-nested-generic-arrays").unwrap();
+    let application = directory.join("application");
+    let installed = directory.join("installed");
+    fs::create_dir_all(&application).unwrap();
+    fs::write(
+        application.join("app.ska"),
+        concat!(
+            "from std::vec import Vec;\n",
+            "fn main() -> i64 {\n",
+            "  var rows: Vec<Vec<i64>> = Vec<Vec<i64>>();\n",
+            "  var row: Vec<i64> = Vec<i64>();\n",
+            "  row.push(7); rows.push(row);\n",
+            "  return rows.index_get(0).index_get(0);\n",
+            "}\n",
+        ),
+    )
+    .unwrap();
+    write_canonical_standard_library(&installed);
+    let request = CompilationRequest::new(
+        EntrySelector::Module("app".parse().unwrap()),
+        vec![application],
+        StandardLibrarySelection::Default,
+        Target::X86_64SysV,
+        ArtifactOptions::new(ArtifactKind::Assembly, None)
+            .with_runtime_trace_policy(RuntimeTracePolicy::Omitted),
+        CompilationEnvironment::new(directory.path().to_owned(), installed),
+    );
+    let mut observer = RecordingObserver::new(ReportDetail::Off);
+    let artifact = compile_request_to_assembly_with_candidate_backend_services(
+        &request,
+        &mut observer,
+        CompilationInspectors::new(),
+        CandidateArtifactPolicy::Reachable,
+    )
+    .unwrap();
+
+    let output = run_native_assembly_with_runtime_args(&artifact.assembly, &[]);
+    assert_eq!(output.status.code(), Some(7), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+}
+
+#[test]
 fn candidate_artifact_crosses_driver_toolchain_and_atomic_publication() {
     let directory = TemporaryDirectory::new("candidate-adoption-publication").unwrap();
     let request = request(

@@ -17,6 +17,7 @@ from verify_low_level_baseline import read_json, verify_bundle
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/pre_migration_9e3cebb1"
 ADOPTION_NO_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41"
+ADOPTION_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e"
 
 
 class RetainedBaselineTests(unittest.TestCase):
@@ -134,6 +135,71 @@ class RetainedAdoptionNoGoTests(unittest.TestCase):
         smoke = read_json(ADOPTION_NO_GO / "corrected-smoke.json.gz")
         self.assertEqual(smoke["qualification"], "smoke")
         self.assertEqual(smoke["compatibility"]["manifest_sha256"], build["manifest_sha256"])
+
+
+class RetainedAdoptionGoTests(unittest.TestCase):
+    def reports(self, first="first.json.gz", second="second.json.gz"):
+        return read_json(ADOPTION_GO / first), read_json(ADOPTION_GO / second)
+
+    def test_bundle_hashes_and_build_inputs_are_self_consistent(self):
+        index = read_json(ADOPTION_GO / "index.json")
+        self.assertEqual(index["kind"], "low-level-adoption-go-evidence")
+        for name, expected in index["files"].items():
+            self.assertEqual(sha256_bytes((ADOPTION_GO / name).read_bytes()), expected)
+
+        build = read_json(ADOPTION_GO / "build-record.json")
+        self.assertEqual(build["candidate"]["patch_sha256"], index["files"]["candidate.patch"])
+        self.assertEqual(build["manifest_sha256"], index["files"]["manifest.json"])
+
+    def test_full_pairs_are_independent_compatible_and_replay_exactly(self):
+        first, second = self.reports()
+        self.assertEqual(first["qualification"], "full")
+        self.assertEqual(second["qualification"], "full")
+        self.assertNotEqual(first["run_id"], second["run_id"])
+        self.assertEqual([first["provenance"]["order_start"], second["provenance"]["order_start"]], [0, 1])
+        for report in (first, second):
+            configuration = report["compatibility"]["configuration"]
+            self.assertEqual(configuration["compile_repeats"], 15)
+            self.assertEqual(configuration["native_repeats"], 31)
+            self.assertEqual(configuration["compile_warmups"], 1)
+            self.assertEqual(configuration["native_warmups"], 1)
+            self.assertEqual(len(report["variants"]["baseline"]["workloads"]), 21)
+            self.assertEqual(len(report["variants"]["candidate"]["workloads"]), 21)
+
+        comparison = compare_runs(first, second)
+        retained = read_json(ADOPTION_GO / "comparison.json")
+        self.assertEqual(comparison, {key: value for key, value in retained.items()
+                                      if key != "captures"})
+        self.assertEqual(comparison["outcome"], "review-required")
+        self.assertEqual(comparison["issues"], [])
+
+    def test_supplement_resolves_the_only_noisy_native_metric(self):
+        first, second = self.reports("resolution-first.json.gz", "resolution-second.json.gz")
+        comparison = compare_runs(first, second)
+        retained = read_json(ADOPTION_GO / "resolution-comparison.json")
+        self.assertEqual(comparison, {key: value for key, value in retained.items()
+                                      if key != "captures"})
+        workload = comparison["workloads"][0]
+        self.assertEqual(workload["id"], "native/runtime-trace-representative-golden-enabled")
+        self.assertEqual(workload["metrics"]["native_wall_ms"]["outcome"], "within-review-limits")
+
+    def test_decision_reviews_every_regression_and_frame_growth(self):
+        decision = read_json(ADOPTION_GO / "decision.json")
+        self.assertEqual(decision["decision"], "go-with-explicit-transitional-tradeoffs")
+        self.assertEqual(decision["full_comparison_outcome"], "review-required")
+        self.assertEqual(decision["comparison_issues"], [])
+        self.assertTrue(decision["reviewed_regressions"])
+        self.assertTrue(decision["accepted_tradeoffs"])
+
+        review = read_json(ADOPTION_GO / "frame-review.json")
+        self.assertEqual(review["decision"]["outcome"], "reviewed-growth-accepted")
+        self.assertEqual(review["decision"]["frame_limit_failures"], 0)
+        self.assertGreater(review["decision"]["maximum_candidate_frame_bytes"],
+                           review["decision"]["maximum_legacy_frame_bytes"])
+        for capture in review["captures"]:
+            for workload in capture["workloads"]:
+                for role in workload["roles"].values():
+                    self.assertTrue(role["all_functions_supported"])
 
 
 if __name__ == "__main__":

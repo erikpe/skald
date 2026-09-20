@@ -1,0 +1,23 @@
+{
+  "candidate_revision": "7c837d6ebc6157df8abbbb6ded61c8b5cd95afa3",
+  "decision": "go-with-explicit-transitional-tradeoffs",
+  "files": {
+    "README.md": "f472e3f1e40eb3575e9de1b0fe6336e8428713b588559e612f7eeadbe78aa089",
+    "build-record.json": "54afe4e36fe88b60b6497d6d1f801331e1f69ca3eaede5867ee6fe5b5f69462f",
+    "candidate.patch": "b40b4aa9363230017217cc600431d4d479a09591c5585cc86b998864eff1bce1",
+    "comparison.json": "adad3895828c1b2553da548bc61ffff1d6f7e545f5764588dd17abff65d4266e",
+    "decision.json": "de001ffa77691b21909264df9b0d2f4d3909eb2acbc0c0ca95600bd105ece294",
+    "first.json.gz": "45fe9d8bc57017eca8c480e39ec3262105ddaf4f06df2ffe342f51a4e25127d5",
+    "frame-review.json": "d64391ce8eda8f6e62da5cfc31c8cbcc3c61a19d0211b2bff69baec70ec5efa1",
+    "full-smoke.json.gz": "f5883d3b4351225a65dfa053f0c525af1818d9aa05be40ef6203bc753235ab27",
+    "generic-vector-failure.json.gz": "933a2cf800729944487b1d9ad499feaa25fea1e4a6e4057929db1f18a14a6855",
+    "manifest.json": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+    "nested-ownership-failure.json.gz": "ad0830940596ab1a9275cbfb0999f9237f6cb0c7282b0125c169f021be577c17",
+    "resolution-comparison.json": "6d5bee2feb08e7b25aad7316cec3179d3b361510ccc054f1d0821370d0f2fccb",
+    "resolution-first.json.gz": "be4350ee863aafbaa05f1371b56cda642f635691dda692a038ef43a1361f7bee",
+    "resolution-second.json.gz": "81c27537ff0ab191877fab3d4d09951c30b8ad6f36286142badf08936c749d53",
+    "second.json.gz": "651913114cbc825d8f783bdf768f43ad2260d2c760c99e6c4757395fced06ed3"
+  },
+  "kind": "low-level-adoption-go-evidence",
+  "schema": 1
+}

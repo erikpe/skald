@@ -196,10 +196,9 @@ fn declare_generated_resources(
 ) -> Result<(), PlanError> {
     let required = input.required_runtime_entities().collect::<Vec<_>>();
     let class_artifacts = required_class_artifacts(input, &required, facts)?;
+    let array_artifacts = required_array_artifacts(input, facts)?;
     for array in &facts.semantic.arrays.clone() {
-        if input.reachable_artifacts_only()
-            && !required.contains(&BackendRequiredRuntimeEntity::ArrayLifecycle(array.array))
-        {
+        if !array_artifacts.contains(&array.array) {
             continue;
         }
         let mut shapes = vec![
@@ -332,7 +331,8 @@ fn declare_generated_resources(
             ArtifactId::Callable(keys[&HelperFamily::ArraySharedFinalizer]),
         );
     }
-    let (needs_retain, needs_release) = owner_helper_needs(input, &class_artifacts, facts);
+    let (needs_retain, needs_release) =
+        owner_helper_needs(input, &class_artifacts, &array_artifacts, facts);
     if needs_retain || needs_release {
         let layout = facts
             .semantic
@@ -520,6 +520,68 @@ fn declare_generated_resources(
     declare_raw_class_copy_dependencies(input.program(), facts, &classes)?;
     declare_array_lifecycle_dependencies(facts)?;
     Ok(())
+}
+
+fn required_array_artifacts(
+    input: BackendInput<'_>,
+    facts: &PlanFacts,
+) -> Result<BTreeSet<crate::identity::ArrayTypeId>, PlanError> {
+    let mut required = if input.reachable_artifacts_only() {
+        input
+            .required_runtime_entities()
+            .filter_map(|entity| match entity {
+                BackendRequiredRuntimeEntity::ArrayLifecycle(array) => Some(array),
+                BackendRequiredRuntimeEntity::LiteralBacking(literal) => input
+                    .program()
+                    .literal_data
+                    .get(literal)
+                    .map(|literal| literal.array),
+                _ => None,
+            })
+            .collect::<BTreeSet<_>>()
+    } else {
+        facts
+            .semantic
+            .arrays
+            .iter()
+            .map(|array| array.array)
+            .collect()
+    };
+    let mut pending = required.iter().copied().collect::<Vec<_>>();
+    while let Some(array) = pending.pop() {
+        let fact = facts
+            .semantic
+            .array(array)
+            .ok_or(PlanError::UnknownDeclaration)?;
+        let has_element_lifecycle = fact.default.is_some()
+            || fact.copy.is_some()
+            || fact.assignment.is_some()
+            || fact.destruction != ArrayDestroyElementFact::Trivial;
+        if !has_element_lifecycle {
+            continue;
+        }
+        let mut types = vec![fact.element];
+        while let Some(ty) = types.pop() {
+            match ty {
+                SemanticType::Array(inner) => {
+                    if required.insert(inner) {
+                        pending.push(inner);
+                    }
+                }
+                SemanticType::Optional(optional) => {
+                    types.push(
+                        facts
+                            .semantic
+                            .optional(optional)
+                            .ok_or(PlanError::UnknownDeclaration)?
+                            .payload,
+                    );
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(required)
 }
 
 fn complete_static_coordinator_dependencies(facts: &mut PlanFacts) -> Result<(), PlanError> {
@@ -999,6 +1061,7 @@ fn optional_cleanup_dependencies(
 fn declare_metadata(input: BackendInput<'_>, facts: &mut PlanFacts) -> Result<(), PlanError> {
     let required = input.required_runtime_entities().collect::<Vec<_>>();
     let class_artifacts = required_class_artifacts(input, &required, facts)?;
+    let array_artifacts = required_array_artifacts(input, facts)?;
     let word = facts.profile.data_layout.pointer_bytes;
     for dispatch in facts.semantic.dispatch_tables.clone() {
         if input.reachable_artifacts_only() && !class_artifacts.contains(&dispatch.class) {
@@ -1028,9 +1091,7 @@ fn declare_metadata(input: BackendInput<'_>, facts: &mut PlanFacts) -> Result<()
         )?;
     }
     for array in facts.semantic.arrays.clone() {
-        if input.reachable_artifacts_only()
-            && !required.contains(&BackendRequiredRuntimeEntity::ArrayLifecycle(array.array))
-        {
+        if !array_artifacts.contains(&array.array) {
             continue;
         }
         let finalizer = helper_for(
@@ -1220,6 +1281,7 @@ fn required_class_artifacts(
 fn owner_helper_needs(
     input: BackendInput<'_>,
     classes: &BTreeSet<crate::identity::ClassId>,
+    arrays: &BTreeSet<crate::identity::ArrayTypeId>,
     facts: &PlanFacts,
 ) -> (bool, bool) {
     let reachable = if input.reachable_artifacts_only() {
@@ -1235,12 +1297,7 @@ fn owner_helper_needs(
             .map(|definition| definition.callable())
             .collect()
     };
-    let retained_array = |array: &ArrayLayoutFact| {
-        !input.reachable_artifacts_only()
-            || input
-                .required_runtime_entities()
-                .any(|entity| entity == BackendRequiredRuntimeEntity::ArrayLifecycle(array.array))
-    };
+    let retained_array = |array: &ArrayLayoutFact| arrays.contains(&array.array);
     let mut retain = facts
         .semantic
         .arrays

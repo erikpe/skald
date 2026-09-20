@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "kind": "foundation-comparison",
+  "outcome": "review-required",
+  "issues": [
+    "smoke/subset captures cannot qualify foundation adoption"
+  ],
+  "workloads": [
+    {
+      "id": "native/runtime-trace-representative-golden-enabled",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 762.407486,
+                "median_absolute_deviation": 4.68693200000007,
+                "min": 747.5279,
+                "max": 769.793231
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 3084.305147,
+                "median_absolute_deviation": 18.306023000000096,
+                "min": 3026.131962,
+                "max": 3120.369932
+              },
+              "increase_fraction": 3.0454811942914213,
+              "twice_larger_mad": 36.61204600000019
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 759.557563,
+                "median_absolute_deviation": 1.979699000000096,
+                "min": 749.960741,
+                "max": 769.220485
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 3070.069134,
+                "median_absolute_deviation": 11.708761999999751,
+                "min": 3040.175425,
+                "max": 3129.946121
+              },
+              "increase_fraction": 3.041917668325554,
+              "twice_larger_mad": 23.417523999999503
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 32932,
+                "median_absolute_deviation": 52,
+                "min": 31572,
+                "max": 33120
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 85876,
+                "median_absolute_deviation": 976,
+                "min": 83500,
+                "max": 88008
+              },
+              "increase_fraction": 1.6076764241467265,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 32912,
+                "median_absolute_deviation": 76,
+                "min": 31380,
+                "max": 33192
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 85628,
+                "median_absolute_deviation": 960,
+                "min": 84316,
+                "max": 88192
+              },
+              "increase_fraction": 1.6017258142926591,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 101,
+                "median": 2.387098,
+                "median_absolute_deviation": 0.024639000000000078,
+                "min": 2.242515,
+                "max": 2.781088
+              },
+              "candidate": {
+                "samples": 101,
+                "median": 2.504761,
+                "median_absolute_deviation": 0.024564999999999948,
+                "min": 2.426377,
+                "max": 3.013083
+              },
+              "increase_fraction": 0.04929123144504325,
+              "twice_larger_mad": 0.049278000000000155
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 101,
+                "median": 2.384584,
+                "median_absolute_deviation": 0.033491999999999855,
+                "min": 2.298346,
+                "max": 2.8965
+              },
+              "candidate": {
+                "samples": 101,
+                "median": 2.508464,
+                "median_absolute_deviation": 0.03730900000000004,
+                "min": 2.330963,
+                "max": 2.939004
+              },
+              "increase_fraction": 0.05195036115314043,
+              "twice_larger_mad": 0.07461800000000007
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 148456,
+                "median_absolute_deviation": 0,
+                "min": 148456,
+                "max": 148456
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 581288,
+                "median_absolute_deviation": 0,
+                "min": 581288,
+                "max": 581288
+              },
+              "increase_fraction": 2.9155574715740693,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 148456,
+                "median_absolute_deviation": 0,
+                "min": 148456,
+                "max": 148456
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 581288,
+                "median_absolute_deviation": 0,
+                "min": 581288,
+                "max": 581288
+              },
+              "increase_fraction": 2.9155574715740693,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 1202846,
+          "candidate": 3196353
+        },
+        {
+          "baseline": 1202846,
+          "candidate": 3196353
+        }
+      ],
+      "outcome": "review-required"
+    }
+  ],
+  "captures": [
+    "/home/eka/git/skald/build/measurements/low-level-adoption-rerun-resolution/pair-nfdxn3pf/report.json",
+    "/home/eka/git/skald/build/measurements/low-level-adoption-rerun-resolution/pair-xhjtnova/report.json"
+  ]
+}

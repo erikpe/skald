@@ -1,0 +1,1913 @@
+{
+  "schema": 1,
+  "kind": "low-level-adoption-cost-decision",
+  "decision": "go-with-explicit-transitional-tradeoffs",
+  "candidate_revision": "7c837d6ebc6157df8abbbb6ded61c8b5cd95afa3",
+  "candidate_dirty": true,
+  "full_captures": [
+    "pair-z8t2qwyh",
+    "pair-eu7e3bsn"
+  ],
+  "full_comparison_outcome": "review-required",
+  "comparison_issues": [],
+  "resolution_captures": [
+    "pair-nfdxn3pf",
+    "pair-xhjtnova"
+  ],
+  "resolved_inconclusive": {
+    "workload": "native/runtime-trace-representative-golden-enabled",
+    "metric": "native_wall_ms",
+    "outcome": "within-review-limits",
+    "increase_percent": [
+      4.929,
+      5.195
+    ]
+  },
+  "reviewed_regressions": [
+    {
+      "workload": "compile/small-source",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        48.383,
+        48.89
+      ],
+      "baseline_median": [
+        2.002545,
+        2.089045
+      ],
+      "candidate_median": [
+        2.971443,
+        3.110377
+      ],
+      "baseline_mad": [
+        0.027268999999999988,
+        0.06258300000000006
+      ],
+      "candidate_mad": [
+        0.10037099999999999,
+        0.13320799999999977
+      ]
+    },
+    {
+      "workload": "compile/small-source",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        23.991,
+        23.235
+      ],
+      "baseline_median": [
+        8720,
+        8780
+      ],
+      "candidate_median": [
+        10812,
+        10820
+      ],
+      "baseline_mad": [
+        36,
+        56
+      ],
+      "candidate_mad": [
+        48,
+        52
+      ]
+    },
+    {
+      "workload": "compile/many-modules-large-cfg",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        842.068,
+        846.714
+      ],
+      "baseline_median": [
+        1566.889166,
+        1568.606758
+      ],
+      "candidate_median": [
+        14761.166238,
+        14850.227601
+      ],
+      "baseline_mad": [
+        5.44659200000001,
+        6.081560000000081
+      ],
+      "candidate_mad": [
+        108.43542800000068,
+        160.2652109999999
+      ]
+    },
+    {
+      "workload": "compile/many-modules-large-cfg",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        183.711,
+        179.84
+      ],
+      "baseline_median": [
+        72588,
+        73312
+      ],
+      "candidate_median": [
+        205940,
+        205156
+      ],
+      "baseline_mad": [
+        1204,
+        848
+      ],
+      "candidate_mad": [
+        740,
+        1164
+      ]
+    },
+    {
+      "workload": "compile/many-generic-applications",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        216.304,
+        228.4
+      ],
+      "baseline_median": [
+        5.622881,
+        5.499271
+      ],
+      "candidate_median": [
+        17.785401,
+        18.059605
+      ],
+      "baseline_mad": [
+        0.2562409999999993,
+        0.22347099999999998
+      ],
+      "candidate_mad": [
+        0.15251400000000004,
+        0.10006800000000027
+      ]
+    },
+    {
+      "workload": "compile/many-generic-applications",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        22.763,
+        22.412
+      ],
+      "baseline_median": [
+        10280,
+        10316
+      ],
+      "candidate_median": [
+        12620,
+        12628
+      ],
+      "baseline_mad": [
+        44,
+        40
+      ],
+      "candidate_mad": [
+        36,
+        48
+      ]
+    },
+    {
+      "workload": "compile/nested-ownership",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        123.037,
+        126.384
+      ],
+      "baseline_median": [
+        889.394969,
+        868.397067
+      ],
+      "candidate_median": [
+        1983.680084,
+        1965.912854
+      ],
+      "baseline_mad": [
+        17.351094999999987,
+        15.973917000000029
+      ],
+      "candidate_mad": [
+        30.469371000000137,
+        15.955608999999868
+      ]
+    },
+    {
+      "workload": "native/generic-vector-growth",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        13.445,
+        12.541
+      ],
+      "baseline_median": [
+        383.886298,
+        380.856243
+      ],
+      "candidate_median": [
+        435.501186,
+        428.619357
+      ],
+      "baseline_mad": [
+        6.467573000000016,
+        3.4019799999999805
+      ],
+      "candidate_mad": [
+        7.409659000000033,
+        7.804521999999963
+      ]
+    },
+    {
+      "workload": "native/generic-vector-growth",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        53.738,
+        57.681
+      ],
+      "baseline_median": [
+        2.281987,
+        2.245584
+      ],
+      "candidate_median": [
+        3.508273,
+        3.540865
+      ],
+      "baseline_mad": [
+        0.07827200000000012,
+        0.038282999999999845
+      ],
+      "candidate_mad": [
+        0.07627799999999985,
+        0.08889099999999983
+      ]
+    },
+    {
+      "workload": "native/generic-vector-growth",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        232.52,
+        232.52
+      ],
+      "baseline_median": [
+        10535,
+        10535
+      ],
+      "candidate_median": [
+        35031,
+        35031
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/range-u8-range",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        43.434,
+        43.509
+      ],
+      "baseline_median": [
+        4.135469,
+        4.190721
+      ],
+      "candidate_median": [
+        5.931654,
+        6.014078
+      ],
+      "baseline_mad": [
+        0.14935700000000018,
+        0.18578799999999962
+      ],
+      "candidate_mad": [
+        0.15331199999999967,
+        0.17491400000000024
+      ]
+    },
+    {
+      "workload": "native/range-u8-range",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        21.518,
+        21.701
+      ],
+      "baseline_median": [
+        9592,
+        9548
+      ],
+      "candidate_median": [
+        11656,
+        11620
+      ],
+      "baseline_mad": [
+        80,
+        100
+      ],
+      "candidate_mad": [
+        36,
+        60
+      ]
+    },
+    {
+      "workload": "native/range-u8-range",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        35.099,
+        35.448
+      ],
+      "baseline_median": [
+        150.05409,
+        150.190449
+      ],
+      "candidate_median": [
+        202.721674,
+        203.430601
+      ],
+      "baseline_mad": [
+        0.9113670000000127,
+        1.8162450000000092
+      ],
+      "candidate_mad": [
+        0.9285460000000114,
+        2.397137000000015
+      ]
+    },
+    {
+      "workload": "native/range-u8-range",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        17.745,
+        17.745
+      ],
+      "baseline_median": [
+        1623,
+        1623
+      ],
+      "candidate_median": [
+        1911,
+        1911
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/range-u8-while",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        60.221,
+        58.17
+      ],
+      "baseline_median": [
+        2.996775,
+        2.966212
+      ],
+      "candidate_median": [
+        4.801461,
+        4.691654
+      ],
+      "baseline_mad": [
+        0.1276609999999998,
+        0.1136379999999999
+      ],
+      "candidate_mad": [
+        0.08030999999999988,
+        0.16559499999999971
+      ]
+    },
+    {
+      "workload": "native/range-u8-while",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        22.686,
+        22.928
+      ],
+      "baseline_median": [
+        9292,
+        9316
+      ],
+      "candidate_median": [
+        11400,
+        11452
+      ],
+      "baseline_mad": [
+        52,
+        64
+      ],
+      "candidate_mad": [
+        52,
+        80
+      ]
+    },
+    {
+      "workload": "native/range-u8-while",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        33.28,
+        35.879
+      ],
+      "baseline_median": [
+        149.146236,
+        149.693008
+      ],
+      "candidate_median": [
+        198.782433,
+        203.401793
+      ],
+      "baseline_mad": [
+        1.1036780000000022,
+        1.8289760000000115
+      ],
+      "candidate_mad": [
+        1.2277569999999969,
+        2.265839999999997
+      ]
+    },
+    {
+      "workload": "native/range-u8-while",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        17.745,
+        17.745
+      ],
+      "baseline_median": [
+        1623,
+        1623
+      ],
+      "candidate_median": [
+        1911,
+        1911
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/range-u64-range",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        43.613,
+        36.662
+      ],
+      "baseline_median": [
+        3.76931,
+        3.898495
+      ],
+      "candidate_median": [
+        5.413208,
+        5.327758
+      ],
+      "baseline_mad": [
+        0.10048199999999996,
+        0.203179
+      ],
+      "candidate_mad": [
+        0.23501999999999956,
+        0.2513329999999998
+      ]
+    },
+    {
+      "workload": "native/range-u64-range",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        21.843,
+        20.445
+      ],
+      "baseline_median": [
+        9504,
+        9528
+      ],
+      "candidate_median": [
+        11580,
+        11476
+      ],
+      "baseline_mad": [
+        28,
+        76
+      ],
+      "candidate_mad": [
+        60,
+        40
+      ]
+    },
+    {
+      "workload": "native/range-u64-range",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        27.766,
+        27.766
+      ],
+      "baseline_median": [
+        1383,
+        1383
+      ],
+      "candidate_median": [
+        1767,
+        1767
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/range-u64-while",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        59.242,
+        66.033
+      ],
+      "baseline_median": [
+        2.679123,
+        2.604501
+      ],
+      "candidate_median": [
+        4.266296,
+        4.324324
+      ],
+      "baseline_mad": [
+        0.11308099999999977,
+        0.14416800000000007
+      ],
+      "candidate_mad": [
+        0.06993799999999961,
+        0.2280179999999996
+      ]
+    },
+    {
+      "workload": "native/range-u64-while",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        25.199,
+        22.88
+      ],
+      "baseline_median": [
+        9064,
+        9196
+      ],
+      "candidate_median": [
+        11348,
+        11300
+      ],
+      "baseline_mad": [
+        60,
+        96
+      ],
+      "candidate_mad": [
+        80,
+        80
+      ]
+    },
+    {
+      "workload": "native/range-u64-while",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        27.766,
+        27.766
+      ],
+      "baseline_median": [
+        1383,
+        1383
+      ],
+      "candidate_median": [
+        1767,
+        1767
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/range-i64-range",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        33.318,
+        37.276
+      ],
+      "baseline_median": [
+        4.309853,
+        4.307932
+      ],
+      "candidate_median": [
+        5.745791,
+        5.913739
+      ],
+      "baseline_mad": [
+        0.21819699999999997,
+        0.11637200000000014
+      ],
+      "candidate_mad": [
+        0.11911500000000075,
+        0.20394500000000004
+      ]
+    },
+    {
+      "workload": "native/range-i64-range",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        21.5,
+        20.7
+      ],
+      "baseline_median": [
+        9544,
+        9604
+      ],
+      "candidate_median": [
+        11596,
+        11592
+      ],
+      "baseline_mad": [
+        64,
+        56
+      ],
+      "candidate_mad": [
+        44,
+        32
+      ]
+    },
+    {
+      "workload": "native/range-i64-range",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        27.766,
+        27.766
+      ],
+      "baseline_median": [
+        1383,
+        1383
+      ],
+      "candidate_median": [
+        1767,
+        1767
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/range-i64-while",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        47.143,
+        48.225
+      ],
+      "baseline_median": [
+        3.071223,
+        2.927185
+      ],
+      "candidate_median": [
+        4.519104,
+        4.338813
+      ],
+      "baseline_mad": [
+        0.11354799999999976,
+        0.16777299999999995
+      ],
+      "candidate_mad": [
+        0.11378099999999947,
+        0.19116999999999962
+      ]
+    },
+    {
+      "workload": "native/range-i64-while",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        24.028,
+        23.687
+      ],
+      "baseline_median": [
+        9156,
+        9136
+      ],
+      "candidate_median": [
+        11356,
+        11300
+      ],
+      "baseline_mad": [
+        60,
+        96
+      ],
+      "candidate_mad": [
+        76,
+        60
+      ]
+    },
+    {
+      "workload": "native/range-i64-while",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        27.766,
+        27.766
+      ],
+      "baseline_median": [
+        1383,
+        1383
+      ],
+      "candidate_median": [
+        1767,
+        1767
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-enabled",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        88.828,
+        83.391
+      ],
+      "baseline_median": [
+        3.036154,
+        3.029027
+      ],
+      "candidate_median": [
+        5.733095,
+        5.554968
+      ],
+      "baseline_mad": [
+        0.13876999999999962,
+        0.1147929999999997
+      ],
+      "candidate_mad": [
+        0.14524899999999974,
+        0.194426
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-enabled",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        24.747,
+        26.383
+      ],
+      "baseline_median": [
+        9472,
+        9400
+      ],
+      "candidate_median": [
+        11816,
+        11880
+      ],
+      "baseline_mad": [
+        68,
+        48
+      ],
+      "candidate_mad": [
+        84,
+        56
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-enabled",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        121.782,
+        120.846
+      ],
+      "baseline_median": [
+        116.272026,
+        116.190896
+      ],
+      "candidate_median": [
+        257.870198,
+        256.603151
+      ],
+      "baseline_mad": [
+        1.028019999999998,
+        0.9361030000000028
+      ],
+      "candidate_mad": [
+        2.2735509999999977,
+        1.3741990000000328
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-enabled",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        61.648,
+        61.648
+      ],
+      "baseline_median": [
+        1687,
+        1687
+      ],
+      "candidate_median": [
+        2727,
+        2727
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-omitted",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        62.158,
+        71.347
+      ],
+      "baseline_median": [
+        2.949171,
+        2.790508
+      ],
+      "candidate_median": [
+        4.782317,
+        4.781454
+      ],
+      "baseline_mad": [
+        0.07959099999999975,
+        0.13634099999999982
+      ],
+      "candidate_mad": [
+        0.12437100000000001,
+        0.2125180000000002
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-omitted",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        22.445,
+        22.084
+      ],
+      "baseline_median": [
+        9356,
+        9328
+      ],
+      "candidate_median": [
+        11456,
+        11388
+      ],
+      "baseline_mad": [
+        28,
+        48
+      ],
+      "candidate_mad": [
+        36,
+        112
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-omitted",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        35.526,
+        34.727
+      ],
+      "baseline_median": [
+        107.179068,
+        108.250252
+      ],
+      "candidate_median": [
+        145.255659,
+        145.842467
+      ],
+      "baseline_mad": [
+        0.5979360000000042,
+        0.35452899999999943
+      ],
+      "candidate_mad": [
+        1.7784340000000043,
+        0.7106630000000109
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-call-recursion-omitted",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        28.291,
+        28.291
+      ],
+      "baseline_median": [
+        1527,
+        1527
+      ],
+      "candidate_median": [
+        1959,
+        1959
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-enabled",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        81.627,
+        81.895
+      ],
+      "baseline_median": [
+        3.691102,
+        3.623611
+      ],
+      "candidate_median": [
+        6.704035,
+        6.591151
+      ],
+      "baseline_mad": [
+        0.1447280000000002,
+        0.200272
+      ],
+      "candidate_mad": [
+        0.10516000000000059,
+        0.20540999999999965
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-enabled",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        28.126,
+        28.498
+      ],
+      "baseline_median": [
+        9372,
+        9348
+      ],
+      "candidate_median": [
+        12008,
+        12012
+      ],
+      "baseline_mad": [
+        60,
+        108
+      ],
+      "candidate_mad": [
+        52,
+        72
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-enabled",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        23.481,
+        23.286
+      ],
+      "baseline_median": [
+        178.493941,
+        178.380185
+      ],
+      "candidate_median": [
+        220.40582,
+        219.917586
+      ],
+      "baseline_mad": [
+        0.9665190000000052,
+        0.9129739999999913
+      ],
+      "candidate_mad": [
+        2.119055000000003,
+        0.8909309999999948
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-enabled",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        48.561,
+        48.561
+      ],
+      "baseline_median": [
+        1911,
+        1911
+      ],
+      "candidate_median": [
+        2839,
+        2839
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-omitted",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        73.037,
+        67.266
+      ],
+      "baseline_median": [
+        3.519727,
+        3.618202
+      ],
+      "candidate_median": [
+        6.090424,
+        6.052035
+      ],
+      "baseline_mad": [
+        0.09361500000000023,
+        0.08701399999999992
+      ],
+      "candidate_mad": [
+        0.1100980000000007,
+        0.1834889999999998
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-omitted",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        24.637,
+        25.54
+      ],
+      "baseline_median": [
+        9368,
+        9256
+      ],
+      "candidate_median": [
+        11676,
+        11620
+      ],
+      "baseline_mad": [
+        108,
+        32
+      ],
+      "candidate_mad": [
+        72,
+        112
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-omitted",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        24.197,
+        23.531
+      ],
+      "baseline_median": [
+        178.205405,
+        178.034412
+      ],
+      "candidate_median": [
+        221.325637,
+        219.927704
+      ],
+      "baseline_mad": [
+        0.9365579999999909,
+        0.8513870000000168
+      ],
+      "candidate_mad": [
+        1.5174749999999904,
+        1.5052980000000105
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-tight-loop-omitted",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        35.262,
+        35.262
+      ],
+      "baseline_median": [
+        1815,
+        1815
+      ],
+      "candidate_median": [
+        2455,
+        2455
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-enabled",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        136.249,
+        151.76
+      ],
+      "baseline_median": [
+        3.015111,
+        2.75574
+      ],
+      "candidate_median": [
+        7.12318,
+        6.937854
+      ],
+      "baseline_mad": [
+        0.04983000000000004,
+        0.03895800000000005
+      ],
+      "candidate_mad": [
+        0.09772099999999995,
+        0.15331699999999948
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-enabled",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        28.041,
+        27.735
+      ],
+      "baseline_median": [
+        9472,
+        9432
+      ],
+      "candidate_median": [
+        12128,
+        12048
+      ],
+      "baseline_mad": [
+        52,
+        48
+      ],
+      "candidate_mad": [
+        56,
+        104
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-enabled",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        116.223,
+        116.694
+      ],
+      "baseline_median": [
+        86.037407,
+        86.371612
+      ],
+      "candidate_median": [
+        186.032672,
+        187.16177
+      ],
+      "baseline_mad": [
+        0.6681449999999955,
+        1.6205929999999995
+      ],
+      "candidate_mad": [
+        3.3722819999999842,
+        3.285435999999976
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-enabled",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        96.943,
+        96.943
+      ],
+      "baseline_median": [
+        1799,
+        1799
+      ],
+      "candidate_median": [
+        3543,
+        3543
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-omitted",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        111.009,
+        106.03
+      ],
+      "baseline_median": [
+        2.898005,
+        3.041394
+      ],
+      "candidate_median": [
+        6.115047,
+        6.266199
+      ],
+      "baseline_mad": [
+        0.2004419999999998,
+        0.28905400000000014
+      ],
+      "candidate_mad": [
+        0.1614020000000007,
+        0.2642660000000001
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-omitted",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        23.041,
+        22.486
+      ],
+      "baseline_median": [
+        9340,
+        9428
+      ],
+      "candidate_median": [
+        11492,
+        11548
+      ],
+      "baseline_mad": [
+        68,
+        88
+      ],
+      "candidate_mad": [
+        80,
+        68
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-omitted",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        75.406,
+        74.294
+      ],
+      "baseline_median": [
+        86.917485,
+        86.962393
+      ],
+      "candidate_median": [
+        152.458072,
+        151.570118
+      ],
+      "baseline_mad": [
+        0.30985699999999383,
+        0.6334130000000044
+      ],
+      "candidate_mad": [
+        1.3310699999999827,
+        0.6959410000000048
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-allocation-omitted",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        69.311,
+        69.311
+      ],
+      "baseline_median": [
+        1639,
+        1639
+      ],
+      "candidate_median": [
+        2775,
+        2775
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-representative-golden-enabled",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        311.965,
+        310.621
+      ],
+      "baseline_median": [
+        770.462875,
+        764.379981
+      ],
+      "candidate_median": [
+        3174.037953,
+        3138.705824
+      ],
+      "baseline_mad": [
+        9.237766999999963,
+        8.749069000000077
+      ],
+      "candidate_mad": [
+        93.2274809999999,
+        59.99547900000016
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-representative-golden-enabled",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        161.37,
+        160.423
+      ],
+      "baseline_median": [
+        32876,
+        32928
+      ],
+      "candidate_median": [
+        85928,
+        85752
+      ],
+      "baseline_mad": [
+        64,
+        48
+      ],
+      "candidate_mad": [
+        376,
+        648
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-representative-golden-enabled",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        291.556,
+        291.556
+      ],
+      "baseline_median": [
+        148456,
+        148456
+      ],
+      "candidate_median": [
+        581288,
+        581288
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-representative-golden-omitted",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        274.236,
+        269.889
+      ],
+      "baseline_median": [
+        760.225325,
+        757.951145
+      ],
+      "candidate_median": [
+        2845.036496,
+        2803.576435
+      ],
+      "baseline_mad": [
+        8.97432200000003,
+        10.527712999999949
+      ],
+      "candidate_mad": [
+        26.030179999999746,
+        22.197032000000036
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-representative-golden-omitted",
+      "metric": "compile_peak_rss_kib",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        147.942,
+        146.697
+      ],
+      "baseline_median": [
+        32648,
+        32696
+      ],
+      "candidate_median": [
+        80948,
+        80660
+      ],
+      "baseline_mad": [
+        64,
+        68
+      ],
+      "candidate_mad": [
+        452,
+        812
+      ]
+    },
+    {
+      "workload": "native/runtime-trace-representative-golden-omitted",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        283.558,
+        283.558
+      ],
+      "baseline_median": [
+        140760,
+        140760
+      ],
+      "candidate_median": [
+        539896,
+        539896
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/scalar-calls-enabled",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        29.22,
+        30.633
+      ],
+      "baseline_median": [
+        463.818664,
+        460.830975
+      ],
+      "candidate_median": [
+        599.345731,
+        601.99763
+      ],
+      "baseline_mad": [
+        3.2256810000000087,
+        3.5406260000000316
+      ],
+      "candidate_mad": [
+        2.2778849999999693,
+        8.46880299999998
+      ]
+    },
+    {
+      "workload": "native/scalar-calls-enabled",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        137.041,
+        136.497
+      ],
+      "baseline_median": [
+        34.533127,
+        34.342459
+      ],
+      "candidate_median": [
+        81.857599,
+        81.21902
+      ],
+      "baseline_mad": [
+        0.39016800000000273,
+        0.43777299999999997
+      ],
+      "candidate_mad": [
+        0.5262530000000112,
+        0.3284919999999971
+      ]
+    },
+    {
+      "workload": "native/scalar-calls-enabled",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        196.669,
+        196.669
+      ],
+      "baseline_median": [
+        34584,
+        34584
+      ],
+      "candidate_median": [
+        102600,
+        102600
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    },
+    {
+      "workload": "native/scalar-calls-omitted",
+      "metric": "compile_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        23.386,
+        23.142
+      ],
+      "baseline_median": [
+        453.24302,
+        459.231227
+      ],
+      "candidate_median": [
+        559.237551,
+        565.506908
+      ],
+      "baseline_mad": [
+        3.0711559999999736,
+        2.825240000000008
+      ],
+      "candidate_mad": [
+        3.723472000000015,
+        4.37814000000003
+      ]
+    },
+    {
+      "workload": "native/scalar-calls-omitted",
+      "metric": "native_wall_ms",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        92.928,
+        91.937
+      ],
+      "baseline_median": [
+        32.98337,
+        33.084263
+      ],
+      "candidate_median": [
+        63.634316,
+        63.500995
+      ],
+      "baseline_mad": [
+        0.43728699999999776,
+        0.3503550000000004
+      ],
+      "candidate_mad": [
+        0.752403000000001,
+        0.3803389999999993
+      ]
+    },
+    {
+      "workload": "native/scalar-calls-omitted",
+      "metric": "native_text_bytes",
+      "pair_outcomes": [
+        "regression",
+        "regression"
+      ],
+      "increase_percent": [
+        166.919,
+        166.919
+      ],
+      "baseline_median": [
+        30664,
+        30664
+      ],
+      "candidate_median": [
+        81848,
+        81848
+      ],
+      "baseline_mad": [
+        0,
+        0
+      ],
+      "candidate_mad": [
+        0,
+        0
+      ]
+    }
+  ],
+  "accepted_tradeoffs": [
+    {
+      "metrics": [
+        "compile_wall_ms",
+        "compile_peak_rss_kib"
+      ],
+      "cause": "the checked pipeline constructs and independently verifies planning, lowered LIR, selected LIR, placement, frame and physical products; large-CFG time remains dominated by strict placement checking after its scalability correction",
+      "architectural_effect": "compilation is slower and can retain more immutable phase state than direct lowering; the worst maintained case completes in about 14.8 seconds and about 206 MiB rather than timing out or approaching the prior 2.3 GiB failure",
+      "owner": "future measured checked-pipeline profiling and phase-local memory/work reductions; verification and phase authority may not be weakened"
+    },
+    {
+      "metrics": [
+        "native_wall_ms",
+        "native_text_bytes"
+      ],
+      "cause": "baseline stack placement materializes selected values through stack homes and explicit transfers; generated checked code has more loads, stores and instructions than direct lowering",
+      "architectural_effect": "some representative native workloads run slower and emit materially more text; semantic, ABI, trace and exact-observation parity remain complete",
+      "owner": "LA06 register allocation, copy coalescing and later target-local cleanup through the accepted placement boundary"
+    },
+    {
+      "metrics": [
+        "frame_bytes",
+        "max_stack_bytes",
+        "static_frame_accesses"
+      ],
+      "cause": "baseline checked placement gives every selected value a stack home; lowering expands MIR operations into explicit low-level values",
+      "architectural_effect": "larger frames and more static frame traffic until allocation replaces baseline placement",
+      "owner": "LA06 register allocation and copy coalescing through the adopted placement boundary"
+    }
+  ],
+  "acceptance_reason": "these costs are the measured baseline implementation of the frozen architecture and the stable boundary required for LA06; the previous superlinear checker defect is corrected, every workload completes, no correctness/compatibility issue remains, and the costs are retained as explicit optimization baselines rather than hidden or waived",
+  "conditions": [
+    "AD07 may cut over without fallback",
+    "AD08 must remove the duplicate direct path after validated cutover",
+    "LA06 owns replacement of baseline placement; this decision does not claim optimized native code",
+    "future compile-time work must preserve independent checking and phase receipts"
+  ]
+}

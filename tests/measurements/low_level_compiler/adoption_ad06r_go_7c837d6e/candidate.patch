@@ -1,0 +1,235 @@
+--- a/crates/skald-compiler/src/backend/lowering/place.rs
++++ b/crates/skald-compiler/src/backend/lowering/place.rs
+@@ -166,7 +166,7 @@
+                     .ty,
+             ),
+             MirPlaceBase::SharedPointee(owner) => {
+-                shared_payload(shared_storage_target(self.definition, owner)?)?
++                self.shared_payload(shared_storage_target(self.definition, owner)?)?
+             }
+             MirPlaceBase::SharedAllocationPayload(storage) => semantic_type(
+                 self.definition
+@@ -266,7 +266,7 @@
+                 let offset = self.shared_payload_offset(target)?;
+                 Ok((
+                     self.byte_offset(block, handle, offset)?,
+-                    shared_payload(target)?,
++                    self.shared_payload(target)?,
+                 ))
+             }
+             MirPlaceBase::SharedAllocationPayload(storage) => {
+@@ -351,6 +351,27 @@
+             }
+         })
+     }
++
++    fn shared_payload(&self, target: MirSharedTarget) -> Result<SemanticType, LowerError> {
++        Ok(match target {
++            MirSharedTarget::Obj => SemanticType::Obj,
++            MirSharedTarget::Class(id) => SemanticType::Class(id),
++            MirSharedTarget::Interface(id) => SemanticType::Interface(id),
++            MirSharedTarget::Array(id) => SemanticType::Array(id),
++            MirSharedTarget::OptionalBox(id) => {
++                let fact = self
++                    .plan()
++                    .semantic()
++                    .optional_box(id)
++                    .ok_or(PlanError::UnknownDeclaration)?;
++                if let Some(optional) = fact.exact_optional {
++                    SemanticType::Optional(optional)
++                } else {
++                    object_view_type(fact.object_view.ok_or(PlanError::InvalidDomain)?)
++                }
++            }
++        })
++    }
+ }
+ 
+ pub(super) fn semantic_type(ty: MirType) -> SemanticType {
+@@ -387,16 +408,6 @@
+         ObjectViewTarget::Interface(id) => SemanticType::Interface(id),
+         ObjectViewTarget::Obj => SemanticType::Obj,
+     }
+-}
+-
+-fn shared_payload(target: MirSharedTarget) -> Result<SemanticType, LowerError> {
+-    Ok(match target {
+-        MirSharedTarget::Obj => SemanticType::Obj,
+-        MirSharedTarget::Class(id) => SemanticType::Class(id),
+-        MirSharedTarget::Interface(id) => SemanticType::Interface(id),
+-        MirSharedTarget::Array(id) => SemanticType::Array(id),
+-        MirSharedTarget::OptionalBox(_) => return Err(PlanError::InvalidDomain.into()),
+-    })
+ }
+ 
+ pub(super) fn shared_storage_target(
+--- a/crates/skald-compiler/src/backend/planning/resources.rs
++++ b/crates/skald-compiler/src/backend/planning/resources.rs
+@@ -196,10 +196,9 @@
+ ) -> Result<(), PlanError> {
+     let required = input.required_runtime_entities().collect::<Vec<_>>();
+     let class_artifacts = required_class_artifacts(input, &required, facts)?;
++    let array_artifacts = required_array_artifacts(input, facts)?;
+     for array in &facts.semantic.arrays.clone() {
+-        if input.reachable_artifacts_only()
+-            && !required.contains(&BackendRequiredRuntimeEntity::ArrayLifecycle(array.array))
+-        {
++        if !array_artifacts.contains(&array.array) {
+             continue;
+         }
+         let mut shapes = vec![
+@@ -332,7 +331,8 @@
+             ArtifactId::Callable(keys[&HelperFamily::ArraySharedFinalizer]),
+         );
+     }
+-    let (needs_retain, needs_release) = owner_helper_needs(input, &class_artifacts, facts);
++    let (needs_retain, needs_release) =
++        owner_helper_needs(input, &class_artifacts, &array_artifacts, facts);
+     if needs_retain || needs_release {
+         let layout = facts
+             .semantic
+@@ -522,6 +522,68 @@
+     Ok(())
+ }
+ 
++fn required_array_artifacts(
++    input: BackendInput<'_>,
++    facts: &PlanFacts,
++) -> Result<BTreeSet<crate::identity::ArrayTypeId>, PlanError> {
++    let mut required = if input.reachable_artifacts_only() {
++        input
++            .required_runtime_entities()
++            .filter_map(|entity| match entity {
++                BackendRequiredRuntimeEntity::ArrayLifecycle(array) => Some(array),
++                BackendRequiredRuntimeEntity::LiteralBacking(literal) => input
++                    .program()
++                    .literal_data
++                    .get(literal)
++                    .map(|literal| literal.array),
++                _ => None,
++            })
++            .collect::<BTreeSet<_>>()
++    } else {
++        facts
++            .semantic
++            .arrays
++            .iter()
++            .map(|array| array.array)
++            .collect()
++    };
++    let mut pending = required.iter().copied().collect::<Vec<_>>();
++    while let Some(array) = pending.pop() {
++        let fact = facts
++            .semantic
++            .array(array)
++            .ok_or(PlanError::UnknownDeclaration)?;
++        let has_element_lifecycle = fact.default.is_some()
++            || fact.copy.is_some()
++            || fact.assignment.is_some()
++            || fact.destruction != ArrayDestroyElementFact::Trivial;
++        if !has_element_lifecycle {
++            continue;
++        }
++        let mut types = vec![fact.element];
++        while let Some(ty) = types.pop() {
++            match ty {
++                SemanticType::Array(inner) => {
++                    if required.insert(inner) {
++                        pending.push(inner);
++                    }
++                }
++                SemanticType::Optional(optional) => {
++                    types.push(
++                        facts
++                            .semantic
++                            .optional(optional)
++                            .ok_or(PlanError::UnknownDeclaration)?
++                            .payload,
++                    );
++                }
++                _ => {}
++            }
++        }
++    }
++    Ok(required)
++}
++
+ fn complete_static_coordinator_dependencies(facts: &mut PlanFacts) -> Result<(), PlanError> {
+     let target = LirCallableId::Coordinator(Coordinator::Finalizer);
+     if !facts
+@@ -999,6 +1061,7 @@
+ fn declare_metadata(input: BackendInput<'_>, facts: &mut PlanFacts) -> Result<(), PlanError> {
+     let required = input.required_runtime_entities().collect::<Vec<_>>();
+     let class_artifacts = required_class_artifacts(input, &required, facts)?;
++    let array_artifacts = required_array_artifacts(input, facts)?;
+     let word = facts.profile.data_layout.pointer_bytes;
+     for dispatch in facts.semantic.dispatch_tables.clone() {
+         if input.reachable_artifacts_only() && !class_artifacts.contains(&dispatch.class) {
+@@ -1028,9 +1091,7 @@
+         )?;
+     }
+     for array in facts.semantic.arrays.clone() {
+-        if input.reachable_artifacts_only()
+-            && !required.contains(&BackendRequiredRuntimeEntity::ArrayLifecycle(array.array))
+-        {
++        if !array_artifacts.contains(&array.array) {
+             continue;
+         }
+         let finalizer = helper_for(
+@@ -1220,6 +1281,7 @@
+ fn owner_helper_needs(
+     input: BackendInput<'_>,
+     classes: &BTreeSet<crate::identity::ClassId>,
++    arrays: &BTreeSet<crate::identity::ArrayTypeId>,
+     facts: &PlanFacts,
+ ) -> (bool, bool) {
+     let reachable = if input.reachable_artifacts_only() {
+@@ -1235,12 +1297,7 @@
+             .map(|definition| definition.callable())
+             .collect()
+     };
+-    let retained_array = |array: &ArrayLayoutFact| {
+-        !input.reachable_artifacts_only()
+-            || input
+-                .required_runtime_entities()
+-                .any(|entity| entity == BackendRequiredRuntimeEntity::ArrayLifecycle(array.array))
+-    };
++    let retained_array = |array: &ArrayLayoutFact| arrays.contains(&array.array);
+     let mut retain = facts
+         .semantic
+         .arrays
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
+@@ -33,7 +33,7 @@
+ use super::{BackendError, BackendInput};
+ 
+ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
+-    emit_assembly_observed(input, &mut planning::Unobserved)
++    native::compile_native_pipeline(input).map_err(|error| error.backend_error())
+ }
+ 
+ #[cfg(test)]
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
+@@ -19,7 +19,6 @@
+ pub(in crate::backend) use physical::{
+     PhysicalFact, PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
+ };
+-#[cfg(test)]
+ pub(in crate::backend) use pipeline::compile_native_pipeline;
+ #[cfg(test)]
+ pub(in crate::backend) use pipeline::compile_native_pipeline_observed;
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
+@@ -6,9 +6,8 @@
+ mod reporting;
+ 
+ pub(in crate::backend) use error::NativePipelineError;
++pub(in crate::backend) use orchestrate::compile_native_pipeline;
+ #[cfg(test)]
+-pub(in crate::backend) use orchestrate::{
+-    compile_native_pipeline, compile_native_pipeline_observed,
+-};
++pub(in crate::backend) use orchestrate::compile_native_pipeline_observed;
+ #[cfg(test)]
+ mod tests;

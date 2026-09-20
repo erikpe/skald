@@ -166,7 +166,7 @@ impl<'plan> Lowerer<'plan, '_> {
                     .ty,
             ),
             MirPlaceBase::SharedPointee(owner) => {
-                shared_payload(shared_storage_target(self.definition, owner)?)?
+                self.shared_payload(shared_storage_target(self.definition, owner)?)?
             }
             MirPlaceBase::SharedAllocationPayload(storage) => semantic_type(
                 self.definition
@@ -266,7 +266,7 @@ impl<'plan> Lowerer<'plan, '_> {
                 let offset = self.shared_payload_offset(target)?;
                 Ok((
                     self.byte_offset(block, handle, offset)?,
-                    shared_payload(target)?,
+                    self.shared_payload(target)?,
                 ))
             }
             MirPlaceBase::SharedAllocationPayload(storage) => {
@@ -351,6 +351,27 @@ impl<'plan> Lowerer<'plan, '_> {
             }
         })
     }
+
+    fn shared_payload(&self, target: MirSharedTarget) -> Result<SemanticType, LowerError> {
+        Ok(match target {
+            MirSharedTarget::Obj => SemanticType::Obj,
+            MirSharedTarget::Class(id) => SemanticType::Class(id),
+            MirSharedTarget::Interface(id) => SemanticType::Interface(id),
+            MirSharedTarget::Array(id) => SemanticType::Array(id),
+            MirSharedTarget::OptionalBox(id) => {
+                let fact = self
+                    .plan()
+                    .semantic()
+                    .optional_box(id)
+                    .ok_or(PlanError::UnknownDeclaration)?;
+                if let Some(optional) = fact.exact_optional {
+                    SemanticType::Optional(optional)
+                } else {
+                    object_view_type(fact.object_view.ok_or(PlanError::InvalidDomain)?)
+                }
+            }
+        })
+    }
 }
 
 pub(super) fn semantic_type(ty: MirType) -> SemanticType {
@@ -387,16 +408,6 @@ fn object_view_type(target: ObjectViewTarget) -> SemanticType {
         ObjectViewTarget::Interface(id) => SemanticType::Interface(id),
         ObjectViewTarget::Obj => SemanticType::Obj,
     }
-}
-
-fn shared_payload(target: MirSharedTarget) -> Result<SemanticType, LowerError> {
-    Ok(match target {
-        MirSharedTarget::Obj => SemanticType::Obj,
-        MirSharedTarget::Class(id) => SemanticType::Class(id),
-        MirSharedTarget::Interface(id) => SemanticType::Interface(id),
-        MirSharedTarget::Array(id) => SemanticType::Array(id),
-        MirSharedTarget::OptionalBox(_) => return Err(PlanError::InvalidDomain.into()),
-    })
 }
 
 pub(super) fn shared_storage_target(

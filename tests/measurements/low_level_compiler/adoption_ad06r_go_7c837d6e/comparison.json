@@ -1,0 +1,3826 @@
+{
+  "schema": 1,
+  "kind": "foundation-comparison",
+  "outcome": "review-required",
+  "issues": [],
+  "workloads": [
+    {
+      "id": "compile/small-source",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.002545,
+                "median_absolute_deviation": 0.027268999999999988,
+                "min": 1.95927,
+                "max": 3.059187
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 2.971443,
+                "median_absolute_deviation": 0.10037099999999999,
+                "min": 2.838699,
+                "max": 3.594536
+              },
+              "increase_fraction": 0.4838333220976307,
+              "twice_larger_mad": 0.20074199999999998
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.089045,
+                "median_absolute_deviation": 0.06258300000000006,
+                "min": 1.966656,
+                "max": 2.411497
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 3.110377,
+                "median_absolute_deviation": 0.13320799999999977,
+                "min": 2.874388,
+                "max": 3.443989
+              },
+              "increase_fraction": 0.48889899451663327,
+              "twice_larger_mad": 0.26641599999999954
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 8720,
+                "median_absolute_deviation": 36,
+                "min": 8604,
+                "max": 8904
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 10812,
+                "median_absolute_deviation": 48,
+                "min": 10692,
+                "max": 10940
+              },
+              "increase_fraction": 0.23990825688073394,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 8780,
+                "median_absolute_deviation": 56,
+                "min": 8644,
+                "max": 8912
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 10820,
+                "median_absolute_deviation": 52,
+                "min": 10712,
+                "max": 10876
+              },
+              "increase_fraction": 0.23234624145785876,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 639,
+          "candidate": 3382
+        },
+        {
+          "baseline": 639,
+          "candidate": 3382
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "compile/many-modules-large-cfg",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 1566.889166,
+                "median_absolute_deviation": 5.44659200000001,
+                "min": 1531.886469,
+                "max": 1588.706597
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 14761.166238,
+                "median_absolute_deviation": 108.43542800000068,
+                "min": 14497.793333,
+                "max": 15398.177566
+              },
+              "increase_fraction": 8.420683069551584,
+              "twice_larger_mad": 216.87085600000137
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 1568.606758,
+                "median_absolute_deviation": 6.081560000000081,
+                "min": 1538.964385,
+                "max": 1683.628832
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 14850.227601,
+                "median_absolute_deviation": 160.2652109999999,
+                "min": 14208.82467,
+                "max": 15141.939567
+              },
+              "increase_fraction": 8.467144984084022,
+              "twice_larger_mad": 320.5304219999998
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 72588,
+                "median_absolute_deviation": 1204,
+                "min": 70892,
+                "max": 75716
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 205940,
+                "median_absolute_deviation": 740,
+                "min": 192604,
+                "max": 206800
+              },
+              "increase_fraction": 1.8371080619386124,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 73312,
+                "median_absolute_deviation": 848,
+                "min": 71024,
+                "max": 74856
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 205156,
+                "median_absolute_deviation": 1164,
+                "min": 191680,
+                "max": 206884
+              },
+              "increase_fraction": 1.7983958969882148,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 9388225,
+          "candidate": 16961412
+        },
+        {
+          "baseline": 9388225,
+          "candidate": 16961412
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "compile/many-generic-applications",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 5.622881,
+                "median_absolute_deviation": 0.2562409999999993,
+                "min": 5.30031,
+                "max": 6.280864
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 17.785401,
+                "median_absolute_deviation": 0.15251400000000004,
+                "min": 17.53435,
+                "max": 18.694414
+              },
+              "increase_fraction": 2.16304061921282,
+              "twice_larger_mad": 0.5124819999999985
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 5.499271,
+                "median_absolute_deviation": 0.22347099999999998,
+                "min": 5.211643,
+                "max": 5.897249
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 18.059605,
+                "median_absolute_deviation": 0.10006800000000027,
+                "min": 17.83619,
+                "max": 18.662596
+              },
+              "increase_fraction": 2.283999824704038,
+              "twice_larger_mad": 0.44694199999999995
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 10280,
+                "median_absolute_deviation": 44,
+                "min": 10172,
+                "max": 10404
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 12620,
+                "median_absolute_deviation": 36,
+                "min": 12444,
+                "max": 12704
+              },
+              "increase_fraction": 0.22762645914396887,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 10316,
+                "median_absolute_deviation": 40,
+                "min": 10208,
+                "max": 10396
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 12628,
+                "median_absolute_deviation": 48,
+                "min": 12464,
+                "max": 12704
+              },
+              "increase_fraction": 0.22411787514540518,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 38031,
+          "candidate": 64419
+        },
+        {
+          "baseline": 38031,
+          "candidate": 64419
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "compile/nested-ownership",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 889.394969,
+                "median_absolute_deviation": 17.351094999999987,
+                "min": 847.094376,
+                "max": 957.502447
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 1983.680084,
+                "median_absolute_deviation": 30.469371000000137,
+                "min": 1939.521084,
+                "max": 2042.199519
+              },
+              "increase_fraction": 1.230370255220097,
+              "twice_larger_mad": 60.938742000000275
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 868.397067,
+                "median_absolute_deviation": 15.973917000000029,
+                "min": 851.252538,
+                "max": 970.415019
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 1965.912854,
+                "median_absolute_deviation": 15.955608999999868,
+                "min": 1944.985567,
+                "max": 2169.658165
+              },
+              "increase_fraction": 1.2638409648152344,
+              "twice_larger_mad": 31.947834000000057
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 59600,
+                "median_absolute_deviation": 108,
+                "min": 56444,
+                "max": 59980
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 63788,
+                "median_absolute_deviation": 128,
+                "min": 58164,
+                "max": 63996
+              },
+              "increase_fraction": 0.07026845637583892,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 59628,
+                "median_absolute_deviation": 496,
+                "min": 56352,
+                "max": 60304
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 63716,
+                "median_absolute_deviation": 60,
+                "min": 58304,
+                "max": 63864
+              },
+              "increase_fraction": 0.06855839538471858,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3109318,
+          "candidate": 5306540
+        },
+        {
+          "baseline": 3109318,
+          "candidate": 5306540
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/generic-vector-growth",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 383.886298,
+                "median_absolute_deviation": 6.467573000000016,
+                "min": 368.639102,
+                "max": 414.917475
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 435.501186,
+                "median_absolute_deviation": 7.409659000000033,
+                "min": 427.96668,
+                "max": 473.372093
+              },
+              "increase_fraction": 0.13445358239902588,
+              "twice_larger_mad": 14.819318000000067
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 380.856243,
+                "median_absolute_deviation": 3.4019799999999805,
+                "min": 368.70388,
+                "max": 389.335205
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 428.619357,
+                "median_absolute_deviation": 7.804521999999963,
+                "min": 415.535197,
+                "max": 442.643596
+              },
+              "increase_fraction": 0.1254098229394128,
+              "twice_larger_mad": 15.609043999999926
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 28916,
+                "median_absolute_deviation": 104,
+                "min": 28768,
+                "max": 29068
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 30840,
+                "median_absolute_deviation": 40,
+                "min": 30700,
+                "max": 31212
+              },
+              "increase_fraction": 0.06653755706183428,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 28836,
+                "median_absolute_deviation": 52,
+                "min": 28784,
+                "max": 29308
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 30828,
+                "median_absolute_deviation": 76,
+                "min": 30656,
+                "max": 31200
+              },
+              "increase_fraction": 0.0690803162713275,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 2.281987,
+                "median_absolute_deviation": 0.07827200000000012,
+                "min": 2.192904,
+                "max": 2.587546
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 3.508273,
+                "median_absolute_deviation": 0.07627799999999985,
+                "min": 3.379899,
+                "max": 3.947122
+              },
+              "increase_fraction": 0.5373764180076398,
+              "twice_larger_mad": 0.15654400000000024
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 2.245584,
+                "median_absolute_deviation": 0.038282999999999845,
+                "min": 2.151917,
+                "max": 2.620338
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 3.540865,
+                "median_absolute_deviation": 0.08889099999999983,
+                "min": 3.427966,
+                "max": 3.944713
+              },
+              "increase_fraction": 0.5768125351801581,
+              "twice_larger_mad": 0.17778199999999966
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 10535,
+                "median_absolute_deviation": 0,
+                "min": 10535,
+                "max": 10535
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 35031,
+                "median_absolute_deviation": 0,
+                "min": 35031,
+                "max": 35031
+              },
+              "increase_fraction": 2.325201708590413,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 10535,
+                "median_absolute_deviation": 0,
+                "min": 10535,
+                "max": 10535
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 35031,
+                "median_absolute_deviation": 0,
+                "min": 35031,
+                "max": 35031
+              },
+              "increase_fraction": 2.325201708590413,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 133952,
+          "candidate": 281806
+        },
+        {
+          "baseline": 133952,
+          "candidate": 281806
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/range-u8-range",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 4.135469,
+                "median_absolute_deviation": 0.14935700000000018,
+                "min": 3.861417,
+                "max": 5.454634
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.931654,
+                "median_absolute_deviation": 0.15331199999999967,
+                "min": 5.61813,
+                "max": 6.302401
+              },
+              "increase_fraction": 0.43433646824580247,
+              "twice_larger_mad": 0.30662399999999934
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 4.190721,
+                "median_absolute_deviation": 0.18578799999999962,
+                "min": 3.974564,
+                "max": 4.856417
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.014078,
+                "median_absolute_deviation": 0.17491400000000024,
+                "min": 5.521093,
+                "max": 6.576999
+              },
+              "increase_fraction": 0.4350938657095043,
+              "twice_larger_mad": 0.37157599999999924
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9592,
+                "median_absolute_deviation": 80,
+                "min": 9272,
+                "max": 9740
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11656,
+                "median_absolute_deviation": 36,
+                "min": 11500,
+                "max": 11736
+              },
+              "increase_fraction": 0.2151793160967473,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9548,
+                "median_absolute_deviation": 100,
+                "min": 9368,
+                "max": 9708
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11620,
+                "median_absolute_deviation": 60,
+                "min": 11500,
+                "max": 11728
+              },
+              "increase_fraction": 0.21700879765395895,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 150.05409,
+                "median_absolute_deviation": 0.9113670000000127,
+                "min": 146.632836,
+                "max": 155.183758
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 202.721674,
+                "median_absolute_deviation": 0.9285460000000114,
+                "min": 197.773791,
+                "max": 208.16043
+              },
+              "increase_fraction": 0.35099065943487445,
+              "twice_larger_mad": 1.8570920000000228
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 150.190449,
+                "median_absolute_deviation": 1.8162450000000092,
+                "min": 147.572934,
+                "max": 163.852504
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 203.430601,
+                "median_absolute_deviation": 2.397137000000015,
+                "min": 198.861921,
+                "max": 219.329072
+              },
+              "increase_fraction": 0.35448427216566875,
+              "twice_larger_mad": 4.79427400000003
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1623,
+                "median_absolute_deviation": 0,
+                "min": 1623,
+                "max": 1623
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1911,
+                "median_absolute_deviation": 0,
+                "min": 1911,
+                "max": 1911
+              },
+              "increase_fraction": 0.17744916820702403,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1623,
+                "median_absolute_deviation": 0,
+                "min": 1623,
+                "max": 1623
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1911,
+                "median_absolute_deviation": 0,
+                "min": 1911,
+                "max": 1911
+              },
+              "increase_fraction": 0.17744916820702403,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 4336,
+          "candidate": 8301
+        },
+        {
+          "baseline": 4336,
+          "candidate": 8301
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/range-u8-while",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.996775,
+                "median_absolute_deviation": 0.1276609999999998,
+                "min": 2.662073,
+                "max": 3.322927
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.801461,
+                "median_absolute_deviation": 0.08030999999999988,
+                "min": 4.71892,
+                "max": 5.202976
+              },
+              "increase_fraction": 0.602209375078209,
+              "twice_larger_mad": 0.2553219999999996
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.966212,
+                "median_absolute_deviation": 0.1136379999999999,
+                "min": 2.786594,
+                "max": 3.399465
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.691654,
+                "median_absolute_deviation": 0.16559499999999971,
+                "min": 4.45013,
+                "max": 5.099924
+              },
+              "increase_fraction": 0.5816988131664222,
+              "twice_larger_mad": 0.33118999999999943
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9292,
+                "median_absolute_deviation": 52,
+                "min": 9136,
+                "max": 9364
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11400,
+                "median_absolute_deviation": 52,
+                "min": 11272,
+                "max": 11604
+              },
+              "increase_fraction": 0.22686181661644425,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9316,
+                "median_absolute_deviation": 64,
+                "min": 9100,
+                "max": 9468
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11452,
+                "median_absolute_deviation": 80,
+                "min": 11260,
+                "max": 11576
+              },
+              "increase_fraction": 0.22928295405753543,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 149.146236,
+                "median_absolute_deviation": 1.1036780000000022,
+                "min": 146.245837,
+                "max": 151.47134
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 198.782433,
+                "median_absolute_deviation": 1.2277569999999969,
+                "min": 196.818368,
+                "max": 203.980824
+              },
+              "increase_fraction": 0.33280221030854584,
+              "twice_larger_mad": 2.4555139999999938
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 149.693008,
+                "median_absolute_deviation": 1.8289760000000115,
+                "min": 146.628528,
+                "max": 161.814818
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 203.401793,
+                "median_absolute_deviation": 2.265839999999997,
+                "min": 198.65591,
+                "max": 219.551033
+              },
+              "increase_fraction": 0.3587928769525428,
+              "twice_larger_mad": 4.531679999999994
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1623,
+                "median_absolute_deviation": 0,
+                "min": 1623,
+                "max": 1623
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1911,
+                "median_absolute_deviation": 0,
+                "min": 1911,
+                "max": 1911
+              },
+              "increase_fraction": 0.17744916820702403,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1623,
+                "median_absolute_deviation": 0,
+                "min": 1623,
+                "max": 1623
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1911,
+                "median_absolute_deviation": 0,
+                "min": 1911,
+                "max": 1911
+              },
+              "increase_fraction": 0.17744916820702403,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 4336,
+          "candidate": 8298
+        },
+        {
+          "baseline": 4336,
+          "candidate": 8298
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/range-u64-range",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.76931,
+                "median_absolute_deviation": 0.10048199999999996,
+                "min": 3.435046,
+                "max": 4.087394
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.413208,
+                "median_absolute_deviation": 0.23501999999999956,
+                "min": 4.96651,
+                "max": 6.009194
+              },
+              "increase_fraction": 0.43612703651331414,
+              "twice_larger_mad": 0.4700399999999991
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.898495,
+                "median_absolute_deviation": 0.203179,
+                "min": 3.545861,
+                "max": 4.351744
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.327758,
+                "median_absolute_deviation": 0.2513329999999998,
+                "min": 4.823498,
+                "max": 6.019044
+              },
+              "increase_fraction": 0.36661916970523245,
+              "twice_larger_mad": 0.5026659999999996
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9504,
+                "median_absolute_deviation": 28,
+                "min": 9260,
+                "max": 9704
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11580,
+                "median_absolute_deviation": 60,
+                "min": 11316,
+                "max": 11692
+              },
+              "increase_fraction": 0.21843434343434343,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9528,
+                "median_absolute_deviation": 76,
+                "min": 9368,
+                "max": 9676
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11476,
+                "median_absolute_deviation": 40,
+                "min": 11376,
+                "max": 11656
+              },
+              "increase_fraction": 0.20445004198152814,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 101.95354,
+                "median_absolute_deviation": 0.5285169999999937,
+                "min": 100.300766,
+                "max": 104.155687
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 104.600509,
+                "median_absolute_deviation": 0.5517679999999956,
+                "min": 102.675233,
+                "max": 107.689738
+              },
+              "increase_fraction": 0.025962502135776732,
+              "twice_larger_mad": 1.1035359999999912
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 102.993211,
+                "median_absolute_deviation": 1.504762999999997,
+                "min": 100.803203,
+                "max": 118.139704
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 107.155869,
+                "median_absolute_deviation": 2.023996000000011,
+                "min": 103.168964,
+                "max": 134.424631
+              },
+              "increase_fraction": 0.040416819318314035,
+              "twice_larger_mad": 4.047992000000022
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3029,
+          "candidate": 6885
+        },
+        {
+          "baseline": 3029,
+          "candidate": 6885
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/range-u64-while",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.679123,
+                "median_absolute_deviation": 0.11308099999999977,
+                "min": 2.362422,
+                "max": 2.986104
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.266296,
+                "median_absolute_deviation": 0.06993799999999961,
+                "min": 4.07521,
+                "max": 4.915114
+              },
+              "increase_fraction": 0.5924225950059029,
+              "twice_larger_mad": 0.22616199999999953
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.604501,
+                "median_absolute_deviation": 0.14416800000000007,
+                "min": 2.460333,
+                "max": 3.33647
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.324324,
+                "median_absolute_deviation": 0.2280179999999996,
+                "min": 3.958595,
+                "max": 4.770742
+              },
+              "increase_fraction": 0.6603272565454956,
+              "twice_larger_mad": 0.4560359999999992
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9064,
+                "median_absolute_deviation": 60,
+                "min": 9000,
+                "max": 9356
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11348,
+                "median_absolute_deviation": 80,
+                "min": 11124,
+                "max": 11496
+              },
+              "increase_fraction": 0.25198587819947044,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9196,
+                "median_absolute_deviation": 96,
+                "min": 8980,
+                "max": 9312
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11300,
+                "median_absolute_deviation": 80,
+                "min": 11168,
+                "max": 11492
+              },
+              "increase_fraction": 0.2287951283166594,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 102.049941,
+                "median_absolute_deviation": 0.4761439999999908,
+                "min": 100.874772,
+                "max": 103.553854
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 104.48932,
+                "median_absolute_deviation": 0.6832040000000035,
+                "min": 102.755106,
+                "max": 107.145426
+              },
+              "increase_fraction": 0.023903776681262385,
+              "twice_larger_mad": 1.366408000000007
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 102.261645,
+                "median_absolute_deviation": 0.7127899999999983,
+                "min": 100.238722,
+                "max": 104.6711
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 104.755358,
+                "median_absolute_deviation": 0.9779369999999972,
+                "min": 103.049019,
+                "max": 109.877694
+              },
+              "increase_fraction": 0.024385613980686498,
+              "twice_larger_mad": 1.9558739999999943
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3029,
+          "candidate": 6882
+        },
+        {
+          "baseline": 3029,
+          "candidate": 6882
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/range-i64-range",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 4.309853,
+                "median_absolute_deviation": 0.21819699999999997,
+                "min": 3.916298,
+                "max": 5.048423
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.745791,
+                "median_absolute_deviation": 0.11911500000000075,
+                "min": 5.390764,
+                "max": 6.153147
+              },
+              "increase_fraction": 0.33317563267239025,
+              "twice_larger_mad": 0.43639399999999995
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 4.307932,
+                "median_absolute_deviation": 0.11637200000000014,
+                "min": 4.157405,
+                "max": 5.080331
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.913739,
+                "median_absolute_deviation": 0.20394500000000004,
+                "min": 5.493758,
+                "max": 6.275223
+              },
+              "increase_fraction": 0.3727558837976086,
+              "twice_larger_mad": 0.4078900000000001
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9544,
+                "median_absolute_deviation": 64,
+                "min": 9324,
+                "max": 9612
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11596,
+                "median_absolute_deviation": 44,
+                "min": 11324,
+                "max": 11720
+              },
+              "increase_fraction": 0.21500419111483654,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9604,
+                "median_absolute_deviation": 56,
+                "min": 9420,
+                "max": 9704
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11592,
+                "median_absolute_deviation": 32,
+                "min": 11416,
+                "max": 11692
+              },
+              "increase_fraction": 0.20699708454810495,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 102.823438,
+                "median_absolute_deviation": 0.946977000000004,
+                "min": 101.134526,
+                "max": 112.86546
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 106.214336,
+                "median_absolute_deviation": 1.359597000000008,
+                "min": 103.741818,
+                "max": 125.816028
+              },
+              "increase_fraction": 0.032977870278953395,
+              "twice_larger_mad": 2.719194000000016
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 102.0946,
+                "median_absolute_deviation": 0.4903630000000021,
+                "min": 100.972799,
+                "max": 107.155348
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 104.944393,
+                "median_absolute_deviation": 0.9622279999999961,
+                "min": 102.863569,
+                "max": 114.16984
+              },
+              "increase_fraction": 0.02791325887950984,
+              "twice_larger_mad": 1.9244559999999922
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3049,
+          "candidate": 6909
+        },
+        {
+          "baseline": 3049,
+          "candidate": 6909
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/range-i64-while",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.071223,
+                "median_absolute_deviation": 0.11354799999999976,
+                "min": 2.715171,
+                "max": 3.396409
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.519104,
+                "median_absolute_deviation": 0.11378099999999947,
+                "min": 4.293374,
+                "max": 5.01814
+              },
+              "increase_fraction": 0.47143466951113605,
+              "twice_larger_mad": 0.22756199999999893
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.927185,
+                "median_absolute_deviation": 0.16777299999999995,
+                "min": 2.666198,
+                "max": 3.317484
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.338813,
+                "median_absolute_deviation": 0.19116999999999962,
+                "min": 4.091769,
+                "max": 4.897056
+              },
+              "increase_fraction": 0.4822476201538337,
+              "twice_larger_mad": 0.38233999999999924
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9156,
+                "median_absolute_deviation": 60,
+                "min": 8940,
+                "max": 9380
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11356,
+                "median_absolute_deviation": 76,
+                "min": 11164,
+                "max": 11460
+              },
+              "increase_fraction": 0.24027959807776322,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9136,
+                "median_absolute_deviation": 96,
+                "min": 8996,
+                "max": 9364
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11300,
+                "median_absolute_deviation": 60,
+                "min": 11168,
+                "max": 11488
+              },
+              "increase_fraction": 0.23686514886164622,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 103.225749,
+                "median_absolute_deviation": 0.6720709999999883,
+                "min": 100.708888,
+                "max": 109.452688
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 105.485873,
+                "median_absolute_deviation": 1.049469000000002,
+                "min": 103.548137,
+                "max": 112.149068
+              },
+              "increase_fraction": 0.021894963435915633,
+              "twice_larger_mad": 2.098938000000004
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 102.302234,
+                "median_absolute_deviation": 0.6299690000000027,
+                "min": 100.300506,
+                "max": 104.714711
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 104.321451,
+                "median_absolute_deviation": 0.5356900000000024,
+                "min": 102.611509,
+                "max": 110.393197
+              },
+              "increase_fraction": 0.019737760565424187,
+              "twice_larger_mad": 1.2599380000000053
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1767,
+                "median_absolute_deviation": 0,
+                "min": 1767,
+                "max": 1767
+              },
+              "increase_fraction": 0.27765726681127983,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3049,
+          "candidate": 6906
+        },
+        {
+          "baseline": 3049,
+          "candidate": 6906
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-call-recursion-enabled",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.036154,
+                "median_absolute_deviation": 0.13876999999999962,
+                "min": 2.706237,
+                "max": 3.648908
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.733095,
+                "median_absolute_deviation": 0.14524899999999974,
+                "min": 5.289641,
+                "max": 6.369239
+              },
+              "increase_fraction": 0.8882754300341814,
+              "twice_larger_mad": 0.2904979999999995
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.029027,
+                "median_absolute_deviation": 0.1147929999999997,
+                "min": 2.674963,
+                "max": 3.325369
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 5.554968,
+                "median_absolute_deviation": 0.194426,
+                "min": 5.234941,
+                "max": 6.028488
+              },
+              "increase_fraction": 0.8339116818701185,
+              "twice_larger_mad": 0.388852
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9472,
+                "median_absolute_deviation": 68,
+                "min": 9268,
+                "max": 9568
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11816,
+                "median_absolute_deviation": 84,
+                "min": 11596,
+                "max": 12036
+              },
+              "increase_fraction": 0.24746621621621623,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9400,
+                "median_absolute_deviation": 48,
+                "min": 9268,
+                "max": 9568
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11880,
+                "median_absolute_deviation": 56,
+                "min": 11660,
+                "max": 12040
+              },
+              "increase_fraction": 0.26382978723404255,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 116.272026,
+                "median_absolute_deviation": 1.028019999999998,
+                "min": 113.867459,
+                "max": 118.902284
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 257.870198,
+                "median_absolute_deviation": 2.2735509999999977,
+                "min": 254.136664,
+                "max": 264.387344
+              },
+              "increase_fraction": 1.2178180502333384,
+              "twice_larger_mad": 4.547101999999995
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 116.190896,
+                "median_absolute_deviation": 0.9361030000000028,
+                "min": 114.354513,
+                "max": 121.671775
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 256.603151,
+                "median_absolute_deviation": 1.3741990000000328,
+                "min": 254.355064,
+                "max": 263.00764
+              },
+              "increase_fraction": 1.208461762787336,
+              "twice_larger_mad": 2.7483980000000656
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1687,
+                "median_absolute_deviation": 0,
+                "min": 1687,
+                "max": 1687
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2727,
+                "median_absolute_deviation": 0,
+                "min": 2727,
+                "max": 2727
+              },
+              "increase_fraction": 0.6164789567279194,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1687,
+                "median_absolute_deviation": 0,
+                "min": 1687,
+                "max": 1687
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2727,
+                "median_absolute_deviation": 0,
+                "min": 2727,
+                "max": 2727
+              },
+              "increase_fraction": 0.6164789567279194,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 7845,
+          "candidate": 16371
+        },
+        {
+          "baseline": 7845,
+          "candidate": 16371
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-call-recursion-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.949171,
+                "median_absolute_deviation": 0.07959099999999975,
+                "min": 2.739405,
+                "max": 3.109581
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.782317,
+                "median_absolute_deviation": 0.12437100000000001,
+                "min": 4.538307,
+                "max": 5.461391
+              },
+              "increase_fraction": 0.6215800982716837,
+              "twice_larger_mad": 0.24874200000000002
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.790508,
+                "median_absolute_deviation": 0.13634099999999982,
+                "min": 2.637457,
+                "max": 3.725669
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 4.781454,
+                "median_absolute_deviation": 0.2125180000000002,
+                "min": 4.407816,
+                "max": 5.564501
+              },
+              "increase_fraction": 0.7134708088993116,
+              "twice_larger_mad": 0.4250360000000004
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9356,
+                "median_absolute_deviation": 28,
+                "min": 9288,
+                "max": 9536
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11456,
+                "median_absolute_deviation": 36,
+                "min": 11272,
+                "max": 11520
+              },
+              "increase_fraction": 0.22445489525438223,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9328,
+                "median_absolute_deviation": 48,
+                "min": 9256,
+                "max": 9568
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11388,
+                "median_absolute_deviation": 112,
+                "min": 11228,
+                "max": 11576
+              },
+              "increase_fraction": 0.22084048027444253,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 107.179068,
+                "median_absolute_deviation": 0.5979360000000042,
+                "min": 106.26312,
+                "max": 109.835363
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 145.255659,
+                "median_absolute_deviation": 1.7784340000000043,
+                "min": 142.933129,
+                "max": 152.404432
+              },
+              "increase_fraction": 0.3552614489986049,
+              "twice_larger_mad": 3.5568680000000086
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 108.250252,
+                "median_absolute_deviation": 0.35452899999999943,
+                "min": 106.068392,
+                "max": 113.163341
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 145.842467,
+                "median_absolute_deviation": 0.7106630000000109,
+                "min": 142.935072,
+                "max": 152.248492
+              },
+              "increase_fraction": 0.3472713855668437,
+              "twice_larger_mad": 1.4213260000000218
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1527,
+                "median_absolute_deviation": 0,
+                "min": 1527,
+                "max": 1527
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1959,
+                "median_absolute_deviation": 0,
+                "min": 1959,
+                "max": 1959
+              },
+              "increase_fraction": 0.2829076620825147,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1527,
+                "median_absolute_deviation": 0,
+                "min": 1527,
+                "max": 1527
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1959,
+                "median_absolute_deviation": 0,
+                "min": 1959,
+                "max": 1959
+              },
+              "increase_fraction": 0.2829076620825147,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 4544,
+          "candidate": 8640
+        },
+        {
+          "baseline": 4544,
+          "candidate": 8640
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-tight-loop-enabled",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.691102,
+                "median_absolute_deviation": 0.1447280000000002,
+                "min": 3.323891,
+                "max": 4.213525
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.704035,
+                "median_absolute_deviation": 0.10516000000000059,
+                "min": 6.41,
+                "max": 7.844626
+              },
+              "increase_fraction": 0.8162692334159285,
+              "twice_larger_mad": 0.2894560000000004
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.623611,
+                "median_absolute_deviation": 0.200272,
+                "min": 3.306806,
+                "max": 4.157033
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.591151,
+                "median_absolute_deviation": 0.20540999999999965,
+                "min": 6.335087,
+                "max": 7.053726
+              },
+              "increase_fraction": 0.8189455214701579,
+              "twice_larger_mad": 0.4108199999999993
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9372,
+                "median_absolute_deviation": 60,
+                "min": 9188,
+                "max": 9492
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 12008,
+                "median_absolute_deviation": 52,
+                "min": 11904,
+                "max": 12244
+              },
+              "increase_fraction": 0.2812633376013658,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9348,
+                "median_absolute_deviation": 108,
+                "min": 9148,
+                "max": 9560
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 12012,
+                "median_absolute_deviation": 72,
+                "min": 11892,
+                "max": 12300
+              },
+              "increase_fraction": 0.28498074454428757,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 178.493941,
+                "median_absolute_deviation": 0.9665190000000052,
+                "min": 173.833361,
+                "max": 251.614177
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 220.40582,
+                "median_absolute_deviation": 2.119055000000003,
+                "min": 215.794943,
+                "max": 234.385063
+              },
+              "increase_fraction": 0.23480841290853674,
+              "twice_larger_mad": 4.238110000000006
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 178.380185,
+                "median_absolute_deviation": 0.9129739999999913,
+                "min": 174.654457,
+                "max": 189.335895
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 219.917586,
+                "median_absolute_deviation": 0.8909309999999948,
+                "min": 215.448569,
+                "max": 234.047753
+              },
+              "increase_fraction": 0.23285882902296567,
+              "twice_larger_mad": 1.8259479999999826
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1911,
+                "median_absolute_deviation": 0,
+                "min": 1911,
+                "max": 1911
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2839,
+                "median_absolute_deviation": 0,
+                "min": 2839,
+                "max": 2839
+              },
+              "increase_fraction": 0.4856096284667713,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1911,
+                "median_absolute_deviation": 0,
+                "min": 1911,
+                "max": 1911
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2839,
+                "median_absolute_deviation": 0,
+                "min": 2839,
+                "max": 2839
+              },
+              "increase_fraction": 0.4856096284667713,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 7598,
+          "candidate": 16301
+        },
+        {
+          "baseline": 7598,
+          "candidate": 16301
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-tight-loop-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.519727,
+                "median_absolute_deviation": 0.09361500000000023,
+                "min": 3.403468,
+                "max": 4.34667
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.090424,
+                "median_absolute_deviation": 0.1100980000000007,
+                "min": 5.742864,
+                "max": 6.271581
+              },
+              "increase_fraction": 0.7303682927681606,
+              "twice_larger_mad": 0.2201960000000014
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.618202,
+                "median_absolute_deviation": 0.08701399999999992,
+                "min": 3.237344,
+                "max": 3.808096
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.052035,
+                "median_absolute_deviation": 0.1834889999999998,
+                "min": 5.687204,
+                "max": 6.377315
+              },
+              "increase_fraction": 0.6726636600167707,
+              "twice_larger_mad": 0.3669779999999996
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9368,
+                "median_absolute_deviation": 108,
+                "min": 9092,
+                "max": 9516
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11676,
+                "median_absolute_deviation": 72,
+                "min": 11388,
+                "max": 11776
+              },
+              "increase_fraction": 0.24637062339880444,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9256,
+                "median_absolute_deviation": 32,
+                "min": 9100,
+                "max": 9456
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11620,
+                "median_absolute_deviation": 112,
+                "min": 11448,
+                "max": 11788
+              },
+              "increase_fraction": 0.2554019014693172,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 178.205405,
+                "median_absolute_deviation": 0.9365579999999909,
+                "min": 173.834299,
+                "max": 189.35354
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 221.325637,
+                "median_absolute_deviation": 1.5174749999999904,
+                "min": 216.298988,
+                "max": 239.151787
+              },
+              "increase_fraction": 0.24196927135852014,
+              "twice_larger_mad": 3.0349499999999807
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 178.034412,
+                "median_absolute_deviation": 0.8513870000000168,
+                "min": 174.4223,
+                "max": 188.283395
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 219.927704,
+                "median_absolute_deviation": 1.5052980000000105,
+                "min": 214.963109,
+                "max": 231.618427
+              },
+              "increase_fraction": 0.23531008151390417,
+              "twice_larger_mad": 3.010596000000021
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1815,
+                "median_absolute_deviation": 0,
+                "min": 1815,
+                "max": 1815
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2455,
+                "median_absolute_deviation": 0,
+                "min": 2455,
+                "max": 2455
+              },
+              "increase_fraction": 0.3526170798898072,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1815,
+                "median_absolute_deviation": 0,
+                "min": 1815,
+                "max": 1815
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2455,
+                "median_absolute_deviation": 0,
+                "min": 2455,
+                "max": 2455
+              },
+              "increase_fraction": 0.3526170798898072,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 5961,
+          "candidate": 11259
+        },
+        {
+          "baseline": 5961,
+          "candidate": 11259
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-allocation-enabled",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.015111,
+                "median_absolute_deviation": 0.04983000000000004,
+                "min": 2.767056,
+                "max": 3.126854
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 7.12318,
+                "median_absolute_deviation": 0.09772099999999995,
+                "min": 6.635698,
+                "max": 7.768772
+              },
+              "increase_fraction": 1.3624934538065097,
+              "twice_larger_mad": 0.1954419999999999
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.75574,
+                "median_absolute_deviation": 0.03895800000000005,
+                "min": 2.668756,
+                "max": 3.218332
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.937854,
+                "median_absolute_deviation": 0.15331699999999948,
+                "min": 6.647137,
+                "max": 7.863503
+              },
+              "increase_fraction": 1.5176010799277146,
+              "twice_larger_mad": 0.30663399999999896
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9472,
+                "median_absolute_deviation": 52,
+                "min": 9264,
+                "max": 9536
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 12128,
+                "median_absolute_deviation": 56,
+                "min": 11856,
+                "max": 12256
+              },
+              "increase_fraction": 0.28040540540540543,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9432,
+                "median_absolute_deviation": 48,
+                "min": 9280,
+                "max": 9504
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 12048,
+                "median_absolute_deviation": 104,
+                "min": 11824,
+                "max": 12276
+              },
+              "increase_fraction": 0.27735368956743,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 86.037407,
+                "median_absolute_deviation": 0.6681449999999955,
+                "min": 84.076207,
+                "max": 99.87447
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 186.032672,
+                "median_absolute_deviation": 3.3722819999999842,
+                "min": 181.242266,
+                "max": 211.304881
+              },
+              "increase_fraction": 1.162230109979953,
+              "twice_larger_mad": 6.7445639999999685
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 86.371612,
+                "median_absolute_deviation": 1.6205929999999995,
+                "min": 83.759579,
+                "max": 96.624877
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 187.16177,
+                "median_absolute_deviation": 3.285435999999976,
+                "min": 183.200278,
+                "max": 206.630873
+              },
+              "increase_fraction": 1.1669361687958306,
+              "twice_larger_mad": 6.570871999999952
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1799,
+                "median_absolute_deviation": 0,
+                "min": 1799,
+                "max": 1799
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 3543,
+                "median_absolute_deviation": 0,
+                "min": 3543,
+                "max": 3543
+              },
+              "increase_fraction": 0.9694274596998332,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1799,
+                "median_absolute_deviation": 0,
+                "min": 1799,
+                "max": 1799
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 3543,
+                "median_absolute_deviation": 0,
+                "min": 3543,
+                "max": 3543
+              },
+              "increase_fraction": 0.9694274596998332,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 9261,
+          "candidate": 25387
+        },
+        {
+          "baseline": 9261,
+          "candidate": 25387
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-allocation-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 2.898005,
+                "median_absolute_deviation": 0.2004419999999998,
+                "min": 2.630741,
+                "max": 3.251649
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.115047,
+                "median_absolute_deviation": 0.1614020000000007,
+                "min": 5.751296,
+                "max": 6.489212
+              },
+              "increase_fraction": 1.1100884919108145,
+              "twice_larger_mad": 0.4008839999999996
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 3.041394,
+                "median_absolute_deviation": 0.28905400000000014,
+                "min": 2.665708,
+                "max": 3.444893
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 6.266199,
+                "median_absolute_deviation": 0.2642660000000001,
+                "min": 5.831425,
+                "max": 7.117239
+              },
+              "increase_fraction": 1.0603049128130062,
+              "twice_larger_mad": 0.5781080000000003
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9340,
+                "median_absolute_deviation": 68,
+                "min": 9272,
+                "max": 9572
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11492,
+                "median_absolute_deviation": 80,
+                "min": 11384,
+                "max": 11696
+              },
+              "increase_fraction": 0.230406852248394,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 9428,
+                "median_absolute_deviation": 88,
+                "min": 9312,
+                "max": 9576
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 11548,
+                "median_absolute_deviation": 68,
+                "min": 11372,
+                "max": 11672
+              },
+              "increase_fraction": 0.22486211285532456,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 86.917485,
+                "median_absolute_deviation": 0.30985699999999383,
+                "min": 84.995284,
+                "max": 88.739974
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 152.458072,
+                "median_absolute_deviation": 1.3310699999999827,
+                "min": 149.391272,
+                "max": 216.57429
+              },
+              "increase_fraction": 0.7540552628737474,
+              "twice_larger_mad": 2.6621399999999653
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 86.962393,
+                "median_absolute_deviation": 0.6334130000000044,
+                "min": 84.961119,
+                "max": 92.794881
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 151.570118,
+                "median_absolute_deviation": 0.6959410000000048,
+                "min": 148.555462,
+                "max": 160.494872
+              },
+              "increase_fraction": 0.7429386746521568,
+              "twice_larger_mad": 1.3918820000000096
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1639,
+                "median_absolute_deviation": 0,
+                "min": 1639,
+                "max": 1639
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2775,
+                "median_absolute_deviation": 0,
+                "min": 2775,
+                "max": 2775
+              },
+              "increase_fraction": 0.6931055521659548,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 1639,
+                "median_absolute_deviation": 0,
+                "min": 1639,
+                "max": 1639
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 2775,
+                "median_absolute_deviation": 0,
+                "min": 2775,
+                "max": 2775
+              },
+              "increase_fraction": 0.6931055521659548,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 6041,
+          "candidate": 18157
+        },
+        {
+          "baseline": 6041,
+          "candidate": 18157
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-representative-golden-enabled",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 770.462875,
+                "median_absolute_deviation": 9.237766999999963,
+                "min": 740.865413,
+                "max": 833.27544
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 3174.037953,
+                "median_absolute_deviation": 93.2274809999999,
+                "min": 3007.145073,
+                "max": 3344.620265
+              },
+              "increase_fraction": 3.1196507398231224,
+              "twice_larger_mad": 186.4549619999998
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 764.379981,
+                "median_absolute_deviation": 8.749069000000077,
+                "min": 746.10856,
+                "max": 823.984046
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 3138.705824,
+                "median_absolute_deviation": 59.99547900000016,
+                "min": 2970.107842,
+                "max": 3262.036653
+              },
+              "increase_fraction": 3.1062114419765265,
+              "twice_larger_mad": 119.99095800000032
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 32876,
+                "median_absolute_deviation": 64,
+                "min": 31684,
+                "max": 33044
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 85928,
+                "median_absolute_deviation": 376,
+                "min": 84588,
+                "max": 87508
+              },
+              "increase_fraction": 1.613699963499209,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 32928,
+                "median_absolute_deviation": 48,
+                "min": 31832,
+                "max": 33096
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 85752,
+                "median_absolute_deviation": 648,
+                "min": 83924,
+                "max": 87888
+              },
+              "increase_fraction": 1.6042274052478134,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "inconclusive",
+          "pairs": [
+            {
+              "outcome": "inconclusive",
+              "baseline": {
+                "samples": 31,
+                "median": 2.565998,
+                "median_absolute_deviation": 0.11436100000000016,
+                "min": 2.326002,
+                "max": 3.276821
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 2.749377,
+                "median_absolute_deviation": 0.11680800000000024,
+                "min": 2.463667,
+                "max": 2.932473
+              },
+              "increase_fraction": 0.07146498165626004,
+              "twice_larger_mad": 0.2336160000000005
+            },
+            {
+              "outcome": "inconclusive",
+              "baseline": {
+                "samples": 31,
+                "median": 2.458917,
+                "median_absolute_deviation": 0.09222799999999998,
+                "min": 2.31874,
+                "max": 2.745413
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 2.547984,
+                "median_absolute_deviation": 0.05655600000000005,
+                "min": 2.38813,
+                "max": 2.80988
+              },
+              "increase_fraction": 0.036222044095022325,
+              "twice_larger_mad": 0.18445599999999995
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 148456,
+                "median_absolute_deviation": 0,
+                "min": 148456,
+                "max": 148456
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 581288,
+                "median_absolute_deviation": 0,
+                "min": 581288,
+                "max": 581288
+              },
+              "increase_fraction": 2.9155574715740693,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 148456,
+                "median_absolute_deviation": 0,
+                "min": 148456,
+                "max": 148456
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 581288,
+                "median_absolute_deviation": 0,
+                "min": 581288,
+                "max": 581288
+              },
+              "increase_fraction": 2.9155574715740693,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 1202846,
+          "candidate": 3196353
+        },
+        {
+          "baseline": 1202846,
+          "candidate": 3196353
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/runtime-trace-representative-golden-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 760.225325,
+                "median_absolute_deviation": 8.97432200000003,
+                "min": 737.345268,
+                "max": 805.379682
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 2845.036496,
+                "median_absolute_deviation": 26.030179999999746,
+                "min": 2774.204192,
+                "max": 2945.658079
+              },
+              "increase_fraction": 2.74235953794357,
+              "twice_larger_mad": 52.06035999999949
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 757.951145,
+                "median_absolute_deviation": 10.527712999999949,
+                "min": 741.363253,
+                "max": 778.410816
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 2803.576435,
+                "median_absolute_deviation": 22.197032000000036,
+                "min": 2733.006483,
+                "max": 2920.219243
+              },
+              "increase_fraction": 2.6988880530024133,
+              "twice_larger_mad": 44.39406400000007
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 32648,
+                "median_absolute_deviation": 64,
+                "min": 31616,
+                "max": 32952
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 80948,
+                "median_absolute_deviation": 452,
+                "min": 79272,
+                "max": 82952
+              },
+              "increase_fraction": 1.479416809605489,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 32696,
+                "median_absolute_deviation": 68,
+                "min": 31568,
+                "max": 32972
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 80660,
+                "median_absolute_deviation": 812,
+                "min": 79068,
+                "max": 82964
+              },
+              "increase_fraction": 1.4669684365059945,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 2.384112,
+                "median_absolute_deviation": 0.03268599999999999,
+                "min": 2.319745,
+                "max": 2.944975
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 2.482365,
+                "median_absolute_deviation": 0.04678200000000032,
+                "min": 2.396795,
+                "max": 2.870019
+              },
+              "increase_fraction": 0.04121157059735455,
+              "twice_larger_mad": 0.09356400000000065
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 31,
+                "median": 2.376085,
+                "median_absolute_deviation": 0.026135999999999715,
+                "min": 2.311404,
+                "max": 3.007063
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 2.481898,
+                "median_absolute_deviation": 0.03664500000000004,
+                "min": 2.418487,
+                "max": 2.950735
+              },
+              "increase_fraction": 0.044532497785222495,
+              "twice_larger_mad": 0.07329000000000008
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 140760,
+                "median_absolute_deviation": 0,
+                "min": 140760,
+                "max": 140760
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 539896,
+                "median_absolute_deviation": 0,
+                "min": 539896,
+                "max": 539896
+              },
+              "increase_fraction": 2.835578289286729,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 140760,
+                "median_absolute_deviation": 0,
+                "min": 140760,
+                "max": 140760
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 539896,
+                "median_absolute_deviation": 0,
+                "min": 539896,
+                "max": 539896
+              },
+              "increase_fraction": 2.835578289286729,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 1000138,
+          "candidate": 2695949
+        },
+        {
+          "baseline": 1000138,
+          "candidate": 2695949
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/scalar-calls-enabled",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 463.818664,
+                "median_absolute_deviation": 3.2256810000000087,
+                "min": 449.692079,
+                "max": 587.064014
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 599.345731,
+                "median_absolute_deviation": 2.2778849999999693,
+                "min": 584.185753,
+                "max": 627.390816
+              },
+              "increase_fraction": 0.2921983902743508,
+              "twice_larger_mad": 6.451362000000017
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 460.830975,
+                "median_absolute_deviation": 3.5406260000000316,
+                "min": 452.349471,
+                "max": 479.361574
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 601.99763,
+                "median_absolute_deviation": 8.46880299999998,
+                "min": 587.726413,
+                "max": 628.351252
+              },
+              "increase_fraction": 0.30633065626719197,
+              "twice_larger_mad": 16.93760599999996
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 28696,
+                "median_absolute_deviation": 28,
+                "min": 28636,
+                "max": 28940
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 30872,
+                "median_absolute_deviation": 80,
+                "min": 30688,
+                "max": 31196
+              },
+              "increase_fraction": 0.07582938388625593,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 28692,
+                "median_absolute_deviation": 44,
+                "min": 28596,
+                "max": 29092
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 30840,
+                "median_absolute_deviation": 72,
+                "min": 30700,
+                "max": 31216
+              },
+              "increase_fraction": 0.07486407360936846,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 34.533127,
+                "median_absolute_deviation": 0.39016800000000273,
+                "min": 33.642086,
+                "max": 36.403039
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 81.857599,
+                "median_absolute_deviation": 0.5262530000000112,
+                "min": 80.341597,
+                "max": 98.407988
+              },
+              "increase_fraction": 1.3704079563950289,
+              "twice_larger_mad": 1.0525060000000224
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 34.342459,
+                "median_absolute_deviation": 0.43777299999999997,
+                "min": 33.598342,
+                "max": 36.145319
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 81.21902,
+                "median_absolute_deviation": 0.3284919999999971,
+                "min": 80.254896,
+                "max": 83.605158
+              },
+              "increase_fraction": 1.3649739233873732,
+              "twice_larger_mad": 0.8755459999999999
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 34584,
+                "median_absolute_deviation": 0,
+                "min": 34584,
+                "max": 34584
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 102600,
+                "median_absolute_deviation": 0,
+                "min": 102600,
+                "max": 102600
+              },
+              "increase_fraction": 1.9666897987508674,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 34584,
+                "median_absolute_deviation": 0,
+                "min": 34584,
+                "max": 34584
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 102600,
+                "median_absolute_deviation": 0,
+                "min": 102600,
+                "max": 102600
+              },
+              "increase_fraction": 1.9666897987508674,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 352182,
+          "candidate": 700749
+        },
+        {
+          "baseline": 352182,
+          "candidate": 700749
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/scalar-calls-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 453.24302,
+                "median_absolute_deviation": 3.0711559999999736,
+                "min": 447.711757,
+                "max": 486.35713
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 559.237551,
+                "median_absolute_deviation": 3.723472000000015,
+                "min": 555.430862,
+                "max": 593.389248
+              },
+              "increase_fraction": 0.2338580547804135,
+              "twice_larger_mad": 7.44694400000003
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 15,
+                "median": 459.231227,
+                "median_absolute_deviation": 2.825240000000008,
+                "min": 449.147892,
+                "max": 464.894241
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 565.506908,
+                "median_absolute_deviation": 4.37814000000003,
+                "min": 556.817586,
+                "max": 585.427831
+              },
+              "increase_fraction": 0.23142085022018757,
+              "twice_larger_mad": 8.75628000000006
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 28684,
+                "median_absolute_deviation": 72,
+                "min": 28584,
+                "max": 28968
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 30664,
+                "median_absolute_deviation": 52,
+                "min": 30544,
+                "max": 31064
+              },
+              "increase_fraction": 0.06902802956351974,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 15,
+                "median": 28632,
+                "median_absolute_deviation": 40,
+                "min": 28592,
+                "max": 29008
+              },
+              "candidate": {
+                "samples": 15,
+                "median": 30664,
+                "median_absolute_deviation": 56,
+                "min": 30536,
+                "max": 31104
+              },
+              "increase_fraction": 0.0709695445655211,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 32.98337,
+                "median_absolute_deviation": 0.43728699999999776,
+                "min": 32.282584,
+                "max": 35.097255
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 63.634316,
+                "median_absolute_deviation": 0.752403000000001,
+                "min": 62.431428,
+                "max": 66.917673
+              },
+              "increase_fraction": 0.9292848486979953,
+              "twice_larger_mad": 1.504806000000002
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 31,
+                "median": 33.084263,
+                "median_absolute_deviation": 0.3503550000000004,
+                "min": 32.334631,
+                "max": 36.206495
+              },
+              "candidate": {
+                "samples": 31,
+                "median": 63.500995,
+                "median_absolute_deviation": 0.3803389999999993,
+                "min": 62.7678,
+                "max": 65.546279
+              },
+              "increase_fraction": 0.9193716057691841,
+              "twice_larger_mad": 0.7606779999999986
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 30664,
+                "median_absolute_deviation": 0,
+                "min": 30664,
+                "max": 30664
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 81848,
+                "median_absolute_deviation": 0,
+                "min": 81848,
+                "max": 81848
+              },
+              "increase_fraction": 1.6691886250978345,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 30664,
+                "median_absolute_deviation": 0,
+                "min": 30664,
+                "max": 30664
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 81848,
+                "median_absolute_deviation": 0,
+                "min": 81848,
+                "max": 81848
+              },
+              "increase_fraction": 1.6691886250978345,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        },
+        {
+          "outcome": "inconclusive",
+          "reason": "unsupported/missing frame metrics"
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 262538,
+          "candidate": 538001
+        },
+        {
+          "baseline": 262538,
+          "candidate": 538001
+        }
+      ],
+      "outcome": "review-required"
+    }
+  ],
+  "captures": [
+    "/home/eka/git/skald/build/measurements/low-level-adoption-rerun/pair-z8t2qwyh/report.json",
+    "/home/eka/git/skald/build/measurements/low-level-adoption-rerun/pair-eu7e3bsn/report.json"
+  ]
+}

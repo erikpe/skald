@@ -81,3 +81,20 @@ fn exact_optional_box_finalizer_uses_the_ordinary_recursive_worklist() {
     .unwrap();
     assert!(found);
 }
+
+#[test]
+fn shared_optional_box_pointees_use_the_planned_payload_type() {
+    let fixture = lower_source_to_complete_final_mir_with_sources(
+        "shared-optional-box-pointee.ska",
+        concat!(
+            "class Value { marker:i64; init(marker:i64){self.marker=marker;} destroy {} }",
+            "fn main()->i64{var box:shared Value?=new Value?(Value(7));return (*box)!.marker;}"
+        ),
+    );
+    let planned = plan_program(
+        BackendInput::without_runtime_trace(&fixture.mir).with_reachable_artifacts_only(),
+    )
+    .unwrap();
+
+    lower_program(&planned, |_| Ok(())).unwrap();
+}
