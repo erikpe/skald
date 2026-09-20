@@ -3,6 +3,7 @@
 //! See `docs/compiler/PLACEMENT_CHECKING.md` for the independent checker contract.
 mod baseline;
 mod check;
+mod inspect;
 mod legality;
 mod measurement;
 mod model;

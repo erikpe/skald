@@ -700,16 +700,21 @@ reservations; it does not follow potentially invalid references or certify the
 result. Writers receive streaming text and errors propagate normally. These are
 private debugging APIs, not a stable external wire format or importer.
 
-The private native pipeline can stream independently requested lowered, selected,
-physical, placement and frame checkpoints from their verified owners. A quiet
-run supplies no writer and performs no rendering or observation bookkeeping.
-Writer failure stops the pipeline before complete-program publication. Checkpoint
-text remains deterministic diagnostic output rather than a stable wire format.
+The driver inspection service can independently select lowered, selected,
+placement, frame, and physical streams from the checked native pipeline. It
+receives closed borrowed checkpoints with stable labels and render-only access;
+phase products, builders, and edit authority remain private. Callable content
+streams while each verified product is resident, followed by lowered and
+selected program inventories. Shared plan or target-catalog context prints once
+per selected stage rather than once per callable. An empty selection supplies no
+inspector and performs no rendering. Writer failure stops the pipeline before
+complete-program publication. Checkpoint text remains deterministic diagnostic
+output rather than a stable wire format or importer.
 
-Production phase events, public dump adapters and requested metrics remain an
-architecture-adoption obligation. Current CLI dumps still observe the existing production
-compiler. The private pipeline fabricates no public stage event, adds no CLI switch
-and makes no native performance claim.
+The checked pipeline also emits request-local phase events and requested
+metrics. Current CLI compilation still uses the direct production backend until
+the adoption cutover; no inspection or reporting service adds a backend switch
+or makes a native performance claim.
 
 ## Regression ownership
 

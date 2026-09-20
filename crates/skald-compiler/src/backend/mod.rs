@@ -24,6 +24,11 @@ mod retained_domain;
 mod selected;
 mod x86_64_sysv;
 
+pub use inspection::{
+    LowLevelCheckpoint, LowLevelCheckpointLabel, LowLevelInspectionSelection,
+    LowLevelInspectionStage, LowLevelInspector,
+};
+pub(crate) use inspection::{LowLevelInspectionRequest, LowLevelInspectionSession};
 pub(crate) use observation::{
     BackendMetric, BackendObserver, BackendReportEvent, BackendReportOutcome, BackendReportPhase,
     Unobserved,
@@ -396,9 +401,12 @@ pub(crate) fn emit_candidate_assembly_observed(
     target: Target,
     input: BackendInput<'_>,
     observer: &mut dyn BackendObserver,
+    inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, BackendError> {
     match target {
-        Target::X86_64SysV => x86_64_sysv::emit_candidate_assembly_observed(input, observer),
+        Target::X86_64SysV => {
+            x86_64_sysv::emit_candidate_assembly_observed(input, observer, inspection)
+        }
     }
 }
 

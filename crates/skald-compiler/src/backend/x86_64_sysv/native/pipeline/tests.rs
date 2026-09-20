@@ -1,7 +1,7 @@
 use crate::{
     backend::{
-        BackendReportEvent, BackendReportOutcome, BackendReportPhase, RecordingBackendObserver,
-        RuntimeTracePolicy,
+        BackendReportEvent, BackendReportOutcome, BackendReportPhase, LowLevelInspectionRequest,
+        LowLevelInspectionSelection, RecordingBackendObserver, RuntimeTracePolicy, Unobserved,
     },
     test_support::{
         lower_source_to_final_mir_with_sources, lower_source_to_minimal_final_mir_with_sources,
@@ -48,13 +48,16 @@ fn compile(
 
 fn inspect(
     fixture: &FinalMirWithSources,
-    options: super::NativePipelineInspection,
+    selection: LowLevelInspectionSelection,
 ) -> Result<(String, String), super::NativePipelineError> {
     let mut inspection = String::new();
-    let assembly = super::compile_native_pipeline_inspected(
+    let mut inspector =
+        |checkpoint: crate::backend::LowLevelCheckpoint<'_>| checkpoint.write_to(&mut inspection);
+    let request = LowLevelInspectionRequest::new(selection, &mut inspector);
+    let assembly = super::compile_native_pipeline_observed(
         fixture.backend_input(RuntimeTracePolicy::Omitted),
-        options,
-        &mut inspection,
+        &mut Unobserved,
+        Some(request),
     )?;
     Ok((assembly, inspection))
 }
@@ -63,14 +66,17 @@ fn inspect_with_policy(
     fixture: &FinalMirWithSources,
     trace: RuntimeTracePolicy,
     reachable: bool,
-    options: super::NativePipelineInspection,
+    selection: LowLevelInspectionSelection,
 ) -> Result<(String, String), super::NativePipelineError> {
     let mut input = fixture.backend_input(trace);
     if reachable {
         input = input.with_reachable_artifacts_only();
     }
     let mut inspection = String::new();
-    let assembly = super::compile_native_pipeline_inspected(input, options, &mut inspection)?;
+    let mut inspector =
+        |checkpoint: crate::backend::LowLevelCheckpoint<'_>| checkpoint.write_to(&mut inspection);
+    let request = LowLevelInspectionRequest::new(selection, &mut inspector);
+    let assembly = super::compile_native_pipeline_observed(input, &mut Unobserved, Some(request))?;
     Ok((assembly, inspection))
 }
 
@@ -161,11 +167,9 @@ fn source_execution_matrix_covers_mir_trace_and_artifact_policies() {
                         &fixture,
                         trace,
                         reachable,
-                        super::NativePipelineInspection {
-                            selected: true,
-                            physical: true,
-                            ..Default::default()
-                        },
+                        LowLevelInspectionSelection::new()
+                            .with_selected()
+                            .with_physical(),
                     )
                     .unwrap_or_else(|error| {
                         panic!("{mode:?}/{trace:?}/reachable={reachable}: {error}")
@@ -207,13 +211,7 @@ fn aggregate_lifecycle_checkpoint_crosses_every_policy_and_schedule() {
                     &fixture,
                     trace,
                     reachable,
-                    super::NativePipelineInspection {
-                        lowered: true,
-                        selected: true,
-                        physical: true,
-                        placement: true,
-                        frame: true,
-                    },
+                    LowLevelInspectionSelection::all(),
                 )
                 .unwrap_or_else(|error| {
                     panic!("{mode:?}/{trace:?}/reachable={reachable}: {error}")
@@ -426,10 +424,7 @@ fn object_initialization_dispatch_and_checked_views_execute_through_the_verified
         &fixture,
         RuntimeTracePolicy::Omitted,
         true,
-        super::NativePipelineInspection {
-            lowered: true,
-            ..Default::default()
-        },
+        LowLevelInspectionSelection::new().with_lowered(),
     )
     .unwrap();
 
@@ -480,12 +475,10 @@ fn scalar_c_calls_return_through_c_and_cross_register_pressure_boundaries() {
         &fixture,
         RuntimeTracePolicy::Omitted,
         false,
-        super::NativePipelineInspection {
-            physical: true,
-            placement: true,
-            frame: true,
-            ..Default::default()
-        },
+        LowLevelInspectionSelection::new()
+            .with_physical()
+            .with_placement()
+            .with_frame(),
     )
     .unwrap();
     assert!(inspection.contains("\nassignment "));
@@ -586,10 +579,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
 
     let cases = [
         (
-            super::NativePipelineInspection {
-                lowered: true,
-                ..Default::default()
-            },
+            LowLevelInspectionSelection::new().with_lowered(),
             "stage=lowered",
             [
                 "stage=selected",
@@ -599,10 +589,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePipelineInspection {
-                selected: true,
-                ..Default::default()
-            },
+            LowLevelInspectionSelection::new().with_selected(),
             "stage=selected",
             [
                 "stage=lowered",
@@ -612,10 +599,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePipelineInspection {
-                physical: true,
-                ..Default::default()
-            },
+            LowLevelInspectionSelection::new().with_physical(),
             "stage=physical",
             [
                 "stage=lowered",
@@ -625,10 +609,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePipelineInspection {
-                placement: true,
-                ..Default::default()
-            },
+            LowLevelInspectionSelection::new().with_placement(),
             "assignment ",
             [
                 "stage=lowered",
@@ -638,10 +619,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePipelineInspection {
-                frame: true,
-                ..Default::default()
-            },
+            LowLevelInspectionSelection::new().with_frame(),
             "frame bytes=",
             [
                 "stage=lowered",
@@ -682,11 +660,12 @@ fn post_planning_observation_failure_is_terminal() {
     let mut observer = RecordingBackendObserver::phases();
     let error = super::orchestrate::compile_planned_observed(
         &planned,
-        super::NativePipelineInspection {
-            lowered: true,
-            ..Default::default()
-        },
-        Some(&mut FailingWriter),
+        Some(LowLevelInspectionRequest::new(
+            LowLevelInspectionSelection::new().with_lowered(),
+            &mut |checkpoint: crate::backend::LowLevelCheckpoint<'_>| {
+                checkpoint.write_to(&mut FailingWriter)
+            },
+        )),
         &mut observer,
     )
     .expect_err("post-planning failure must remain terminal");
@@ -720,17 +699,7 @@ fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes(
             MirMode::Default,
             "fn calculate(a:i64,b:u64)->i64{return (a<<b)+a;} fn main()->i64{return calculate(3,2u);}",
         );
-        let (assembly, inspection) = inspect(
-            &fixture,
-            super::NativePipelineInspection {
-                lowered: true,
-                selected: true,
-                physical: true,
-                placement: true,
-                frame: true,
-            },
-        )
-        .unwrap();
+        let (assembly, inspection) = inspect(&fixture, LowLevelInspectionSelection::all()).unwrap();
         print!("{BEGIN}{inspection}{assembly}{END}");
         return;
     }

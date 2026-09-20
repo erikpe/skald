@@ -199,8 +199,8 @@ the driver stops before backend emission without exposing a partial product.
 Verified checkpoint inspection is implemented by the pass facade's
 `run_mir_pipeline_inspected` entry point and by the driver's request-local
 `CompilationInspectors` service rather than by `CompilationRequest` or
-`ReportObserver`. The service independently composes optional static-activation
-and final-MIR pipeline inspectors for module-graph and single-source
+`ReportObserver`. The service independently composes optional static-activation,
+final-MIR pipeline, and low-level inspectors for module-graph and single-source
 compilation. The ordinary driver supplies an empty service and performs no
 inspection callbacks, additional MIR traversal, rendering, or allocation.
 General driver/CLI dump destination and retention policy remain intentionally
@@ -216,6 +216,19 @@ focused dump is built only by an explicit `activation_dump` call. The ordinary
 compile adapters pass no inspector, while `CompilationRequest`, report detail,
 diagnostics, generated artifacts, backend inputs, and CLI options remain
 unchanged.
+
+Low-level inspection selects any combination of lowered, selected, placement,
+frame, and physical streams with `LowLevelInspectionSelection`. Each callback
+receives a `LowLevelCheckpoint` that exposes only a stable label and fallible
+rendering to a caller-owned `fmt::Write` sink. Callable checkpoints stream while
+their verified products are resident; lowered and selected program checkpoints
+follow their callable streams. Shared plan or target-catalog context is emitted
+once per selected stage. The checkpoint cannot escape its callback or expose
+model, builder, editing, or verification authority. Sink failure terminates the
+checked backend before assembly publication and retains the backend observation
+failure classification. Until the checked backend becomes the production
+default, low-level callbacks occur only through its private compiler-test
+selection seam.
 
 ## Local final-MIR simplification selection
 

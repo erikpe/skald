@@ -14,6 +14,10 @@ mod request;
 mod statistics;
 mod toolchain;
 
+pub use crate::backend::{
+    LowLevelCheckpoint, LowLevelCheckpointLabel, LowLevelInspectionSelection,
+    LowLevelInspectionStage, LowLevelInspector,
+};
 pub use crate::module::{EntrySelectionError, EntrySelector};
 pub use crate::passes::MirOptimizationProfile;
 pub use cli::run_cli;

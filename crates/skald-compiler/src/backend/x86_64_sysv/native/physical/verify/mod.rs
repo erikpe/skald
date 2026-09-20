@@ -11,9 +11,7 @@ use crate::backend::{
     selected::VerifiedSelectedCallable,
 };
 #[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use publication::{
-    Inspection, PhysicalFact, PhysicalReceipt, VerifiedPhysicalCallable,
-};
+pub(in crate::backend) use publication::{PhysicalFact, PhysicalReceipt, VerifiedPhysicalCallable};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum Reason {

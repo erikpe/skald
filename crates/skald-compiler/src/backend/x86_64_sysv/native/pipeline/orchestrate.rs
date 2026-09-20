@@ -1,14 +1,14 @@
 use super::super::selected::{discover_requests, select, selection_context};
-use super::{super::*, NativePipelineError, NativePipelineInspection};
+use super::{super::*, NativePipelineError};
 use crate::backend::{
     lir::TargetDeclarations,
     lowering::lower_program_with,
     planning::{plan_program, PlannedProgram},
     selected::SelectedProgramBuilder,
-    BackendInput, BackendObserver, BackendReportPhase, Unobserved,
+    BackendInput, BackendObserver, BackendReportPhase, LowLevelCheckpointLabel,
+    LowLevelInspectionRequest, LowLevelInspectionSession, Unobserved,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::{self, Write};
 
 use super::profile::NativePipelineProfile;
 #[cfg(test)]
@@ -27,39 +27,22 @@ pub(in crate::backend) fn compile_native_pipeline(
     input: BackendInput<'_>,
 ) -> Result<String, NativePipelineError> {
     let mut observer = Unobserved;
-    compile(
-        input,
-        NativePipelineInspection::default(),
-        None,
-        &mut observer,
-    )
+    compile(input, &mut observer, None)
 }
 
 #[cfg(test)]
 pub(in crate::backend) fn compile_native_pipeline_observed(
     input: BackendInput<'_>,
     observer: &mut dyn BackendObserver,
+    inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, NativePipelineError> {
-    compile(input, NativePipelineInspection::default(), None, observer)
-}
-
-/// Compile through the native pipeline while rendering only requested immutable
-/// checkpoints. Observation failure is terminal and cannot publish a program.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(in crate::backend) fn compile_native_pipeline_inspected(
-    input: BackendInput<'_>,
-    inspection: NativePipelineInspection,
-    out: &mut dyn Write,
-) -> Result<String, NativePipelineError> {
-    let mut observer = Unobserved;
-    compile(input, inspection, Some(out), &mut observer)
+    compile(input, observer, inspection)
 }
 
 fn compile(
     input: BackendInput<'_>,
-    inspection: NativePipelineInspection,
-    out: Option<&mut dyn Write>,
     observer: &mut dyn BackendObserver,
+    inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, NativePipelineError> {
     let planned = super::reporting::phase(
         observer,
@@ -67,7 +50,8 @@ fn compile(
         |_| plan_program(input).map_err(NativePipelineError::planning),
         super::reporting::planning,
     )?;
-    compile_planned_impl(&planned, inspection, out, None, observer)
+    let mut inspection = inspection.map(LowLevelInspectionSession::new);
+    compile_planned_impl(&planned, &mut inspection, None, observer)
 }
 
 #[cfg(test)]
@@ -80,13 +64,9 @@ pub(super) fn compile_native_pipeline_profiled(
     let started = Instant::now();
     let planned = plan_program(input).map_err(NativePipelineError::planning)?;
     profile.add(Phase::Planning, started.elapsed());
-    let assembly = compile_planned_impl(
-        &planned,
-        NativePipelineInspection::default(),
-        None,
-        Some(&mut profile),
-        &mut observer,
-    )?;
+    let mut inspection = None;
+    let assembly =
+        compile_planned_impl(&planned, &mut inspection, Some(&mut profile), &mut observer)?;
     profile.total = total.elapsed();
     Ok((assembly, profile))
 }
@@ -94,17 +74,16 @@ pub(super) fn compile_native_pipeline_profiled(
 #[cfg(test)]
 pub(super) fn compile_planned_observed(
     planned: &PlannedProgram<'_>,
-    inspection: NativePipelineInspection,
-    out: Option<&mut dyn Write>,
+    inspection: Option<LowLevelInspectionRequest<'_>>,
     observer: &mut dyn BackendObserver,
 ) -> Result<String, NativePipelineError> {
-    compile_planned_impl(planned, inspection, out, None, observer)
+    let mut inspection = inspection.map(LowLevelInspectionSession::new);
+    compile_planned_impl(planned, &mut inspection, None, observer)
 }
 
-fn compile_planned_impl<'plan>(
+fn compile_planned_impl<'plan, 'inspection>(
     planned: &'plan PlannedProgram<'_>,
-    inspection: NativePipelineInspection,
-    mut out: Option<&mut dyn Write>,
+    inspection: &mut Option<LowLevelInspectionSession<'inspection>>,
     #[allow(unused_variables, unused_mut)] mut profile: Option<&mut NativePipelineProfile>,
     observer: &mut dyn BackendObserver,
 ) -> Result<String, NativePipelineError> {
@@ -198,7 +177,11 @@ fn compile_planned_impl<'plan>(
             let mut lower_metrics = super::reporting::LoweredMetrics::default();
             let mut consume = |lower: crate::backend::lir::VerifiedCallable<'plan>| {
                 let callable = lower.receipt().owner().key();
-                observe(&mut out, inspection.lowered, |out| lower.dump(out))?;
+                inspect(
+                    inspection,
+                    LowLevelCheckpointLabel::LoweredCallable,
+                    |out, include_context| lower.dump_presentation(out, include_context),
+                )?;
                 if lower_details {
                     lower_metrics.observe(&lower);
                 }
@@ -215,7 +198,11 @@ fn compile_planned_impl<'plan>(
                         #[cfg(not(test))]
                         let selected = select(&context, &lower)
                             .map_err(|error| NativePipelineError::selection_for(error, callable))?;
-                        observe(&mut out, inspection.selected, |out| selected.dump(out))?;
+                        inspect(
+                            inspection,
+                            LowLevelCheckpointLabel::SelectedCallable,
+                            |out, include_context| selected.dump_presentation(out, include_context),
+                        )?;
                         #[cfg(test)]
                         measured(&mut profile, Phase::Publication, || {
                             selected_program
@@ -241,7 +228,7 @@ fn compile_planned_impl<'plan>(
                     BackendReportPhase::PlacementChecking,
                     |_| {
                         #[cfg(test)]
-                        if profile.is_some() {
+                        let result = if profile.is_some() {
                             let (placement, measurement) =
                                 place_native_baseline_profiled(&selected).map_err(|error| {
                                     NativePipelineError::placement_for(error, callable)
@@ -252,21 +239,40 @@ fn compile_planned_impl<'plan>(
                                 .expect("profile requested")
                                 .placements
                                 .push(measurement);
-                            return Ok((placement, Some(metrics)));
-                        }
-                        if placement_details {
+                            (placement, Some(metrics))
+                        } else if placement_details {
                             let (placement, metrics) =
                                 place_native_baseline_with_metrics(&selected).map_err(|error| {
                                     NativePipelineError::placement_for(error, callable)
                                 })?;
-                            Ok((placement, Some(metrics)))
+                            (placement, Some(metrics))
                         } else {
                             place_native_baseline(&selected)
                                 .map(|placement| (placement, None))
                                 .map_err(|error| {
                                     NativePipelineError::placement_for(error, callable)
-                                })
-                        }
+                                })?
+                        };
+                        #[cfg(not(test))]
+                        let result = if placement_details {
+                            let (placement, metrics) =
+                                place_native_baseline_with_metrics(&selected).map_err(|error| {
+                                    NativePipelineError::placement_for(error, callable)
+                                })?;
+                            (placement, Some(metrics))
+                        } else {
+                            place_native_baseline(&selected)
+                                .map(|placement| (placement, None))
+                                .map_err(|error| {
+                                    NativePipelineError::placement_for(error, callable)
+                                })?
+                        };
+                        inspect(
+                            inspection,
+                            LowLevelCheckpointLabel::Placement,
+                            |out, include_context| result.0.dump_presentation(out, include_context),
+                        )?;
+                        Ok::<_, NativePipelineError>(result)
                     },
                     |(placement, metrics)| super::reporting::placement(placement, metrics.as_ref()),
                 )?;
@@ -276,13 +282,19 @@ fn compile_planned_impl<'plan>(
                     BackendReportPhase::FramePlanning,
                     |_| {
                         #[cfg(test)]
-                        return measured(&mut profile, Phase::FramePlanning, || {
+                        let frame = measured(&mut profile, Phase::FramePlanning, || {
                             plan_native_frame(&placement)
                                 .map_err(|error| NativePipelineError::frame_for(error, callable))
-                        });
+                        })?;
                         #[cfg(not(test))]
-                        plan_native_frame(&placement)
-                            .map_err(|error| NativePipelineError::frame_for(error, callable))
+                        let frame = plan_native_frame(&placement)
+                            .map_err(|error| NativePipelineError::frame_for(error, callable))?;
+                        inspect(
+                            inspection,
+                            LowLevelCheckpointLabel::Frame,
+                            |out, include_context| frame.dump_presentation(out, include_context),
+                        )?;
+                        Ok::<_, NativePipelineError>(frame)
                     },
                     super::reporting::frame,
                 )?;
@@ -309,16 +321,13 @@ fn compile_planned_impl<'plan>(
                             check_native_physical(draft, &selected, &placement, &frame)
                                 .map_err(NativePipelineError::physical)
                         }?;
-                        observe(&mut out, inspection.physical_checkpoint(), |out| {
-                            physical.inspect(
-                                out,
-                                Inspection {
-                                    physical: inspection.physical,
-                                    placement: inspection.placement,
-                                    frame: inspection.frame,
-                                },
-                            )
-                        })?;
+                        inspect(
+                            inspection,
+                            LowLevelCheckpointLabel::Physical,
+                            |out, include_context| {
+                                physical.inspect_presentation(out, include_context)
+                            },
+                        )?;
                         Ok::<_, NativePipelineError>(physical)
                     },
                     super::reporting::physical,
@@ -358,9 +367,13 @@ fn compile_planned_impl<'plan>(
                     .expect("profile requested")
                     .add(Phase::ExecutableLowering, executable_lowering);
             }
-            observe(&mut out, inspection.lowered, |out| {
-                lower_program.dump_inventory(out)
-            })?;
+            inspect(
+                inspection,
+                LowLevelCheckpointLabel::LoweredProgram,
+                |out, include_context| {
+                    lower_program.dump_inventory_presentation(out, include_context)
+                },
+            )?;
             Ok::<_, NativePipelineError>((lower_program, lower_metrics))
         },
         |(_, metrics)| metrics.report(),
@@ -379,9 +392,13 @@ fn compile_planned_impl<'plan>(
             let selected_program = selected_program
                 .finish(&lower_program)
                 .map_err(NativePipelineError::selected_closure)?;
-            observe(&mut out, inspection.selected, |out| {
-                selected_program.dump_inventory(out)
-            })?;
+            inspect(
+                inspection,
+                LowLevelCheckpointLabel::SelectedProgram,
+                |out, include_context| {
+                    selected_program.dump_inventory_presentation(out, include_context)
+                },
+            )?;
             Ok::<_, NativePipelineError>(selected_program)
         },
         |_| Vec::new(),
@@ -422,13 +439,14 @@ fn measured<T>(
     result
 }
 
-fn observe(
-    out: &mut Option<&mut dyn Write>,
-    requested: bool,
-    render: impl FnOnce(&mut dyn Write) -> fmt::Result,
+fn inspect(
+    inspection: &mut Option<LowLevelInspectionSession<'_>>,
+    label: LowLevelCheckpointLabel,
+    render: impl Fn(&mut dyn std::fmt::Write, bool) -> std::fmt::Result,
 ) -> Result<(), NativePipelineError> {
-    if requested {
-        render(out.as_deref_mut().expect("inspection writer supplied"))
+    if let Some(inspection) = inspection {
+        inspection
+            .inspect(label, render)
             .map_err(NativePipelineError::observation)?;
     }
     Ok(())

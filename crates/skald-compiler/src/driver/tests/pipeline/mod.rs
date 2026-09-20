@@ -2,5 +2,6 @@
 
 mod composition;
 mod features;
+mod low_level_inspection;
 mod request;
 mod robustness;

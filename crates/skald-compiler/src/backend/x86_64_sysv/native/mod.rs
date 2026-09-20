@@ -13,7 +13,7 @@ pub(in crate::backend) use abi::ComponentAbi;
 pub(in crate::backend) use abi::{classify, AbiError, CallArity};
 pub(in crate::backend) use frame::plan_native_frame;
 pub(in crate::backend) use physical::{
-    check_native_physical, realize_native, Inspection, PhysicalProgramBuilder,
+    check_native_physical, realize_native, PhysicalProgramBuilder,
 };
 #[cfg(test)]
 pub(in crate::backend) use physical::{

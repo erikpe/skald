@@ -40,8 +40,10 @@ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
 pub(in crate::backend) fn emit_candidate_assembly_observed(
     input: BackendInput<'_>,
     observer: &mut dyn crate::backend::BackendObserver,
+    inspection: Option<crate::backend::LowLevelInspectionRequest<'_>>,
 ) -> Result<String, BackendError> {
-    native::compile_native_pipeline_observed(input, observer).map_err(|error| error.backend_error())
+    native::compile_native_pipeline_observed(input, observer, inspection)
+        .map_err(|error| error.backend_error())
 }
 
 fn emit_assembly_observed(

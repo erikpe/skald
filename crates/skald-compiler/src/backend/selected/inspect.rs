@@ -82,8 +82,17 @@ impl<P> VerifiedSelectedCallable<'_, P> {
     }
 }
 impl<P: InspectPayload> VerifiedSelectedCallable<'_, P> {
+    #[cfg(test)]
     pub(in crate::backend) fn dump(&self, out: &mut dyn Write) -> fmt::Result {
-        render(self.draft(), "verified", out)?;
+        self.dump_presentation(out, true)
+    }
+
+    pub(in crate::backend) fn dump_presentation(
+        &self,
+        out: &mut dyn Write,
+        include_context: bool,
+    ) -> fmt::Result {
+        render(self.draft(), "verified", out, include_context)?;
         writeln!(out, "references {:?}", self.receipt().references())
     }
 }
@@ -91,7 +100,7 @@ impl<P: InspectPayload> VerifiedSelectedCallable<'_, P> {
 impl<P: InspectPayload> SelectedDraft<'_, P> {
     /// Never follows potentially invalid references or claims verification.
     pub(in crate::backend) fn dump_draft(&self, out: &mut dyn Write) -> fmt::Result {
-        render(self, "unverified-draft", out)
+        render(self, "unverified-draft", out, true)
     }
 }
 fn visit<'a, P, E>(
@@ -160,8 +169,15 @@ fn render<P: InspectPayload>(
     draft: &SelectedDraft<'_, P>,
     status: &str,
     out: &mut dyn Write,
+    include_context: bool,
 ) -> fmt::Result {
-    crate::backend::inspection::header(out, "selected", status, draft.owner)?;
+    crate::backend::inspection::callable_header(
+        out,
+        "selected",
+        status,
+        draft.owner,
+        include_context,
+    )?;
     match draft.input.as_ref() {
         Some(input) => writeln!(
             out,
@@ -171,8 +187,10 @@ fn render<P: InspectPayload>(
         )?,
         None => writeln!(out, "lower-input <none>")?,
     }
-    for declaration in draft.context.catalog.declarations() {
-        writeln!(out, "target-artifact {declaration:?}")?;
+    if include_context {
+        for declaration in draft.context.catalog.declarations() {
+            writeln!(out, "target-artifact {declaration:?}")?;
+        }
     }
     visit(draft, |fact| match fact {
         SelectedFact::Entry { entry, inputs, abi } => {
@@ -292,15 +310,26 @@ fn describe<P: InspectPayload>(payload: &P, out: &mut dyn Write) -> fmt::Result 
     )
 }
 impl VerifiedSelectedProgram<'_> {
+    #[cfg(test)]
     pub(in crate::backend) fn dump_inventory(&self, out: &mut dyn Write) -> fmt::Result {
+        self.dump_inventory_presentation(out, true)
+    }
+
+    pub(in crate::backend) fn dump_inventory_presentation(
+        &self,
+        out: &mut dyn Write,
+        include_context: bool,
+    ) -> fmt::Result {
         writeln!(
             out,
             "skald-lir schema=1 stage=selected-inventory status=verified"
         )?;
         let ctx = self.context();
-        crate::backend::inspection::declarations(out, ctx.catalog.plan())?;
-        for declaration in ctx.catalog.declarations() {
-            writeln!(out, "target-artifact {declaration:?}")?;
+        if include_context {
+            crate::backend::inspection::declarations(out, ctx.catalog.plan())?;
+            for declaration in ctx.catalog.declarations() {
+                writeln!(out, "target-artifact {declaration:?}")?;
+            }
         }
         for data in self.parent().data() {
             writeln!(out, "data {data:?}")?;

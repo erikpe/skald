@@ -117,7 +117,8 @@ their owning row. The 52 top-level test files divide as follows:
 | --- | --- | --- | --- |
 | `native::pipeline`, `compile_native_pipeline`, `NativePipelineError` | `2d252cc3`; production names/error boundary in AD02 | Production-owned orchestration with private candidate access, request-local phase observation, and no fallback | Retain; AD04 inspection consumes it |
 | `backend::observation` and the private driver report adapter | AD03 | Neutral backend phase events translated into public reports only by the driver | Retain the boundary; AD07 makes the adapter live and AD10 reviews surface |
-| `NativePipelineInspection` and requested checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Complete private deterministic streaming adapter | AD04 replaces with driver inspection |
+| `NativePipelineInspection` and requested checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Removed in AD04 after migration to the driver inspection service | Superseded; no residual symbol or writer path |
+| `LowLevelCheckpoint`, `LowLevelInspectionSelection`, `LowLevelInspector`, and the backend presentation session | AD04 | Borrowed render-only lowered, selected, placement, frame, and physical streams composed by `CompilationInspectors` | Retain as the request-local inspection boundary; AD07 makes the checked producer live by default |
 | `emit_assembly_observed` / `PlanningObserver` | `7e6557fd` | Direct production/test path | AD07 cutover; AD08 deletion/migration |
 | `begin_semantic_projection` and checked semantic projection | `b0536e52` | Consumed by checked planning through target bridge | AD02/AD08 ownership review |
 | `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, and `compile_request_to_assembly_with_candidate_backend` | `e2461ca0` | Present only under `cfg(test)`; request-local and unavailable to CLI/target lookup/non-test builds | Remove after AD07, mandatory by AD08 |
@@ -166,6 +167,11 @@ surface. No new allowance was introduced.
 AD03 leaves this count unchanged at 330 annotations across 69 files. Its new
 observation contract and adapter need no staged dead-code or unused-import
 allowance.
+
+After AD04, the predicate finds 329 annotations across the same 69 files. The
+private inspected-pipeline entry and its non-test dead-code allowance were
+removed; the maintained driver checkpoint contract and phase-owned renderers
+need no staged allowance.
 
 ## AD01 acceptance
 

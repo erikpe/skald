@@ -1,6 +1,9 @@
 //! Request-local composition of borrowed compiler inspection services.
 
-use crate::passes::{static_lifecycle::StaticActivationInspector, MirPipelineInspector};
+use crate::{
+    backend::{LowLevelInspectionRequest, LowLevelInspectionSelection, LowLevelInspector},
+    passes::{static_lifecycle::StaticActivationInspector, MirPipelineInspector},
+};
 
 /// Optional borrowed inspectors for one compilation invocation.
 ///
@@ -23,10 +26,29 @@ use crate::passes::{static_lifecycle::StaticActivationInspector, MirPipelineInsp
 /// };
 /// let _ = CompilationInspectors::new().with_mir_pipeline(&mut inspector);
 /// ```
+///
+/// Low-level checkpoints likewise cannot escape their callback:
+///
+/// ```compile_fail
+/// use skald_compiler::driver::{
+///     CompilationInspectors, LowLevelCheckpoint, LowLevelInspectionSelection,
+/// };
+///
+/// let mut retained: Option<LowLevelCheckpoint<'static>> = None;
+/// let mut inspector = |checkpoint: LowLevelCheckpoint<'_>| {
+///     retained = Some(checkpoint);
+///     Ok(())
+/// };
+/// let _ = CompilationInspectors::new().with_low_level(
+///     LowLevelInspectionSelection::all(),
+///     &mut inspector,
+/// );
+/// ```
 #[derive(Default)]
 pub struct CompilationInspectors<'a> {
     static_activation: Option<&'a mut dyn StaticActivationInspector>,
     mir_pipeline: Option<&'a mut dyn MirPipelineInspector>,
+    low_level: Option<(LowLevelInspectionSelection, &'a mut dyn LowLevelInspector)>,
 }
 
 impl<'a> CompilationInspectors<'a> {
@@ -34,6 +56,7 @@ impl<'a> CompilationInspectors<'a> {
         Self {
             static_activation: None,
             mir_pipeline: None,
+            low_level: None,
         }
     }
 
@@ -50,6 +73,15 @@ impl<'a> CompilationInspectors<'a> {
         self
     }
 
+    pub fn with_low_level(
+        mut self,
+        selection: LowLevelInspectionSelection,
+        inspector: &'a mut dyn LowLevelInspector,
+    ) -> Self {
+        self.low_level = (!selection.is_empty()).then_some((selection, inspector));
+        self
+    }
+
     pub(super) fn take_static_activation(
         &mut self,
     ) -> Option<&'a mut dyn StaticActivationInspector> {
@@ -58,5 +90,11 @@ impl<'a> CompilationInspectors<'a> {
 
     pub(super) fn take_mir_pipeline(&mut self) -> Option<&'a mut dyn MirPipelineInspector> {
         self.mir_pipeline.take()
+    }
+
+    pub(super) fn take_low_level(&mut self) -> Option<LowLevelInspectionRequest<'a>> {
+        self.low_level
+            .take()
+            .map(|(selection, inspector)| LowLevelInspectionRequest::new(selection, inspector))
     }
 }

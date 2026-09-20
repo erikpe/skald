@@ -19,12 +19,6 @@ pub(in crate::backend) struct PhysicalReceipt<'p> {
     snapshot: Arc<()>,
     references: BTreeSet<ArtifactId>,
 }
-#[derive(Clone, Copy, Default)]
-pub(in crate::backend) struct Inspection {
-    pub physical: bool,
-    pub placement: bool,
-    pub frame: bool,
-}
 impl<'a, 'f, 's, 'p> VerifiedPhysicalCallable<'a, 'f, 's, 'p> {
     pub(in crate::backend) fn receipt(&self) -> PhysicalReceipt<'p> {
         self.receipt.clone()
@@ -34,10 +28,15 @@ impl<'a, 'f, 's, 'p> VerifiedPhysicalCallable<'a, 'f, 's, 'p> {
     ) -> &PhysicalDraft<'a, 'f, 's, 'p> {
         &self.draft
     }
-    pub(in crate::backend) fn inspect(
+    #[cfg(test)]
+    pub(in crate::backend) fn inspect(&self, out: &mut dyn Write) -> fmt::Result {
+        self.inspect_presentation(out, true)
+    }
+
+    pub(in crate::backend) fn inspect_presentation(
         &self,
         out: &mut dyn Write,
-        options: Inspection,
+        include_context: bool,
     ) -> fmt::Result {
         writeln!(
             out,
@@ -53,72 +52,34 @@ impl<'a, 'f, 's, 'p> VerifiedPhysicalCallable<'a, 'f, 's, 'p> {
             .context()
             .catalog()
             .plan();
-        writeln!(
-            out,
-            "profile {:?} trace={:?} artifacts={:?}",
-            plan.profile(),
-            plan.runtime_trace(),
-            plan.artifact_policy()
-        )?;
-        if options.physical {
-            writeln!(out, "entry b{}", self.draft.entry.0)?;
-            for block in &self.draft.blocks {
-                writeln!(out, "block b{} origin={:?}", block.id.0, block.origin)?;
-                for group in &block.groups {
-                    writeln!(
-                        out,
-                        "group {:?} dependencies={:?}",
-                        group.origin, group.dependencies
-                    )?;
-                    for instruction in &group.instructions {
-                        write!(out, "  ")?;
-                        super::super::format::format_instruction(
-                            out,
-                            instruction,
-                            |id| format!("{id:?}"),
-                            |id| format!("b{}", id.0),
-                        )?;
-                        writeln!(out)?;
-                    }
-                }
-            }
-        }
-        if options.placement {
-            let p = self.draft.frame.checked_placement();
-            for (assignment, location) in p.assignments() {
-                writeln!(out, "assignment {assignment:?} {location:?}")?;
-            }
-            for point in p.transfer_points() {
-                for (i, t) in p.transfers(point).iter().enumerate() {
-                    writeln!(out, "transfer {point:?} {i} {t:?}")?;
-                }
-            }
-        }
-        if options.frame {
+        if include_context {
             writeln!(
                 out,
-                "frame bytes={} outgoing={} policy={:?}",
-                self.draft.frame.bytes(),
-                self.draft.frame.outgoing_bytes(),
-                self.draft.frame.policy()
+                "profile {:?} trace={:?} artifacts={:?}",
+                plan.profile(),
+                plan.runtime_trace(),
+                plan.artifact_policy()
             )?;
-            self.draft
-                .frame
-                .checked_placement()
-                .selected()
-                .visit::<fmt::Error>(|fact| {
-                    if let crate::backend::selected::SelectedFact::Object { id, .. } = fact {
-                        writeln!(out, "object {id:?} {:?}", self.draft.frame.object(id))?;
-                    }
-                    Ok(())
-                })?;
-            for (id, storage) in self.draft.frame.checked_placement().storages() {
+        }
+        writeln!(out, "entry b{}", self.draft.entry.0)?;
+        for block in &self.draft.blocks {
+            writeln!(out, "block b{} origin={:?}", block.id.0, block.origin)?;
+            for group in &block.groups {
                 writeln!(
                     out,
-                    "storage {} {storage:?} region={:?}",
-                    id.index(),
-                    self.draft.frame.storage(id)
+                    "group {:?} dependencies={:?}",
+                    group.origin, group.dependencies
                 )?;
+                for instruction in &group.instructions {
+                    write!(out, "  ")?;
+                    super::super::format::format_instruction(
+                        out,
+                        instruction,
+                        |id| format!("{id:?}"),
+                        |id| format!("b{}", id.0),
+                    )?;
+                    writeln!(out)?;
+                }
             }
         }
         Ok(())

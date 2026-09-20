@@ -92,9 +92,11 @@ before assembly publication.
 
 Immutable text inspection uses canonical identities, concrete instructions and
 group provenance. Physical code, placement assignments/transfers and frame
-regions are three independent requests; an unrequested section is not rendered.
-Quiet checking does not collect dumps or access source services. An immutable
-visitor exposes entry, blocks and instructions.
+regions are three independently selectable borrowed driver checkpoints; an
+unrequested section is not rendered. Shared target context prints once for each
+selected stream while callable bodies remain resident. Sink failure stops
+publication, and quiet checking does not collect dumps or access source
+services. An immutable visitor exposes entry, blocks and instructions.
 
 The target-owned formatter accepts one typed instruction and callbacks for
 artifact symbols and scoped block labels. A physical-program builder is its only

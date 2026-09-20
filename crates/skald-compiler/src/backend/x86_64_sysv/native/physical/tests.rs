@@ -214,15 +214,11 @@ pub(super) fn complete(
         assemble(&verified);
         check(verified.body());
         let mut quiet = String::new();
-        verified
-            .inspect(&mut quiet, super::super::Inspection::default())
-            .unwrap();
+        verified.inspect(&mut quiet).unwrap();
         let mut again = String::new();
-        verified
-            .inspect(&mut again, super::super::Inspection::default())
-            .unwrap();
+        verified.inspect(&mut again).unwrap();
         assert_eq!(quiet, again);
-        assert!(!quiet.contains("\nentry b"));
+        assert!(quiet.contains("\nentry b"));
         assert!(!quiet.contains("\nframe bytes="));
         assert!(!quiet.contains("\nassignment "));
         let receipt: super::super::PhysicalReceipt<'_> = verified.receipt();
@@ -237,19 +233,14 @@ pub(super) fn complete(
             }
         });
         assert!(visits > 0);
-        let mut observed = String::new();
-        verified
-            .inspect(
-                &mut observed,
-                super::super::Inspection {
-                    physical: true,
-                    placement: true,
-                    frame: true,
-                },
-            )
+        let mut placement_text = String::new();
+        placement
+            .dump_presentation(&mut placement_text, true)
             .unwrap();
-        assert!(observed.contains("\nframe bytes="));
-        assert!(observed.contains("\nassignment "));
+        assert!(placement_text.contains("\nassignment "));
+        let mut frame_text = String::new();
+        frame.dump_presentation(&mut frame_text, true).unwrap();
+        assert!(frame_text.contains("\nframe bytes="));
         assert!(receipt.matches(&verified));
         assert_eq!(receipt.require_parent(&selected.receipt()), Ok(()));
         assert_eq!(receipt.references(), selected.receipt().references());

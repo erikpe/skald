@@ -20,8 +20,17 @@ impl VerifiedCallable<'_> {
     ) -> Result<(), E> {
         visit(self.draft(), visitor)
     }
+    #[cfg(test)]
     pub(in crate::backend) fn dump(&self, out: &mut dyn Write) -> fmt::Result {
-        render(self.draft(), "verified", out)?;
+        self.dump_presentation(out, true)
+    }
+
+    pub(in crate::backend) fn dump_presentation(
+        &self,
+        out: &mut dyn Write,
+        include_context: bool,
+    ) -> fmt::Result {
+        render(self.draft(), "verified", out, include_context)?;
         writeln!(out, "references {:?}", self.receipt().references())
     }
 }
@@ -46,12 +55,23 @@ fn visit<E>(
 impl CallableDraft<'_> {
     /// Diagnostic-only rendering: does not verify or traverse referenced IDs.
     pub(in crate::backend) fn dump_draft(&self, out: &mut dyn Write) -> fmt::Result {
-        render(self, "unverified-draft", out)
+        render(self, "unverified-draft", out, true)
     }
 }
 
-fn render(draft: &CallableDraft<'_>, status: &str, out: &mut dyn Write) -> fmt::Result {
-    crate::backend::inspection::header(out, "lowered", status, draft.owner())?;
+fn render(
+    draft: &CallableDraft<'_>,
+    status: &str,
+    out: &mut dyn Write,
+    include_context: bool,
+) -> fmt::Result {
+    crate::backend::inspection::callable_header(
+        out,
+        "lowered",
+        status,
+        draft.owner(),
+        include_context,
+    )?;
     match draft.entry() {
         Some(entry) => writeln!(out, "entry {entry:?}")?,
         None => writeln!(out, "entry <unresolved>")?,
@@ -124,12 +144,23 @@ fn render(draft: &CallableDraft<'_>, status: &str, out: &mut dyn Write) -> fmt::
 
 impl VerifiedProgram<'_> {
     /// Receipts describe closure without retaining or reconstructing released bodies.
+    #[cfg(test)]
     pub(in crate::backend) fn dump_inventory(&self, out: &mut dyn Write) -> fmt::Result {
+        self.dump_inventory_presentation(out, true)
+    }
+
+    pub(in crate::backend) fn dump_inventory_presentation(
+        &self,
+        out: &mut dyn Write,
+        include_context: bool,
+    ) -> fmt::Result {
         writeln!(
             out,
             "skald-lir schema=1 stage=lowered-inventory status=verified"
         )?;
-        crate::backend::inspection::declarations(out, self.parent())?;
+        if include_context {
+            crate::backend::inspection::declarations(out, self.parent())?;
+        }
         for (key, receipt) in self.receipts() {
             writeln!(
                 out,

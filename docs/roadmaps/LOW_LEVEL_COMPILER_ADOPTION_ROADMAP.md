@@ -1,6 +1,6 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD03 complete and AD04 is next.
+Status: in progress; AD01–AD04 complete and AD05 is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -55,7 +55,7 @@ architecture to LA06 register allocation.
 - [x] AD01 — Freeze adoption inventory and comparison authority
 - [x] AD02 — Productionize native orchestration and errors
 - [x] AD03 — Integrate phase reporting and metrics
-- [ ] AD04 — Integrate streaming low-level inspection
+- [x] AD04 — Integrate streaming low-level inspection
 - [ ] AD05 — Prove public parity and target portability
 - [ ] AD06 — Measure and decide foundation adoption cost
 - [ ] AD07 — Adopt the checked production default
@@ -219,22 +219,22 @@ Focused reporting tests, `make compiler-test`, `make cli-test`,
 **Purpose:** make verified low-level products inspectable through the existing
 borrowed inspection service without retaining or exposing phase internals.
 
-- [ ] Define borrowed checkpoint labels and inspector interfaces for lowered,
+- [x] Define borrowed checkpoint labels and inspector interfaces for lowered,
   selected, placement, frame, and physical products. Checkpoint products cannot
   escape their callback or provide edit/builder authority.
-- [ ] Extend `CompilationInspectors` and driver/backend request plumbing with an
+- [x] Extend `CompilationInspectors` and driver/backend request plumbing with an
   optional low-level inspector. Empty services must construct no renderer and
   execute no dump traversal.
-- [ ] Adapt phase-owned renderers to stream verified immutable products in
+- [x] Adapt phase-owned renderers to stream verified immutable products in
   stable program/callable/block order while each product is resident. Do not
   buffer the complete rendered program.
-- [ ] Put shared program/catalog context in a presentation adapter so it prints
+- [x] Put shared program/catalog context in a presentation adapter so it prints
   once per requested stream rather than once per callable/checkpoint. Earlier
   checkpoints cannot read later-phase products.
-- [ ] Make sink failure terminal before assembly publication and preserve its
+- [x] Make sink failure terminal before assembly publication and preserve its
   distinct error classification through AD02's boundary.
-- [ ] Remove the private `NativePipelineInspection` adapter and its allowances once
-  all candidate tests use the maintained driver inspection service.
+- [x] Remove the private `NativePipelineInspection` adapter and its allowances
+  once all candidate tests use the maintained driver inspection service.
 
 **Tests:** borrowed-lifetime compile-fail examples, each checkpoint alone and in
 combination, stable ordering, cross-process output, bounded streaming behavior,
@@ -245,6 +245,24 @@ assembly/report equivalence with and without inspection. Run `make compiler-test
 **Exit criteria:** every accepted low-level checkpoint is available through one
 request-local streaming inspection contract, the private pilot adapter is gone,
 and inspection cannot affect or outlive compilation.
+
+Completed on 2026-09-20 from task baseline `baad9c2d`. The driver now composes
+an optional borrowed `LowLevelInspector` with the existing inspection services.
+Opaque checkpoints expose stable labels and fallible rendering only, and their
+compile-fail witness proves that phase products cannot escape the callback.
+Phase-owned lowered, selected, checked-placement, frame-plan, and verified-
+physical renderers stream while their immutable products are resident; a
+request-local presentation session emits shared context once per selected
+stage without buffering a whole program. Empty selection performs no callback
+or rendering, while sink rejection terminates the owning phase and remains an
+observation failure through the backend boundary. The private
+`NativePipelineInspection` path was deleted, candidate tests now use
+`CompilationInspectors`, and the staged allowance inventory fell to 329
+annotations across 69 files. Checkpoint selection/order, cross-process output,
+bounded failure, quiet behavior, report/assembly equivalence, parallel
+isolation, renderer ownership, and public API tests passed, followed by
+`make compiler-test`, `make docs-test`, `make static-check`, and
+`make msrv-check`.
 
 ### AD05 — Prove public parity and target portability
 
@@ -490,8 +508,9 @@ retained. A clean working tree never implies that a committed bridge is gone.
 | `x86_64_sysv::emit_assembly_observed` and legacy `planning::PlanningObserver` | Direct-backend default and planning tests | `7e6557fd` | AD07 cuts over; AD08 deletes or migrates witnesses | Pending |
 | Direct `abi`, `array_legality`, `artifacts`, `dispatch`, `emit`, `frame`, `layout`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Current production MIR-to-assembly implementation | Exact per-owner history in [AD01 inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#direct-backend-ownership) | AD08, except exact canonical inputs proven consumed by checked owners | Inventoried |
 | `x86_64_sysv::fact_projection` exports and facade allowance | Canonical projection bridge into checked planning | `879bfb47`; semantic expansion `b0536e52` | AD02/AD08: retain under accurate owner only when checked pipeline consumes it | Inventoried |
-| Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files; 330 across 69 files after AD02 production consumption and trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD03-AD04 consume/trim; AD08/AD10 remove residuals | Active, reduced by 7 |
-| `NativePipelineInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d`; renamed in AD02 | AD04 replaces through driver inspection | Pending |
+| Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files; 329 across 69 files after AD02 and AD04 production consumption and trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD08/AD10 remove residuals | Active, reduced by 8 |
+| `NativePipelineInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Replaced in AD04 by the driver inspection contract | Removed; no residual symbol or private writer entry |
+| `LowLevelCheckpoint`, `LowLevelInspectionSelection`, `LowLevelInspector`, and backend presentation session | Borrowed render-only low-level streams composed by `CompilationInspectors` | AD04 / user commit pending | Retain as the request-local inspection boundary; AD07 makes the checked producer the default and AD10 reviews residual surface | Retained production boundary |
 | Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
 | `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
 | `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `compile_request_to_assembly_with_candidate_backend` | Test-only public-shaped candidate parity while legacy remains default | `e2461ca0` | AD07 after cutover, mandatory AD08 latest | Active temporary |

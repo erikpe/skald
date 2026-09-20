@@ -1,19 +1,30 @@
 //! Internal text schema shared by phase-owned renderers, never authority serialization.
+mod checkpoint;
+
+pub use checkpoint::{
+    LowLevelCheckpoint, LowLevelCheckpointLabel, LowLevelInspectionSelection,
+    LowLevelInspectionStage, LowLevelInspector,
+};
+pub(crate) use checkpoint::{LowLevelInspectionRequest, LowLevelInspectionSession};
+
 use super::plan::{CallableBinding, PlanView};
 use std::fmt::{self, Write};
 
-pub(super) fn header(
+pub(super) fn callable_header(
     out: &mut dyn Write,
     stage: &str,
     status: &str,
     owner: CallableBinding<'_>,
+    include_context: bool,
 ) -> fmt::Result {
     writeln!(
         out,
         "skald-lir schema=1 stage={stage} status={status} callable={:?}",
         owner.key()
     )?;
-    declarations(out, owner.context())?;
+    if include_context {
+        declarations(out, owner.context())?;
+    }
     match owner.signature() {
         Ok(signature) => writeln!(out, "callable-signature {signature:?}"),
         Err(reason) => writeln!(out, "callable-signature <unresolved> {reason:?}"),

@@ -3,7 +3,10 @@
 use std::path::Path;
 
 use crate::{
-    backend::{emit_assembly, BackendError, BackendInput, RuntimeTracePolicy, Target},
+    backend::{
+        emit_assembly, BackendError, BackendInput, LowLevelInspectionRequest, RuntimeTracePolicy,
+        Target,
+    },
     diagnostics::Diagnostics,
     lexer::lex,
     mir::{lower_preliminary_hir, verify_preliminary_mir},
@@ -84,13 +87,14 @@ impl BackendImplementation {
         target: Target,
         input: BackendInput<'_>,
         _observer: &mut dyn ReportObserver,
+        _inspection: Option<LowLevelInspectionRequest<'_>>,
     ) -> Result<String, BackendError> {
         match self {
             Self::Production => emit_assembly(target, input),
             #[cfg(test)]
             Self::CheckedCandidate => {
                 let mut observer = BackendReportAdapter::new(_observer);
-                emit_candidate_assembly_observed(target, input, &mut observer)
+                emit_candidate_assembly_observed(target, input, &mut observer, _inspection)
             }
         }
     }
@@ -178,6 +182,20 @@ pub(super) fn compile_request_to_assembly_with_candidate_backend_observed(
         request,
         observer,
         CompilationInspectors::new(),
+        BackendImplementation::CheckedCandidate,
+    )
+}
+
+#[cfg(test)]
+pub(super) fn compile_request_to_assembly_with_candidate_backend_observed_inspected(
+    request: &CompilationRequest,
+    observer: &mut dyn ReportObserver,
+    inspectors: CompilationInspectors<'_>,
+) -> Result<AssemblyArtifact, CompilationError> {
+    compile_request_to_assembly_instrumented(
+        request,
+        observer,
+        inspectors,
         BackendImplementation::CheckedCandidate,
     )
 }
@@ -478,6 +496,7 @@ fn finish_compilation(
     let mir = measured_pipeline
         .result
         .map_err(CompilationError::MirPipeline)?;
+    let low_level_inspection = inspectors.take_low_level();
     let assembly = observe_phase_with_observer(
         observer,
         ReportPhase::BackendEmission,
@@ -487,7 +506,9 @@ fn finish_compilation(
                 RuntimeTracePolicy::Omitted => BackendInput::without_runtime_trace(&mir),
             }
             .with_reachable_artifacts_only();
-            backend.implementation.emit(backend.target, input, observer)
+            backend
+                .implementation
+                .emit(backend.target, input, observer, low_level_inspection)
         },
         result_outcome,
         |result, _| statistics::backend_metrics(result),

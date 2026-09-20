@@ -11,8 +11,9 @@ use skald_compiler::{
         compile_source_to_assembly_observed_inspected, run_cli, ArtifactKind, ArtifactOptions,
         AssemblyArtifact, CompilationEnvironment, CompilationError, CompilationInspectors,
         CompilationRequest, EntrySelectionError as DriverEntrySelectionError,
-        EntrySelector as DriverEntrySelector, MirOptimizationOptions, MirOptimizationProfile,
-        StandardLibrarySelection, Toolchain,
+        EntrySelector as DriverEntrySelector, LowLevelCheckpoint, LowLevelCheckpointLabel,
+        LowLevelInspectionSelection, LowLevelInspectionStage, MirOptimizationOptions,
+        MirOptimizationProfile, StandardLibrarySelection, Toolchain,
     },
     external::{ExternalLink, ExternalLinkTable},
     hir::{
@@ -542,6 +543,24 @@ fn intentional_driver_paths_compile() {
         &mut dyn ReportObserver,
     ) -> Result<AssemblyArtifact, CompilationError> = compile_request_to_assembly_observed;
     let _toolchain = Toolchain::new("cc", "runtime.a");
+    let selection = LowLevelInspectionSelection::new()
+        .with_lowered()
+        .with_selected()
+        .with_placement()
+        .with_frame()
+        .with_physical();
+    assert_eq!(selection, LowLevelInspectionSelection::all());
+    assert!(selection.contains(LowLevelInspectionStage::Lowered));
+    assert_eq!(
+        LowLevelCheckpointLabel::SelectedProgram.stage(),
+        LowLevelInspectionStage::Selected
+    );
+    let mut inspector = |checkpoint: LowLevelCheckpoint<'_>| {
+        let _label = checkpoint.label();
+        let mut text = String::new();
+        checkpoint.write_to(&mut text)
+    };
+    let _inspectors = CompilationInspectors::new().with_low_level(selection, &mut inspector);
     let artifact = compile_source_to_assembly(
         "api.ska",
         "fn main() -> i64 { return 0; }",

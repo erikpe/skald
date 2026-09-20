@@ -14,8 +14,7 @@ pub(in crate::backend) use program::{PhysicalProgramBuilder, ProgramError, Verif
 pub(in crate::backend) use realize::realize_native;
 #[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use verify::{
-    check_native_physical, Inspection, PhysicalError, PhysicalFact, PhysicalReceipt,
-    VerifiedPhysicalCallable,
+    check_native_physical, PhysicalError, PhysicalFact, PhysicalReceipt, VerifiedPhysicalCallable,
 };
 #[cfg(test)]
 mod tests;
