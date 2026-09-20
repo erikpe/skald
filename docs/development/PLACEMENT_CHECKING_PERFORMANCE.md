@@ -34,7 +34,7 @@ repetitions; the baseline deliberately used no warm-up because the test binary
 was prebuilt and every witness starts in a new process.
 
 The measurement environment enables a test-only observer. It separates native
-pilot planning, discovery lowering, executable lowering, selection, placement
+pipeline planning, discovery lowering, executable lowering, selection, placement
 production, placement checking, frame planning, realization/checking and
 publication. Link and native execution time are reported separately. Ordinary
 compiler execution does not emit timing records.
@@ -49,7 +49,7 @@ alternating repetitions. The retained local report is
 reports are intentionally ignored and should not be treated as repository
 artifacts.
 
-| Witness | Discovery | Wall median | Check median | Check share of pilot | Production median | Peak RSS median |
+| Witness | Discovery | Wall median | Check median | Check share of pipeline | Production median | Peak RSS median |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `recursive-optionals` | D01 | 46.59 s | 45.54 s | 99.52% | 28.28 ms | 117.9 MiB |
 | `primitive-array-allocation` | D02 | 39.93 s | 39.62 s | 99.87% | 6.78 ms | 225.5 MiB |
@@ -81,7 +81,7 @@ and scheduling are changed.
 
 This baseline cannot compare absolute time across hosts, build profiles or
 unrelated repository states. Process wall time and peak RSS include the Cargo
-test process around the isolated witness. Internal pilot time starts after the
+test process around the isolated witness. Internal pipeline time starts after the
 fixture has produced its verified program, so it intentionally diagnoses the
 low-level pipeline rather than frontend cost. `fact_removals` counts facts
 discarded while processing intersections across all rounds; it is a work count,

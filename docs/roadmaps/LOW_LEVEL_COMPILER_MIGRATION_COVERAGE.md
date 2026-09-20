@@ -58,7 +58,7 @@ they establish the named behavior, not exhaustive new-pipeline coverage. A dash
 in the gap column means no additional *current-behavior* witness was identified
 for that family; downstream verifier/native parity work remains mandatory.
 
-Delivery notation: `LA03` is the complete scalar/CFG/call pilot, `LA04` is full
+Delivery notation: `LA03` is the complete scalar/CFG/call pipeline, `LA04` is full
 language/helper migration, and `LA05` is consolidation/default adoption. After
 the LM04 complete-fact checkpoint, a pending delivery names executable lowering,
 selection and realization only: its planning inputs already have checked owners.
@@ -94,7 +94,7 @@ Retain the semantic expectations while adapting owners during migration.
 | E19 | [Live integers](../../tests/golden/operators/live_integer_inputs.ska), `operators/arithmetic::live_integer_inputs`; [aggregate pressure](../../tests/golden/calls/aggregate_pressure.ska), `calls/functions::aggregate_pressure`; exact variants/runs below |
 | E20 | [Strong-count native probe](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/ownership/count/tests.rs): `release_frees_original_header_after_finalizer_changes_owner_and_clobbers_callers` |
 | E21 | [Generated retain ABI probe](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/ownership/helpers/tests.rs): `generated_retain_helper_aligns_the_stack_before_reporting_exhaustion`; demonstrated the unaligned overflow reporter call before its correction |
-| E22 | [Private native pipeline](../../crates/skald-compiler/src/backend/x86_64_sysv/native/pilot/tests.rs): the two complete policy/schedule matrices; primitive/numeric/failure tests; aggregate, object, dispatch and C ABI pressure tests; class/shared/optional/box/array lifecycle tests; string/I/O/static lifecycle tests; requested-checkpoint and cross-process determinism tests. Exact matrix ownership is recorded in the private parity checkpoint below. |
+| E22 | [Private native pipeline](../../crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/tests.rs): the two complete policy/schedule matrices; primitive/numeric/failure tests; aggregate, object, dispatch and C ABI pressure tests; class/shared/optional/box/array lifecycle tests; string/I/O/static lifecycle tests; requested-checkpoint and cross-process determinism tests. Exact matrix ownership is recorded in the private parity checkpoint below. |
 
 Feature-owned native/failure goldens additionally protect
 [calls](../../tests/golden/calls/functions.golden.toml),
@@ -182,7 +182,7 @@ Place bases: `StaticField`, `StaticLifecycleDestination`, `Storage`,
 their addresses and origin components using checked plan facts; target selection
 must not follow nominal IDs back into MIR. E05/E08/E09/E12 cover these families;
 all complex-place forms are delivered by LM05, LM06, LM11 and LM14, with scalar
-storage/static addressing from the LA03 pilot. Zero-size/metadata-only types
+storage/static addressing from the LA03 pipeline. Zero-size/metadata-only types
 have explicit checked dispositions; `Obj`/interface views and `unit` do not
 imply owning object slots.
 
@@ -408,7 +408,7 @@ to introduce global caches or a general pass manager.
 | Live arithmetic input with x86 tie versus AArch64 three-address form | E01/E19 plus selected tie, independent placement corruption/value-flow and synthetic three-address/resource tests; G01 closed | Delivered by LA03; no AArch64 execution claim |
 | Loop, join and checked signed division | E03/E19 plus dominance, correction-CFG, loop epoch and checked-transfer negatives; G02 closed | Delivered by LA02/LA03 and retained in E22 |
 | Object result, receiver triple, integer/float pressure and indirect target | E05/E19 plus checked role assembly, dynamic dispatch selection and native realization; G03 closed | Delivered by LM05–LM06 and E22; AArch64 `x8` remains a synthetic contract witness |
-| Original allocation across finalizer and free | E07/E08/E20 plus owner-helper and failing-destructor private-pilot tests; G04 closed | Delivered by LM08 with metadata/helper hard defects and source destructor attribution retained |
+| Original allocation across finalizer and free | E07/E08/E20 plus owner-helper and failing-destructor private-pipeline tests; G04 closed | Delivered by LM08 with metadata/helper hard defects and source destructor attribution retained |
 | Width overlap, preserved resources and platform reservations | E02/E05 plus shared/native overlap, partial-preservation, link-register and real x86 assembler/C ABI probes | Delivered by LA03; full AArch64 remains separate |
 
 Phase preparation closed G01–G05 as current-behavior readiness obligations. No wrong-code
@@ -516,7 +516,7 @@ Baseline stack placement must expose and independently check operand-point
 locations, simultaneous edge transfers/cycles, live tied inputs and indirect
 targets, scratch/save/ABI requirements, large-offset legalization, frame balance
 and physical instructions. It must work without allocation. Atomic bundles admit
-no inserted transfers or hidden CFG. Native pilots must require the new path,
+no inserted transfers or hidden CFG. Native pipelines must require the new path,
 with explicit eligibility and no silent legacy fallback. Preserve sparse bodies,
 trace omission, complete/reachable artifacts and public error categories.
 
@@ -545,7 +545,7 @@ authoritative procedure; collection extends the same cleanup entry point.
 | Classification | Per-workload incompatibility, semantic/report/determinism invalidity, missing/noisy evidence, repeated 10% timing/15% RSS/text review gates and strict twice-larger-MAD rule; frame changes separately visible |
 
 An additional runtime-input scalar/call/division kernel covers the material
-pilot gap left by the existing recursion/range/trace workloads. Inputs
+pipeline gap left by the existing recursion/range/trace workloads. Inputs
 `17 1000000` and independent checksum `-993156` are frozen in the manifest.
 No standard-library refactoring is required. E21 fixes the generated retain
 helper's exhaustion-call alignment defect found while checking frame recipes;
@@ -627,7 +627,7 @@ remain in progress: full private parity does not deliver production adoption or
 allocation.
 The [accepted, frozen native target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
 and [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md)
-define and implement the private pilot. The
+define and implement the private pipeline. The
 [owning model amendment](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#accepted-streaming-publication-amendment)
 accepts plan-bound target catalogs and final exact-receipt reconciliation. The
 amendment is implemented in publication APIs: catalogs bind the checked plan,
@@ -638,7 +638,7 @@ stale replacement, missing thunks and bound-parent edits. Native orchestration,
 checked placement/frame/physical publication and exact final closure are complete
 for the full private language surface.
 
-The pilot hardening matrix crosses default/minimal MIR, enabled/omitted tracing
+The pipeline hardening matrix crosses default/minimal MIR, enabled/omitted tracing
 and complete/reachable artifacts. Focused native cases cover all unordered NaN
 predicates, both upper-half unsigned float conversion directions, signed minimum
 division, negative floor quotient/remainder, original full-width shift counts,
@@ -679,7 +679,7 @@ Carry these accepted constraints into the native design:
 | Owner | Remaining deliverable / exit obligation |
 | --- | --- |
 | LA02 | Complete: checked declarations, full lowered vocabulary/verification/publication, program inventories/target extensions, selected structural and mandatory target verification, consuming edits, snapshot analysis and deterministic inspection; native obligations transferred above |
-| LA03 | Complete private scalar/control-flow/call pilot: target resources, selection, checked baseline placement, symbolic frames, physical verification/closure, hardened x86 execution and synthetic target contract witnesses. Its private gate and observation adapters transfer to LA05 |
+| LA03 | Complete private scalar/control-flow/call pipeline: target resources, selection, checked baseline placement, symbolic frames, physical verification/closure, hardened x86 execution and synthetic target contract witnesses. Its private gate and observation adapters transfer to LA05 |
 | LA04 | Complete: the [accepted design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) deliver full operation/helper migration and native parity for lifecycle, objects, optionals, arrays, strings, I/O, aggregate calls/results, dispatch, generated helpers, entry/static initialization/shutdown and complete-mode inactive statics |
 | LA05 | One production LIR pipeline, public requested observations, reporting/determinism parity, private-gate and legacy-path removal, portability/cumulative review and frozen foundation cost acceptance; preserve all eleven inconclusive timing classifications until compatible paired captures resolve them |
 | LA06 | Separate allocation design, implementation/checking and measured adoption after foundation consolidation |
@@ -852,7 +852,7 @@ call a legacy layout, dispatch, retention, trace or static planner.
 
 | Coverage rows | Checked input available at LM04 | Remaining executable owner |
 | --- | --- | --- |
-| Scalar operations, guarded numeric cells, primitive casts and ordinary CFG | Typed signatures/layouts, failure data and guard associations | Delivered pilot retained as the common base; family-specific terminators complete with LM05–LM15 |
+| Scalar operations, guarded numeric cells, primitive casts and ordinary CFG | Typed signatures/layouts, failure data and guard associations | Delivered pipeline retained as the common base; family-specific terminators complete with LM05–LM15 |
 | Complex places, object origins, aggregate results, aliases and receiver components | Exact/complete layouts, field/base offsets, object-view components and role-based signatures | Delivered by LM05, LM06 checked-view binding and LM14 array-alias binding |
 | Direct/virtual/interface dispatch, checked views, object casts and object initialization | Membership, conformance, method slots, dispatch targets and descriptor recipes | Delivered by LM06; owner-producing shared casts remain with LM08 |
 | Copy, cleanup, destruction and complete-class finalizers | Selected copy operations, ordered destruction steps and generated declarations/dependencies | Delivered by LM07–LM08, LM11 and LM13 for all scalar, class, optional, shared and array steps |

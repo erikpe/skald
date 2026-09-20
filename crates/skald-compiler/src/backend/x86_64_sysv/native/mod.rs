@@ -3,27 +3,29 @@
 mod abi;
 mod frame;
 mod physical;
-mod pilot;
+mod pipeline;
 mod placement;
 mod resources;
 mod selected;
 
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use abi::{classify, AbiError, CallArity, ComponentAbi};
-#[cfg_attr(not(test), allow(unused_imports))]
+#[cfg(test)]
+pub(in crate::backend) use abi::ComponentAbi;
+pub(in crate::backend) use abi::{classify, AbiError, CallArity};
 pub(in crate::backend) use frame::plan_native_frame;
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use physical::{
-    check_native_physical, realize_native, Inspection, PhysicalFact, PhysicalProgramBuilder,
-    PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
+    check_native_physical, realize_native, Inspection, PhysicalProgramBuilder,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use pilot::compile_native_pilot;
+#[cfg(test)]
+pub(in crate::backend) use physical::{
+    PhysicalFact, PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
+};
+#[cfg(test)]
+pub(in crate::backend) use pipeline::compile_native_pipeline;
+#[cfg(test)]
+pub(in crate::backend) use placement::check_native_placement;
+pub(in crate::backend) use placement::place_native_baseline;
 #[cfg(test)]
 pub(in crate::backend) use placement::place_native_baseline_profiled;
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use placement::{check_native_placement, place_native_baseline};
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use resources::{Gpr, NativeResources};
 
 #[cfg(test)]

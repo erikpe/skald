@@ -18,9 +18,9 @@ enum MirMode {
 
 fn fixture(mode: MirMode, source: &str) -> FinalMirWithSources {
     match mode {
-        MirMode::Default => lower_source_to_final_mir_with_sources("native-pilot.ska", source),
+        MirMode::Default => lower_source_to_final_mir_with_sources("native-pipeline.ska", source),
         MirMode::Minimal => {
-            lower_source_to_minimal_final_mir_with_sources("native-pilot.ska", source)
+            lower_source_to_minimal_final_mir_with_sources("native-pipeline.ska", source)
         }
     }
 }
@@ -29,26 +29,26 @@ fn compile(
     fixture: &FinalMirWithSources,
     trace: RuntimeTracePolicy,
     reachable: bool,
-) -> Result<String, super::NativePilotError> {
+) -> Result<String, super::NativePipelineError> {
     let mut input = fixture.backend_input(trace);
     if reachable {
         input = input.with_reachable_artifacts_only();
     }
     if measurement_requested() {
-        let (assembly, profile) = super::pipeline::compile_native_pilot_profiled(input)?;
+        let (assembly, profile) = super::orchestrate::compile_native_pipeline_profiled(input)?;
         eprintln!("{}", profile.render());
         Ok(assembly)
     } else {
-        super::super::compile_native_pilot(input)
+        super::super::compile_native_pipeline(input)
     }
 }
 
 fn inspect(
     fixture: &FinalMirWithSources,
-    options: super::NativePilotInspection,
-) -> Result<(String, String), super::NativePilotError> {
+    options: super::NativePipelineInspection,
+) -> Result<(String, String), super::NativePipelineError> {
     let mut inspection = String::new();
-    let assembly = super::compile_native_pilot_inspected(
+    let assembly = super::compile_native_pipeline_inspected(
         fixture.backend_input(RuntimeTracePolicy::Omitted),
         options,
         &mut inspection,
@@ -60,14 +60,14 @@ fn inspect_with_policy(
     fixture: &FinalMirWithSources,
     trace: RuntimeTracePolicy,
     reachable: bool,
-    options: super::NativePilotInspection,
-) -> Result<(String, String), super::NativePilotError> {
+    options: super::NativePipelineInspection,
+) -> Result<(String, String), super::NativePipelineError> {
     let mut input = fixture.backend_input(trace);
     if reachable {
         input = input.with_reachable_artifacts_only();
     }
     let mut inspection = String::new();
-    let assembly = super::compile_native_pilot_inspected(input, options, &mut inspection)?;
+    let assembly = super::compile_native_pipeline_inspected(input, options, &mut inspection)?;
     Ok((assembly, inspection))
 }
 
@@ -158,7 +158,7 @@ fn source_execution_matrix_covers_mir_trace_and_artifact_policies() {
                         &fixture,
                         trace,
                         reachable,
-                        super::NativePilotInspection {
+                        super::NativePipelineInspection {
                             selected: true,
                             physical: true,
                             ..Default::default()
@@ -204,7 +204,7 @@ fn aggregate_lifecycle_checkpoint_crosses_every_policy_and_schedule() {
                     &fixture,
                     trace,
                     reachable,
-                    super::NativePilotInspection {
+                    super::NativePipelineInspection {
                         lowered: true,
                         selected: true,
                         physical: true,
@@ -321,11 +321,11 @@ fn placement_measurement_is_out_of_band() {
     let input = fixture
         .backend_input(RuntimeTracePolicy::Omitted)
         .with_reachable_artifacts_only();
-    let expected = super::super::compile_native_pilot(input).unwrap();
+    let expected = super::super::compile_native_pipeline(input).unwrap();
     let input = fixture
         .backend_input(RuntimeTracePolicy::Omitted)
         .with_reachable_artifacts_only();
-    let (measured, profile) = super::pipeline::compile_native_pilot_profiled(input).unwrap();
+    let (measured, profile) = super::orchestrate::compile_native_pipeline_profiled(input).unwrap();
 
     assert_eq!(measured, expected);
     let record = profile.render();
@@ -423,7 +423,7 @@ fn object_initialization_dispatch_and_checked_views_execute_through_the_verified
         &fixture,
         RuntimeTracePolicy::Omitted,
         true,
-        super::NativePilotInspection {
+        super::NativePipelineInspection {
             lowered: true,
             ..Default::default()
         },
@@ -452,7 +452,7 @@ fn failed_checked_cast_reports_at_its_source_operation() {
     assert!(!output.status.success(), "{output:?}");
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(stderr.contains("checked object cast failed"), "{stderr}");
-    assert!(stderr.contains("native-pilot.ska"), "{stderr}");
+    assert!(stderr.contains("native-pipeline.ska"), "{stderr}");
 }
 
 #[test]
@@ -477,7 +477,7 @@ fn scalar_c_calls_return_through_c_and_cross_register_pressure_boundaries() {
         &fixture,
         RuntimeTracePolicy::Omitted,
         false,
-        super::NativePilotInspection {
+        super::NativePipelineInspection {
             physical: true,
             placement: true,
             frame: true,
@@ -583,7 +583,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
 
     let cases = [
         (
-            super::NativePilotInspection {
+            super::NativePipelineInspection {
                 lowered: true,
                 ..Default::default()
             },
@@ -596,7 +596,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePilotInspection {
+            super::NativePipelineInspection {
                 selected: true,
                 ..Default::default()
             },
@@ -609,7 +609,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePilotInspection {
+            super::NativePipelineInspection {
                 physical: true,
                 ..Default::default()
             },
@@ -622,7 +622,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePilotInspection {
+            super::NativePipelineInspection {
                 placement: true,
                 ..Default::default()
             },
@@ -635,7 +635,7 @@ fn requested_checkpoints_are_independent_deterministic_and_quiet_by_default() {
             ],
         ),
         (
-            super::NativePilotInspection {
+            super::NativePipelineInspection {
                 frame: true,
                 ..Default::default()
             },
@@ -676,9 +676,9 @@ fn post_planning_observation_failure_is_terminal() {
     let planned =
         crate::backend::planning::plan_program(fixture.backend_input(RuntimeTracePolicy::Omitted))
             .expect("fixture must cross the whole-program planning boundary");
-    let error = super::pipeline::compile_planned(
+    let error = super::orchestrate::compile_planned(
         &planned,
-        super::NativePilotInspection {
+        super::NativePipelineInspection {
             lowered: true,
             ..Default::default()
         },
@@ -686,14 +686,14 @@ fn post_planning_observation_failure_is_terminal() {
     )
     .expect_err("post-planning failure must remain terminal");
 
-    assert!(matches!(error, super::NativePilotError::Observation(_)));
+    assert!(matches!(error, super::NativePipelineError::Observation(_)));
 }
 
 #[test]
 fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes() {
-    const CHILD: &str = "SKALD_NATIVE_PILOT_DETERMINISM_CHILD";
-    const BEGIN: &str = "NATIVE-PILOT-BEGIN\n";
-    const END: &str = "NATIVE-PILOT-END\n";
+    const CHILD: &str = "SKALD_NATIVE_PIPELINE_DETERMINISM_CHILD";
+    const BEGIN: &str = "NATIVE-PIPELINE-BEGIN\n";
+    const END: &str = "NATIVE-PIPELINE-END\n";
     if std::env::var_os(CHILD).is_some() {
         let fixture = fixture(
             MirMode::Default,
@@ -701,7 +701,7 @@ fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes(
         );
         let (assembly, inspection) = inspect(
             &fixture,
-            super::NativePilotInspection {
+            super::NativePipelineInspection {
                 lowered: true,
                 selected: true,
                 physical: true,
@@ -718,7 +718,7 @@ fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes(
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "backend::x86_64_sysv::native::pilot::tests::private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes",
+                "backend::x86_64_sysv::native::pipeline::tests::private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes",
                 "--nocapture",
             ])
             .env(CHILD, "1")
@@ -730,7 +730,7 @@ fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes(
             .split_once(BEGIN)
             .and_then(|(_, rest)| rest.split_once(END))
             .map(|(payload, _)| payload.to_owned())
-            .expect("child emitted native pilot evidence")
+            .expect("child emitted native pipeline evidence")
     };
     assert_eq!(run(), run());
 }
@@ -793,7 +793,7 @@ fn absent_optional_unwrap_preserves_runtime_reporting_and_trace_policy() {
             );
             if trace == RuntimeTracePolicy::Enabled {
                 assert!(stderr.contains("main::main"), "{stderr}");
-                assert!(stderr.contains("native-pilot.ska"), "{stderr}");
+                assert!(stderr.contains("native-pipeline.ska"), "{stderr}");
             }
         }
     }
@@ -988,7 +988,7 @@ fn guarded_optional_mutation_reports_the_language_failure() {
         stderr.contains("cannot mutate a guarded optional value"),
         "{stderr}"
     );
-    assert!(stderr.contains("native-pilot.ska"), "{stderr}");
+    assert!(stderr.contains("native-pipeline.ska"), "{stderr}");
 }
 
 #[test]
@@ -1007,7 +1007,7 @@ fn literal_strings_and_standard_io_execute_through_the_verified_path() {
         ),
     )
     .unwrap();
-    let assembly = super::super::compile_native_pilot(
+    let assembly = super::super::compile_native_pipeline(
         crate::backend::BackendInput::without_runtime_trace(&program),
     )
     .unwrap();
@@ -1035,7 +1035,7 @@ fn standard_io_open_read_and_close_errors_execute_through_the_verified_path() {
         ),
     )
     .unwrap();
-    let assembly = super::super::compile_native_pilot(
+    let assembly = super::super::compile_native_pipeline(
         crate::backend::BackendInput::without_runtime_trace(&program),
     )
     .unwrap();

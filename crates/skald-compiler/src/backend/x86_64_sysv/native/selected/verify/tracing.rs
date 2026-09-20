@@ -287,7 +287,7 @@ pub(super) fn check(draft: &SelectedDraft<'_, Instruction>) -> Result<(), &'stat
     if used != records {
         return Err("unused or missing native trace record");
     }
-    // The pilot has one frame per eligible source body, none in generated entry.
+    // The pipeline has one frame per eligible source body, none in generated entry.
     if records.len() > 1 {
         return Err("multiple native source trace frames");
     }

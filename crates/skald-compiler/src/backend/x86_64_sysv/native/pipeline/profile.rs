@@ -16,7 +16,7 @@ pub(super) enum Phase {
 
 #[derive(Default)]
 #[cfg_attr(not(test), allow(dead_code))]
-pub(super) struct NativePilotProfile {
+pub(super) struct NativePipelineProfile {
     pub total: Duration,
     planning: Duration,
     discovery_lowering: Duration,
@@ -28,7 +28,7 @@ pub(super) struct NativePilotProfile {
     pub placements: Vec<NativePlacementProfile>,
 }
 
-impl NativePilotProfile {
+impl NativePipelineProfile {
     #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn add(&mut self, phase: Phase, elapsed: Duration) {
         *match phase {

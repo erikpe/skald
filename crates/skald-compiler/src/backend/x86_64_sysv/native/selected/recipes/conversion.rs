@@ -167,7 +167,7 @@ impl<'p> Recipes<'_, 'p> {
                 self.emit(join, Opcode::Numeric(Numeric::Boundary(recipe)))?;
                 return Ok(join);
             }
-            Conversion::PointerBits => unreachable!("pilot excludes pointer casts"),
+            Conversion::PointerBits => unreachable!("pipeline excludes pointer casts"),
         }
         self.emit(block, Opcode::Numeric(Numeric::Boundary(recipe)))?;
         Ok(block)

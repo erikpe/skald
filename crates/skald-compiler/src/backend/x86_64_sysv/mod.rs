@@ -40,13 +40,7 @@ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
 pub(in crate::backend) fn emit_candidate_assembly(
     input: BackendInput<'_>,
 ) -> Result<String, BackendError> {
-    native::compile_native_pilot(input).map_err(|error| {
-        BackendError::new(
-            super::Target::X86_64SysV,
-            None,
-            format!("checked candidate failed: {error}"),
-        )
-    })
+    native::compile_native_pipeline(input).map_err(|error| error.backend_error())
 }
 
 fn emit_assembly_observed(

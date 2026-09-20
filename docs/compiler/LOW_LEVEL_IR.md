@@ -19,7 +19,7 @@ baseline placement with unique private homes and explicit parallel transfers is
 implemented. [Checked frame planning](FRAME_PLANNING.md) is implemented over
 exact checked placement. Private typed [physical realization](PHYSICAL_REALIZATION.md)
 and independent native checking are implemented, with immutable physical
-publication and requested-only inspection. A private whole-program x86 pilot
+publication and requested-only inspection. A private whole-program x86 pipeline
 streams planned bodies through both construction passes, every mandatory check,
 frame planning and exact final program closure, then returns immutable assembly.
 The public/default backend remains unchanged.

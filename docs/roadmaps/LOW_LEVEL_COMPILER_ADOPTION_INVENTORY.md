@@ -115,11 +115,11 @@ their owning row. The 52 top-level test files divide as follows:
 
 | Artifact | Introducing commit | AD01 state | Owner |
 | --- | --- | --- | --- |
-| `native::pilot`, `compile_native_pilot`, `NativePilotError` | `2d252cc3` | Complete private candidate, no fallback | AD02 productionizes orchestration/errors |
-| `NativePilotInspection` and requested checkpoint adapter | `bcf4cb6d` | Complete private deterministic streaming adapter | AD04 replaces with driver inspection |
+| `native::pipeline`, `compile_native_pipeline`, `NativePipelineError` | `2d252cc3`; production names/error boundary in AD02 | Production-owned orchestration with private candidate access and no fallback | Retain; AD03 reporting and AD04 inspection consume it |
+| `NativePipelineInspection` and requested checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Complete private deterministic streaming adapter | AD04 replaces with driver inspection |
 | `emit_assembly_observed` / `PlanningObserver` | `7e6557fd` | Direct production/test path | AD07 cutover; AD08 deletion/migration |
 | `begin_semantic_projection` and checked semantic projection | `b0536e52` | Consumed by checked planning through target bridge | AD02/AD08 ownership review |
-| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, and `compile_request_to_assembly_with_candidate_backend` | AD01 working change; user commit pending | Present only under `cfg(test)`; request-local and unavailable to CLI/target lookup/non-test builds | Remove after AD07, mandatory by AD08 |
+| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, and `compile_request_to_assembly_with_candidate_backend` | `e2461ca0` | Present only under `cfg(test)`; request-local and unavailable to CLI/target lookup/non-test builds | Remove after AD07, mandatory by AD08 |
 
 The test seam selects the candidate only inside the private driver pipeline. It
 does not add a `CompilationRequest` field, target name, CLI option, environment
@@ -156,6 +156,11 @@ names the principal APIs. Current groups and dispositions are:
 No allowance was added for the AD01 candidate injection. Non-test compilation
 has no candidate variant or entry. Later tasks update this inventory by current
 symbol, rather than preserving the baseline counts as a target.
+
+After AD02, the same predicate finds 330 annotations across 69 files. The
+`x86_64_sysv/` group fell from 35 to 28 as the production pipeline owner made
+native phase APIs live and test-only re-exports became explicit `cfg(test)`
+surface. No new allowance was introduced.
 
 ## AD01 acceptance
 

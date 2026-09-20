@@ -17,7 +17,7 @@ The frozen paired low-level architecture protocol is documented in
 The evidence and decision record for proof-snapshot local constant reuse is
 documented in
 [MIR Analysis Reuse Measurements](MIR_ANALYSIS_REUSE_MEASUREMENTS.md).
-The native-pilot phase baseline and placement scalability protocol are
+The native-pipeline phase baseline and placement scalability protocol are
 documented in
 [Placement Checking Performance](PLACEMENT_CHECKING_PERFORMANCE.md).
 

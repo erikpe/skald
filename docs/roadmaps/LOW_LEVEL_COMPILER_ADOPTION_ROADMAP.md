@@ -1,6 +1,6 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01 complete and AD02 is next.
+Status: in progress; AD01–AD02 complete and AD03 is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -53,7 +53,7 @@ architecture to LA06 register allocation.
 ## Progress
 
 - [x] AD01 — Freeze adoption inventory and comparison authority
-- [ ] AD02 — Productionize native orchestration and errors
+- [x] AD02 — Productionize native orchestration and errors
 - [ ] AD03 — Integrate phase reporting and metrics
 - [ ] AD04 — Integrate streaming low-level inspection
 - [ ] AD05 — Prove public parity and target portability
@@ -127,23 +127,23 @@ This smoke is compatibility evidence only and grants no cost clearance.
 **Purpose:** turn the complete private pilot into normal target-owned pipeline
 code before any public default or observation behavior changes.
 
-- [ ] Move `native::pilot` orchestration into the cohesive production native
+- [x] Move `native::pilot` orchestration into the cohesive production native
   pipeline owner and remove experimental names from modules, functions, errors,
   fixtures, comments, and diagnostic text. Preserve private candidate access
   for AD03-AD07 and keep the public target facade on direct lowering.
-- [ ] Replace `NativePilotError` with a typed production pipeline error covering
+- [x] Replace `NativePilotError` with a typed production pipeline error covering
   planning, discovery, ABI construction, lowering, selection, selected closure,
   placement, frame, realization, physical verification, program closure, and
   observation. Keep phase payloads typed until facade mapping.
-- [ ] Extend the backend error boundary as needed to preserve target, phase,
+- [x] Extend the backend error boundary as needed to preserve target, phase,
   callable/generated-artifact identity, and invariant/source context without
   matching display strings or exposing module layout.
-- [ ] Separate compilation failure from observation-sink failure. Both are
+- [x] Separate compilation failure from observation-sink failure. Both are
   terminal for candidate publication, and neither may invoke the direct path.
-- [ ] Remove allowances and facade re-exports now made live by production
+- [x] Remove allowances and facade re-exports now made live by production
   orchestration. Trim unused APIs instead of retaining private model surface
   solely because earlier tests referenced it.
-- [ ] Keep profiling/test seams subordinate to the production orchestrator;
+- [x] Keep profiling/test seams subordinate to the production orchestrator;
   there must be one phase order and one assembly publication implementation.
 
 **Tests:** native pipeline success and phase-specific failure tests, malformed
@@ -154,6 +154,18 @@ tests, `make compiler-test`, `make static-check`, and `make msrv-check`.
 **Exit criteria:** ordinary-named native orchestration and typed error mapping
 are production-quality, candidate compilation has no pilot gate or fallback,
 and the public target entry still deliberately calls the direct backend.
+
+Completed on 2026-09-20 from task baseline `e2461ca0`. Native orchestration now
+lives under `x86_64_sysv::native::pipeline` with one compilation and publication
+order shared by quiet, inspected, and profiled calls. `NativePipelineError`
+keeps typed compilation payloads through target-facade mapping and separates
+observation rejection from compilation failure. `BackendError` now exposes
+stable failure kind, phase, optional callable/generated-artifact context, and
+source span without exposing target module paths. The candidate remains
+test-only, has no fallback, and public `emit_assembly` still selects direct
+lowering. Seven obsolete allowance/re-export annotations were removed; focused
+pipeline/error/privacy tests, `make compiler-test`, `make static-check`, and
+`make msrv-check` passed.
 
 ### AD03 — Integrate phase reporting and metrics
 
@@ -208,7 +220,7 @@ borrowed inspection service without retaining or exposing phase internals.
   checkpoints cannot read later-phase products.
 - [ ] Make sink failure terminal before assembly publication and preserve its
   distinct error classification through AD02's boundary.
-- [ ] Remove the private `NativePilotInspection` adapter and its allowances once
+- [ ] Remove the private `NativePipelineInspection` adapter and its allowances once
   all candidate tests use the maintained driver inspection service.
 
 **Tests:** borrowed-lifetime compile-fail examples, each checkpoint alone and in
@@ -461,14 +473,14 @@ retained. A clean working tree never implies that a committed bridge is gone.
 
 | Artifact | Present owner / purpose | Introduced | Removal or retention owner | Status |
 | --- | --- | --- | --- | --- |
-| `x86_64_sysv::native::pilot`, `compile_native_pilot*`, `NativePilotError` | Complete private no-fallback pipeline, inspection and profiling | `2d252cc3` | AD02 production naming/errors; AD04 inspection adapter | Pending |
+| `x86_64_sysv::native::pipeline`, `compile_native_pipeline*`, `NativePipelineError` | Production-owned no-fallback orchestration, typed compilation/observation failures, private candidate access | Renamed/reworked from `2d252cc3` in AD02; user commit pending | Retain orchestration/error owner; AD03 reporting and AD04 inspection adapters consume it | Retained production owner |
 | `x86_64_sysv::emit_assembly_observed` and legacy `planning::PlanningObserver` | Direct-backend default and planning tests | `7e6557fd` | AD07 cuts over; AD08 deletes or migrates witnesses | Pending |
 | Direct `abi`, `array_legality`, `artifacts`, `dispatch`, `emit`, `frame`, `layout`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Current production MIR-to-assembly implementation | Exact per-owner history in [AD01 inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#direct-backend-ownership) | AD08, except exact canonical inputs proven consumed by checked owners | Inventoried |
 | `x86_64_sysv::fact_projection` exports and facade allowance | Canonical projection bridge into checked planning | `879bfb47`; semantic expansion `b0536e52` | AD02/AD08: retain under accurate owner only when checked pipeline consumes it | Inventoried |
-| Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files awaiting production consumption or trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD02-AD04 consume/trim; AD08/AD10 remove residuals | Inventoried |
-| `NativePilotInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d` | AD04 replaces through driver inspection | Pending |
-| Native pilot profiling seam and phase names | Private phase-cost/test support | `2d252cc3`; expanded through LA04 | AD02/AD03 retain only as production-owned measurement support | Inventoried |
-| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `compile_request_to_assembly_with_candidate_backend` | Test-only public-shaped candidate parity while legacy remains default | AD01 working change; user commit pending | AD07 after cutover, mandatory AD08 latest | Active temporary |
+| Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files; 330 across 69 files after AD02 production consumption and trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD03-AD04 consume/trim; AD08/AD10 remove residuals | Active, reduced by 7 |
+| `NativePipelineInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d`; renamed in AD02 | AD04 replaces through driver inspection | Pending |
+| Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
+| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `compile_request_to_assembly_with_candidate_backend` | Test-only public-shaped candidate parity while legacy remains default | `e2461ca0` | AD07 after cutover, mandatory AD08 latest | Active temporary |
 | Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
 | AD06 paired raw reports, comparison and decision | Foundation cost acceptance | AD06 / commit pending | Durable evidence retained through AD10 and future architecture review | Planned |
 | Legacy differential tests and comparison fixtures | Temporary behavioral/cost oracle before deletion | AD01-AD06 as needed | AD08 after replacement witness reconciliation | Planned |

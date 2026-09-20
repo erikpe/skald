@@ -1,12 +1,12 @@
 # x86 Native Resource and Component ABI Contracts
 
 Status: immutable target resource facts and checked-signature component
-classification and the complete pilot selected vocabulary, including calls and
+classification and the complete pipeline selected vocabulary, including calls and
 trace memory operations, and independent placement checking are implemented
 privately. Deterministic baseline placement marshals operands and ABI values
 through independently checked explicit transfers. Symbolic frame planning,
 typed physical realization, independent verification and exact final program
-closure are implemented in the private pilot. Production still uses the
+closure are implemented in the private pipeline. Production still uses the
 [existing backend](BACKEND.md).
 Shared [placement drafts and checking](PLACEMENT_CHECKING.md) enforce exact-input
 binding, target constraints, preservation and finite CFG availability.

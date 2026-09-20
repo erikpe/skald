@@ -4,11 +4,14 @@ Status: authoritative for the current backend interface, supported target
 registry, target legality, x86-64 System V realization, and generated assembly
 boundary. Explicitly marked frozen additions define selected future target
 boundaries without claiming current backend support.
-The implemented private [low-level execution and publication](LOW_LEVEL_IR.md)
-provide checked facts, stage-owned identities and the complete lowered execution vocabulary, including
-calls, effects and tracing, plus independent lowered/selected verification,
-immutable publication, consuming edits and private deterministic inspection;
-production emission has not migrated to a low-level IR pipeline.
+The implemented [low-level execution and publication](LOW_LEVEL_IR.md) provide
+checked facts, stage-owned identities and the complete lowered execution
+vocabulary, including calls, effects and tracing, plus independent
+lowered/selected verification, immutable publication, consuming edits and
+private deterministic inspection. The cohesive native pipeline owns normal
+phase orchestration and typed failure propagation. Its request-pipeline entry
+remains test-only while production emission deliberately stays on direct
+lowering until the adoption checkpoint.
 Source-visible language semantics remain owned by the
 [language documentation](../language/README.md); the runtime C interface is a
 separate contract. The shared-handle/header layout, generated
@@ -71,6 +74,13 @@ backend. The public backend facade provides:
   make source access unavailable on the omitted path; and
 - `backend::emit_assembly`, which dispatches verified MIR to the selected
   target and returns textual assembly or a structured `BackendError`.
+
+`BackendError` always identifies its target and failure category. Checked
+pipeline failures additionally retain a stable phase, source callable or
+generated-artifact context when available, and an originating source span when
+the failing phase supplies one. Observation-sink failures have their own
+category and never masquerade as compilation failures. These public fields do
+not expose private target module paths or require matching rendered messages.
 
 `x86_64-sysv` is the only supported target name and the default. It selects a
 Linux x86-64 backend using the System V AMD64 ABI and GNU assembler text in

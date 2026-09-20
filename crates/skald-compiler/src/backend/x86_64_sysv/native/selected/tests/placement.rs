@@ -268,7 +268,7 @@ fn native_memory_move_recipes_validate_scratch_and_kill_its_old_contents() {
 }
 
 #[test]
-fn baseline_accepts_complete_native_pilot_with_calls_pressure_tracing_and_entry() {
+fn baseline_accepts_complete_native_pipeline_with_calls_pressure_tracing_and_entry() {
     use crate::backend::x86_64_sysv::native::place_native_baseline;
     let sources=[
         "extern fn foreign(a:i64,b:f64)->i64; fn identity(a:i64)->i64{return a;} fn invoke(f:fn(i64)->i64,a:i64)->i64{return f(a)+a;} fn main()->i64{return foreign(invoke(identity,7),2.5);}",

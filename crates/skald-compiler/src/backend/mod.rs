@@ -256,10 +256,38 @@ pub fn target_by_name(name: &str) -> Result<Target, UnsupportedTargetError> {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Distinguishes compiler defects from failures in an optional observation sink.
+pub enum BackendFailureKind {
+    Compilation,
+    Observation,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Stable backend phase identity, independent of target module layout.
+pub enum BackendPhase {
+    Planning,
+    Discovery,
+    AbiConstruction,
+    Lowering,
+    Selection,
+    SelectedClosure,
+    Placement,
+    FramePlanning,
+    PhysicalRealization,
+    PhysicalVerification,
+    ProgramClosure,
+    Observation,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct BackendError {
     target: Target,
+    kind: BackendFailureKind,
+    phase: Option<BackendPhase>,
     callable: Option<CallableId>,
+    context: Option<String>,
+    source_span: Option<crate::source::Span>,
     message: String,
 }
 
@@ -268,8 +296,24 @@ impl BackendError {
         self.target
     }
 
+    pub fn kind(&self) -> BackendFailureKind {
+        self.kind
+    }
+
+    pub fn phase(&self) -> Option<BackendPhase> {
+        self.phase
+    }
+
     pub fn callable(&self) -> Option<CallableId> {
         self.callable
+    }
+
+    pub fn context(&self) -> Option<&str> {
+        self.context.as_deref()
+    }
+
+    pub fn source_span(&self) -> Option<crate::source::Span> {
+        self.source_span
     }
 
     pub fn message(&self) -> &str {
@@ -283,7 +327,31 @@ impl BackendError {
     ) -> Self {
         Self {
             target,
+            kind: BackendFailureKind::Compilation,
+            phase: None,
             callable,
+            context: None,
+            source_span: None,
+            message: message.into(),
+        }
+    }
+
+    pub(crate) fn pipeline(
+        target: Target,
+        kind: BackendFailureKind,
+        phase: BackendPhase,
+        callable: Option<CallableId>,
+        context: Option<String>,
+        source_span: Option<crate::source::Span>,
+        message: impl Into<String>,
+    ) -> Self {
+        Self {
+            target,
+            kind,
+            phase: Some(phase),
+            callable,
+            context,
+            source_span,
             message: message.into(),
         }
     }
