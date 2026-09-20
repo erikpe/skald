@@ -205,6 +205,10 @@ fn explicit_levels_reject_conflicts_repetition_and_invalid_values() {
             &["skac", "main.ska", "--diagnostic-level", "off"][..],
             "invalid diagnostic level `off`",
         ),
+        (
+            &["skac", "main.ska", "--backend", "checked-candidate"][..],
+            "unknown option `--backend`",
+        ),
         (&["skac", "main.ska", "-vx"][..], "unknown option `-vx`"),
     ];
 

@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Low-level compiler consolidation and adoption](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md) | Planned | Adopt one checked production pipeline, expose requested observations, accept foundation cost, retire direct lowering, and close the cumulative foundation review | AD01 — freeze adoption inventory and comparison authority | Accepted [frozen design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md), complete private parity, and scalable checked baseline placement |
+| [Low-level compiler consolidation and adoption](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md) | In progress; AD01 complete | Adopt one checked production pipeline, expose requested observations, accept foundation cost, retire direct lowering, and close the cumulative foundation review | AD02 — productionize native orchestration and errors | Accepted [frozen design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md), frozen [adoption inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md), complete private parity, and scalable checked baseline placement |
 
 ## Pending discovery and planning records
 

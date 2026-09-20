@@ -1,11 +1,11 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: planned; AD01 is next.
+Status: in progress; AD01 complete and AD02 is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
-Implementation baseline: record the committed roadmap revision in AD01 before
-the first implementation change. Program baseline: `495debd3`. Complete private
+Implementation baseline: `2e7e3a42`, the committed roadmap immediately before
+AD01 implementation. Program baseline: `495debd3`. Complete private
 pipeline endpoint: `0c56a9f9` after the placement-checking scalability closure.
 
 Adopt the checked low-level pipeline as the only production native compiler,
@@ -52,7 +52,7 @@ architecture to LA06 register allocation.
 
 ## Progress
 
-- [ ] AD01 — Freeze adoption inventory and comparison authority
+- [x] AD01 — Freeze adoption inventory and comparison authority
 - [ ] AD02 — Productionize native orchestration and errors
 - [ ] AD03 — Integrate phase reporting and metrics
 - [ ] AD04 — Integrate streaming low-level inspection
@@ -76,27 +76,27 @@ scheduled for removal by an earlier task.
 **Purpose:** establish exact owners, rollback inputs, and compatible legacy
 evidence before code changes make the direct backend harder to reproduce.
 
-- [ ] Record the committed implementation baseline immediately before the first
+- [x] Record the committed implementation baseline immediately before the first
   code change. Record the accepted design commit, program baseline, private
   pipeline endpoint, current toolchain, and clean/dirty state.
-- [ ] Inventory every direct-backend module, public/private entry, test,
+- [x] Inventory every direct-backend module, public/private entry, test,
   planning observer, semantic projection, runtime-trace component, artifact
   closer, emitter, and lint allowance. Classify each as superseded, canonical
   shared input projection, durable behavioral witness, or retained contract.
-- [ ] Reconcile the inherited migration-coverage allowance inventory against
+- [x] Reconcile the inherited migration-coverage allowance inventory against
   current symbols. Give each surviving allowance and facade re-export an AD02,
   AD03, AD04, AD08, or AD10 disposition rather than widening visibility.
-- [ ] Freeze the private candidate injection used by public-path tests. It may
+- [x] Freeze the private candidate injection used by public-path tests. It may
   select the checked pipeline only inside compiler tests and must not appear in
   `CompilationRequest`, CLI parsing, environment handling, or target lookup.
-- [ ] Preserve a clean legacy `golden` compiler build from the implementation
+- [x] Preserve a clean legacy `golden` compiler build from the implementation
   baseline in ignored storage, and record its revision, binary hash, exact
   rustc version, profile, build command, flags, runtime archive, and harness
   fingerprint. Prefer two preserved builds over a production selection switch.
-- [ ] Verify that the current foundation collector can compare this preserved
+- [x] Verify that the current foundation collector can compare this preserved
   binary with a future candidate using one unchanged manifest and harness.
   Extend only provenance/build-record support needed for reproducible capture.
-- [ ] Create the roadmap transition ledger below with current exact symbols,
+- [x] Create the roadmap transition ledger below with current exact symbols,
   introducing commits recovered from history where relevant, intended removal
   tasks, and explicit retention criteria.
 
@@ -108,6 +108,19 @@ smoke using equivalent legacy roles, `make docs-check`, and `git diff --check`.
 inventories; the checked path can be selected only by a narrow private test
 seam; a reproducible legacy build and compatible future measurement procedure
 exist; every transition artifact has a removal or retention owner.
+
+Completed on 2026-09-20 from implementation baseline `2e7e3a42`. The frozen
+[inventory and build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md) classifies
+the direct modules/tests, all 337 staged backend allowances, and recovered
+transition history. A `cfg(test)` request-pipeline injection reaches the checked
+candidate without adding a request field, target name, CLI option, environment
+switch, feature, or non-test entry. The isolated clean legacy `golden` binary
+and runtime are preserved under ignored `build/preserved/low-level-adoption/`;
+their hashes and rebuild inputs are recorded. Equivalent-role smoke
+`pair-4jq9zc58` passed compile and native workloads using the unchanged current
+harness. Focused seam, target-registry, CLI, measurement-support, and
+documentation tests passed, followed by `make check` and `make msrv-check`.
+This smoke is compatibility evidence only and grants no cost clearance.
 
 ### AD02 — Productionize native orchestration and errors
 
@@ -448,15 +461,15 @@ retained. A clean working tree never implies that a committed bridge is gone.
 
 | Artifact | Present owner / purpose | Introduced | Removal or retention owner | Status |
 | --- | --- | --- | --- | --- |
-| `x86_64_sysv::native::pilot`, `compile_native_pilot*`, `NativePilotError` | Complete private no-fallback pipeline, inspection and profiling | Recover in AD01 | AD02 production naming/errors; AD04 inspection adapter | Pending |
-| `x86_64_sysv::emit_assembly_observed` and legacy `planning::PlanningObserver` | Direct-backend default and planning tests | Recover in AD01 | AD07 cuts over; AD08 deletes or migrates witnesses | Pending |
-| Direct `abi`, `array_legality`, `artifacts`, `dispatch`, `emit`, `frame`, `layout`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Current production MIR-to-assembly implementation | Historical | AD08, except exact canonical inputs proven consumed by checked owners | Pending inventory |
-| `x86_64_sysv::fact_projection` exports and facade allowance | Canonical projection bridge into checked planning | LA03/LA04 history | AD02/AD08: retain under accurate owner only when checked pipeline consumes it | Pending review |
-| Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | Private delivered APIs awaiting production consumption | LA01-LA04 history | AD02-AD04 consume/trim; AD08/AD10 remove residuals | Pending |
-| `NativePilotInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | LA03/LA04 history | AD04 replaces through driver inspection | Pending |
-| Native pilot profiling seam and phase names | Private phase-cost/test support | LA03/LA04 history | AD02/AD03 retain only as production-owned measurement support | Pending review |
-| AD01 private candidate injection | Public-shaped candidate parity while legacy remains default | AD01 / commit pending | AD07 after cutover, mandatory AD08 latest | Planned |
-| AD01 preserved legacy binary and build record | Compatible AD06 baseline | AD01 / external ignored binary | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Planned |
+| `x86_64_sysv::native::pilot`, `compile_native_pilot*`, `NativePilotError` | Complete private no-fallback pipeline, inspection and profiling | `2d252cc3` | AD02 production naming/errors; AD04 inspection adapter | Pending |
+| `x86_64_sysv::emit_assembly_observed` and legacy `planning::PlanningObserver` | Direct-backend default and planning tests | `7e6557fd` | AD07 cuts over; AD08 deletes or migrates witnesses | Pending |
+| Direct `abi`, `array_legality`, `artifacts`, `dispatch`, `emit`, `frame`, `layout`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Current production MIR-to-assembly implementation | Exact per-owner history in [AD01 inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#direct-backend-ownership) | AD08, except exact canonical inputs proven consumed by checked owners | Inventoried |
+| `x86_64_sysv::fact_projection` exports and facade allowance | Canonical projection bridge into checked planning | `879bfb47`; semantic expansion `b0536e52` | AD02/AD08: retain under accurate owner only when checked pipeline consumes it | Inventoried |
+| Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files awaiting production consumption or trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD02-AD04 consume/trim; AD08/AD10 remove residuals | Inventoried |
+| `NativePilotInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d` | AD04 replaces through driver inspection | Pending |
+| Native pilot profiling seam and phase names | Private phase-cost/test support | `2d252cc3`; expanded through LA04 | AD02/AD03 retain only as production-owned measurement support | Inventoried |
+| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `compile_request_to_assembly_with_candidate_backend` | Test-only public-shaped candidate parity while legacy remains default | AD01 working change; user commit pending | AD07 after cutover, mandatory AD08 latest | Active temporary |
+| Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
 | AD06 paired raw reports, comparison and decision | Foundation cost acceptance | AD06 / commit pending | Durable evidence retained through AD10 and future architecture review | Planned |
 | Legacy differential tests and comparison fixtures | Temporary behavioral/cost oracle before deletion | AD01-AD06 as needed | AD08 after replacement witness reconciliation | Planned |
 | Synthetic target fixtures and malformed verifier inputs | Durable portability and independent-checking evidence | LA01-LA04 history | Retain while shared target contracts exist | Retained |

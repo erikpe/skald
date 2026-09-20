@@ -36,6 +36,19 @@ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
     emit_assembly_observed(input, &mut planning::Unobserved)
 }
 
+#[cfg(test)]
+pub(in crate::backend) fn emit_candidate_assembly(
+    input: BackendInput<'_>,
+) -> Result<String, BackendError> {
+    native::compile_native_pilot(input).map_err(|error| {
+        BackendError::new(
+            super::Target::X86_64SysV,
+            None,
+            format!("checked candidate failed: {error}"),
+        )
+    })
+}
+
 fn emit_assembly_observed(
     input: BackendInput<'_>,
     observer: &mut impl planning::PlanningObserver,

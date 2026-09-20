@@ -316,6 +316,19 @@ pub fn emit_assembly(target: Target, input: BackendInput<'_>) -> Result<String, 
     }
 }
 
+/// Compile through the checked candidate without changing production target
+/// selection. This is deliberately available only to in-crate tests while the
+/// adoption boundary is validated.
+#[cfg(test)]
+pub(crate) fn emit_candidate_assembly(
+    target: Target,
+    input: BackendInput<'_>,
+) -> Result<String, BackendError> {
+    match target {
+        Target::X86_64SysV => x86_64_sysv::emit_candidate_assembly(input),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -330,6 +343,9 @@ mod tests {
             error.to_string(),
             "unsupported target `aarch64-linux`; supported targets: x86_64-sysv"
         );
+
+        let error = target_by_name("x86_64-sysv-candidate").unwrap_err();
+        assert_eq!(error.requested(), "x86_64-sysv-candidate");
     }
 
     #[test]

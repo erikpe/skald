@@ -15,6 +15,8 @@ use crate::{
     test_support::{canonical_standard_library_sources, TemporaryDirectory},
 };
 
+use crate::driver::pipeline::compile_request_to_assembly_with_candidate_backend;
+
 fn write_canonical_standard_library(root: &Path) {
     for (relative, source) in canonical_standard_library_sources(&[]) {
         let path = root.join(relative);
@@ -89,6 +91,28 @@ fn request_pipeline_compiles_the_reachable_multi_module_program() {
         .assembly
         .contains("call .Lska.fn.lib.answer.value.f1"));
     assert!(artifact.assembly.contains(".globl main"));
+}
+
+#[test]
+fn checked_candidate_is_injected_only_through_the_private_request_test_seam() {
+    let directory = TemporaryDirectory::new("candidate-request-pipeline").unwrap();
+    let root = directory.join("modules");
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("app.ska"), "fn main() -> i64 { return 42; }\n").unwrap();
+    let request = module_request(
+        &directory,
+        EntrySelector::Module("app".parse().unwrap()),
+        vec![root],
+    );
+
+    let production = compile_request_to_assembly(&request).unwrap();
+    let candidate = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+
+    assert!(production.assembly.contains(".globl main"));
+    assert!(candidate.assembly.contains(".globl main"));
+    assert_ne!(production.assembly, candidate.assembly);
+    assert!(production.report.diagnostics.is_empty());
+    assert!(candidate.report.diagnostics.is_empty());
 }
 
 #[test]

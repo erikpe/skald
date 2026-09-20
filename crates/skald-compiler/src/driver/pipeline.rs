@@ -27,6 +27,9 @@ use crate::{
     typeck::type_check,
 };
 
+#[cfg(test)]
+use crate::backend::emit_candidate_assembly;
+
 use super::{
     inspection::CompilationInspectors,
     observation::{observe_mir_pipeline, observe_phase, observe_phase_with_metrics, observe_run},
@@ -59,6 +62,34 @@ pub enum CompilationError {
 struct BackendSelection {
     target: Target,
     runtime_trace: RuntimeTracePolicy,
+    implementation: BackendImplementation,
+}
+
+#[derive(Clone, Copy)]
+enum BackendImplementation {
+    Production,
+    #[cfg(test)]
+    CheckedCandidate,
+}
+
+impl BackendImplementation {
+    fn emit(self, target: Target, input: BackendInput<'_>) -> Result<String, BackendError> {
+        match self {
+            Self::Production => emit_assembly(target, input),
+            #[cfg(test)]
+            Self::CheckedCandidate => emit_candidate_assembly(target, input),
+        }
+    }
+}
+
+impl BackendSelection {
+    fn production(target: Target, runtime_trace: RuntimeTracePolicy) -> Self {
+        Self {
+            target,
+            runtime_trace,
+            implementation: BackendImplementation::Production,
+        }
+    }
 }
 
 /// Loads and compiles one request's complete reachable module program.
@@ -81,7 +112,12 @@ pub fn compile_request_to_assembly_observed(
     request: &CompilationRequest,
     observer: &mut dyn ReportObserver,
 ) -> Result<AssemblyArtifact, CompilationError> {
-    compile_request_to_assembly_instrumented(request, observer, CompilationInspectors::new())
+    compile_request_to_assembly_instrumented(
+        request,
+        observer,
+        CompilationInspectors::new(),
+        BackendImplementation::Production,
+    )
 }
 
 /// Loads and compiles a request with typed reporting and opt-in borrowed
@@ -96,13 +132,34 @@ pub fn compile_request_to_assembly_observed_inspected(
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
 ) -> Result<AssemblyArtifact, CompilationError> {
-    compile_request_to_assembly_instrumented(request, observer, inspectors)
+    compile_request_to_assembly_instrumented(
+        request,
+        observer,
+        inspectors,
+        BackendImplementation::Production,
+    )
+}
+
+/// Exercise the checked candidate through the ordinary request pipeline while
+/// production target selection remains unchanged.
+#[cfg(test)]
+pub(super) fn compile_request_to_assembly_with_candidate_backend(
+    request: &CompilationRequest,
+) -> Result<AssemblyArtifact, CompilationError> {
+    let mut observer = NoopObserver;
+    compile_request_to_assembly_instrumented(
+        request,
+        &mut observer,
+        CompilationInspectors::new(),
+        BackendImplementation::CheckedCandidate,
+    )
 }
 
 fn compile_request_to_assembly_instrumented(
     request: &CompilationRequest,
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
+    implementation: BackendImplementation,
 ) -> Result<AssemblyArtifact, CompilationError> {
     let mir_schedule = request
         .mir_optimization()
@@ -155,6 +212,7 @@ fn compile_request_to_assembly_instrumented(
                 &mir_schedule,
                 observer,
                 inspectors,
+                implementation,
             )
         },
         result_outcome,
@@ -185,7 +243,7 @@ pub fn compile_source_to_assembly_observed(
     compile_source_to_assembly_instrumented(
         path,
         text,
-        target,
+        BackendSelection::production(target, RuntimeTracePolicy::Enabled),
         observer,
         CompilationInspectors::new(),
     )
@@ -200,13 +258,19 @@ pub fn compile_source_to_assembly_observed_inspected(
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
 ) -> Result<AssemblyArtifact, CompilationError> {
-    compile_source_to_assembly_instrumented(path, text, target, observer, inspectors)
+    compile_source_to_assembly_instrumented(
+        path,
+        text,
+        BackendSelection::production(target, RuntimeTracePolicy::Enabled),
+        observer,
+        inspectors,
+    )
 }
 
 fn compile_source_to_assembly_instrumented(
     path: impl AsRef<Path>,
     text: impl Into<String>,
-    target: Target,
+    backend: BackendSelection,
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
 ) -> Result<AssemblyArtifact, CompilationError> {
@@ -267,10 +331,7 @@ fn compile_source_to_assembly_instrumented(
                 sources,
                 diagnostics,
                 resolved.program,
-                BackendSelection {
-                    target,
-                    runtime_trace: RuntimeTracePolicy::Enabled,
-                },
+                backend,
                 &mir_schedule,
                 observer,
                 inspectors,
@@ -287,6 +348,7 @@ fn compile_module_graph_to_assembly(
     mir_schedule: &MirPassSchedule,
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
+    implementation: BackendImplementation,
 ) -> Result<AssemblyArtifact, CompilationError> {
     let resolved = observe_phase_with_metrics(
         observer,
@@ -303,6 +365,7 @@ fn compile_module_graph_to_assembly(
         BackendSelection {
             target,
             runtime_trace,
+            implementation,
         },
         mir_schedule,
         observer,
@@ -397,7 +460,7 @@ fn finish_compilation(
                 RuntimeTracePolicy::Omitted => BackendInput::without_runtime_trace(&mir),
             }
             .with_reachable_artifacts_only();
-            emit_assembly(backend.target, input)
+            backend.implementation.emit(backend.target, input)
         },
         result_outcome,
         |result, _| statistics::backend_metrics(result),
