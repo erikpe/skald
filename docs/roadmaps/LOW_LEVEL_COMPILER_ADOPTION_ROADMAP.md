@@ -1,6 +1,6 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD05 complete and AD06 is next.
+Status: in progress; AD01–AD06 complete with an AD06 cost no-go, and AD06C is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -57,7 +57,9 @@ architecture to LA06 register allocation.
 - [x] AD03 — Integrate phase reporting and metrics
 - [x] AD04 — Integrate streaming low-level inspection
 - [x] AD05 — Prove public parity and target portability
-- [ ] AD06 — Measure and decide foundation adoption cost
+- [x] AD06 — Measure and decide foundation adoption cost (no-go)
+- [ ] AD06C — Correct checked-backend emission scalability
+- [ ] AD06R — Repeat and decide foundation adoption cost
 - [ ] AD07 — Adopt the checked production default
 - [ ] AD08 — Retire direct lowering and transition scaffolding
 - [ ] AD09 — Publish living contracts and reconcile migration records
@@ -325,40 +327,107 @@ candidate suite, `make check`, `make golden-determinism-test`, and
 **Purpose:** replace historical inconclusive timing classifications with
 compatible candidate evidence before changing production behavior.
 
-- [ ] Build and preserve the final candidate from committed source using the
+- [x] Build and preserve the final candidate from committed source using the
   same optimized assertion-enabled profile, rustc, flags, runtime, standard
   library, manifest, harness, and host controls as AD01's legacy build. Record
   both build records and binary hashes.
-- [ ] Run two independent full paired foundation captures with alternating
-  starting order and qualifying warmup/repetition counts. Retain raw samples,
-  untimed observations, repeated assemblies, native outputs, identities, and
-  failure records under the maintained protocol.
-- [ ] Compare the two reports with `compare-foundation`; verify compatible
-  provenance, exact native observations, quiet/trace assembly equivalence,
-  deterministic artifacts, supported frame/text metrics, and all 21 workload
-  configurations.
-- [ ] Resolve every `incompatible`, `invalid`, or `inconclusive` result by
-  correcting inputs/behavior or recapturing with improved controls. Do not
-  reinterpret historical evidence or average away a workload.
-- [ ] Correct every repeated `review-required` regression or record an explicit
-  accepted tradeoff naming workload, both captures, magnitude/variability,
-  likely cause, architectural effect, and owner. Review frame growth and any
-  new frame-limit failure independently.
-- [ ] Retain the qualifying manifests, build records, compressed reports,
-  comparison, hashes, and review decision durably; keep executables and large
+- [x] Run semantic smoke and begin the first full capture. Correct the shared
+  array header corruption and expanded scalar-guard evidence defects exposed by
+  those attempts, and retain focused regressions for both.
+- [x] Bound the corrected candidate with one full-corpus preflight before
+  committing hours to repeated captures. Record the exact command, phase,
+  timeout, wall-time lower bound, peak RSS, and equivalent legacy result.
+- [x] Stop before two qualifying captures when the corrected candidate fails
+  the bound. Do not turn a timeout into a timing sample or manufacture a
+  comparison from an incomplete capture.
+- [x] Retain the manifest, build and patch records, compressed smoke/failure
+  records, preflight, hashes, and review decision durably; keep executables and
   repeated assemblies out of Git.
-- [ ] Record the cost go/no-go decision. On no-go, keep production legacy,
+- [x] Record the cost go/no-go decision. On no-go, keep production legacy,
   retain valid evidence and the private checked path, remove any rejected
   measurement bridge, and amend the roadmap with corrective tasks before AD07.
 
+**Tests:** focused shared-array/native and expanded-guard/native regressions,
+the public process-argument runtime witness, `make measurement-support-test`,
+retained index/hash checks, `make docs-check`, `make check`, and `make
+msrv-check`. Timing collection is intentionally outside `make check`.
+
+**Exit criteria:** a go requires compatible resolved evidence for every
+configuration. A no-go preserves the legacy default, useful correctness fixes
+and exact diagnostic evidence, removes the private measurement bridge, and
+schedules correction plus a fresh checkpoint before AD07.
+
+Completed as a no-go on 2026-09-20. The retained
+[diagnostic evidence](../../tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41/README.md)
+records the frozen baseline, exact candidate patch and three candidate hashes.
+The attempts found and fixed two candidate defects: shared-array initialization
+used the inline element offset and overwrote the shared length header, while a
+checked scalar operation referenced the MIR block entry instead of the actual
+expanded block containing its guard. Focused checked-pipeline and public
+process-argument witnesses now cover both cases.
+
+After those corrections, `compile/many-modules-large-cfg` completed with the
+preserved legacy compiler in 1.75 seconds and 74,236 KiB peak RSS. The candidate
+reached backend emission but did not complete within the bounded ten-minute
+preflight; GNU `time` observed 568.85 seconds and 2,438,568 KiB before status
+124. This lower bound exceeds legacy wall time by 325 times and peak RSS by 32
+times, so repeated qualifying captures would be impractical and could not yield
+compatible complete reports. Production remains on direct lowering. AD06C owns
+the blocking scalability correction; AD06R repeats the unchanged two-pair
+checkpoint after that correction.
+
+### AD06C — Correct checked-backend emission scalability
+
+**Purpose:** make the checked backend capable of completing the maintained
+large-CFG workload before another qualifying cost capture.
+
+- [ ] Profile request-local native phase durations and peak retained products on
+  `compile/many-modules-large-cfg`; identify the concrete superlinear or
+  duplicate-work owner rather than weakening verification.
+- [ ] Add deterministic scale/work counters or a bounded structural regression
+  for the cause. Keep long wall-time observation outside ordinary `make check`.
+- [ ] Correct the owner while preserving all phase receipts, independent
+  checking, observation output, exact closure, and target-neutral contracts.
+- [ ] Demonstrate that one optimized candidate preflight completes within a
+  practical bound and no longer approaches the recorded memory amplification.
+  Record comparable legacy/candidate phase evidence and update the retained
+  no-go record with the corrective handoff.
+
+**Tests:** focused owner and scale regressions, candidate parity tests, `make
+check`, `make check-long`, `make msrv-check`, and one bounded full-corpus
+candidate preflight outside the ordinary gate.
+
+**Exit criteria:** the corrected candidate completes the maintained large-CFG
+preflight with owned phase-cost evidence, no checker or contract is weakened,
+and AD06R can run two complete pairs in a practical collection window.
+
+### AD06R — Repeat and decide foundation adoption cost
+
+**Purpose:** rerun the accepted cost checkpoint after the scalability blocker is
+removed; the AD06 no-go evidence remains historical and is not reinterpreted.
+
+- [ ] Rebuild and preserve the final committed candidate with the exact AD01
+  profile, toolchain, flags, runtime, standard library, manifest and harness.
+- [ ] Run two independent full paired captures with reversed starting order and
+  qualifying warmups/repetitions; retain raw samples, observations, artifacts,
+  native output and failure records.
+- [ ] Replay `compare-foundation`; resolve all 21 configurations and every
+  incompatible, invalid or inconclusive classification by correction or
+  recapture.
+- [ ] Correct repeated review regressions or explicitly accept each tradeoff
+  with both captures, magnitude, variability, cause, architectural effect and
+  owner. Review frame growth independently.
+- [ ] Retain the qualifying build records, compressed reports, comparison,
+  observations, hashes and decision. A second no-go repeats the AD06 control
+  flow and still blocks AD07.
+
 **Tests:** `make measurement-support-test`, report/index replay and hash checks,
-the two real qualifying captures, comparator result, `make docs-check`, and
-focused deterministic artifact/native verification from the retained records.
-Timing collection is intentionally outside `make check`.
+two qualifying captures, comparator result, focused deterministic artifact and
+native replay, and `make docs-check`.
 
 **Exit criteria:** every configuration has compatible resolved evidence and the
-foundation cost checkpoint records an explicit go decision or accepted reviewed
-tradeoff; no inconclusive classification is silently cleared.
+foundation cost checkpoint records a go decision or explicitly accepted
+reviewed tradeoffs. Only that go permits AD07.
 
 ### AD07 — Adopt the checked production default
 
@@ -499,12 +568,12 @@ roadmap and coverage record are archived; LA06 has a clean handoff.
 
 ## Go/no-go control flow
 
-AD05, AD06, AD07, and AD08 are mandatory checkpoints, not informational tasks.
+AD05, AD06/AD06R, AD07, and AD08 are mandatory checkpoints, not informational tasks.
 
 | Checkpoint | Required go evidence | No-go disposition |
 | --- | --- | --- |
 | AD05 public-adapter readiness | Complete public-shaped parity, observation correctness, determinism, and portability review | Keep legacy default; retain sound adapters/tests; insert corrective tasks before measurement |
-| AD06 foundation cost | Two compatible full pairs; every workload resolved; repeated review triggers corrected or explicitly accepted | Keep legacy default; retain valid evidence; remove rejected bridges; amend and retry before cutover |
+| AD06/AD06R foundation cost | Two compatible full pairs; every workload resolved; repeated review triggers corrected or explicitly accepted | Keep legacy default; retain valid evidence; remove rejected bridges; complete AD06C and retry before cutover |
 | AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | Restore facade selection to direct entry while it still exists; diagnose and retry without fallback |
 | AD08 legacy retirement | No production caller or unique invariant remains; replacement witnesses and owner searches complete | Leave source temporarily unreachable but present; add corrective task; do not call LA05 complete |
 
@@ -531,7 +600,8 @@ retained. A clean working tree never implies that a committed bridge is gone.
 | `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
 | `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `CandidateArtifactPolicy`, and candidate driver helpers | Test-only public-shaped candidate parity across complete/reachable artifact policies while legacy remains default | `e2461ca0`; policy matrix expanded in AD05 / user commit pending | AD07 after cutover, mandatory AD08 latest | Active temporary; AD05 readiness accepted |
 | Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
-| AD06 paired raw reports, comparison and decision | Foundation cost acceptance | AD06 / commit pending | Durable evidence retained through AD10 and future architecture review | Planned |
+| AD06 no-go smoke, failure, build-patch and bounded-preflight records | Diagnostic foundation cost decision | AD06 / commit pending | Retain through AD10 and future architecture review; never reinterpret as a qualifying pair | Retained in Git; production bridge absent |
+| AD06R paired raw reports, comparison and decision | Foundation cost acceptance after scalability correction | AD06R / commit pending | Durable evidence retained through AD10 and future architecture review | Planned |
 | Legacy differential tests and comparison fixtures | Temporary behavioral/cost oracle before deletion | AD01-AD06 as needed | AD08 after replacement witness reconciliation | Planned |
 | Synthetic target fixtures and malformed verifier inputs | Durable portability and independent-checking evidence | LA01-LA04 history | Retain while shared target contracts exist | Retained |
 | Semantic goldens, native execution, C/runtime ABI probes and deterministic reporting tests | Durable observable-behavior evidence | Existing/history | Retain under public/compiler/golden owners | Retained |
@@ -541,8 +611,9 @@ retained. A clean working tree never implies that a committed bridge is gone.
 AD01 freezes evidence and ownership before source moves. AD02 establishes the
 normal pipeline/error boundary that AD03 reporting and AD04 inspection adapt;
 those two tasks may be split further but both must finish before AD05. AD05
-proves correctness and portability while rollback is trivial. AD06 then decides
-cost using the final candidate. Only a go decision permits AD07's one-line
+proves correctness and portability while rollback is trivial. AD06 recorded a
+cost no-go, so AD06C corrects emission scalability and AD06R repeats the
+checkpoint using the final candidate. Only an AD06R go permits AD07's one-line
 architectural cutover plus its surrounding integration. AD08 removes the direct
 path after the cutover commit is validated. AD09 publishes the final contracts,
 and AD10 reviews the complete committed history and archives the records.

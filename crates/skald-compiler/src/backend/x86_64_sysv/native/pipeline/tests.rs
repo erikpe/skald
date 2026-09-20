@@ -386,6 +386,34 @@ fn copied_array_slices_execute_through_the_verified_path() {
 }
 
 #[test]
+fn shared_array_construction_preserves_header_and_copied_elements() {
+    let fixture = fixture(
+        MirMode::Default,
+        concat!(
+            "fn main()->i64{var values:u8[]=u8[]{1u8,2u8};",
+            "var owner:shared u8[]=new u8[](copy values);",
+            "return (i64)owner->len()+(i64)owner->[1];}"
+        ),
+    );
+    let assembly = compile(&fixture, RuntimeTracePolicy::Omitted, true).unwrap();
+    assert_runtime_exit(&assembly, RuntimeTracePolicy::Omitted, 4);
+}
+
+#[test]
+fn checked_division_uses_the_expanded_guard_block_as_evidence() {
+    let fixture = fixture(
+        MirMode::Default,
+        concat!(
+            "class Values { items:u8[]; init(){self.items=u8[]{1u8,2u8,3u8,4u8};}",
+            "fn half()->u64{return self.items.len()/2u;}}",
+            "fn main()->i64{var values:Values=Values();return (i64)values.half();}"
+        ),
+    );
+    let assembly = compile(&fixture, RuntimeTracePolicy::Omitted, true).unwrap();
+    assert_runtime_exit(&assembly, RuntimeTracePolicy::Omitted, 2);
+}
+
+#[test]
 fn primitive_slice_assignment_executes_through_the_verified_path() {
     let fixture = fixture(
         MirMode::Default,

@@ -10,5 +10,10 @@ observations use ordinary gzip compression; no executable is checked in.
 The [foundation measurement guide](../../docs/development/LOW_LEVEL_COMPILER_MEASUREMENTS.md)
 owns the reviewed results, qualification limits and rebuild/comparison commands.
 
+[`low_level_compiler/adoption_ad06_no_go_ab1b6f41/`](low_level_compiler/adoption_ad06_no_go_ab1b6f41/README.md)
+retains the adoption candidate's semantic failures, corrected smoke, exact build
+patch and bounded large-CFG preflight. It records a diagnostic no-go and cannot
+be replayed as a qualifying paired comparison.
+
 These are durable records, not benchmark runs in the ordinary test gate.
 Their integrity and protocol replay are checked by `make measurement-support-test`.

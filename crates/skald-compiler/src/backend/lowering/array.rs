@@ -101,9 +101,7 @@ impl<'plan> Lowerer<'plan, '_> {
             }
             MirArrayInstruction::InitializeNext { backing, index, .. } => {
                 let array = self.array_for_backing(*backing)?;
-                let backing = self.load_storage(block, *backing)?;
-                let backing =
-                    self.byte_offset(block, backing, self.array_fact(array)?.element_offset)?;
+                let backing = self.array_backing_elements(block, *backing, array)?;
                 let index_value = self.load_storage(block, *index)?;
                 self.call_array_helper(
                     block,
@@ -121,7 +119,7 @@ impl<'plan> Lowerer<'plan, '_> {
                 ..
             } => {
                 let array = self.array_for_backing(*backing)?;
-                let destination = self.load_storage(block, *backing)?;
+                let destination = self.array_backing_elements(block, *backing, array)?;
                 let (mut source, shared) = self.array_owner(block, source)?;
                 if shared {
                     let fact = self.array_fact(array)?;
@@ -131,9 +129,7 @@ impl<'plan> Lowerer<'plan, '_> {
                         fact.shared_element_offset - fact.element_offset,
                     )?;
                 }
-                let element_offset = self.array_fact(array)?.element_offset;
-                let destination = self.byte_offset(block, destination, element_offset)?;
-                source = self.byte_offset(block, source, element_offset)?;
+                source = self.byte_offset(block, source, self.array_fact(array)?.element_offset)?;
                 let index_value = self.load_storage(block, *index)?;
                 self.call_array_helper(
                     block,
@@ -794,6 +790,22 @@ impl<'plan> Lowerer<'plan, '_> {
             self.load_place(block, owner)?
         };
         Ok((handle, shared))
+    }
+
+    fn array_backing_elements(
+        &mut self,
+        block: BlockId,
+        backing: StorageId,
+        array: ArrayTypeId,
+    ) -> Result<ValueHandle<'plan>, LowerError> {
+        let handle = self.load_storage(block, backing)?;
+        let fact = self.array_fact(array)?;
+        let offset = match self.array_backings.get(&backing) {
+            Some(MirArrayOwnership::Inline) => fact.element_offset,
+            Some(MirArrayOwnership::Shared) => fact.shared_element_offset,
+            None => return Err(PlanError::InvalidDomain.into()),
+        };
+        self.byte_offset(block, handle, offset)
     }
 
     fn begin_array_anchor(

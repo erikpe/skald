@@ -14,10 +14,19 @@ use crate::{
     },
     reporting::{RecordingObserver, ReportDetail, ReportEvent},
     test_support::{
-        assert_system_assembler_accepts, run_native_assembly_output,
+        assert_system_assembler_accepts, canonical_standard_library_sources,
+        run_native_assembly_output, run_native_assembly_with_runtime_args,
         run_native_assembly_with_runtime_trace_probe, TemporaryDirectory,
     },
 };
+
+fn write_canonical_standard_library(root: &std::path::Path) {
+    for (relative, source) in canonical_standard_library_sources(&[]) {
+        let path = root.join(relative);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, source).unwrap();
+    }
+}
 
 const DETERMINISM_CHILD: &str = "SKALD_CANDIDATE_ADOPTION_DETERMINISM_CHILD";
 const DETERMINISM_BEGIN: &str = "CANDIDATE-ADOPTION-BEGIN\n";
@@ -140,6 +149,49 @@ fn public_shaped_candidate_crosses_schedule_trace_and_artifact_policies() {
             }
         }
     }
+}
+
+#[test]
+fn candidate_executes_installed_process_arguments_with_shared_string_storage() {
+    let directory = TemporaryDirectory::new("candidate-process-arguments").unwrap();
+    let application = directory.join("application");
+    let installed = directory.join("installed");
+    fs::create_dir_all(&application).unwrap();
+    fs::write(
+        application.join("app.ska"),
+        concat!(
+            "from std::process import args;\n",
+            "import std::str;\n",
+            "fn main() -> i64 {\n",
+            "  var values: std::str::Str[] = args();\n",
+            "  if (values.len() != 3u) { return 100; }\n",
+            "  return (i64) values[1].len();\n",
+            "}\n",
+        ),
+    )
+    .unwrap();
+    write_canonical_standard_library(&installed);
+    let request = CompilationRequest::new(
+        EntrySelector::Module("app".parse().unwrap()),
+        vec![application],
+        StandardLibrarySelection::Default,
+        Target::X86_64SysV,
+        ArtifactOptions::new(ArtifactKind::Assembly, None)
+            .with_runtime_trace_policy(RuntimeTracePolicy::Omitted),
+        CompilationEnvironment::new(directory.path().to_owned(), installed),
+    );
+    let mut observer = RecordingObserver::new(ReportDetail::Off);
+    let artifact = compile_request_to_assembly_with_candidate_backend_services(
+        &request,
+        &mut observer,
+        CompilationInspectors::new(),
+        CandidateArtifactPolicy::Reachable,
+    )
+    .unwrap();
+
+    let output = run_native_assembly_with_runtime_args(&artifact.assembly, &["17", "1000000"]);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
 }
 
 #[test]

@@ -295,6 +295,31 @@ selection boundary and the first compatible paired candidate capture; it must
 recapture the preserved baseline when required by the harness fingerprint rules
 below. Private-parity completion grants no cost clearance.
 
+### Adoption cost no-go
+
+The first adoption checkpoint is retained under
+[`adoption_ad06_no_go_ab1b6f41`](../../tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41/README.md).
+It is diagnostic evidence rather than a full paired comparison. Semantic smoke
+and the first full-capture attempt found shared-array header corruption and a
+stale scalar-check block reference after array-length lowering expanded the
+guard block. Both defects were corrected and received focused checked-pipeline
+and public runtime witnesses.
+
+The corrected candidate then failed the bounded
+`compile/many-modules-large-cfg` preflight during backend emission. The legacy
+compiler completed in 1.75 seconds with 74,236 KiB peak RSS; the candidate did
+not finish within the configured ten-minute bound and had consumed 2,438,568
+KiB peak RSS when terminated. Those observations give lower bounds of 325.05
+times the wall time and 32.85 times the peak memory. Running repeated captures
+would not produce practical, compatible full reports, so production remains on
+direct lowering.
+
+The exact candidate patch, binaries' hashes, runtime/toolchain identities,
+manifest, compressed smoke/failure records and indexed preflight are retained.
+The active adoption roadmap owns a backend-emission scalability correction and
+a new two-pair checkpoint. The no-go evidence must not be pooled with or
+substituted for that future qualifying comparison.
+
 The following compact summary uses the **first capture's baseline role only**;
 it does not pool pairs or compiler roles. Full raw ranges/MADs and the second
 capture are authoritative in the retained reports; comparison remains per

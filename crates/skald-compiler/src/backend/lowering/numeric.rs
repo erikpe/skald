@@ -94,7 +94,9 @@ impl<'plan> Lowerer<'plan, '_> {
         let evidence = || {
             self.guards
                 .get(&block)
-                .map(|guard| ScalarDomainEvidence::SuccessCheck(self.blocks[guard.check.index()]))
+                .map(|guard| {
+                    ScalarDomainEvidence::SuccessCheck(self.active_blocks[guard.check.index()])
+                })
                 .ok_or(LowerError::Plan(PlanError::InvalidDomain))
         };
         Ok(match kind {

@@ -1,0 +1,104 @@
+--- a/crates/skald-compiler/src/backend/lowering/array.rs
++++ b/crates/skald-compiler/src/backend/lowering/array.rs
+@@ -101,9 +101,7 @@
+             }
+             MirArrayInstruction::InitializeNext { backing, index, .. } => {
+                 let array = self.array_for_backing(*backing)?;
+-                let backing = self.load_storage(block, *backing)?;
+-                let backing =
+-                    self.byte_offset(block, backing, self.array_fact(array)?.element_offset)?;
++                let backing = self.array_backing_elements(block, *backing, array)?;
+                 let index_value = self.load_storage(block, *index)?;
+                 self.call_array_helper(
+                     block,
+@@ -121,7 +119,7 @@
+                 ..
+             } => {
+                 let array = self.array_for_backing(*backing)?;
+-                let destination = self.load_storage(block, *backing)?;
++                let destination = self.array_backing_elements(block, *backing, array)?;
+                 let (mut source, shared) = self.array_owner(block, source)?;
+                 if shared {
+                     let fact = self.array_fact(array)?;
+@@ -131,9 +129,7 @@
+                         fact.shared_element_offset - fact.element_offset,
+                     )?;
+                 }
+-                let element_offset = self.array_fact(array)?.element_offset;
+-                let destination = self.byte_offset(block, destination, element_offset)?;
+-                source = self.byte_offset(block, source, element_offset)?;
++                source = self.byte_offset(block, source, self.array_fact(array)?.element_offset)?;
+                 let index_value = self.load_storage(block, *index)?;
+                 self.call_array_helper(
+                     block,
+@@ -796,6 +792,22 @@
+         Ok((handle, shared))
+     }
+ 
++    fn array_backing_elements(
++        &mut self,
++        block: BlockId,
++        backing: StorageId,
++        array: ArrayTypeId,
++    ) -> Result<ValueHandle<'plan>, LowerError> {
++        let handle = self.load_storage(block, backing)?;
++        let fact = self.array_fact(array)?;
++        let offset = match self.array_backings.get(&backing) {
++            Some(MirArrayOwnership::Inline) => fact.element_offset,
++            Some(MirArrayOwnership::Shared) => fact.shared_element_offset,
++            None => return Err(PlanError::InvalidDomain.into()),
++        };
++        self.byte_offset(block, handle, offset)
++    }
++
+     fn begin_array_anchor(
+         &mut self,
+         block: BlockId,
+--- a/crates/skald-compiler/src/backend/lowering/numeric.rs
++++ b/crates/skald-compiler/src/backend/lowering/numeric.rs
+@@ -94,7 +94,9 @@
+         let evidence = || {
+             self.guards
+                 .get(&block)
+-                .map(|guard| ScalarDomainEvidence::SuccessCheck(self.blocks[guard.check.index()]))
++                .map(|guard| {
++                    ScalarDomainEvidence::SuccessCheck(self.active_blocks[guard.check.index()])
++                })
+                 .ok_or(LowerError::Plan(PlanError::InvalidDomain))
+         };
+         Ok(match kind {
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
+@@ -33,7 +33,7 @@
+ use super::{BackendError, BackendInput};
+ 
+ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
+-    emit_assembly_observed(input, &mut planning::Unobserved)
++    native::compile_native_pipeline(input).map_err(|error| error.backend_error())
+ }
+ 
+ #[cfg(test)]
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
+@@ -19,7 +19,6 @@
+ pub(in crate::backend) use physical::{
+     PhysicalFact, PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
+ };
+-#[cfg(test)]
+ pub(in crate::backend) use pipeline::compile_native_pipeline;
+ #[cfg(test)]
+ pub(in crate::backend) use pipeline::compile_native_pipeline_observed;
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
+@@ -6,9 +6,8 @@
+ mod reporting;
+ 
+ pub(in crate::backend) use error::NativePipelineError;
++pub(in crate::backend) use orchestrate::compile_native_pipeline;
+ #[cfg(test)]
+-pub(in crate::backend) use orchestrate::{
+-    compile_native_pipeline, compile_native_pipeline_observed,
+-};
++pub(in crate::backend) use orchestrate::compile_native_pipeline_observed;
+ #[cfg(test)]
+ mod tests;

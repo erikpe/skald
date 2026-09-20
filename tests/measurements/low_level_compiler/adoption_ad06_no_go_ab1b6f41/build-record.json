@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "kind": "low-level-adoption-candidate-builds",
+  "baseline": {
+    "revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+    "dirty": false,
+    "profile": "golden",
+    "command": "make golden-tools runtime",
+    "compiler_sha256": "28d4557eb172936d294ecfca8e5045f61479cdc8e7c259fc1e80f9f21533a0f4"
+  },
+  "candidate": {
+    "revision": "ab1b6f41c1b026ecc3bbb9fd0fb90c3d0b846e35",
+    "dirty": true,
+    "profile": "golden",
+    "command": "make golden-tools runtime in an isolated git archive",
+    "patch": "candidate-corrections.patch",
+    "patch_sha256": "9d34b34dda8d4c474e5986d07d4106b4023499e8cb07f96ad97f37f9047874a9",
+    "initial_compiler_sha256": "ba1fbe4d37ef53d58f3b8a6d3fd8758d41e9706aa0deed7d514c0ad9c34c70f4",
+    "shared_array_fix_compiler_sha256": "a6021974225ebfdcdb382ff38d51980e9e7f871ebf9c2b778afa78c9e3629aa1",
+    "final_compiler_sha256": "430684f017cd24a1200067541b549bbdc4f03081a7748a78446b8f584b0e7e75"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "extra_flags": ""
+  },
+  "runtime": {
+    "sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_sha256": "0c4ba065cce2712f3832bd0f1cf39b89ce0eabf020441d46c91368fd57222904"
+  },
+  "manifest_sha256": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57"
+}

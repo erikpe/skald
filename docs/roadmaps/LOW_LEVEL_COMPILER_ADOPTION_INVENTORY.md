@@ -26,6 +26,22 @@ profile, command, flags, and hashes above are the durable rebuild record. AD06
 must use this preserved build or reproduce the same hash from the committed
 baseline before collecting qualifying evidence.
 
+### AD06 candidate and no-go record
+
+AD06 built candidate revision `ab1b6f41` from an isolated archive with the same
+`golden` profile, Rust toolchain, flags and byte-identical runtime. The private
+archive patch selected the checked pipeline at the target facade without adding
+a repository or public selection mode. Two correctness fixes found during
+capture were added to that patch and to the working tree with focused tests.
+
+The final local candidate hash is
+`430684f017cd24a1200067541b549bbdc4f03081a7748a78446b8f584b0e7e75`.
+Its exact patch and intermediate hashes are in the retained
+[AD06 no-go build record](../../tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41/build-record.json).
+The candidate failed the bounded large-CFG cost preflight, so no qualifying
+pair exists and the production facade remains unchanged. AD06C must correct the
+backend-emission scalability blocker before AD06R rebuilds a final candidate.
+
 The current compatible harness identity is the following complete set. Any
 change requires recapturing both roles with the same new set.
 

@@ -88,3 +88,15 @@ language/ABI/failure evidence, deterministic observations, host acceptance, and
 the synthetic target review are complete. Production remains on the recoverable
 direct backend until the later cost decision and cutover tasks. Any defect found
 during measurement still blocks adoption and must be corrected without fallback.
+
+## AD06 follow-up
+
+The measurement checkpoint exercised two combinations absent from the AD05
+matrix: process arguments flowing through shared string storage, and checked
+division after array-length lowering expands the guard block. Both exposed
+candidate defects. AD06 corrected them and added focused native and public
+runtime witnesses. The readiness decision remains valid for the corrected
+candidate, but the cost checkpoint recorded a separate no-go because the
+large-CFG backend preflight did not complete within its ten-minute bound and
+consumed more than 2.3 GiB. The active roadmap therefore requires scalability
+correction and a fresh cost checkpoint before production adoption.

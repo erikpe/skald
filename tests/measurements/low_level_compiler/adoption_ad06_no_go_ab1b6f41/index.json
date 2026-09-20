@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "low-level-adoption-no-go-evidence",
+  "revision": "ab1b6f41c1b026ecc3bbb9fd0fb90c3d0b846e35",
+  "files": {
+    "README.md": "d23e7f088bc6510c0e4d818043de8eb511ae8fe4a0b64e8d7bce22489a9252ed",
+    "build-record.json": "5c3628c86083af85327cddf41dae36091d9e9f4a25b93ae40bd5de5d2d923cd9",
+    "candidate-corrections.patch": "9d34b34dda8d4c474e5986d07d4106b4023499e8cb07f96ad97f37f9047874a9",
+    "corrected-smoke.json.gz": "0a97ac3270b7b6bda9af62af0810bc1a56fb8b5cc6b4df49c5aefbb48d2d26b1",
+    "full-capture-failure.json.gz": "654cbc2ba27b1c600193dd24c453d1036792b19e62f17b3b5a3033a6364dd682",
+    "initial-semantic-failure.json.gz": "35efd8ad7d3fd5def8d326d10937383fd2c748418bd8d109f710f5c0622c4e8f",
+    "manifest.json": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+    "preflight.json": "28a3c6975c1813a333adb7dbb2414e7e12631b563c457c689a3daaaaeb11e421"
+  }
+}

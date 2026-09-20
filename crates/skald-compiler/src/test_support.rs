@@ -516,6 +516,20 @@ pub(crate) fn run_native_assembly_with_c_probe(
     Command::new(executable.path()).output().unwrap()
 }
 
+/// Links generated assembly with the real runtime and executes it with process
+/// arguments. Tests that exercise runtime-backed standard-library behavior use
+/// this instead of the minimal backend runtime stub.
+pub(crate) fn run_native_assembly_with_runtime_args(
+    output: &str,
+    arguments: &[&str],
+) -> std::process::Output {
+    let executable = link_native_assembly_with_c_probe(output, "");
+    Command::new(executable.path())
+        .args(arguments)
+        .output()
+        .unwrap()
+}
+
 pub(crate) struct NativeExecutionProfile {
     pub link: std::time::Duration,
     pub execution: std::time::Duration,

@@ -16,6 +16,7 @@ from verify_low_level_baseline import read_json, verify_bundle
 
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/pre_migration_9e3cebb1"
+ADOPTION_NO_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41"
 
 
 class RetainedBaselineTests(unittest.TestCase):
@@ -101,6 +102,31 @@ class RetainedBaselineTests(unittest.TestCase):
             o for o in observations if o["native_stdout"] is not None).update(native_stdout="corrupted"))
         with self.assertRaisesRegex(MeasurementFailure, "native output differs"):
             verify_bundle(self.bundle)
+
+
+class RetainedAdoptionNoGoTests(unittest.TestCase):
+    def test_bundle_hashes_and_decision_inputs_are_self_consistent(self):
+        index = json.loads((ADOPTION_NO_GO / "index.json").read_text())
+        self.assertEqual(index["kind"], "low-level-adoption-no-go-evidence")
+        for name, expected in index["files"].items():
+            self.assertEqual(sha256_bytes((ADOPTION_NO_GO / name).read_bytes()), expected)
+
+        build = json.loads((ADOPTION_NO_GO / "build-record.json").read_text())
+        self.assertEqual(
+            build["candidate"]["patch_sha256"],
+            index["files"]["candidate-corrections.patch"],
+        )
+        self.assertEqual(build["manifest_sha256"], index["files"]["manifest.json"])
+
+        preflight = json.loads((ADOPTION_NO_GO / "preflight.json").read_text())
+        self.assertEqual(preflight["decision"], "no-go")
+        self.assertEqual(preflight["candidate"]["status"], 124)
+        self.assertGreater(preflight["lower_bound"]["elapsed_ratio"], 300)
+        self.assertGreater(preflight["lower_bound"]["peak_rss_ratio"], 30)
+
+        smoke = read_json(ADOPTION_NO_GO / "corrected-smoke.json.gz")
+        self.assertEqual(smoke["qualification"], "smoke")
+        self.assertEqual(smoke["compatibility"]["manifest_sha256"], build["manifest_sha256"])
 
 
 if __name__ == "__main__":
