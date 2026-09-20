@@ -73,7 +73,7 @@ rather than treating all 146 results as one PR.
 
 The retained
 [no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md)
-now names and classifies all 146 witnesses. The proposed
+now names and classifies all 146 witnesses. The accepted
 [correction design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
 and [implementation roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 own the multi-PR correction; this discovery remains open until their isolated

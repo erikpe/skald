@@ -30,8 +30,28 @@ Correction work must isolate the direct shape portion for later deletion and
 rerun the remaining behavior through the checked path before assigning final
 disposition. No independent native-execution mismatch was reached in this run.
 
+CC01 reproduced the cutover from roadmap commit `412b8813` using the retained
+`minimal-cutover.patch`. Its focused five-test candidate matrix and request-seam
+equivalence witness passed. The fresh complete compiler run then reported 3,387
+passes and 160 failures. Every original manifest row recurred, including the
+same 3 planning, 11 lowering, and 6 selection errors. The remaining 14 are
+stale direct-shape witnesses that the first attempt had already adapted; they
+are retained in `reproduction-supplement.tsv` and owned by CC05 or CC06.
+
+`witness-dispositions.tsv` appends source, correction task, final owner, final
+intent, and native-followup columns without changing the immutable original
+classification. It identifies 55 original shape-coupled tests whose body has a
+later native assertion. `cc01-build-record.json` records the exact toolchain,
+commands, results, hashes, and restoration. `cc01-compiler-lib-test.log.gz` is
+the fresh raw output. The cutover patch was reversed after capture; production
+source remains unchanged, and the restored compiler-library suite passes all
+3,547 tests.
+
 SHA-256:
 
 - `failures.tsv`: `91e17e6cb9913216d191636cb9218138c3c188e64ec006e8f2ad9106132cdef8`
 - `compiler-lib-test.log.gz`: `ffaeff427921e651a6d22b1fb5278bc77ce102d9e740c6e35704fc79070d65fa`
-
+- `minimal-cutover.patch`: `f154b021a4df05e13bc8fcf17fc6d1ce42e8e83761bc689407d26192575123b7`
+- `cc01-compiler-lib-test.log.gz`: `064a462564c5167781956febd3e891c6489121890e6637e8378320ffe197b2b0`
+- `witness-dispositions.tsv`: `2c79c7e9081091fab3a1d669ef402a34895bd55e2878b786a17f9ab167b8fc7e`
+- `reproduction-supplement.tsv`: `ba3ae8ee1400b9aa35d350f020e4145defd1bc5c53b086b86ed3b30581ca0a8b`

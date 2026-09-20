@@ -567,7 +567,7 @@ lowering defects, six selection defects, six durable contracts, and 120
 direct-emitter shape dependencies. Several shape-coupled tests contain later
 native assertions, so their behavior remains an explicit migration obligation.
 Because correction crosses independent phase and test owners, the work is
-split by the proposed [focused design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
+split by the accepted [focused design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
 and [child roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md). Parent
 AD07C remains open until that roadmap proves the isolated cutover and closes.
 

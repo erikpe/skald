@@ -1,6 +1,6 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: planned; CC01 is next after review of the proposed design.
+Status: in progress; CC01 is complete and CC02 is next.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -26,7 +26,7 @@ focused implementation of parent task AD07C.
 
 ## Progress
 
-- [ ] CC01 — Freeze reproducer and witness ownership
+- [x] CC01 — Freeze reproducer and witness ownership
 - [ ] CC02 — Correct planning-domain coverage
 - [ ] CC03 — Correct selected-reference publication
 - [ ] CC04 — Correct optional-box and trace lowering coverage
@@ -42,13 +42,13 @@ focused implementation of parent task AD07C.
 **Purpose:** make the 146-test result reproducible and assign every witness
 before corrections change the failure surface.
 
-- [ ] Reproduce the minimal cutover from `0b1230af` and verify the retained raw
+- [x] Reproduce the minimal cutover from `0b1230af` and verify the retained raw
   log and 146-row manifest against a fresh complete compiler-library run.
-- [ ] Add final-intent columns that identify the phase regression, durable
+- [x] Add final-intent columns that identify the phase regression, durable
   checked/public test, or direct-only AD08 owner for every row.
-- [ ] Identify tests containing native assertions after a shape barrier so no
+- [x] Identify tests containing native assertions after a shape barrier so no
   behavior witness is discarded or mistakenly declared covered.
-- [ ] Record the exact cutover patch and toolchain with the evidence bundle.
+- [x] Record the exact cutover patch and toolchain with the evidence bundle.
 
 **Tests:** manifest count/hash checks, focused facade/candidate tests, fresh
 `cargo test -p skald-compiler --lib` under the isolated cutover, and
@@ -56,6 +56,17 @@ before corrections change the failure surface.
 
 **Exit criteria:** all 146 witnesses reproduce or have an explained stable
 replacement, and each has one correction or deletion owner.
+
+Completed on 2026-09-20 from committed roadmap boundary `412b8813`. The exact
+[minimal cutover patch and build record](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md)
+reproduced all 146 original witnesses and the same 3 planning, 11 lowering, and
+6 selection errors. Five focused candidate tests and the request-seam
+equivalence test passed. The smaller reproducer also exposed 14 stale tests
+that the first attempt had already adapted; the supplemental manifest assigns
+them to CC05/CC06. All original rows now have source, correction task, final
+owner and intent. Fifty-five direct-shape rows identify a later native check.
+The isolated patch was reversed after capture, leaving production unchanged;
+the restored compiler-library suite passes all 3,547 tests.
 
 ### CC02 — Correct planning-domain coverage
 
@@ -198,7 +209,7 @@ production-boundary task.
 | No-go raw log and 146-row manifest | AD07 first attempt / AD07C planning | Retain as immutable evidence through LA05 closure | Active |
 | Private candidate seam | AD01 | CC02–CC06 use; AD07 or AD08 removes | Existing temporary seam |
 | Test-only direct-emitter helper | CC05 | AD08 deletes with direct backend tests | Planned |
-| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | Planned, never production-selectable |
+| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | CC01 patch retained and reversed; reuse/reconcile in CC07 |
 
 ## Ordering and dependencies
 
@@ -208,4 +219,3 @@ phase owners. Their order is stable but CC02–CC04 may be separate review
 branches. CC05 isolates legacy backend tests before CC06 changes public and
 cross-phase expectations. CC07 is the mandatory integrated proof. CC08 reviews
 the cumulative committed history and returns control to AD07.
-

@@ -1,0 +1,69 @@
+{
+  "schema": "skald-low-level-cutover-reproduction-v1",
+  "recorded_at": "2026-09-20",
+  "implementation_baseline": "0b1230af176c0c86aeb0dbe2b6027fc3a6375c40",
+  "reproduction_source": "412b88136ac4e170a4e0f50c278f5dbb0bcffb33",
+  "cutover_patch": {
+    "path": "minimal-cutover.patch",
+    "sha256": "f154b021a4df05e13bc8fcf17fc6d1ce42e8e83761bc689407d26192575123b7",
+    "production_selector_or_fallback": false,
+    "restored_after_capture": true
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "rustc_commit": "8bab26f4f68e0e26f0bb7960be334d5b520ea452",
+    "llvm": "22.1.6",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "host": "x86_64-unknown-linux-gnu",
+    "kernel": "Linux 5.15.167.4-microsoft-standard-WSL2"
+  },
+  "focused_validation": [
+    {
+      "command": "cargo test -p skald-compiler --lib driver::tests::pipeline::candidate_adoption",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "command": "cargo test -p skald-compiler --lib driver::tests::pipeline::request::checked_candidate_is_injected_only_through_the_private_request_test_seam",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "complete_reproduction": {
+    "command": "cargo test -p skald-compiler --lib",
+    "status": 101,
+    "passed": 3387,
+    "failed": 160,
+    "original_manifest_reproduced": 146,
+    "supplemental_stale_witnesses": 14,
+    "planning_errors": 3,
+    "lowering_errors": 11,
+    "selection_errors": 6,
+    "log": "cc01-compiler-lib-test.log.gz",
+    "log_sha256": "064a462564c5167781956febd3e891c6489121890e6637e8378320ffe197b2b0"
+  },
+  "restored_validation": {
+    "command": "cargo test -p skald-compiler --lib",
+    "status": 0,
+    "passed": 3547,
+    "failed": 0
+  },
+  "manifests": {
+    "original": {
+      "path": "failures.tsv",
+      "rows": 146,
+      "sha256": "91e17e6cb9913216d191636cb9218138c3c188e64ec006e8f2ad9106132cdef8"
+    },
+    "dispositions": {
+      "path": "witness-dispositions.tsv",
+      "rows": 146,
+      "sha256": "2c79c7e9081091fab3a1d669ef402a34895bd55e2878b786a17f9ab167b8fc7e",
+      "native_followups": 55
+    },
+    "supplement": {
+      "path": "reproduction-supplement.tsv",
+      "rows": 14,
+      "sha256": "ba3ae8ee1400b9aa35d350f020e4145defd1bc5c53b086b86ed3b30581ca0a8b"
+    }
+  }
+}

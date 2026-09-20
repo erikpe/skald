@@ -1,8 +1,10 @@
 # Low-Level Compiler Cutover Correction Design Proposal
 
-Status: proposed, 2026-09-20. This is the focused correction design required
-by AD07C after the first production cutover attempt exposed failures across
-independent phase and test owners. Source baseline: `0b1230af`. Evidence:
+Status: accepted, frozen, and promoted, 2026-09-20. The implementation roadmap
+was committed as `412b8813`, and CC01 began from that boundary. This is the
+focused correction design required by AD07C after the first production cutover
+attempt exposed failures across independent phase and test owners. Source
+baseline: `0b1230af`. Evidence:
 [AD07 cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
 
 ## Purpose and completion boundary
@@ -111,4 +113,3 @@ Implementation is divided by owner in the companion
 [cutover correction roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md).
 The failure manifest is immutable evidence; later runs append disposition and
 validation records rather than rewriting the original classifications.
-
