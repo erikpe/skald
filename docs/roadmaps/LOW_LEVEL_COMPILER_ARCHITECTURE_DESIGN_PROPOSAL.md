@@ -109,11 +109,11 @@ currently places frame planning before instruction selection:
 
 | Current owner | Coupled responsibilities | Proposed separation |
 | --- | --- | --- |
-| [Frame planning](../../crates/skald-compiler/src/backend/x86_64_sysv/frame.rs) | Storage layout, object-origin homes, and a fixed home for every transient value | Symbolic memory requirements followed by placement-dependent frame finalization |
-| [Callable lowering](../../crates/skald-compiler/src/backend/x86_64_sysv/lower.rs) | Prologue, parameter spills, labels, semantic expansion, and physical instructions | MIR-to-LIR lowering, target selection, and physical realization |
-| [Value movement](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/value.rs) | Scalar representation and loads/stores through scratch registers and frame homes | Value representation, explicit memory operations, and placement |
-| [Machine model](../../crates/skald-compiler/src/backend/x86_64_sysv/machine.rs) | Typed physical assembly with implicit instruction constraints | Selected virtual operands and constraints, followed by physical instructions |
-| [Call lowering](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/call.rs) | ABI classification, argument movement, calls, and result storage | Call contracts and constrained operands before physical movement |
+| `crates/skald-compiler/src/backend/x86_64_sysv/frame.rs` (retired in AD08; source at `f7e9bb29`) | Storage layout, object-origin homes, and a fixed home for every transient value | Symbolic memory requirements followed by placement-dependent frame finalization |
+| `crates/skald-compiler/src/backend/x86_64_sysv/lower.rs` (retired in AD08; source at `f7e9bb29`) | Prologue, parameter spills, labels, semantic expansion, and physical instructions | MIR-to-LIR lowering, target selection, and physical realization |
+| `crates/skald-compiler/src/backend/x86_64_sysv/lower/value.rs` (retired in AD08; source at `f7e9bb29`) | Scalar representation and loads/stores through scratch registers and frame homes | Value representation, explicit memory operations, and placement |
+| `crates/skald-compiler/src/backend/x86_64_sysv/machine.rs` (retired in AD08; source at `f7e9bb29`) | Typed physical assembly with implicit instruction constraints | Selected virtual operands and constraints, followed by physical instructions |
+| `crates/skald-compiler/src/backend/x86_64_sysv/lower/call.rs` (retired in AD08; source at `f7e9bb29`) | ABI classification, argument movement, calls, and result storage | Call contracts and constrained operands before physical movement |
 
 The [architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-direct-physical-register-backend-lowering)
 and [optimization catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#target-private-low-level-value-and-control-flow-graph)

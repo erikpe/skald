@@ -3,7 +3,6 @@ use super::super::*;
 use super::domains::constant;
 use crate::backend::graph::LoweredValueId;
 use crate::backend::plan::{ArtifactCategory, ArtifactId, DataKey, LayoutFact};
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn provenance(draft: &CallableDraft<'_>) -> Result<Vec<AddressProvenance>, ()> {
     let mut facts = vec![AddressProvenance::Unknown; draft.values.iter().len()];
     // Forward definitions and unreachable cycles are legal structural shapes.
@@ -66,7 +65,6 @@ pub(super) fn provenance(draft: &CallableDraft<'_>) -> Result<Vec<AddressProvena
         // rootless cycles remain unknown with this least fixed point.
     }
 }
-#[cfg_attr(not(test), allow(dead_code))]
 fn offset_fact(base: AddressProvenance, offset: Option<i128>) -> Result<AddressProvenance, ()> {
     let Some(offset) = offset else {
         return Ok(AddressProvenance::Unknown);
@@ -78,7 +76,6 @@ fn offset_fact(base: AddressProvenance, offset: Option<i128>) -> Result<AddressP
         Ok(derived)
     }
 }
-#[cfg_attr(not(test), allow(dead_code))]
 fn integer(draft: &CallableDraft<'_>, value: LoweredValueId) -> Option<i128> {
     match constant(draft, value)? {
         Constant::I64(v) => Some(v as i128),
@@ -87,7 +84,6 @@ fn integer(draft: &CallableDraft<'_>, value: LoweredValueId) -> Option<i128> {
         _ => None,
     }
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn access(
     draft: &CallableDraft<'_>,
     fact: AddressProvenance,

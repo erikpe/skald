@@ -3,10 +3,7 @@ use super::*;
 use std::{env, fs, process::Command};
 
 use crate::backend::RuntimeTracePolicy;
-use crate::driver::pipeline::{
-    compile_request_to_assembly_with_candidate_backend,
-    compile_source_to_assembly_with_candidate_backend,
-};
+use crate::driver::pipeline::{compile_request_to_assembly, compile_source_to_assembly};
 use crate::test_support::{run_native_assembly_with_runtime_trace_probe, TemporaryDirectory};
 
 const DETERMINISM_OUTPUT: &str = "SKALD_RUNTIME_TRACE_DETERMINISM_OUTPUT";
@@ -15,9 +12,8 @@ const DETERMINISM_TEST: &str =
     "driver::tests::runtime_trace::trace_products_are_deterministic_across_processes_and_provider_roots";
 
 fn compile_and_run(path: &str, source: &str) -> std::process::Output {
-    let artifact =
-        compile_source_to_assembly_with_candidate_backend(path, source, Target::X86_64SysV)
-            .expect("runtime-trace fixture must compile");
+    let artifact = compile_source_to_assembly(path, source, Target::X86_64SysV)
+        .expect("runtime-trace fixture must compile");
     run_native_assembly_with_runtime_trace_probe(&artifact.assembly)
 }
 
@@ -145,7 +141,7 @@ fn trace_products(policy: RuntimeTracePolicy) -> String {
         CompilationEnvironment::new(directory.path().to_owned(), directory.join("unused-std")),
     );
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&artifact.assembly);
     assert!(result.stdout.is_empty());
 

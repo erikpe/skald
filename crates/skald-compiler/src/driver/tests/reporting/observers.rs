@@ -1,6 +1,5 @@
 use std::thread;
 
-use crate::driver::pipeline::compile_source_to_assembly_with_candidate_backend_observed;
 use crate::{
     backend::Target,
     diagnostics::render_diagnostics,
@@ -64,7 +63,7 @@ fn observation_preserves_success_artifacts_and_failure_diagnostics() {
 fn independent_observers_do_not_share_events_across_repeated_or_parallel_calls() {
     let compile = |value| {
         let mut observer = RecordingObserver::new(ReportDetail::Phases);
-        let artifact = compile_source_to_assembly_with_candidate_backend_observed(
+        let artifact = compile_source_to_assembly_observed(
             format!("parallel-{value}.ska"),
             format!("fn main() -> i64 {{ return {value}; }}"),
             Target::X86_64SysV,

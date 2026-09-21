@@ -7,7 +7,6 @@ use crate::backend::{
 };
 use std::{borrow::Cow, num::NonZeroU16};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum RepresentationKind {
     Bits,
     Float,
@@ -15,12 +14,10 @@ pub(in crate::backend) enum RepresentationKind {
     CodeAddress(SignatureId),
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct Representation {
     pub kind: RepresentationKind,
     bits: NonZeroU16,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 impl Representation {
     pub(in crate::backend) fn new(kind: RepresentationKind, bits: u16) -> Option<Self> {
         Some(Self {
@@ -53,46 +50,39 @@ impl Representation {
     }
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum Timing {
     Early,
     Late,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum OperandRole {
     Use,
     Definition,
 }
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum AbiArea {
     Incoming,
     Outgoing,
     Results,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum AbiLocation {
     Fixed(ViewId),
     Slot { area: AbiArea, index: usize },
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct AbiBinding {
     pub component: Component,
     pub representation: Representation,
     pub location: AbiLocation,
 }
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum Constraint<'a> {
     Resources { views: &'a [ViewId], memory: bool },
     Fixed(ViewId),
     AbiSlot { area: AbiArea, index: usize },
 }
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct Operand<'a> {
     pub value: SelectedValueId,
     pub representation: Representation,
@@ -101,20 +91,17 @@ pub(in crate::backend) struct Operand<'a> {
     pub constraint: Constraint<'a>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct Tie {
     pub input: usize,
     pub output: usize,
 }
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct Scratch<'a> {
     pub representation: Representation,
     pub views: &'a [ViewId],
     pub count: NonZeroU16,
 }
 #[derive(Clone, Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum Bundle<'a> {
     Atomic,
     Bounded {
@@ -123,14 +110,12 @@ pub(in crate::backend) enum Bundle<'a> {
     },
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum Flow {
     Instruction,
     Branch,
     Return,
     Never,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct Description<'a> {
     pub operands: Cow<'a, [Operand<'a>]>,
     pub ties: &'a [Tie],

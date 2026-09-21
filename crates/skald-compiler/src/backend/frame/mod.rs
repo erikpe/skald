@@ -6,8 +6,9 @@ mod layout;
 mod model;
 mod planning;
 
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use model::{AddressRecipe, Base, Region};
+#[cfg(test)]
+pub(in crate::backend) use model::Region;
+pub(in crate::backend) use model::{AddressRecipe, Base};
 pub(in crate::backend) use model::{FrameError, FramePlan, FramePolicy, ReturnAddress};
 pub(in crate::backend) use planning::plan_frame;
 #[cfg(test)]

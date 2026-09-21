@@ -7,21 +7,18 @@ use super::{
 };
 
 #[derive(Clone, Copy)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct PlanView<'plan> {
     plan: &'plan CheckedPlan,
 }
 
 /// A compact pool ID paired with its live lookup authority.
 #[derive(Clone, Copy)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct DeclarationId<'plan, I> {
     context: PlanView<'plan>,
     id: I,
 }
 
 #[derive(Clone, Copy)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct CallableBinding<'plan> {
     context: PlanView<'plan>,
     key: LirCallableId,
@@ -29,7 +26,6 @@ pub(in crate::backend) struct CallableBinding<'plan> {
     scope: Option<&'plan u8>,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl<'plan> PlanView<'plan> {
     pub(super) const fn new(plan: &'plan CheckedPlan) -> Self {
         Self { plan }
@@ -233,7 +229,6 @@ impl<'plan> PlanView<'plan> {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl<'plan> CallableBinding<'plan> {
     /// Namespace a selected draft without granting completion or publication.
     pub(in crate::backend) fn scoped(mut self, scope: &'plan u8) -> Self {
@@ -271,7 +266,6 @@ impl<'plan> CallableBinding<'plan> {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl LayoutFact {
     pub(in crate::backend) fn checked_access(
         self,

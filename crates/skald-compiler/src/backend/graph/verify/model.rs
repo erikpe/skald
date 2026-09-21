@@ -2,20 +2,17 @@
 use crate::backend::plan::{LirCallableId, TargetProfile};
 use crate::source::Span;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum GraphStage {
     Lowered,
     Selected,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct GraphIdentity {
     pub stage: GraphStage,
     pub target: TargetProfile,
     pub callable: LirCallableId,
 }
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum GraphLocation {
     Entry,
     Value(usize),
@@ -40,7 +37,6 @@ pub(in crate::backend) enum GraphLocation {
         operand: usize,
     },
 }
-#[cfg_attr(not(test), allow(dead_code))]
 impl GraphLocation {
     pub(in crate::backend) fn sort_key(self) -> (usize, usize, usize, usize, usize) {
         match self {
@@ -80,7 +76,6 @@ impl GraphLocation {
     }
 }
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum GraphReason {
     WrongContext,
     WrongTarget,
@@ -99,7 +94,6 @@ pub(in crate::backend) enum GraphReason {
     NonDominatingUse,
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct GraphFailure {
     pub identity: Box<GraphIdentity>,
     pub location: GraphLocation,
@@ -107,7 +101,6 @@ pub(in crate::backend) struct GraphFailure {
     pub origin: Option<Span>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum DefinitionSite {
     EntryInput(usize),
     Parameter {
@@ -120,44 +113,37 @@ pub(in crate::backend) enum DefinitionSite {
         ordinal: usize,
     },
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct ValueDescription<T> {
     pub ty: T,
     pub definition: Option<DefinitionSite>,
     pub origin: Option<Span>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct TypedUse<T> {
     pub value: usize,
     pub expected: Option<T>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct InstructionDescription<T> {
     pub uses: Vec<TypedUse<T>>,
     pub results: Vec<(usize, T)>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct EdgeDescription<T> {
     pub target: usize,
     pub arguments: Vec<TypedUse<T>>,
 }
 type TerminalDescription<T> = (Vec<TypedUse<T>>, Vec<EdgeDescription<T>>);
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct BlockDescription<T> {
     pub parameters: Option<Vec<usize>>,
     pub instructions: Vec<InstructionDescription<T>>,
     /// None means a missing terminator, not a terminal without successors.
     pub terminal: Option<TerminalDescription<T>>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct GraphDescription<T> {
     pub entry: Option<usize>,
     pub inputs: Vec<(usize, T)>,
     pub values: Vec<ValueDescription<T>>,
     pub blocks: Vec<BlockDescription<T>>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) trait GraphView {
     type Type: Copy + Eq;
     fn identity(&self) -> GraphIdentity;

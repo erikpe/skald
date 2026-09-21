@@ -5,6 +5,11 @@ Status: frozen AD01 inventory, 2026-09-20. This record supports the active
 Update dispositions as that roadmap removes or retains artifacts; do not turn
 this snapshot into living backend documentation.
 
+AD08 resolved the direct-owner dispositions in the
+[retirement record](LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md). The tables below
+preserve the AD01 baseline and introducing commits; paths to removed owners
+remain historical evidence at `f7e9bb29`.
+
 ## Baselines and preserved legacy build
 
 | Identity | Value |

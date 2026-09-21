@@ -2,7 +2,6 @@
 use super::super::{Call, CallTarget, CallableDraft, Operation, TraceAction, TraceSite};
 use crate::backend::graph::{GraphFailure, GraphLocation, GraphReason, TypedUse};
 use crate::backend::plan::{ReturnShape, ScalarType};
-#[cfg_attr(not(test), allow(dead_code))]
 impl CallableDraft<'_> {
     pub(super) fn call_description(
         &self,

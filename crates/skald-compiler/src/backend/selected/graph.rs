@@ -1,7 +1,6 @@
 //! Checked projection of opcode operands into shared structural analysis.
 use super::{storage::SelectedDraft, OperandRole, Payload, Representation};
 use crate::backend::graph;
-#[cfg_attr(not(test), allow(dead_code))]
 impl<P: Payload> graph::GraphView for SelectedDraft<'_, P> {
     type Type = Representation;
     fn identity(&self) -> graph::GraphIdentity {

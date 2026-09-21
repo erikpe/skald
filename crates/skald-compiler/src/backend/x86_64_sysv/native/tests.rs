@@ -125,81 +125,47 @@ fn all_views_have_explicit_overlap_reservations_and_call_footprints() {
 }
 
 #[test]
-fn pressure_matches_the_existing_classifier_and_distinguishes_entry_slots() {
-    use super::super::{
-        abi::{ArgumentLocation, CallLayout},
-        machine::{Register, XmmRegister},
-    };
-    use crate::mir::{MirParameter, MirType};
+fn scalar_pressure_assigns_register_banks_before_stack_slots() {
     let resources = NativeResources::new().unwrap();
-    for (integers, floats) in [(0, 0), (6, 8), (7, 9), (9, 10)] {
+    let integer_registers = [Gpr::Rdi, Gpr::Rsi, Gpr::Rdx, Gpr::Rcx, Gpr::R8, Gpr::R9];
+    for (integers, floats) in [(0usize, 0usize), (6, 8), (7, 9), (9, 10)] {
         let types: Vec<_> = (0..integers)
             .map(|_| ScalarType::I64)
             .chain((0..floats).map(|_| ScalarType::F64))
             .collect();
         let plan = checked(signature(&types, ReturnShape::Unit));
-        let new = classify_first(&plan, &resources);
-        let parameters = MirParameter::values(types.iter().map(|ty| {
-            if *ty == ScalarType::F64 {
-                MirType::F64
-            } else {
-                MirType::I64
-            }
-        }));
-        let old = CallLayout::classify(&parameters).unwrap();
-        assert_eq!(new.outgoing_bytes(), old.stack_size() as usize);
-        for ((call, entry), old) in new
+        let abi = classify_first(&plan, &resources);
+        let stack_bytes = (integers.saturating_sub(6) + floats.saturating_sub(8)) * 8;
+        assert_eq!(abi.outgoing_bytes(), (stack_bytes + 15) & !15);
+        for (index, (call, entry)) in abi
             .call()
             .inputs()
             .iter()
-            .zip(new.entry().inputs())
-            .zip(old.locations())
+            .zip(abi.entry().inputs())
+            .enumerate()
         {
-            let expected = match old {
-                ArgumentLocation::IntegerRegister(reg) => AbiLocation::Fixed(
-                    resources
-                        .gpr(
-                            match reg {
-                                Register::Rdi => Gpr::Rdi,
-                                Register::Rsi => Gpr::Rsi,
-                                Register::Rdx => Gpr::Rdx,
-                                Register::Rcx => Gpr::Rcx,
-                                Register::R8 => Gpr::R8,
-                                Register::R9 => Gpr::R9,
-                                _ => panic!("unexpected argument register"),
-                            },
-                            64,
-                        )
-                        .unwrap(),
-                ),
-                ArgumentLocation::SseRegister(reg) => AbiLocation::Fixed(
-                    resources
-                        .xmm(
-                            match reg {
-                                XmmRegister::Xmm0 => 0,
-                                XmmRegister::Xmm1 => 1,
-                                XmmRegister::Xmm2 => 2,
-                                XmmRegister::Xmm3 => 3,
-                                XmmRegister::Xmm4 => 4,
-                                XmmRegister::Xmm5 => 5,
-                                XmmRegister::Xmm6 => 6,
-                                XmmRegister::Xmm7 => 7,
-                                _ => panic!("unexpected argument register"),
-                            },
-                            64,
-                        )
-                        .unwrap(),
-                ),
-                ArgumentLocation::Stack(offset) => AbiLocation::Slot {
+            let integer = index < integers;
+            let bank_index = if integer { index } else { index - integers };
+            let expected = if integer && bank_index < integer_registers.len() {
+                AbiLocation::Fixed(resources.gpr(integer_registers[bank_index], 64).unwrap())
+            } else if !integer && bank_index < 8 {
+                AbiLocation::Fixed(resources.xmm(bank_index, 64).unwrap())
+            } else {
+                let slot = if integer {
+                    bank_index - 6
+                } else {
+                    integers.saturating_sub(6) + bank_index - 8
+                };
+                AbiLocation::Slot {
                     area: AbiArea::Outgoing,
-                    index: offset as usize / 8,
-                },
+                    index: slot,
+                }
             };
             assert_eq!(call.location, expected);
-            match call.location {
+            match expected {
                 AbiLocation::Fixed(view) => assert_eq!(entry.location, AbiLocation::Fixed(view)),
                 AbiLocation::Slot { index, .. } => {
-                    assert_eq!(new.stack_slots()[index], call.representation);
+                    assert_eq!(abi.stack_slots()[index], call.representation);
                     assert_eq!(
                         entry.location,
                         AbiLocation::Slot {
@@ -235,29 +201,6 @@ fn hidden_destination_receiver_and_alias_roles_classify_independently_of_list_or
         role,
     })
     .collect();
-    let old = super::super::abi::CallLayout::classify_internal_call(
-        &[crate::mir::MirParameter::read_only_alias(
-            crate::mir::MirType::Obj,
-        )],
-        true,
-        true,
-    )
-    .unwrap();
-    assert_eq!(old.stack_size(), 16);
-    assert_eq!(
-        old.return_destination(),
-        Some(super::super::abi::ArgumentLocation::IntegerRegister(
-            super::super::machine::Register::Rdi
-        ))
-    );
-    assert_eq!(
-        old.receiver_locations().unwrap().metadata(),
-        super::super::abi::ArgumentLocation::IntegerRegister(super::super::machine::Register::Rcx)
-    );
-    assert_eq!(
-        old.parameter_locations()[0].origin().unwrap().metadata(),
-        super::super::abi::ArgumentLocation::Stack(0)
-    );
     let mut external = sig.clone();
     external.convention = Convention::ExternC;
     let external = checked(external);

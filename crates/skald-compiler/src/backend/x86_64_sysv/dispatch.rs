@@ -1,18 +1,13 @@
 //! Deterministic target-side dynamic-dispatch analysis.
 //!
 //! MIR owns virtual-family, interface, and requirement identities. This module
-//! derives concrete per-class selections and target table representation so
+//! derives concrete per-class selections and target table facts so
 //! machine details never leak back into target-independent IR.
 
 use crate::{
     backend::{BackendError, BackendInput, Target},
-    identity::{ClassId, InterfaceRequirementId, MethodId, VirtualSlotId},
+    identity::{ClassId, MethodId},
     mir::{MirProgram, MirVirtualFamily},
-};
-
-use super::{
-    machine::AssemblyDispatchTable,
-    symbol::{self, callable},
 };
 
 const DISPATCH_ENTRY_SIZE: usize = 8;
@@ -22,8 +17,6 @@ pub(super) struct DispatchMetadata {
     /// Per-class entries: canonical virtual slots, then each interface's
     /// requirements in typed identity order.
     tables: Vec<Vec<Option<MethodId>>>,
-    /// First table entry for each dense `InterfaceId`.
-    interface_starts: Vec<usize>,
     finalizer_displacement: i32,
 }
 
@@ -61,14 +54,8 @@ impl DispatchMetadata {
         let finalizer_displacement = entry_displacement(entry_count, "complete finalizer table")?;
         Ok(Self {
             tables,
-            interface_starts,
             finalizer_displacement,
         })
-    }
-
-    pub(super) fn table_symbol(&self, program: &MirProgram, class: ClassId) -> String {
-        debug_assert!(class.index() < self.tables.len());
-        symbol::dispatch_table(program, class)
     }
 
     pub(super) fn classes_providing_view(
@@ -89,74 +76,6 @@ impl DispatchMetadata {
                 crate::mir::MirViewTarget::Obj => true,
             })
             .map(|class| class.id)
-            .collect()
-    }
-
-    pub(super) fn slot_displacement(slot: VirtualSlotId) -> Result<i32, BackendError> {
-        entry_displacement(slot.index(), "virtual table")
-    }
-
-    pub(super) fn requirement_displacement(
-        &self,
-        requirement: InterfaceRequirementId,
-    ) -> Result<i32, BackendError> {
-        let index = self.interface_starts[requirement.interface().index()]
-            .checked_add(requirement.index())
-            .ok_or_else(|| displacement_error("interface witness table"))?;
-        entry_displacement(index, "interface witness table")
-    }
-
-    pub(super) const fn finalizer_displacement(&self) -> i32 {
-        self.finalizer_displacement
-    }
-
-    pub(super) fn assembly_tables(&self, program: &MirProgram) -> Vec<AssemblyDispatchTable> {
-        let class_tables = self.tables.iter().enumerate().map(|(index, entries)| {
-            let class = ClassId::new(index);
-            AssemblyDispatchTable {
-                symbol: symbol::dispatch_table(program, class),
-                entries: entries
-                    .iter()
-                    .map(|method| method.map(|method| callable(program, method.into())))
-                    .chain(std::iter::once(Some(symbol::complete_finalizer(
-                        program, class,
-                    ))))
-                    .collect(),
-            }
-        });
-        let array_tables = program
-            .array_types
-            .iter()
-            .map(|array| AssemblyDispatchTable {
-                symbol: symbol::shared_array_metadata(array.id),
-                entries: std::iter::repeat_n(None, self.finalizer_displacement as usize / 8)
-                    .chain(std::iter::once(Some(symbol::shared_array_finalizer(
-                        array.id,
-                    ))))
-                    .collect(),
-            });
-        let exact_optional_box_tables = program
-            .optional_box_types
-            .iter()
-            .filter(|box_type| box_type.exact_optional.is_some())
-            .map(|box_type| AssemblyDispatchTable {
-                symbol: symbol::optional_box_metadata(box_type.id),
-                entries: box_type
-                    .exact_dynamic_class
-                    .map(|class| self.tables[class.index()].clone())
-                    .unwrap_or_else(|| {
-                        vec![None; self.finalizer_displacement as usize / DISPATCH_ENTRY_SIZE]
-                    })
-                    .into_iter()
-                    .map(|method| method.map(|method| callable(program, method.into())))
-                    .chain(std::iter::once(Some(symbol::optional_box_finalizer(
-                        box_type.id,
-                    ))))
-                    .collect(),
-            });
-        class_tables
-            .chain(array_tables)
-            .chain(exact_optional_box_tables)
             .collect()
     }
 
@@ -245,27 +164,4 @@ fn select_for_class(
                 _ => Some(method),
             }
         })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::identity::InterfaceId;
-
-    #[test]
-    fn reports_interface_witness_displacement_overflow() {
-        let metadata = DispatchMetadata {
-            tables: vec![],
-            interface_starts: vec![usize::MAX],
-            finalizer_displacement: 0,
-        };
-        let runner = InterfaceId::new(0);
-        let error = metadata
-            .requirement_displacement(InterfaceRequirementId::new(runner, 0))
-            .unwrap_err();
-
-        assert!(error
-            .message()
-            .contains("interface witness table exceeds x86-64 displacement limits"));
-    }
 }

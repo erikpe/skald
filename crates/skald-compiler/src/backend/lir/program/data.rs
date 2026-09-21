@@ -6,7 +6,6 @@ use crate::backend::plan::{
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum DataInitializer {
     Bytes(Vec<u8>),
     Zero(usize),

@@ -8,8 +8,7 @@ use crate::{
         HirLogicalOperation, HirProgram, HirReturnValue, HirStatement, Type,
     },
     test_support::{
-        emit_assembly_without_runtime_trace, emit_checked_assembly_without_runtime_trace,
-        run_native_assembly_output, type_check_source,
+        emit_assembly_without_runtime_trace, run_native_assembly_output, type_check_source,
     },
 };
 
@@ -150,7 +149,7 @@ pub(super) fn native_output(mir: &MirProgram) -> std::process::Output {
 }
 
 pub(super) fn checked_native_output(mir: &MirProgram) -> std::process::Output {
-    let assembly = emit_checked_assembly_without_runtime_trace(Target::X86_64SysV, mir).unwrap();
+    let assembly = emit_assembly_without_runtime_trace(Target::X86_64SysV, mir).unwrap();
     run_with_record_digit_stub(assembly)
 }
 

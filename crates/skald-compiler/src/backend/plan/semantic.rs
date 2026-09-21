@@ -1,7 +1,7 @@
 //! Checked semantic layout, lifecycle, object-view and dispatch declarations.
 //!
 //! These records deliberately contain stable identities and physical facts,
-//! but no MIR nodes or legacy target planner types.  Shared lowering can use
+//! but no MIR nodes or target emitter types. Shared lowering can use
 //! them without returning to the semantic program or recomputing layout.
 
 use crate::identity::{

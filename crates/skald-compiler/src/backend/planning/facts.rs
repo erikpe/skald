@@ -7,7 +7,6 @@ use crate::backend::{
 use crate::{identity::FunctionTypeId, mir::MirType};
 
 #[derive(Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum PlanningError {
     Backend(BackendError),
     Plan(PlanError),

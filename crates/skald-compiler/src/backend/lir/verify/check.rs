@@ -274,7 +274,6 @@ pub(in crate::backend) fn verify_callable(
     }
     Ok(publication::publish(draft, requirements))
 }
-#[cfg_attr(not(test), allow(dead_code))]
 fn call_references(call: &Call, references: &mut BTreeSet<ArtifactId>) {
     if let CallTarget::Direct(target) = call.target {
         references.insert(target);
@@ -293,7 +292,6 @@ fn call_references(call: &Call, references: &mut BTreeSet<ArtifactId>) {
         _ => {}
     }
 }
-#[cfg_attr(not(test), allow(dead_code))]
 fn effect_references(
     draft: &CallableDraft<'_>,
     effects: &Effects<crate::backend::graph::LoweredObjectId>,

@@ -10,7 +10,6 @@ use super::{
 };
 use crate::backend::plan::{ArtifactCategory, LayoutDisposition, PlanError, ScalarType};
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl<'p> DraftChecks<'_, 'p> {
     pub(super) fn check_type(&self, ty: ScalarType) -> Result<(), BuildError> {
         let view = self.draft.owner.context();

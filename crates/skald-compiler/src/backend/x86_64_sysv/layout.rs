@@ -6,11 +6,9 @@
 
 use crate::{
     backend::{BackendError, Target},
-    identity::{ArrayTypeId, ClassId, FieldId, OptionalBoxTypeId, OptionalTypeId},
+    identity::{ArrayTypeId, ClassId, OptionalBoxTypeId, OptionalTypeId},
     mir::{MirOptionalRepresentation, MirOptionalStorage, MirProgram, MirType},
 };
-
-use super::abi;
 
 const MAX_ADDRESSABLE_SIZE: usize = i32::MAX as usize;
 pub(super) const SHARED_HANDLE_SIZE: usize = 8;
@@ -27,6 +25,13 @@ const SHARED_ARRAY_HEADER_SIZE: usize = 24;
 const MAX_ARRAY_LENGTH: u64 = i64::MAX as u64;
 const OPTIONAL_STATE_SIZE: usize = 8;
 const OPTIONAL_STATE_ALIGNMENT: usize = 8;
+
+fn align_up(value: usize, alignment: usize) -> Option<usize> {
+    debug_assert!(alignment.is_power_of_two());
+    value
+        .checked_add(alignment - 1)
+        .map(|rounded| rounded & !(alignment - 1))
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct TypeLayout {
@@ -116,10 +121,6 @@ impl ClassLayout {
 
     pub(super) const fn base(&self) -> Option<BaseLayout> {
         self.base
-    }
-
-    pub(super) fn field(&self, field: FieldId) -> Option<FieldLayout> {
-        self.fields.get(field.index()).copied()
     }
 
     pub(super) fn fields(&self) -> impl ExactSizeIterator<Item = FieldLayout> + '_ {
@@ -241,19 +242,6 @@ impl DataLayout {
         self.arrays.get(array.index()).copied()
     }
 
-    pub(super) fn field(&self, field: FieldId) -> Option<FieldLayout> {
-        self.class(field.class())?.field(field)
-    }
-
-    pub(super) fn shared_allocation_size(&self, class: ClassId) -> Result<u64, BackendError> {
-        let payload = self
-            .class(class)
-            .ok_or_else(|| layout_error(format!("class {class} has no target layout")))?
-            .ty();
-        shared_allocation_layout(payload, &format!("class {class}"))
-            .map(|layout| layout.byte_count())
-    }
-
     pub(super) fn shared_allocation(
         &self,
         class: ClassId,
@@ -275,21 +263,6 @@ impl DataLayout {
             .flatten()
             .ok_or_else(|| {
                 layout_error(format!("optional-box {target} has no exact target layout"))
-            })
-    }
-
-    pub(super) fn optional_object_box_layer_offset(
-        &self,
-        target: OptionalBoxTypeId,
-        layer: usize,
-    ) -> Result<usize, BackendError> {
-        self.optional_object_boxes
-            .get(target.index())
-            .and_then(Option::as_ref)
-            .and_then(|layout| layout.layer_offsets.get(layer))
-            .copied()
-            .ok_or_else(|| {
-                layout_error(format!("optional-box {target} has no object layer {layer}"))
             })
     }
 
@@ -643,9 +616,9 @@ impl<'mir> LayoutBuilder<'mir> {
 }
 
 fn array_layout(element: TypeLayout) -> Option<ArrayLayout> {
-    let element_offset = abi::align_up(ARRAY_HEADER_SIZE, element.alignment())?;
-    let shared_element_offset = abi::align_up(SHARED_ARRAY_HEADER_SIZE, element.alignment())?;
-    let stride = abi::align_up(element.size(), element.alignment())?;
+    let element_offset = align_up(ARRAY_HEADER_SIZE, element.alignment())?;
+    let shared_element_offset = align_up(SHARED_ARRAY_HEADER_SIZE, element.alignment())?;
+    let stride = align_up(element.size(), element.alignment())?;
     let arithmetic_limit =
         u64::MAX.checked_sub(u64::try_from(element_offset).ok()?)? / u64::try_from(stride).ok()?;
     let shared_arithmetic_limit = u64::MAX
@@ -686,11 +659,11 @@ fn optional_layout(payload: crate::mir::MirPrimitiveType) -> Result<OptionalLayo
 
 fn optional_layout_for(payload: TypeLayout) -> Result<OptionalLayout, BackendError> {
     let alignment = OPTIONAL_STATE_ALIGNMENT.max(payload.alignment());
-    let payload_offset = abi::align_up(OPTIONAL_STATE_SIZE, payload.alignment())
+    let payload_offset = align_up(OPTIONAL_STATE_SIZE, payload.alignment())
         .ok_or_else(|| layout_error("optional payload offset exceeds target limits"))?;
     let size = payload_offset
         .checked_add(payload.size())
-        .and_then(|size| abi::align_up(size, alignment))
+        .and_then(|size| align_up(size, alignment))
         .filter(|size| *size <= MAX_ADDRESSABLE_SIZE)
         .ok_or_else(|| layout_error("optional layout exceeds target limits"))?;
     Ok(OptionalLayout {
@@ -710,7 +683,7 @@ fn shared_allocation_layout(
             payload.alignment()
         )));
     }
-    let payload_offset = abi::align_up(SHARED_HEADER_SIZE, payload.alignment())
+    let payload_offset = align_up(SHARED_HEADER_SIZE, payload.alignment())
         .filter(|offset| *offset <= MAX_ADDRESSABLE_SIZE)
         .ok_or_else(|| {
             layout_error(format!(
@@ -738,12 +711,12 @@ fn layout_class(base: Option<(ClassId, TypeLayout)>, fields: &[TypeLayout]) -> O
     let mut alignment = base.map_or(1, |(_, layout)| layout.alignment());
     let mut field_layouts = Vec::with_capacity(fields.len());
     for field in fields {
-        size = abi::align_up(size, field.alignment())?;
+        size = align_up(size, field.alignment())?;
         field_layouts.push(FieldLayout { offset: size });
         size = size.checked_add(field.size())?;
         alignment = alignment.max(field.alignment());
     }
-    size = abi::align_up(size, alignment)?;
+    size = align_up(size, alignment)?;
     if base.is_none() && fields.is_empty() {
         size = 1;
     }

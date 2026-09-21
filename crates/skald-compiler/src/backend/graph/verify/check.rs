@@ -260,7 +260,6 @@ pub(in crate::backend) fn check_graph<G: GraphView>(
         Err(canonical(failures))
     }
 }
-#[cfg_attr(not(test), allow(dead_code))]
 fn canonical(mut failures: Vec<GraphFailure>) -> Vec<GraphFailure> {
     failures.sort_by_key(|failure| {
         let location = failure.location.sort_key();

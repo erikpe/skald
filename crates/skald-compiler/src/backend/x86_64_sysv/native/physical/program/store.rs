@@ -13,15 +13,12 @@ pub(in crate::backend) trait FragmentStore {
     fn remove(&mut self, key: LirCallableId) -> io::Result<()>;
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct TempFragmentStore {
     root: PathBuf,
     files: BTreeMap<LirCallableId, PathBuf>,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl TempFragmentStore {
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::backend) fn create() -> io::Result<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         Self::create_in(&std::env::temp_dir(), std::process::id(), &NEXT)

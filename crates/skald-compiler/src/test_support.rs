@@ -13,8 +13,8 @@ use std::{
 
 use crate::{
     backend::{
-        emit_assembly, emit_assembly_observed, BackendError, BackendInput, RuntimeTracePolicy,
-        Target, Unobserved, RUNTIME_ABI_MARKER_SYMBOL,
+        emit_assembly, BackendError, BackendInput, RuntimeTracePolicy, Target,
+        RUNTIME_ABI_MARKER_SYMBOL,
     },
     lexer::{lex, LexOutput},
     mir::{lower_hir, lower_preliminary_hir, MirProgram},
@@ -192,14 +192,6 @@ impl FinalMirWithSources {
             RuntimeTracePolicy::Omitted => BackendInput::without_runtime_trace(&self.mir),
         }
     }
-
-    pub(crate) fn emit_checked_assembly(
-        &self,
-        target: Target,
-        policy: RuntimeTracePolicy,
-    ) -> Result<String, BackendError> {
-        emit_assembly_observed(target, self.backend_input(policy), &mut Unobserved, None)
-    }
 }
 
 /// Retains the source database paired with the exact final MIR passed to a
@@ -304,31 +296,6 @@ pub(crate) fn lower_source_to_assembly(
     emit_assembly(target, BackendInput::without_runtime_trace(&verified))
 }
 
-/// Runs ordinary source through the private checked native pipeline.
-///
-/// Cutover-correction tests use this seam while production remains on the
-/// direct backend. The seam has no fallback and therefore preserves the phase
-/// and invariant that rejected an input.
-pub(crate) fn lower_source_to_checked_assembly(
-    text: impl Into<String>,
-    target: Target,
-) -> Result<String, BackendError> {
-    let mir = lower_source_to_final_mir(text);
-    let verified = run_mir_pipeline(mir).map_err(|errors| {
-        BackendError::new(
-            target,
-            None,
-            format!("input MIR failed verification:\n{errors}"),
-        )
-    })?;
-    emit_assembly_observed(
-        target,
-        BackendInput::without_runtime_trace(&verified),
-        &mut Unobserved,
-        None,
-    )
-}
-
 /// Seals test-owned raw final MIR and emits it without trace metadata.
 ///
 /// This adapter exists for malformed and optimization-shaped MIR fixtures;
@@ -345,27 +312,6 @@ pub(crate) fn emit_assembly_without_runtime_trace(
         )
     })?;
     emit_assembly(target, BackendInput::without_runtime_trace(&verified))
-}
-
-/// Seals test-owned final MIR and plans it through the private checked native
-/// pipeline without attaching runtime-trace sources.
-pub(crate) fn emit_checked_assembly_without_runtime_trace(
-    target: Target,
-    mir: &MirProgram,
-) -> Result<String, BackendError> {
-    let verified = verify_final_mir(mir.clone()).map_err(|errors| {
-        BackendError::new(
-            target,
-            None,
-            format!("input MIR failed verification:\n{errors}"),
-        )
-    })?;
-    emit_assembly_observed(
-        target,
-        BackendInput::without_runtime_trace(&verified),
-        &mut Unobserved,
-        None,
-    )
 }
 
 pub(crate) fn load_module_sources(
@@ -441,43 +387,6 @@ pub(crate) fn assert_system_assembler_accepts(output: &str) {
         "assembler rejected generated output:\n{}\nassembly:\n{output}",
         String::from_utf8_lossy(&result.stderr)
     );
-}
-
-pub(crate) fn assembly_relocations(output: &str) -> String {
-    let object = TemporaryFile::new("assembly-object").unwrap();
-    let mut child = Command::new("cc")
-        .args(["-x", "assembler", "-c", "-o"])
-        .arg(object.path())
-        .arg("-")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("relocation tests require the Linux `cc` toolchain");
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(output.as_bytes())
-        .unwrap();
-    let assembled = child.wait_with_output().unwrap();
-    assert!(
-        assembled.status.success(),
-        "assembler rejected generated output:\n{}\nassembly:\n{output}",
-        String::from_utf8_lossy(&assembled.stderr)
-    );
-
-    let inspected = Command::new("readelf")
-        .args(["--relocs", "--wide"])
-        .arg(object.path())
-        .output()
-        .expect("relocation tests require the Linux `readelf` tool");
-    assert!(
-        inspected.status.success(),
-        "readelf rejected generated object:\n{}",
-        String::from_utf8_lossy(&inspected.stderr)
-    );
-    String::from_utf8(inspected.stdout).expect("readelf output must be UTF-8")
 }
 
 pub(crate) fn run_native_assembly(output: &str) -> std::process::ExitStatus {

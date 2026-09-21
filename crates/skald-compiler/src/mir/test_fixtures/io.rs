@@ -97,14 +97,6 @@ pub(crate) fn standard_io_program(app: &str) -> MirProgram {
     lower_standard_io_program(app, CANONICAL_IO_SOURCE)
 }
 
-pub(crate) fn standard_io_program_with_additional_bodies(
-    app: &str,
-    additional: &str,
-) -> MirProgram {
-    let io = format!("{CANONICAL_IO_SOURCE}\n{additional}");
-    lower_standard_io_program(app, &io)
-}
-
 fn lower_standard_io_program(app: &str, io: &str) -> MirProgram {
     let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
         "app",

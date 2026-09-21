@@ -853,11 +853,9 @@ fn rejects_prepublication_observation_and_owner_cfg_disagreement() {
 fn checked_backend_executes_verified_primitive_optional_box_mir() {
     let program = primitive_box_program();
     verify_mir(&program).expect("primitive backend fixture must be valid MIR");
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
-        Target::X86_64SysV,
-        &program,
-    )
-    .expect("verified optional-box MIR must lower through the checked backend");
+    let assembly =
+        crate::test_support::emit_assembly_without_runtime_trace(Target::X86_64SysV, &program)
+            .expect("verified optional-box MIR must lower through the checked backend");
     assert_eq!(
         crate::test_support::run_native_assembly_with_runtime_args(&assembly, &[])
             .status

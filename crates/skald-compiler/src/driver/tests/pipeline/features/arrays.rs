@@ -1,8 +1,5 @@
+use crate::test_support::run_native_assembly_with_runtime_args;
 use crate::{backend::Target, driver::compile_source_to_assembly};
-use crate::{
-    driver::pipeline::compile_source_to_assembly_with_candidate_backend,
-    test_support::run_native_assembly_with_runtime_args,
-};
 
 #[test]
 fn indexed_shared_owner_arrays_reach_backend_lowering() {
@@ -28,7 +25,7 @@ fn indexed_shared_owner_arrays_reach_backend_lowering() {
 
 #[test]
 fn primitive_inline_array_locals_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "arrays.ska",
         concat!(
             "fn duplicate(values: i64[]) -> i64[] { return values; }\n",
@@ -52,7 +49,7 @@ fn primitive_inline_array_locals_cross_the_complete_driver_pipeline() {
 
 #[test]
 fn primitive_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "array-element-list.ska",
         concat!(
             "fn main() -> i64 {\n",
@@ -73,7 +70,7 @@ fn primitive_array_element_lists_cross_the_complete_driver_pipeline() {
 
 #[test]
 fn exact_class_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "array-element-list.ska",
         concat!(
             "class Item { init() {} }\n",
@@ -95,7 +92,7 @@ fn exact_class_array_element_lists_cross_the_complete_driver_pipeline() {
 
 #[test]
 fn inline_optional_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "array-element-list.ska",
         concat!(
             "class Item { value: i64; init(value: i64) { self.value = value; } }\n",
@@ -118,7 +115,7 @@ fn inline_optional_array_element_lists_cross_the_complete_driver_pipeline() {
 
 #[test]
 fn nested_inline_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "array-element-list.ska",
         concat!(
             "fn main() -> i64 {\n",
@@ -162,12 +159,8 @@ fn owner_element_list_families_cross_the_complete_driver_pipeline() {
 #[test]
 fn verified_primitive_optional_boxes_reach_native_assembly() {
     let source = "fn main() -> i64 { var box: shared i64? = new i64?(1); return 0; }";
-    let artifact = compile_source_to_assembly_with_candidate_backend(
-        "optional-box.ska",
-        source,
-        Target::X86_64SysV,
-    )
-    .expect("verified primitive optional boxes must lower through the backend");
+    let artifact = compile_source_to_assembly("optional-box.ska", source, Target::X86_64SysV)
+        .expect("verified primitive optional boxes must lower through the backend");
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(

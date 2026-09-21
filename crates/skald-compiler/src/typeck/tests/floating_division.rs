@@ -133,7 +133,7 @@ fn source_floating_division_has_deterministic_hir_mir_and_checked_native_executi
     assert_eq!(mir_dump.matches("div.f64").count(), 2);
     assert!(!mir_dump.contains("integer-divisor-check"));
 
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &mir,
     )

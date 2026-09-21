@@ -4,9 +4,8 @@ use crate::{
     backend::{BackendFailureKind, BackendPhase, Target},
     driver::{
         pipeline::{
-            compile_request_to_assembly_with_candidate_backend,
-            compile_request_to_assembly_with_candidate_backend_observed,
-            compile_request_to_assembly_with_candidate_backend_observed_inspected,
+            compile_request_to_assembly, compile_request_to_assembly_observed,
+            compile_request_to_assembly_observed_inspected,
         },
         ArtifactKind, ArtifactOptions, CompilationEnvironment, CompilationError,
         CompilationInspectors, CompilationRequest, EntrySelector, LowLevelCheckpoint,
@@ -50,7 +49,7 @@ fn inspect(
         checkpoint.write_to(streams.entry(label).or_default())
     };
     let mut observer = RecordingObserver::new(ReportDetail::Details);
-    let artifact = compile_request_to_assembly_with_candidate_backend_observed_inspected(
+    let artifact = compile_request_to_assembly_observed_inspected(
         request,
         &mut observer,
         CompilationInspectors::new().with_low_level(selection, &mut inspector),
@@ -78,12 +77,10 @@ fn event_signature(events: &[ReportEvent]) -> Vec<String> {
 }
 
 #[test]
-fn candidate_streams_each_selected_checkpoint_without_affecting_assembly() {
-    let directory = TemporaryDirectory::new("candidate-low-level-inspection").unwrap();
+fn production_streams_each_selected_checkpoint_without_affecting_assembly() {
+    let directory = TemporaryDirectory::new("production-low-level-inspection").unwrap();
     let request = request(&directory);
-    let quiet = compile_request_to_assembly_with_candidate_backend(&request)
-        .unwrap()
-        .assembly;
+    let quiet = compile_request_to_assembly(&request).unwrap().assembly;
 
     let cases = [
         (
@@ -134,7 +131,7 @@ fn candidate_streams_each_selected_checkpoint_without_affecting_assembly() {
 
 #[test]
 fn combined_stream_has_stable_order_and_prints_shared_context_once_per_stage() {
-    let directory = TemporaryDirectory::new("candidate-low-level-context").unwrap();
+    let directory = TemporaryDirectory::new("production-low-level-context").unwrap();
     let request = request(&directory);
     let (_, labels, streams) = inspect(&request, LowLevelInspectionSelection::all());
 
@@ -188,19 +185,15 @@ fn combined_stream_has_stable_order_and_prints_shared_context_once_per_stage() {
 
 #[test]
 fn inspection_preserves_report_structure_and_metrics() {
-    let directory = TemporaryDirectory::new("candidate-low-level-report-equivalence").unwrap();
+    let directory = TemporaryDirectory::new("production-low-level-report-equivalence").unwrap();
     let request = request(&directory);
     let mut ordinary_observer = RecordingObserver::new(ReportDetail::Details);
-    let ordinary = compile_request_to_assembly_with_candidate_backend_observed(
-        &request,
-        &mut ordinary_observer,
-    )
-    .unwrap();
+    let ordinary = compile_request_to_assembly_observed(&request, &mut ordinary_observer).unwrap();
 
     let mut text = String::new();
     let mut inspector = |checkpoint: LowLevelCheckpoint<'_>| checkpoint.write_to(&mut text);
     let mut inspected_observer = RecordingObserver::new(ReportDetail::Details);
-    let inspected = compile_request_to_assembly_with_candidate_backend_observed_inspected(
+    let inspected = compile_request_to_assembly_observed_inspected(
         &request,
         &mut inspected_observer,
         CompilationInspectors::new()
@@ -218,16 +211,14 @@ fn inspection_preserves_report_structure_and_metrics() {
 
 #[test]
 fn empty_selection_performs_no_callback_or_rendering() {
-    let directory = TemporaryDirectory::new("candidate-empty-low-level-inspection").unwrap();
+    let directory = TemporaryDirectory::new("production-empty-low-level-inspection").unwrap();
     let request = request(&directory);
-    let quiet = compile_request_to_assembly_with_candidate_backend(&request)
-        .unwrap()
-        .assembly;
+    let quiet = compile_request_to_assembly(&request).unwrap().assembly;
     let mut inspector = |_: LowLevelCheckpoint<'_>| -> fmt::Result {
         panic!("empty low-level selection must not invoke an inspector")
     };
     let mut observer = RecordingObserver::new(ReportDetail::Off);
-    let artifact = compile_request_to_assembly_with_candidate_backend_observed_inspected(
+    let artifact = compile_request_to_assembly_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new()
@@ -253,7 +244,7 @@ fn inspection_failure_is_terminal_and_keeps_its_backend_classification() {
         }
     }
 
-    let directory = TemporaryDirectory::new("candidate-low-level-inspection-failure").unwrap();
+    let directory = TemporaryDirectory::new("production-low-level-inspection-failure").unwrap();
     let request = request(&directory);
     let mut calls = 0;
     let mut sink = BoundedSink { remaining: 128 };
@@ -262,7 +253,7 @@ fn inspection_failure_is_terminal_and_keeps_its_backend_classification() {
         checkpoint.write_to(&mut sink)
     };
     let mut observer = RecordingObserver::new(ReportDetail::Phases);
-    let error = compile_request_to_assembly_with_candidate_backend_observed_inspected(
+    let error = compile_request_to_assembly_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new().with_low_level(
@@ -290,7 +281,7 @@ fn inspection_failure_is_terminal_and_keeps_its_backend_classification() {
 
 #[test]
 fn repeated_and_parallel_inspection_streams_are_request_local() {
-    let directory = TemporaryDirectory::new("candidate-parallel-low-level-inspection").unwrap();
+    let directory = TemporaryDirectory::new("production-parallel-low-level-inspection").unwrap();
     let request = request(&directory);
     let expected = inspect(&request, LowLevelInspectionSelection::all());
     let handles = (0..4)

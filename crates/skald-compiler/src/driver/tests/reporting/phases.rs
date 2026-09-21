@@ -1,8 +1,7 @@
 use std::fs;
 
 use crate::driver::pipeline::{
-    compile_request_to_assembly_with_candidate_backend_observed_inspected,
-    compile_source_to_assembly_with_candidate_backend_observed,
+    compile_request_to_assembly_observed_inspected, compile_source_to_assembly_observed,
 };
 use crate::{
     backend::Target,
@@ -71,7 +70,7 @@ pub(super) fn assert_checked_native_phases(events: &[ReportEvent]) {
 #[test]
 fn singleton_success_observes_every_owned_phase_and_compilation_total() {
     let mut observer = RecordingObserver::new(ReportDetail::Phases);
-    let artifact = compile_source_to_assembly_with_candidate_backend_observed(
+    let artifact = compile_source_to_assembly_observed(
         "observed.ska",
         "fn main() -> i64 { return 42; }",
         Target::X86_64SysV,
@@ -123,7 +122,7 @@ fn request_success_observes_loading_and_the_shared_compiler_pipeline() {
         };
     };
 
-    let artifact = compile_request_to_assembly_with_candidate_backend_observed_inspected(
+    let artifact = compile_request_to_assembly_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new()

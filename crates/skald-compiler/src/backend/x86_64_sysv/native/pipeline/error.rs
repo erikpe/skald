@@ -193,7 +193,6 @@ impl NativePipelineError {
         Self::Observation(NativeObservationError(error))
     }
 
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::backend) fn backend_error(self) -> BackendError {
         match self {
             Self::Compilation { error, artifact } => {

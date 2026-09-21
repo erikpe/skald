@@ -52,9 +52,9 @@ Three existing owners need different representations:
 
 | Current owner | Coupling | Proposed representation boundary |
 | --- | --- | --- |
-| [MIR local IDs](../../crates/skald-compiler/src/mir/model/ids.rs) and [frame planning](../../crates/skald-compiler/src/backend/x86_64_sysv/frame.rs) | Semantic storages/values are assigned fixed homes before selection | New callable-owned machine value/object IDs; no home in lowered LIR |
-| [Physical machine model](../../crates/skald-compiler/src/backend/x86_64_sysv/machine.rs) | Physical operands and string labels obscure virtual dataflow/CFG | Separate selected payload with explicit virtual operands and graph edges |
-| [ABI classification](../../crates/skald-compiler/src/backend/x86_64_sysv/abi.rs) and [call attribution](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/call/emission.rs) | Physical locations are classified early; attribution is audited then discarded | Logical component signatures plus retained call/trace metadata, followed by target ABI assignment |
+| [MIR local IDs](../../crates/skald-compiler/src/mir/model/ids.rs) and `crates/skald-compiler/src/backend/x86_64_sysv/frame.rs` (retired in AD08; source at `f7e9bb29`) | Semantic storages/values are assigned fixed homes before selection | New callable-owned machine value/object IDs; no home in lowered LIR |
+| `crates/skald-compiler/src/backend/x86_64_sysv/machine.rs` (retired in AD08; source at `f7e9bb29`) | Physical operands and string labels obscure virtual dataflow/CFG | Separate selected payload with explicit virtual operands and graph edges |
+| `crates/skald-compiler/src/backend/x86_64_sysv/abi.rs` (retired in AD08; source at `f7e9bb29`) and `crates/skald-compiler/src/backend/x86_64_sysv/lower/call/emission.rs` (retired in AD08; source at `f7e9bb29`) | Physical locations are classified early; attribution is audited then discarded | Logical component signatures plus retained call/trace metadata, followed by target ABI assignment |
 
 The frozen contract selects layout-specialized shared lowering, separate verified
 phase products, single-definition values, block parameters, explicit memory and

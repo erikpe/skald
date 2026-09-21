@@ -7,7 +7,7 @@ use crate::{
         HirIntegerDivisionOperation as HirDivisionOperation, HirIntegerType, HirReturnValue,
         HirStatement, Type,
     },
-    test_support::emit_checked_assembly_without_runtime_trace as emit_assembly,
+    test_support::emit_assembly_without_runtime_trace as emit_assembly,
 };
 
 const DIVISION_OPERATIONS: [(HirDivisionOperation, MirIntegerDivisionOperation); 6] = [

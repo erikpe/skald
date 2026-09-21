@@ -7,7 +7,6 @@ use crate::{
     source::Span,
 };
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum SelectedReason {
     Context(PlanError),
     Inventory(ProgramError),
@@ -24,7 +23,6 @@ pub(in crate::backend) enum SelectedReason {
     Target(&'static str),
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct SelectedFailure {
     pub identity: Box<GraphIdentity>,
     pub location: GraphLocation,

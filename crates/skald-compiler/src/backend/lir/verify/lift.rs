@@ -1,11 +1,9 @@
 //! Rebind compact stored references through checked owner arenas.
 use super::super::*;
 use crate::backend::graph::{LoweredBlockId, LoweredObjectId, LoweredValueId};
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) struct References<'a, 'p> {
     pub draft: &'a CallableDraft<'p>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 impl<'p> References<'_, 'p> {
     pub fn value(&self, id: LoweredValueId) -> Result<ValueHandle<'p>, BuildError> {
         Ok(self.draft.values.handle_id(id)?)

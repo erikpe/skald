@@ -1,7 +1,7 @@
 //! Target-owned rewriting over consuming selected snapshots; no opcode knowledge here.
 mod editor;
 mod rebuild;
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use editor::{EditablePayload, SelectedEditFailure, SelectedEditor};
-#[cfg_attr(not(test), allow(unused_imports))]
+#[cfg(test)]
+pub(in crate::backend) use editor::SelectedEditFailure;
+pub(in crate::backend) use editor::{EditablePayload, SelectedEditor};
 pub(in crate::backend) use rebuild::SelectedRemap;

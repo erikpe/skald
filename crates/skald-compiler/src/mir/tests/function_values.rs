@@ -545,7 +545,7 @@ fn preliminary_static_initializers_lower_and_dump_callable_addresses() {
 
     let final_mir = crate::test_support::lower_hir_to_final_mir(&hir);
     verify_mir(&final_mir).expect("synthesized function-valued static MIR must verify");
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &final_mir,
     )

@@ -5,9 +5,9 @@ mod inventory;
 mod target;
 
 pub(in crate::backend) use data::{DataDefinition, DataInitializer};
-pub(in crate::backend) use inventory::{
-    InventoryState, ProgramBuilder, ProgramError, VerifiedProgram,
-};
+#[cfg(test)]
+pub(in crate::backend) use inventory::InventoryState;
+pub(in crate::backend) use inventory::{ProgramBuilder, ProgramError, VerifiedProgram};
 pub(in crate::backend) use target::{TargetCatalog, TargetDeclarations};
 
 #[cfg(test)]

@@ -70,23 +70,12 @@ struct BackendSelection {
 #[derive(Clone, Copy)]
 enum ArtifactRetention {
     Reachable,
-    #[cfg(test)]
-    Complete,
-}
-
-#[cfg(test)]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum CandidateArtifactPolicy {
-    Complete,
-    Reachable,
 }
 
 impl ArtifactRetention {
     fn retains_reachable_artifacts_only(self) -> bool {
         match self {
             Self::Reachable => true,
-            #[cfg(test)]
-            Self::Complete => false,
         }
     }
 }
@@ -146,66 +135,6 @@ pub fn compile_request_to_assembly_observed_inspected(
         observer,
         inspectors,
         ArtifactRetention::Reachable,
-    )
-}
-
-/// Temporary alias for checked-path request witnesses. AD08 removes it once
-/// those witnesses use the ordinary production entry directly.
-#[cfg(test)]
-pub(super) fn compile_request_to_assembly_with_candidate_backend(
-    request: &CompilationRequest,
-) -> Result<AssemblyArtifact, CompilationError> {
-    let mut observer = NoopObserver;
-    compile_request_to_assembly_with_candidate_backend_services(
-        request,
-        &mut observer,
-        CompilationInspectors::new(),
-        CandidateArtifactPolicy::Reachable,
-    )
-}
-
-#[cfg(test)]
-pub(super) fn compile_request_to_assembly_with_candidate_backend_observed(
-    request: &CompilationRequest,
-    observer: &mut dyn ReportObserver,
-) -> Result<AssemblyArtifact, CompilationError> {
-    compile_request_to_assembly_with_candidate_backend_services(
-        request,
-        observer,
-        CompilationInspectors::new(),
-        CandidateArtifactPolicy::Reachable,
-    )
-}
-
-#[cfg(test)]
-pub(super) fn compile_request_to_assembly_with_candidate_backend_observed_inspected(
-    request: &CompilationRequest,
-    observer: &mut dyn ReportObserver,
-    inspectors: CompilationInspectors<'_>,
-) -> Result<AssemblyArtifact, CompilationError> {
-    compile_request_to_assembly_with_candidate_backend_services(
-        request,
-        observer,
-        inspectors,
-        CandidateArtifactPolicy::Reachable,
-    )
-}
-
-#[cfg(test)]
-pub(super) fn compile_request_to_assembly_with_candidate_backend_services(
-    request: &CompilationRequest,
-    observer: &mut dyn ReportObserver,
-    inspectors: CompilationInspectors<'_>,
-    artifact_policy: CandidateArtifactPolicy,
-) -> Result<AssemblyArtifact, CompilationError> {
-    compile_request_to_assembly_instrumented(
-        request,
-        observer,
-        inspectors,
-        match artifact_policy {
-            CandidateArtifactPolicy::Complete => ArtifactRetention::Complete,
-            CandidateArtifactPolicy::Reachable => ArtifactRetention::Reachable,
-        },
     )
 }
 
@@ -300,38 +229,6 @@ pub fn compile_source_to_assembly_observed(
         BackendSelection::production(target, RuntimeTracePolicy::Enabled),
         observer,
         CompilationInspectors::new(),
-    )
-}
-
-/// Compatibility alias for the checked-path singleton witnesses. AD08 removes
-/// it when those tests use the ordinary production entry directly.
-#[cfg(test)]
-pub(super) fn compile_source_to_assembly_with_candidate_backend_observed(
-    path: impl AsRef<Path>,
-    text: impl Into<String>,
-    target: Target,
-    observer: &mut dyn ReportObserver,
-) -> Result<AssemblyArtifact, CompilationError> {
-    compile_source_to_assembly_instrumented(
-        path,
-        text,
-        BackendSelection::production(target, RuntimeTracePolicy::Enabled),
-        observer,
-        CompilationInspectors::new(),
-    )
-}
-
-#[cfg(test)]
-pub(super) fn compile_source_to_assembly_with_candidate_backend(
-    path: impl AsRef<Path>,
-    text: impl Into<String>,
-    target: Target,
-) -> Result<AssemblyArtifact, CompilationError> {
-    compile_source_to_assembly_with_candidate_backend_observed(
-        path,
-        text,
-        target,
-        &mut NoopObserver,
     )
 }
 

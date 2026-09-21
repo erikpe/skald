@@ -1,10 +1,7 @@
+use crate::test_support::run_native_assembly;
 use crate::{
     backend::Target,
     driver::{compile_source_to_assembly, CompilationError},
-};
-use crate::{
-    driver::pipeline::compile_source_to_assembly_with_candidate_backend,
-    test_support::run_native_assembly,
 };
 
 #[test]
@@ -28,7 +25,7 @@ fn emits_final_static_fields_through_verified_lifecycle_and_backend_paths() {
 
 #[test]
 fn primitive_static_programs_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "static-field.ska",
         concat!(
             "class State { static count: i64; init() {} }\n",
@@ -42,7 +39,7 @@ fn primitive_static_programs_cross_the_complete_driver_pipeline() {
 
 #[test]
 fn synthesized_static_initializers_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly_with_candidate_backend(
+    let artifact = compile_source_to_assembly(
         "static-initializer.ska",
         concat!(
             "class State { static count: i64 = 42; init() {} }\n",

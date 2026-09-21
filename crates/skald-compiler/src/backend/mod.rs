@@ -22,8 +22,6 @@ mod plan;
 mod planning;
 mod retained_domain;
 mod selected;
-// Direct lowering remains for its legacy shape tests until AD08 removes it.
-#[cfg_attr(not(test), allow(dead_code))]
 mod x86_64_sysv;
 
 pub use inspection::{
@@ -405,9 +403,7 @@ pub(crate) fn emit_assembly_observed(
     inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, BackendError> {
     match target {
-        Target::X86_64SysV => {
-            x86_64_sysv::emit_checked_assembly_observed(input, observer, inspection)
-        }
+        Target::X86_64SysV => x86_64_sysv::emit_assembly_observed(input, observer, inspection),
     }
 }
 

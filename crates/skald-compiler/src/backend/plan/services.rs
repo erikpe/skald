@@ -5,7 +5,6 @@ use super::{
 };
 use crate::backend::effects::{Effect, Effects, MemoryRegion};
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn check_service(
     service: RuntimeService,
     signature: &SignatureFact,
@@ -16,7 +15,6 @@ pub(super) fn check_service(
     Ok(())
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) fn service_signature(service: RuntimeService) -> SignatureFact {
     use ScalarType::*;
     let (inputs, returns): (&[ScalarType], ReturnShape) = match service {
@@ -51,7 +49,6 @@ pub(in crate::backend) fn service_signature(service: RuntimeService) -> Signatur
         returns,
     }
 }
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) fn service_effects<O: Copy + Ord>(service: RuntimeService) -> Effects<O> {
     use Effect::*;
     use MemoryRegion::Unknown;

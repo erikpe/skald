@@ -20,7 +20,6 @@ pub(in crate::backend) struct CallArgument<V = LoweredValueId> {
 }
 /// Attribution never establishes purity or emits a trace update implicitly.
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum CallAttribution {
     SourceOperation {
         origin: Span,

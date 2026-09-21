@@ -18,9 +18,7 @@ use crate::backend::lowering::lower_program_with_profile;
 #[cfg(test)]
 use std::time::{Duration, Instant};
 
-/// Compile one wholly planned final-MIR program through every new native phase.
-///
-/// This entry is compiler-private and has no legacy fallback.
+/// Compile one wholly planned final-MIR program through the native phases.
 pub(in crate::backend) fn compile_native_pipeline(
     input: BackendInput<'_>,
 ) -> Result<String, NativePipelineError> {

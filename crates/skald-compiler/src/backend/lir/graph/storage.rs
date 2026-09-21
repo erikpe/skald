@@ -9,7 +9,6 @@ use crate::backend::graph::{
 };
 use crate::backend::plan::{PlanError, ReturnShape, ScalarType};
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl GraphView for CallableDraft<'_> {
     type Type = ScalarType;
     fn identity(&self) -> GraphIdentity {
@@ -265,7 +264,6 @@ impl GraphView for CallableDraft<'_> {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl CallableDraft<'_> {
     pub(super) fn lookup_error(&self, location: GraphLocation, error: PlanError) -> GraphFailure {
         GraphFailure {

@@ -13,15 +13,12 @@ use read::DraftChecks;
 mod schema;
 mod trace;
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use builder::{BuildError, DraftBuilder};
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use model::{
-    Block, BlockHandle, CallableDraft, Definition, Edge, EdgeOccurrence, Instruction,
-    InstructionLocation, LifetimeDisposition, LifetimeMarker, Object, ObjectHandle, ObjectRole,
-    Operation, ScalarCheck, ScalarDomainEvidence, Terminator, Value, ValueHandle,
+    Block, BlockHandle, CallableDraft, Definition, Edge, EdgeOccurrence, InstructionLocation,
+    LifetimeDisposition, LifetimeMarker, Object, ObjectHandle, ObjectRole, Operation, ScalarCheck,
+    ScalarDomainEvidence, Terminator, Value, ValueHandle,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use scalar::{
     AddressStride, BinaryOperation, Constant, Conversion, DivisionResult, MemoryRepresentation,
     ShiftDirection, UnaryOperation,
@@ -30,28 +27,31 @@ pub(in crate::backend) use scalar::{
 #[cfg(test)]
 mod tests;
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use call::{Call, CallArgument, CallAttribution, CallTarget};
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use observable::AddressProvenance;
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use trace::{TraceAction, TracePlan, TraceSite};
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use verify::{
-    verify_callable, CompletionReceipt, VerificationFailure, VerificationReason, VerifiedCallable,
+    verify_callable, CompletionReceipt, VerificationFailure, VerifiedCallable,
 };
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use program::{
-    DataDefinition, DataInitializer, InventoryState, ProgramBuilder, ProgramError, TargetCatalog,
+    DataDefinition, DataInitializer, ProgramBuilder, ProgramError, TargetCatalog,
     TargetDeclarations, VerifiedProgram,
 };
 
 mod edit;
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use edit::{LoweredEditFailure, LoweredEditor, LoweredRemap};
+pub(in crate::backend) use edit::LoweredEditor;
+#[cfg(test)]
+pub(in crate::backend) use edit::{LoweredEditFailure, LoweredRemap};
 
 mod inspect;
-#[cfg_attr(not(test), allow(unused_imports))]
+#[cfg(test)]
 pub(in crate::backend) use inspect::LoweredFact;
+
+#[cfg(test)]
+pub(in crate::backend) use model::Instruction;
+#[cfg(test)]
+pub(in crate::backend) use program::InventoryState;
+#[cfg(test)]
+pub(in crate::backend) use verify::VerificationReason;

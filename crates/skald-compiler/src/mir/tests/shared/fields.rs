@@ -55,11 +55,9 @@ fn lowers_shared_fields_as_owner_edges_in_lifecycle_order() {
     assert!(dump.contains("Shared c2:field0"));
     assert!(dump.contains("SharedField c2:field2"));
 
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
-        Target::X86_64SysV,
-        &program,
-    )
-    .expect("verified shared fields must reach checked native lowering");
+    let assembly =
+        crate::test_support::emit_assembly_without_runtime_trace(Target::X86_64SysV, &program)
+            .expect("verified shared fields must reach checked native lowering");
     assert!(!assembly.is_empty());
 }
 

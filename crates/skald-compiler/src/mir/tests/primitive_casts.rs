@@ -444,7 +444,7 @@ fn checked_cast_secures_a_checked_operand_before_its_own_range_check() {
 fn verified_checked_cast_mir_reaches_backend_selection() {
     let mir = checked_primitive_cast_mir(HirPrimitiveType::U8);
     verify_mir(&mir).unwrap();
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &mir,
     )

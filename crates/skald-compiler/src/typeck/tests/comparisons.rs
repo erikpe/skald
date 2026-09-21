@@ -314,7 +314,7 @@ fn source_floating_comparisons_have_deterministic_hir_mir_and_checked_native_exe
     assert!(mir_dump.contains("lt.f64"));
     assert!(mir_dump.contains("eq.f64"));
 
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &mir,
     )

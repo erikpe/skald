@@ -132,7 +132,7 @@ fn source_lowering_reaches_both_passes_and_reduces_backend_input() {
     // The pass owns MIR shape. Both products must remain valid checked backend
     // inputs; target instruction count is a separate backend concern.
     for measured in [&optimized, &without_either] {
-        crate::test_support::emit_checked_assembly_without_runtime_trace(
+        crate::test_support::emit_assembly_without_runtime_trace(
             Target::X86_64SysV,
             program(measured),
         )

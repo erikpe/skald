@@ -62,7 +62,7 @@ behavior; do not implement the illustrative future directory tree in advance.
 | Verified input, target registry, trace source access | [Backend facade](../../crates/skald-compiler/src/backend/mod.rs) | Boundary/privacy evidence and unchanged public contract |
 | Planning, selection, trace activation and emission order | [x86 orchestration](../../crates/skald-compiler/src/backend/x86_64_sysv/mod.rs) and its private owners | Current-to-future responsibility map, including helper/artifact paths |
 | Phase dependency rules | [Phase boundary tests](../../crates/skald-compiler/tests/phase_boundaries.rs) | Focused guards for existing boundaries; explicit future guard owners |
-| ABI, arithmetic, lifecycle and sparse emission | [Backend owner tests](../../crates/skald-compiler/src/backend/x86_64_sysv/tests/mod.rs) and feature-owned goldens | Named behavioral witnesses usable during migration |
+| ABI, arithmetic, lifecycle and sparse emission | `crates/skald-compiler/src/backend/x86_64_sysv/tests/mod.rs` (retired in AD08; source at `f7e9bb29`) and feature-owned goldens | Named behavioral witnesses usable during migration |
 | Timing, identities, digests and workload selection | [Cleanup measurement script](../../scripts/measure_cleanup_baseline.py), [support tests](../../scripts/tests/test_cleanup_baseline.py) | Reproducible foundation manifest/procedure and any narrowly necessary harness support |
 | Current compiler/test contracts | [Backend guide](../compiler/BACKEND.md), [reporting](../compiler/REPORTING.md), [testing](../development/TESTING.md) | Accurate current behavior and links to planned work, without claiming LIR exists |
 

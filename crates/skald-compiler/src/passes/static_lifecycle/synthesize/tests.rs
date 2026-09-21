@@ -5,7 +5,7 @@ use crate::{
         MirStaticActivationWork, MirStaticValueCleanup, MirTerminator,
     },
     test_support::{
-        emit_checked_assembly_without_runtime_trace as emit_assembly, run_native_assembly,
+        emit_assembly_without_runtime_trace as emit_assembly, run_native_assembly,
         type_check_source,
     },
 };

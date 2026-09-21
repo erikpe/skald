@@ -411,7 +411,7 @@ fn source_lowered_objects_are_accepted_by_the_existing_backend() {
         "fn main() -> i64 { var value: Box = Box(42); return value.get(); }\n",
     ));
 
-    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &program,
     )

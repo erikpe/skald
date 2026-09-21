@@ -69,13 +69,13 @@ and emission at a coarse level. The new pipeline refines those responsibilities.
 
 Three current couplings explain the proposed split:
 
-- [Frame planning](../../crates/skald-compiler/src/backend/x86_64_sysv/frame.rs)
+- `crates/skald-compiler/src/backend/x86_64_sysv/frame.rs` (retired in AD08; source at `f7e9bb29`)
   assigns every transient a home before selection; the new frame owner receives
   symbolic requirements and placement results instead.
-- [Call marshalling](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/call/marshal.rs)
+- `crates/skald-compiler/src/backend/x86_64_sysv/lower/call/marshal.rs` (retired in AD08; source at `f7e9bb29`)
   mixes signature classification with parameter spills and result stores;
   the new call contract separates logical components from physical movement.
-- [Shared release](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/ownership/count.rs)
+- `crates/skald-compiler/src/backend/x86_64_sysv/lower/ownership/count.rs` (retired in AD08; source at `f7e9bb29`)
   creates branches, dynamic finalizer calls, and deallocation while emitting
   physical instructions; these operations must be visible in LIR before
   selection and placement.
@@ -408,15 +408,15 @@ new variants require a disposition, not a wildcard fallback.
 
 | Category | Shared lowering obligation | Target obligation | Existing evidence to retain |
 | --- | --- | --- | --- |
-| Scalars and generic CFG | Exact widths, arithmetic meaning, canonical forms, checked failure edges | Legal instructions, fixed/tied operands, target-created CFG | [Scalar/cast tests](../../crates/skald-compiler/src/backend/x86_64_sysv/tests/primitive_casts.rs), division, shifts, comparisons and control-flow tests |
+| Scalars and generic CFG | Exact widths, arithmetic meaning, canonical forms, checked failure edges | Legal instructions, fixed/tied operands, target-created CFG | `crates/skald-compiler/src/backend/x86_64_sysv/tests/primitive_casts.rs` (retired in AD08; source at `f7e9bb29`), division, shifts, comparisons and control-flow tests |
 | Places, aliases and object views | Materialize selected projections/origin components; retain memory and lifetimes | Checked layout and address formation | Produced aliases/receivers, fields and view tests |
-| Calls and returns | Ordered logical components, destinations and origins | Shared caller/callee ABI assignment, indirect targets and transfers | [Call tests](../../crates/skald-compiler/src/backend/x86_64_sysv/tests/calls.rs), object results and external ABI probes |
+| Calls and returns | Ordered logical components, destinations and origins | Shared caller/callee ABI assignment, indirect targets and transfers | `crates/skald-compiler/src/backend/x86_64_sysv/tests/calls.rs` (retired in AD08; source at `f7e9bb29`), object results and external ABI probes |
 | Inline/optional/shared lifecycle | Expand initialization, copy, assignment, guards, release and destruction | Layout facts and ordinary selection of expanded code | Optional values, shared ownership/boxes and destructor-order native tests |
 | Arrays and strings | Expand backing, bounds, loops, element lifecycle, slices and anchors | Layout/stride facts, data encoding, ordinary call/instruction selection | Array, slicing, string and I/O tests |
 | Dispatch and function values | Explicit targets, tables and origin values from verified plans | Table encoding, symbol addresses, indirect call realization | Virtual/interface/function-value tests |
-| Static lifecycle and entry | Certified activation/shutdown order; preserve entry result across finalization | Static data, external entry convention and runtime marker realization | [Static planning](../../crates/skald-compiler/src/backend/x86_64_sysv/tests/static_planning.rs), shutdown and entry tests |
-| Trace and termination | Eligibility, attribution, panic/hard-defect distinction, omission | TLS/access instructions, target trap, relocations | [Trace tests](../../crates/skald-compiler/src/backend/x86_64_sysv/runtime_trace/tests.rs), panic native goldens |
-| Helpers and artifact closure | Deterministic helper construction and typed references | Target thunks, encoding and final dependencies | [Retained-domain tests](../../crates/skald-compiler/src/backend/x86_64_sysv/tests/retained_domain.rs), determinism and sparse-body tests |
+| Static lifecycle and entry | Certified activation/shutdown order; preserve entry result across finalization | Static data, external entry convention and runtime marker realization | `crates/skald-compiler/src/backend/x86_64_sysv/tests/static_planning.rs` (retired in AD08; source at `f7e9bb29`), shutdown and entry tests |
+| Trace and termination | Eligibility, attribution, panic/hard-defect distinction, omission | TLS/access instructions, target trap, relocations | `crates/skald-compiler/src/backend/x86_64_sysv/runtime_trace/tests.rs` (retired in AD08; source at `f7e9bb29`), panic native goldens |
+| Helpers and artifact closure | Deterministic helper construction and typed references | Target thunks, encoding and final dependencies | `crates/skald-compiler/src/backend/x86_64_sysv/tests/retained_domain.rs` (retired in AD08; source at `f7e9bb29`), determinism and sparse-body tests |
 
 Initial pilots may select complete callables only, with explicit eligibility and
 coverage reports. A test mode must require the new pipeline; fallback cannot

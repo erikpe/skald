@@ -1,10 +1,6 @@
-//! Immutable execution declarations for future low-level phase consumers.
-//!
-//! Checking supplied facts does not project or certify final MIR. The private
-//! checked planning projects verified inputs separately; production target emission
-//! remains with the current backend until the lowering migration.
-//! Item-scoped non-test lint allowances cover APIs without native consumers yet;
-//! remove them as production lowering adopts the corresponding declarations.
+//! Immutable execution declarations and target-neutral semantic facts.
+//! Checked planning projects sealed final MIR; target emission consumes the
+//! resulting verified plan.
 
 mod check;
 mod facts;
@@ -16,28 +12,23 @@ mod semantic_check;
 mod services;
 mod view;
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use check::{CheckedPlan, PlanError};
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use facts::{
     Abi, Architecture, ArtifactDeclaration, ArtifactPolicy, BodyDisposition, CallableDeclaration,
     Capabilities, Component, ComponentRole, Convention, DataLayout, DispatchSlot, Endianness,
     LayoutDisposition, LayoutFact, PlanFacts, ReturnShape, ScalarType, SignatureFact,
     TargetProfile,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use identities::{
     ArtifactCategory, ArtifactId, Coordinator, DataKey, HelperFamily, HelperKey, LayoutId,
-    LirCallableId, RuntimeService, SignatureId, TargetThunkKey,
+    LirCallableId, RuntimeService, SignatureId,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use resources::{
     ArtifactRootFact, ArtifactRootReason, DataFact, DataInitializerFact, DataPurpose,
     GeneratedAttribution, GeneratedCallableFact, LiteralBackingFact, ResourceFacts,
     StaticActivationFact, StaticActivationKind, StaticCleanupFact, StaticShutdownFact,
     StaticStorageDisposition, StaticStorageFact, TlsFact,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use semantic::{
     ArrayAssignElementFact, ArrayCopyElementFact, ArrayDefaultElementFact, ArrayDestroyElementFact,
     ArrayLayoutFact, BaseLayoutFact, ClassDispatchFact, ClassLayoutFact, ConformanceFact,
@@ -47,8 +38,7 @@ pub(in crate::backend) use semantic::{
     SemanticFacts, SemanticType, SharedAllocationLayout, SharedHeaderLayout, SharedTarget,
     StringLayoutFact, TypeLayoutBinding, VirtualFamilyFact,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use view::{CallableBinding, DeclarationId, PlanView};
+pub(in crate::backend) use view::{CallableBinding, PlanView};
 
 #[cfg(test)]
 mod tests;
@@ -56,5 +46,9 @@ mod tests;
 #[cfg(test)]
 pub(in crate::backend) mod test_fixtures;
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use services::{service_effects, service_signature};
+
+#[cfg(test)]
+pub(in crate::backend) use identities::TargetThunkKey;
+#[cfg(test)]
+pub(in crate::backend) use view::DeclarationId;

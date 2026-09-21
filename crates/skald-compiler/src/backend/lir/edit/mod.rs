@@ -3,9 +3,10 @@ mod editor;
 mod rebuild;
 mod references;
 mod split;
-#[cfg_attr(not(test), allow(unused_imports))]
-pub(in crate::backend) use editor::{LoweredEditFailure, LoweredEditor};
-#[cfg_attr(not(test), allow(unused_imports))]
+#[cfg(test)]
+pub(in crate::backend) use editor::LoweredEditFailure;
+pub(in crate::backend) use editor::LoweredEditor;
+#[cfg(test)]
 pub(in crate::backend) use rebuild::LoweredRemap;
 
 #[cfg(test)]

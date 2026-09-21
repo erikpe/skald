@@ -3,8 +3,8 @@ use crate::{
     backend::Target,
     mir::{lower_hir, verify_mir},
     test_support::{
-        emit_assembly_without_runtime_trace as emit_assembly,
-        emit_checked_assembly_without_runtime_trace, load_module_sources, run_native_assembly,
+        emit_assembly_without_runtime_trace as emit_assembly, emit_assembly_without_runtime_trace,
+        load_module_sources, run_native_assembly,
     },
     typeck::type_check,
 };
@@ -156,7 +156,7 @@ fn graph_resolution_allocates_canonical_global_ids_and_direct_public_surfaces() 
     assert!(mir_dump.contains("Declaration f3 module m1 \"value\""));
     assert!(mir_dump.contains("Class c1 module m1 \"Thing\""));
     assert_eq!(mir.definitions.iter().count(), 7);
-    let assembly = emit_checked_assembly_without_runtime_trace(Target::X86_64SysV, &mir)
+    let assembly = emit_assembly_without_runtime_trace(Target::X86_64SysV, &mir)
         .expect("resolved graph must reach checked native lowering");
     assert_eq!(run_native_assembly(&assembly).code(), Some(9));
 }
@@ -377,7 +377,7 @@ fn qualified_imports_resolve_all_declaration_use_contexts_to_existing_ids() {
     let mir = lower_hir(&hir);
     verify_mir(&mir).unwrap();
     assert!(!crate::mir::dump_mir(&mir).contains("ModuleBindings"));
-    let assembly = emit_checked_assembly_without_runtime_trace(Target::X86_64SysV, &mir).unwrap();
+    let assembly = emit_assembly_without_runtime_trace(Target::X86_64SysV, &mir).unwrap();
     assert!(assembly.contains("call external_value"));
 }
 
@@ -792,7 +792,7 @@ fn selective_imports_resolve_supported_declarations_in_all_use_contexts() {
     verify_mir(&mir).unwrap();
     assert!(!crate::mir::dump_mir(&mir).contains("OrdinaryBindings"));
     assert!(
-        emit_checked_assembly_without_runtime_trace(Target::X86_64SysV, &mir)
+        emit_assembly_without_runtime_trace(Target::X86_64SysV, &mir)
             .unwrap()
             .contains("call external_value")
     );

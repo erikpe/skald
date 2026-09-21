@@ -5,13 +5,10 @@ use std::{env, fs, process::Command};
 use crate::{
     backend::{RuntimeTracePolicy, Target},
     driver::{
-        compile_request_to_assembly_observed_inspected,
-        pipeline::{
-            compile_request_to_assembly_with_candidate_backend_services, CandidateArtifactPolicy,
-        },
-        ArtifactKind, ArtifactOptions, CompilationEnvironment, CompilationInspectors,
-        CompilationRequest, EntrySelector, LinkObservation, MirOptimizationOptions,
-        MirOptimizationProfile, StandardLibrarySelection, Toolchain,
+        compile_request_to_assembly_observed_inspected, ArtifactKind, ArtifactOptions,
+        CompilationEnvironment, CompilationInspectors, CompilationRequest, EntrySelector,
+        LinkObservation, MirOptimizationOptions, MirOptimizationProfile, StandardLibrarySelection,
+        Toolchain,
     },
     reporting::{RecordingObserver, ReportDetail, ReportEvent},
     test_support::{
@@ -80,86 +77,65 @@ fn deterministic_event_signature(events: &[ReportEvent]) -> String {
 }
 
 #[test]
-fn production_crosses_schedule_trace_and_artifact_policies() {
+fn production_crosses_schedule_and_trace_policies() {
     for profile in [
         MirOptimizationProfile::Default,
         MirOptimizationProfile::None,
     ] {
         for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
-            for policy in [
-                CandidateArtifactPolicy::Complete,
-                CandidateArtifactPolicy::Reachable,
-            ] {
-                let directory = TemporaryDirectory::new("production-adoption-matrix").unwrap();
-                let request = request(&directory, profile, trace);
-                let mut inspection = String::new();
-                let mut inspector = |checkpoint: crate::driver::LowLevelCheckpoint<'_>| {
-                    checkpoint.write_to(&mut inspection)
-                };
-                let mut observer = RecordingObserver::new(ReportDetail::Details);
-                let inspectors = CompilationInspectors::new().with_low_level(
-                    crate::driver::LowLevelInspectionSelection::all(),
-                    &mut inspector,
-                );
-                let artifact = match policy {
-                    CandidateArtifactPolicy::Reachable => {
-                        compile_request_to_assembly_observed_inspected(
-                            &request,
-                            &mut observer,
-                            inspectors,
-                        )
-                    }
-                    CandidateArtifactPolicy::Complete => {
-                        compile_request_to_assembly_with_candidate_backend_services(
-                            &request,
-                            &mut observer,
-                            inspectors,
-                            policy,
-                        )
-                    }
-                }
-                .unwrap_or_else(|error| panic!("{profile:?}/{trace:?}/{policy:?}: {error:?}"));
+            let directory = TemporaryDirectory::new("production-adoption-matrix").unwrap();
+            let request = request(&directory, profile, trace);
+            let mut inspection = String::new();
+            let mut inspector = |checkpoint: crate::driver::LowLevelCheckpoint<'_>| {
+                checkpoint.write_to(&mut inspection)
+            };
+            let mut observer = RecordingObserver::new(ReportDetail::Details);
+            let inspectors = CompilationInspectors::new().with_low_level(
+                crate::driver::LowLevelInspectionSelection::all(),
+                &mut inspector,
+            );
+            let artifact =
+                compile_request_to_assembly_observed_inspected(&request, &mut observer, inspectors)
+                    .unwrap_or_else(|error| panic!("{profile:?}/{trace:?}: {error:?}"));
 
-                assert!(artifact.report.diagnostics.is_empty());
-                assert_eq!(artifact.report.sources.len(), 1);
-                assert!(artifact.assembly.contains(".globl main"));
-                assert_eq!(
-                    artifact.assembly.contains("ska_rt_trace_top@tpoff"),
-                    trace == RuntimeTracePolicy::Enabled
+            assert!(artifact.report.diagnostics.is_empty());
+            assert_eq!(artifact.report.sources.len(), 1);
+            assert!(artifact.assembly.contains(".globl main"));
+            assert_eq!(
+                artifact.assembly.contains("ska_rt_trace_top@tpoff"),
+                trace == RuntimeTracePolicy::Enabled
+            );
+            if profile == MirOptimizationProfile::None {
+                assert!(
+                    !inspection.contains("callable=Source(Function(FunctionId(0)))"),
+                    "{profile:?}/{trace:?}: {inspection}"
                 );
-                if profile == MirOptimizationProfile::None {
-                    assert_eq!(
-                        inspection.contains("callable=Source(Function(FunctionId(0)))"),
-                        policy == CandidateArtifactPolicy::Complete,
-                        "{profile:?}/{trace:?}/{policy:?}: {inspection}"
-                    );
-                }
-                for marker in [
-                    "stage=lowered",
-                    "stage=selected",
-                    "stage=placement",
-                    "stage=frame",
-                    "stage=physical",
-                ] {
-                    assert!(
-                        inspection.contains(marker),
-                        "missing {marker}: {inspection}"
-                    );
-                }
-                assert!(observer.events().iter().any(|event| matches!(
-                    event,
-                    ReportEvent::PhaseFinished { metrics, .. } if !metrics.is_empty()
-                )));
-                assert_system_assembler_accepts(&artifact.assembly);
-                let output = match trace {
-                    RuntimeTracePolicy::Enabled => {
-                        run_native_assembly_with_runtime_trace_probe(&artifact.assembly)
-                    }
-                    RuntimeTracePolicy::Omitted => run_native_assembly_output(&artifact.assembly),
-                };
-                assert_eq!(output.status.code(), Some(42), "{output:?}");
-                assert!(output.stderr.is_empty(), "{output:?}");
             }
+            for marker in [
+                "stage=lowered",
+                "stage=selected",
+                "stage=placement",
+                "stage=frame",
+                "stage=physical",
+            ] {
+                assert!(
+                    inspection.contains(marker),
+                    "missing {marker}: {inspection}"
+                );
+            }
+            assert!(observer.events().iter().any(|event| matches!(
+                event,
+                ReportEvent::PhaseFinished { metrics, .. } if !metrics.is_empty()
+            )));
+            assert_system_assembler_accepts(&artifact.assembly);
+            let output = match trace {
+                RuntimeTracePolicy::Enabled => {
+                    run_native_assembly_with_runtime_trace_probe(&artifact.assembly)
+                }
+                RuntimeTracePolicy::Omitted => run_native_assembly_output(&artifact.assembly),
+            };
+            assert_eq!(output.status.code(), Some(42), "{output:?}");
+            assert!(output.stderr.is_empty(), "{output:?}");
         }
     }
 }

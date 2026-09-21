@@ -71,7 +71,7 @@ lower::array::lower_helpers
 ```
 
 The first four class-copy functions are in
-[array lifecycle emission](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/array/lifecycle.rs).
+`crates/skald-compiler/src/backend/x86_64_sysv/lower/array/lifecycle.rs` (retired in AD08; source at `f7e9bb29`).
 This is a compile-time backend panic, not a Skald runtime panic, a failed C link,
 or evidence that indirect calls themselves are generally broken.
 

@@ -12,7 +12,6 @@ use crate::backend::RuntimeTracePolicy;
 use crate::identity::StaticFieldId;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum PlanError {
     InvalidProfile,
     UnsupportedCapability,
@@ -34,7 +33,6 @@ pub(in crate::backend) enum PlanError {
 }
 
 /// The fields are private; consumers receive immutable narrow views.
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct CheckedPlan {
     pub(super) profile: TargetProfile,
     pub(super) runtime_trace: RuntimeTracePolicy,
@@ -49,7 +47,6 @@ pub(in crate::backend) struct CheckedPlan {
     pub(super) resources: super::ResourceFacts,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl CheckedPlan {
     pub(in crate::backend) fn check(mut facts: PlanFacts) -> Result<Self, PlanError> {
         check_profile(&facts)?;
@@ -158,7 +155,6 @@ impl CheckedPlan {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn check_profile(facts: &PlanFacts) -> Result<(), PlanError> {
     let p = facts.profile;
     if !matches!(
@@ -177,7 +173,6 @@ fn check_profile(facts: &PlanFacts) -> Result<(), PlanError> {
     Ok(())
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn check_layout(layout: LayoutFact) -> Result<(), PlanError> {
     if !layout.alignment.is_power_of_two()
         || (layout.disposition != LayoutDisposition::Addressable && layout.size != 0)
@@ -191,7 +186,6 @@ fn check_layout(layout: LayoutFact) -> Result<(), PlanError> {
     Ok(())
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn signature(facts: &PlanFacts, id: SignatureId) -> Result<&SignatureFact, PlanError> {
     facts
         .signatures
@@ -199,7 +193,6 @@ fn signature(facts: &PlanFacts, id: SignatureId) -> Result<&SignatureFact, PlanE
         .ok_or(PlanError::UnknownDeclaration)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn addressable_layout(facts: &PlanFacts, id: LayoutId) -> Result<&LayoutFact, PlanError> {
     let layout = facts
         .layouts
@@ -211,7 +204,6 @@ fn addressable_layout(facts: &PlanFacts, id: LayoutId) -> Result<&LayoutFact, Pl
     Ok(layout)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn scalar(facts: &PlanFacts, ty: ScalarType) -> Result<(), PlanError> {
     match ty {
         ScalarType::F64 if !facts.profile.capabilities.binary64 => {
@@ -228,7 +220,6 @@ fn scalar(facts: &PlanFacts, ty: ScalarType) -> Result<(), PlanError> {
     Ok(())
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn check_signature(facts: &PlanFacts, s: &SignatureFact) -> Result<(), PlanError> {
     let mut roles = BTreeSet::new();
     let mut parameters = BTreeSet::new();
@@ -329,7 +320,6 @@ fn check_signature(facts: &PlanFacts, s: &SignatureFact) -> Result<(), PlanError
     Ok(())
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn check_artifact(facts: &PlanFacts, d: &ArtifactDeclaration) -> Result<(), PlanError> {
     if d.key.is_trace() && facts.runtime_trace == RuntimeTracePolicy::Omitted {
         return Err(PlanError::OmittedTrace);

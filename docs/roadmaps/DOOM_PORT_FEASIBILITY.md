@@ -416,7 +416,7 @@ fn main() -> i64 {
 
 The defective revision exited with status 101 and
 `verified scalar copy has a primitive payload` in
-[array lifecycle emission](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/array/lifecycle.rs).
+`crates/skald-compiler/src/backend/x86_64_sysv/lower/array/lifecycle.rs` (retired in AD08; source at `f7e9bb29`).
 The repair adds function values to its full-word scalar path. The regression
 proves callback identity across class-array copying, assignment, slicing, and
 independent mutation.

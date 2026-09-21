@@ -1,4 +1,18 @@
 use super::*;
+use crate::{
+    backend::Target,
+    test_support::{emit_assembly_without_runtime_trace, run_native_assembly},
+};
+
+#[test]
+fn integer_bitwise_edge_patterns_execute_for_every_width() {
+    let assembly = emit_assembly_without_runtime_trace(
+        Target::X86_64SysV,
+        &crate::mir::test_fixtures::integer_bitwise_program(),
+    )
+    .expect("checked native pipeline must support every integer bitwise operation");
+    assert_eq!(run_native_assembly(&assembly).code(), Some(91));
+}
 use crate::hir::{
     dump_hir, HirBinaryOperation, HirExpression, HirExpressionKind, HirFunctionDefinition,
     HirIntegerBitwiseOperation, HirIntegerType, HirReturnValue, HirStatement, HirUnaryOperation,

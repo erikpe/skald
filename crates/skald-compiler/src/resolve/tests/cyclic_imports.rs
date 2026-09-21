@@ -4,7 +4,7 @@ use crate::{
     hir::dump_hir,
     mir::{dump_mir, lower_hir, verify_mir},
     test_support::{
-        emit_checked_assembly_without_runtime_trace as emit_assembly, load_module_sources,
+        emit_assembly_without_runtime_trace as emit_assembly, load_module_sources,
         run_native_assembly,
     },
     typeck::{type_check, INVALID_INTERFACE_CONFORMANCE, RECURSIVE_INLINE_CONTAINMENT},

@@ -7,14 +7,12 @@ use crate::identity::{ArrayTypeId, ClassId, LiteralDataId, OptionalBoxTypeId, St
 use super::{ArtifactCategory, ArtifactId, DataKey, LayoutId, LirCallableId, SemanticType};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum StaticStorageDisposition {
     Active,
     RetainedInactive,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct StaticStorageFact {
     pub field: StaticFieldId,
     pub ty: SemanticType,
@@ -23,21 +21,18 @@ pub(in crate::backend) struct StaticStorageFact {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum StaticActivationKind {
     ZeroDefault,
     Explicit(LirCallableId),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct StaticActivationFact {
     pub field: StaticFieldId,
     pub action: StaticActivationKind,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum StaticCleanupFact {
     None,
     Class(ClassId),
@@ -47,14 +42,12 @@ pub(in crate::backend) enum StaticCleanupFact {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct StaticShutdownFact {
     pub field: StaticFieldId,
     pub cleanup: StaticCleanupFact,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum DataInitializerFact {
     Bytes(Vec<u8>),
     Zero(usize),
@@ -66,7 +59,6 @@ pub(in crate::backend) enum DataInitializerFact {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum DataPurpose {
     FailureMessage,
     LiteralBacking,
@@ -80,7 +72,6 @@ pub(in crate::backend) enum DataPurpose {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct DataFact {
     pub key: DataKey,
     pub purpose: DataPurpose,
@@ -90,7 +81,6 @@ pub(in crate::backend) struct DataFact {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct TlsFact {
     pub layout: LayoutId,
     pub initializers: Vec<DataInitializerFact>,
@@ -99,14 +89,12 @@ pub(in crate::backend) struct TlsFact {
 /// Maps each retained source literal to the one immutable backing object that
 /// owns its bytes. Multiple source identities may deliberately share a backing.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct LiteralBackingFact {
     pub literal: LiteralDataId,
     pub canonical: LiteralDataId,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum GeneratedAttribution {
     InheritedSourceOperation,
     ProgramLifecycle,
@@ -114,7 +102,6 @@ pub(in crate::backend) enum GeneratedAttribution {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct GeneratedCallableFact {
     pub callable: LirCallableId,
     pub attribution: GeneratedAttribution,
@@ -122,7 +109,6 @@ pub(in crate::backend) struct GeneratedCallableFact {
 }
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum ArtifactRootReason {
     Entry,
     CompleteDefinition,
@@ -133,14 +119,12 @@ pub(in crate::backend) enum ArtifactRootReason {
 }
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct ArtifactRootFact {
     pub artifact: ArtifactId,
     pub reason: ArtifactRootReason,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct ResourceFacts {
     pub statics: Vec<StaticStorageFact>,
     pub activation: Vec<StaticActivationFact>,
@@ -153,7 +137,6 @@ pub(in crate::backend) struct ResourceFacts {
     pub reachable_roots: BTreeSet<ArtifactRootFact>,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl ResourceFacts {
     pub(in crate::backend) fn static_storage(
         &self,

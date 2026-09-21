@@ -1044,9 +1044,9 @@ mapper/observer parity tests pass. The artifact-free repository gate passed
 ### A22 — Introduce virtual-register target IR when justified
 
 **Evidence:** the target
-[machine model](../../crates/skald-compiler/src/backend/x86_64_sysv/machine.rs)
+`crates/skald-compiler/src/backend/x86_64_sysv/machine.rs` (retired in AD08; source at `f7e9bb29`)
 is already typed, but uses physical registers;
-[frame planning](../../crates/skald-compiler/src/backend/x86_64_sysv/frame.rs)
+`crates/skald-compiler/src/backend/x86_64_sysv/frame.rs` (retired in AD08; source at `f7e9bb29`)
 assigns fixed homes before instruction selection. The limitation is not
 unstructured assembly strings. It is the absence of a representation suitable
 for register allocation and liveness-based placement.

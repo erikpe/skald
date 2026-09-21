@@ -49,10 +49,10 @@ these interfaces are the starting point, not prototypes to bypass.
 | Existing owner | Reuse / change boundary |
 | --- | --- |
 | [Public backend facade](../../crates/skald-compiler/src/backend/mod.rs) | Keep verified final-MIR input, target registry, trace-source isolation and public errors unchanged |
-| [x86 ABI](../../crates/skald-compiler/src/backend/x86_64_sysv/abi.rs) | Preserve current scalar and component ordering; introduce classification over checked logical signatures, without MIR types in the new target consumer |
-| [Frame planning](../../crates/skald-compiler/src/backend/x86_64_sysv/frame.rs) | Preserve relevant layout/address behavior; new frames consume symbolic objects and placement requirements, never MIR storage/value IDs |
-| [Current physical instructions](../../crates/skald-compiler/src/backend/x86_64_sysv/machine.rs) and [renderer](../../crates/skald-compiler/src/backend/x86_64_sysv/emit.rs) | Reuse small legal instruction-formatting rules where useful; new verified physical storage keeps typed references and explicit CFG, rather than accepting legacy assembly as proof |
-| [Division](../../crates/skald-compiler/src/backend/x86_64_sysv/lower/integer_division.rs), casts and call selectors | Use as behavioral references and native test oracles; do not invoke their MIR/frame-dependent selection from the new pipeline |
+| `crates/skald-compiler/src/backend/x86_64_sysv/abi.rs` (retired in AD08; source at `f7e9bb29`) | Preserve current scalar and component ordering; introduce classification over checked logical signatures, without MIR types in the new target consumer |
+| `crates/skald-compiler/src/backend/x86_64_sysv/frame.rs` (retired in AD08; source at `f7e9bb29`) | Preserve relevant layout/address behavior; new frames consume symbolic objects and placement requirements, never MIR storage/value IDs |
+| `crates/skald-compiler/src/backend/x86_64_sysv/machine.rs` (retired in AD08; source at `f7e9bb29`) and `crates/skald-compiler/src/backend/x86_64_sysv/emit.rs` (retired in AD08; source at `f7e9bb29`) | Reuse small legal instruction-formatting rules where useful; new verified physical storage keeps typed references and explicit CFG, rather than accepting legacy assembly as proof |
+| `crates/skald-compiler/src/backend/x86_64_sysv/lower/integer_division.rs` (retired in AD08; source at `f7e9bb29`), casts and call selectors | Use as behavioral references and native test oracles; do not invoke their MIR/frame-dependent selection from the new pipeline |
 | Shared failure catalog and runtime ABI | Preserve exact messages, marker, services, layouts and trace contract; no new support service to conceal an incomplete recipe |
 
 The old backend remains a separate implementation during the pilot. Extract only

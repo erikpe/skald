@@ -6,11 +6,9 @@ use super::{
 use crate::backend::effects::Effects;
 use crate::backend::graph::LoweredObjectId;
 use crate::backend::plan::ScalarType;
-#[cfg_attr(not(test), allow(dead_code))]
 pub(super) struct DraftChecks<'a, 'p> {
     pub(super) draft: &'a CallableDraft<'p>,
 }
-#[cfg_attr(not(test), allow(dead_code))]
 impl<'p> DraftBuilder<'p> {
     pub(super) fn checks(&self) -> DraftChecks<'_, 'p> {
         DraftChecks { draft: &self.draft }
@@ -67,7 +65,6 @@ impl<'p> DraftBuilder<'p> {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl DraftChecks<'_, '_> {
     pub(super) fn check_object(&self, object: &super::Object) -> Result<(), BuildError> {
         let layout = object.layout;

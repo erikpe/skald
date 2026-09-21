@@ -9,11 +9,9 @@ mod projection;
 mod resources;
 mod signatures;
 
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use facts::{
     PlannedProgram, PlanningError, TraceContext, TraceFacts, TraceLocation, TraceRequest,
 };
-#[cfg_attr(not(test), allow(unused_imports))]
 pub(in crate::backend) use projection::plan_program;
 #[cfg(test)]
 pub(in crate::backend) use projection::project_resource_catalog;
