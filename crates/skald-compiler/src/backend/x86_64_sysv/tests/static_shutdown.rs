@@ -1,10 +1,8 @@
 use super::*;
-use crate::driver::compile_source_to_assembly;
 
 fn compile(source: &str) -> String {
-    compile_source_to_assembly("static-shutdown.ska", source, Target::X86_64SysV)
+    lower_source_to_assembly(source, Target::X86_64SysV)
         .expect("static shutdown source must compile")
-        .assembly
 }
 
 #[test]
@@ -19,6 +17,7 @@ fn lowers_exact_reverse_shutdown_and_preserves_the_entry_result() {
         "}\n",
         "fn main() -> i64 { return State.first.value + State.last.value + 38; }\n",
     );
+    assert_checked_native_code(source, &[], 42);
     let assembly = compile(source);
     let finalizer = function_assembly(&assembly, ".Lska.static.finalize");
     let last = "lea rdi, [rip + .Lska.class.main.State.c1.static.s2]";
@@ -59,6 +58,7 @@ fn initializer_free_owning_slots_destroy_their_current_contents() {
         "  return 42;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = compile(source);
     let finalizer = function_assembly(&assembly, ".Lska.static.finalize");
 
@@ -120,6 +120,7 @@ fn optional_array_statics_replace_and_release_in_reverse_root_order() {
         "  return State.first![0] + State.second![0];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = compile(source);
     let finalizer = function_assembly(&assembly, ".Lska.static.finalize");
     let second = finalizer.find(".static.s1").unwrap();
@@ -185,6 +186,7 @@ fn static_complete_finalization_includes_derived_and_base_destructors() {
         "class State { static item: Derived?; init() {} }\n",
         "fn main() -> i64 { State.item = Derived(); return 42; }\n",
     );
+    assert_checked_native_code(source, &[], 42);
     let assembly = compile(source);
     let program_finalizer = function_assembly(&assembly, ".Lska.static.finalize");
     let complete = function_assembly(&assembly, ".Lska.class.main.Derived.c1.finalize_complete");

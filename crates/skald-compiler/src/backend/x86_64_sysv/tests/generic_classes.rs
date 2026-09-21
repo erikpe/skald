@@ -113,6 +113,7 @@ fn equal_layout_specializations_emit_distinct_deterministic_private_artifacts() 
         layouts.ty(MirType::Class(classes[1])).unwrap()
     );
 
+    assert_checked_native_code(source, &[], 42);
     let first = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     let second = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
 
@@ -144,6 +145,7 @@ fn nested_optional_array_elements_execute_through_generic_storage() {
         "  return recovered[0] + recovered[1];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     assembly.push_str(native_allocator());
 

@@ -98,6 +98,7 @@ fn optional_arrays_execute_absence_empty_copy_assignment_result_and_unwrap() {
         "  return values[0] + values[1];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     assert!(output.contains(".Lska_array_0_clone:"));
     assert!(output.contains(".Lska_array_0_release:"));
@@ -147,6 +148,7 @@ fn optional_arrays_execute_in_fields_initializers_dispatch_and_abi_pressure() {
         "  return first![0] + second![0] + copied.values![0] - 42;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     assert!(output.contains("mov qword ptr [rsp]"));
     output.push_str(native_allocator());
@@ -345,6 +347,14 @@ fn optional_shared_lifecycle_fields_calls_copy_self_assignment_and_unwrap_execut
     assert!(mir_dump.contains("optional-shared-unwrap"));
     assert!(mir_dump.contains("return-optional-shared"));
 
+    let mut checked = checked_assembly(source);
+    checked.push_str(native_allocator());
+    checked.push_str(record_i64_stub());
+    let checked_result = run_native_assembly_output(&checked);
+    assert_eq!(checked_result.status.code(), Some(42));
+    assert_eq!(checked_result.stdout, b"42\n");
+    assert!(checked_result.stderr.is_empty());
+
     let mut output = assembly(source);
     assert!(output.contains("shared_copy_overflow"));
     assert!(output.contains("shared_copy_invalid"));
@@ -372,6 +382,7 @@ fn optional_shared_parameters_results_and_stack_pressure_execute() {
           var result: shared? Value = choose(none, none, none, none, none, none, new Value(42));\n\
           return result!->marker;\n\
         }\n";
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     output.push_str(native_allocator());
 
@@ -512,15 +523,15 @@ fn primitive_optional_absence_presence_copy_assignment_and_joins_execute() {
 
 #[test]
 fn byte_sized_optional_unwraps_write_canonical_scalar_homes() {
-    let output = assembly(
-        "fn main() -> i64 {\n\
+    let source = "fn main() -> i64 {\n\
            var flag: bool? = false;\n\
            var byte: u8? = 42u8;\n\
            var selected: bool = !flag!;\n\
            if (selected) { return (i64) byte!; }\n\
            return 0;\n\
-         }\n",
-    );
+         }\n";
+    assert_checked_native_code(source, &[], 42);
+    let output = assembly(source);
 
     let lines = output.lines().map(str::trim).collect::<Vec<_>>();
     assert!(
@@ -560,6 +571,7 @@ fn checked_class_payload_views_execute_mutation_and_overlap() {
         return sum(holder.item!, holder.item!);\n\
     }\n";
 
+    assert_checked_native_code(source, &[], 42);
     let output = assembly(source);
     assert!(
         output.contains("0xffffffffffffffff"),
@@ -576,6 +588,7 @@ fn saturated_optional_guard_state_terminates_on_checked_view_begin() {
             var holder: Holder = Holder(Item(42));\n\
             return holder.item!.value;\n\
         }\n";
+    assert_checked_native_code(source, &[], 42);
     let output = assembly(source);
     let begin_view = concat!(
         "call .Lska.class.main.Holder.c1.init.i0\n",
@@ -612,6 +625,7 @@ fn dynamically_pinned_optional_state_terminates_before_container_destruction() {
             var holder: Holder = Holder(Item(42));\n\
             return 42;\n\
         }\n";
+    assert_checked_native_code(source, &[], 42);
     let output = assembly(source);
     let initialized = concat!(
         "call .Lska.class.main.Holder.c1.init.i0\n",
@@ -732,6 +746,7 @@ fn optional_fields_calls_results_and_stack_pressure_execute() {
         copy = holder;\n\
         return copy.value!;\n\
     }\n";
+    assert_checked_native_code(source, &[], 7);
     let output = assembly(source);
 
     assert!(output.contains("call .Lska.fn."));
@@ -813,6 +828,7 @@ fn class_optional_parameters_and_results_execute_under_stack_pressure() {
           if (result is some) { return 42; }\n\
           return 0;\n\
         }\n";
+    assert_checked_native_code(source, &[], 42);
     let output = assembly(source);
 
     assert!(output.contains("mov qword ptr [rsp]"));
@@ -870,6 +886,7 @@ fn optional_container_aliases_execute_forward_mutate_and_stack_pressure() {
     assert!(dump.contains("mut ref optional o1"));
     assert!(dump.contains("indirect("));
 
+    assert_checked_native_code(source, &[], 42);
     let output = assembly(source);
     assert!(output.contains("mov qword ptr [rsp]"));
     assert_eq!(run_native_assembly(&output).code(), Some(42), "{output}");

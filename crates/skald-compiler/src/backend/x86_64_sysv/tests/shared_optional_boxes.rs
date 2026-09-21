@@ -287,6 +287,7 @@ fn polymorphic_optional_boxes_dispatch_cast_and_unwrap_natively() {
         "  return ((*base)!)!.mark() + ((*marker)!)!.mark() + ((*down)!)!.mark();\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 24);
     let mut output = assembly(source);
     assert!(
         output.contains(".Lska_optional_box_0_metadata:"),
@@ -681,6 +682,7 @@ fn exact_box_observers_and_contained_mutation_execute_natively() {
         "  return copied! + produced + outer + inner! + array[0] + (*object)!.value + extracted->value;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 45);
     let mut output = assembly(source);
     assert!(output.contains("lea rdi, [rdi + 16]"), "{output}");
     output.push_str(native_allocator());
@@ -720,6 +722,7 @@ fn exact_class_box_copy_uses_independent_storage_and_finalizes_each_payload() {
         "}\n",
         "fn main() -> i64 { build(); return Tracked.destroyed(); }\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 2);
     let mut output = assembly(source);
     assert_eq!(output.matches("call ska_rt_alloc").count(), 2, "{output}");
     let finalizer = function_assembly(&output, ".Lska_optional_box_0_finalize");
@@ -748,6 +751,7 @@ fn nested_box_finalizers_cover_every_presence_shape_at_depth_five() {
         "}\n",
         "fn main() -> i64 { build(); return Tracked.destroyed(); }\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 1);
     let mut output = assembly(source);
     let finalizer = function_assembly(&output, ".Lska_optional_box_0_finalize");
     assert!(finalizer.matches("finalize_nested_optional").count() >= 4);
@@ -774,6 +778,7 @@ fn optional_array_and_inner_owner_boxes_release_their_nested_resources() {
         "}\n",
         "fn main() -> i64 { build(); return Tracked.destroyed(); }\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 1);
     let mut output = assembly(source);
     assert!(
         output.contains("call .Lska_array_0_release"),

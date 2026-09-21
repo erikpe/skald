@@ -36,6 +36,13 @@ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
     emit_assembly_observed(input, &mut planning::Unobserved)
 }
 
+/// Pins legacy x86 implementation tests to the direct emitter while the
+/// production facade is being migrated. Removed with the direct emitter.
+#[cfg(test)]
+fn emit_direct_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
+    emit_assembly(input)
+}
+
 #[cfg(test)]
 pub(in crate::backend) fn emit_candidate_assembly_observed(
     input: BackendInput<'_>,

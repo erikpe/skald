@@ -212,6 +212,7 @@ fn array_owner_count_overflow_reports_exact_message_natively() {
             "0xffffffffffffffff",
         ),
     ] {
+        assert_checked_native_code(source, &[native_allocator()], 0);
         let mut output = assembly(source);
         let mut overflows = output.match_indices(overflow_label).map(|(index, _)| index);
         let first_overflow = overflows
@@ -371,6 +372,7 @@ fn nontrivial_and_nested_inline_array_lifecycle_reaches_native_lowering() {
         "  return items[0].value;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 1);
     let mut output = assembly(source);
 
     assert!(output.contains(".Lska.class.main.Item.c0.copy_complete:"));
@@ -547,6 +549,7 @@ fn shared_array_owners_share_one_non_null_backing_across_calls_and_optionals() {
         "  return original->[0] + (*original)[1];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
 
     assert!(output.contains(".Lska_array_0_shared_metadata:"));
@@ -733,6 +736,7 @@ fn slice_lifecycle_uses_class_nested_and_shared_element_operations() {
         "    + copied_rows[0][0] + copied_owner->value;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 96);
     let mut output = assembly(source);
     assert!(output.contains(".Lska_shared_handle_retain_overflow"));
     assert!(output.contains(".Lska_shared_handle_retain_invalid"));

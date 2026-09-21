@@ -18,7 +18,7 @@ pub(super) fn checked_assembly(text: &str) -> String {
 /// callables which a whole-world pipeline would otherwise remove.
 pub(super) fn complete_assembly(text: &str) -> String {
     let mir = lower_source_to_final_mir(text);
-    crate::test_support::emit_assembly_without_runtime_trace(Target::X86_64SysV, &mir).unwrap()
+    emit_assembly(Target::X86_64SysV, &mir).unwrap()
 }
 
 pub(super) fn function_assembly<'assembly>(

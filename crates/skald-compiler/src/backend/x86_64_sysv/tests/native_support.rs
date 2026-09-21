@@ -2,6 +2,20 @@ pub(super) use crate::test_support::{
     assert_system_assembler_accepts, run_native_assembly, run_native_assembly_output,
 };
 
+/// Keep native behavior visible even when a separate legacy assembly-shape
+/// assertion fails. Extra definitions supply only the fixture's C/ABI stubs.
+pub(super) fn assert_checked_native_code(source: &str, extra: &[&str], expected: i32) {
+    let mut output = super::checked_assembly(source);
+    for definition in extra {
+        output.push_str(definition);
+    }
+    assert_eq!(
+        run_native_assembly(&output).code(),
+        Some(expected),
+        "checked native fixture"
+    );
+}
+
 pub(super) fn native_panic_reporter() -> &'static str {
     concat!(
         "\n.section .rodata\n",

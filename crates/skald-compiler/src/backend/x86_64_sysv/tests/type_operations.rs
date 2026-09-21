@@ -38,7 +38,7 @@ fn shared_cast_terminator_owns_runtime_trace_attribution_in_an_empty_block() {
     );
 
     let output = fixture
-        .emit_assembly(
+        .emit_direct_assembly(
             Target::X86_64SysV,
             crate::backend::RuntimeTracePolicy::Enabled,
         )

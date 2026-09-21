@@ -28,6 +28,7 @@ fn logical_activation_frame_baseline_is_stable_across_pipeline_profiles() {
         "}\n",
     );
 
+    assert_checked_native_code(source, &[], 42);
     let without_optimizations = complete_assembly(source);
     let default = assembly(source);
     assert_eq!(without_optimizations, complete_assembly(source));
@@ -92,23 +93,13 @@ fn dead_path_activation_cleanup_reduces_frame_and_memory_traffic() {
         super::super::frame::FrameLayout::plan(retained_function.into(), &retained_data).unwrap();
     assert_eq!(retained_frame.size(), cleaned_frame.size() + 16);
 
-    let cleaned_assembly = crate::backend::emit_assembly(
-        Target::X86_64SysV,
-        BackendInput::without_runtime_trace(&cleaned),
-    )
-    .unwrap();
-    let retained_assembly = crate::backend::emit_assembly(
-        Target::X86_64SysV,
-        BackendInput::without_runtime_trace(&retained),
-    )
-    .unwrap();
+    let cleaned_assembly =
+        emit_direct_assembly(BackendInput::without_runtime_trace(&cleaned)).unwrap();
+    let retained_assembly =
+        emit_direct_assembly(BackendInput::without_runtime_trace(&retained)).unwrap();
     assert_eq!(
         cleaned_assembly,
-        crate::backend::emit_assembly(
-            Target::X86_64SysV,
-            BackendInput::without_runtime_trace(&cleaned),
-        )
-        .unwrap()
+        emit_direct_assembly(BackendInput::without_runtime_trace(&cleaned),).unwrap()
     );
     assert_ne!(cleaned_assembly, retained_assembly);
 
@@ -199,25 +190,17 @@ fn normalized_path_activation_is_a_representation_only_backend_refinement() {
     .unwrap();
     assert_eq!(normalized_frame, scalar_spill_frame);
 
-    let normalized_complete = crate::backend::emit_assembly(
-        Target::X86_64SysV,
-        BackendInput::without_runtime_trace(&normalized),
-    )
-    .unwrap();
-    let scalar_spill_complete = crate::backend::emit_assembly(
-        Target::X86_64SysV,
-        BackendInput::without_runtime_trace(&scalar_spill),
-    )
-    .unwrap();
+    let normalized_complete =
+        emit_direct_assembly(BackendInput::without_runtime_trace(&normalized)).unwrap();
+    let scalar_spill_complete =
+        emit_direct_assembly(BackendInput::without_runtime_trace(&scalar_spill)).unwrap();
     assert_eq!(normalized_complete, scalar_spill_complete);
 
-    let normalized_retained = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let normalized_retained = emit_direct_assembly(
         BackendInput::without_runtime_trace(&normalized).with_reachable_artifacts_only(),
     )
     .unwrap();
-    let scalar_spill_retained = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let scalar_spill_retained = emit_direct_assembly(
         BackendInput::without_runtime_trace(&scalar_spill).with_reachable_artifacts_only(),
     )
     .unwrap();

@@ -75,7 +75,7 @@ fn location_before_call(function: &str, call: &str) -> String {
 
 fn native_result(fixture: &FinalMirWithSources) -> std::process::Output {
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     run_native_assembly_with_runtime_trace_probe(&assembly)
 }
@@ -169,7 +169,7 @@ fn runtime_trace_attribution_updates_generated_source_boundaries_but_not_helpers
     );
     let main = function(&fixture, "main");
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let main_symbol = symbol::callable(&fixture.mir, main);
     let main_function = assembly_function(&assembly, &main_symbol);
@@ -241,7 +241,7 @@ fn runtime_trace_attribution_updates_only_the_taken_ownership_overflow_edge() {
         .expect("fixture must copy a shared owner");
     let location = trace_location_symbol(&fixture, main, copy_span);
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let main_symbol = symbol::callable(&fixture.mir, main);
     let function = assembly_function(&assembly, &main_symbol);
@@ -267,9 +267,16 @@ fn runtime_trace_attribution_native_nested_allocation_failure_uses_the_copy_oper
             "}\n",
         ),
     );
+    let checked = native_checked_result(&fixture);
+    assert_eq!(checked.status.code(), Some(1));
+    assert!(checked
+        .stderr
+        .starts_with(b"panic: memory allocation failed\nstacktrace:\n"));
+    assert!(!String::from_utf8_lossy(&checked.stderr).contains("::<array-clone>"));
+
     let main = function(&fixture, "main");
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let main_symbol = symbol::callable(&fixture.mir, main);
     let main_function = assembly_function(&assembly, &main_symbol);
@@ -304,10 +311,14 @@ fn runtime_trace_attribution_native_generated_copy_and_finalizer_chains_omit_hel
             "}\n",
         ),
     );
+    let checked_copy = native_checked_result(&copy_fixture);
+    assert_eq!(checked_copy.status.code(), Some(0));
+    assert!(checked_copy.stderr.is_empty());
+
     let copy = callable_by_trace_name(&copy_fixture, "main::Item.copy");
     let main = function(&copy_fixture, "main");
     let mut assembly = copy_fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let main_function = assembly_function(&assembly, &symbol::callable(&copy_fixture.mir, main));
     let location = location_before_call(main_function, "_clone\n");
@@ -351,7 +362,10 @@ fn runtime_trace_attribution_native_generated_copy_and_finalizer_chains_omit_hel
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
     assert_eq!(result.status.code(), Some(1));
     assert_eq!(result.stderr, expected.as_bytes());
+}
 
+#[test]
+fn runtime_trace_attribution_checked_finalizer_chain_omits_helpers() {
     let finalizer_fixture = lower_source_to_final_mir_with_sources(
         "app/main.ska",
         concat!(
@@ -379,6 +393,9 @@ fn runtime_trace_attribution_native_generated_copy_and_finalizer_chains_omit_hel
         ),
         trace_row(&finalizer_fixture, main, release_span),
     );
+    let checked_finalizer = native_checked_result(&finalizer_fixture);
+    assert_eq!(checked_finalizer.status.code(), Some(1));
+    assert_eq!(checked_finalizer.stderr, expected.as_bytes());
     let result = native_result(&finalizer_fixture);
     assert_eq!(result.status.code(), Some(1));
     assert_eq!(result.stderr, expected.as_bytes());
@@ -397,6 +414,10 @@ fn runtime_trace_attribution_native_ownership_overflow_uses_the_retain_operation
             "}\n",
         ),
     );
+    let checked = native_checked_result(&fixture);
+    assert_eq!(checked.status.code(), Some(0));
+    assert!(checked.stderr.is_empty());
+
     let main = function(&fixture, "main");
     let span = instructions(&fixture, main)
         .find_map(|instruction| match instruction {
@@ -405,7 +426,7 @@ fn runtime_trace_attribution_native_ownership_overflow_uses_the_retain_operation
         })
         .unwrap();
     let mut assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let overflow = assembly.find("ownership_retain_overflow").unwrap();
     let count_load = "    mov rcx, qword ptr [rax]\n";

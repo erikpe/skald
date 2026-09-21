@@ -175,6 +175,7 @@ fn inherited_optional_selection_uses_the_declaring_class_slot() {
         "class Derived extends Base { init() { super(); } }\n",
         "fn main() -> i64 { Derived.value = 41; return Base.value! + 1; }\n",
     );
+    assert_checked_native_code(source, &[], 42);
     let assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
 
     assert!(assembly.contains(".Lska.class.main.Base.c0.static.s0:"));
@@ -290,6 +291,14 @@ fn optional_shared_statics_preserve_replacement_counts_and_release_final_owner()
         "  return State.copy!->read();\n",
         "}\n",
     );
+    let mut checked = checked_assembly(source);
+    checked.push_str(native_allocator());
+    checked.push_str(record_seven_then_42_shutdown_stub());
+    let checked_result = run_native_assembly_output(&checked);
+    assert_eq!(checked_result.status.code(), Some(42));
+    assert_eq!(checked_result.stdout, b"7\n42\n");
+    assert!(checked_result.stderr.is_empty());
+
     let mut assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     assert_eq!(
         assembly,
@@ -346,6 +355,7 @@ fn inherited_optional_shared_selection_uses_one_base_owned_slot() {
         "class Derived extends Base { init() { super(); } }\n",
         "fn main() -> i64 { Derived.owner = new Item(42); return Base.owner!->value; }\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     assembly.push_str(native_allocator());
 
@@ -364,6 +374,7 @@ fn inherited_inline_array_selection_uses_one_base_owned_descriptor() {
         "  return Base.values[0];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     assembly.push_str(native_allocator());
 
@@ -383,6 +394,7 @@ fn final_static_storage_is_private_writable_shallow_and_inherited_once() {
         "fn main() -> i64 { Derived.item.increment(); Derived.values[0] = 31;\n",
         "  return Base.item.value + Base.values[0]; }\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     let item_symbol = ".Lska.class.main.Base.c1.static.s0";
     let values_symbol = ".Lska.class.main.Base.c1.static.s1";
@@ -461,6 +473,7 @@ fn inline_array_statics_support_replacement_projection_aliases_and_detached_back
         "  return old + copied[1];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
     assert_eq!(
         assembly,

@@ -120,15 +120,13 @@ fn equal_retained_closures_emit_identical_runtime_trace_metadata() {
             "fn main() -> i64 { return 0; }\n",
         ),
     );
-    let full = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let full = emit_direct_assembly(
         BackendInput::with_runtime_trace(&fixture.mir, &fixture.sources)
             .with_reachable_artifacts_only(),
     )
     .unwrap();
     let sparse = retain_reachable_definitions(&fixture.mir);
-    let retained = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let retained = emit_direct_assembly(
         BackendInput::with_runtime_trace(&sparse, &fixture.sources).with_reachable_artifacts_only(),
     )
     .unwrap();
@@ -149,18 +147,12 @@ fn sparse_complete_and_artifact_retained_emission_never_resurrect_absent_bodies(
     );
     let sparse = retain_reachable_definitions(&fixture.mir);
 
-    let complete = crate::backend::emit_assembly(
-        Target::X86_64SysV,
-        BackendInput::without_runtime_trace(&sparse),
-    )
-    .unwrap();
-    let retained = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let complete = emit_direct_assembly(BackendInput::without_runtime_trace(&sparse)).unwrap();
+    let retained = emit_direct_assembly(
         BackendInput::without_runtime_trace(&sparse).with_reachable_artifacts_only(),
     )
     .unwrap();
-    let repeated = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let repeated = emit_direct_assembly(
         BackendInput::without_runtime_trace(&sparse).with_reachable_artifacts_only(),
     )
     .unwrap();
@@ -187,8 +179,7 @@ fn sparse_function_value_targets_survive_target_artifact_retention() {
         ),
     );
     let sparse = retain_reachable_definitions(&fixture.mir);
-    let assembly = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let assembly = emit_direct_assembly(
         BackendInput::without_runtime_trace(&sparse).with_reachable_artifacts_only(),
     )
     .unwrap();
@@ -217,8 +208,7 @@ fn sparse_static_lifecycle_and_array_helpers_execute_natively() {
         ),
     );
     let sparse = retain_reachable_definitions(&fixture.mir);
-    let assembly = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let assembly = emit_direct_assembly(
         BackendInput::without_runtime_trace(&sparse).with_reachable_artifacts_only(),
     )
     .unwrap();

@@ -16,6 +16,7 @@ fn materializes_exact_callable_symbols_and_emits_receiverless_indirect_calls() {
         "}\n",
     );
 
+    assert_checked_native_code(source, &[], 41);
     let first = assembly(source);
     let second = assembly(source);
 
@@ -38,7 +39,7 @@ fn materializes_exact_callable_symbols_and_emits_receiverless_indirect_calls() {
 
 #[test]
 fn preserves_mixed_register_classes_stack_pressure_and_function_results() {
-    let output = assembly(concat!(
+    let source = concat!(
         "fn pressure(\n",
         "  a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64,\n",
         "  x0: f64, x1: f64, x2: f64, x3: f64, x4: f64, x5: f64, x6: f64, x7: f64, x8: f64\n",
@@ -54,7 +55,9 @@ fn preserves_mixed_register_classes_stack_pressure_and_function_results() {
         "  if (invoke(callback) == 9.5) { return 42; }\n",
         "  return 1;\n",
         "}\n",
-    ));
+    );
+    assert_checked_native_code(source, &[], 42);
+    let output = assembly(source);
 
     assert!(output.contains("mov qword ptr [rsp], rax"), "{output}");
     assert!(
@@ -137,7 +140,7 @@ fn transports_inline_array_optional_and_shared_arguments_through_the_ordinary_ab
 
 #[test]
 fn executes_fields_statics_and_closed_generic_static_targets() {
-    let output = assembly(concat!(
+    let source = concat!(
         "fn add_one(value: i64) -> i64 { return value + 1; }\n",
         "class Holder {\n",
         "  callback: fn(i64) -> i64;\n",
@@ -164,7 +167,9 @@ fn executes_fields_statics_and_closed_generic_static_targets() {
         "  var second_marker: fn(i64) -> i64 = Marker<bool>.apply;\n",
         "  return copy.apply(10) + Registry.callback(10) + specialized(20) + first_marker(0) + second_marker(0);\n",
         "}\n",
-    ));
+    );
+    assert_checked_native_code(source, &[], 42);
+    let output = assembly(source);
 
     assert!(output.contains(".Lska.class.main.Registry.c1.static.s0:\n    .zero 8"));
     assert!(output.contains("lea rax, [rip + .Lska.class.main.Identity"));
@@ -182,7 +187,7 @@ fn executes_fields_statics_and_closed_generic_static_targets() {
 
 #[test]
 fn emits_address_taken_bodies_without_a_direct_or_indirect_call_edge() {
-    let output = assembly(concat!(
+    let source = concat!(
         "fn retained_function() -> i64 { return 1; }\n",
         "class Utility {\n",
         "  init() {}\n",
@@ -198,7 +203,9 @@ fn emits_address_taken_bodies_without_a_direct_or_indirect_call_edge() {
         "  var third: fn() -> i64 = Generic<i64>.retained_method;\n",
         "  return 0;\n",
         "}\n",
-    ));
+    );
+    assert_checked_native_code(source, &[], 0);
+    let output = assembly(source);
 
     assert!(output.contains(".type .Lska.fn.main.retained_function.f0, @function"));
     assert!(

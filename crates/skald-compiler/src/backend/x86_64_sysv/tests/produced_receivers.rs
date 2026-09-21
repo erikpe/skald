@@ -247,6 +247,7 @@ fn produced_derived_receivers_preserve_complete_identity_for_each_dispatch_form(
         "    + Leaf(10, 5).dynamic(3);\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[], 46);
     let assembly = lower_source_to_assembly(source, Target::X86_64SysV).unwrap();
 
     assert!(assembly.contains("method.exact"), "{assembly}");

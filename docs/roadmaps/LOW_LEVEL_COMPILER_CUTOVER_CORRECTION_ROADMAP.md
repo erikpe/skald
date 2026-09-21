@@ -1,6 +1,6 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC04 are complete and CC05 is next.
+Status: in progress; CC01–CC05 are complete and CC06 is next.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -30,7 +30,7 @@ focused implementation of parent task AD07C.
 - [x] CC02 — Correct planning-domain coverage
 - [x] CC03 — Correct selected-reference publication
 - [x] CC04 — Correct optional-box and trace lowering coverage
-- [ ] CC05 — Isolate direct x86 emitter witnesses
+- [x] CC05 — Isolate direct x86 emitter witnesses
 - [ ] CC06 — Migrate public and cross-phase contracts
 - [ ] CC07 — Prove the complete suite under isolated cutover
 - [ ] CC08 — Cumulative review, cleanup, and closure
@@ -158,12 +158,12 @@ input.
 **Purpose:** prevent legacy implementation tests from following the public
 facade across the cutover while preserving useful behavior for migration.
 
-- [ ] Route direct backend unit suites through one narrow test-only direct
+- [x] Route direct backend unit suites through one narrow test-only direct
   emitter helper with no production visibility or selection effect.
-- [ ] Split mixed tests so direct symbol/register/offset/instruction assertions
+- [x] Split mixed tests so direct symbol/register/offset/instruction assertions
   remain explicit AD08 deletion input and native/ABI/ownership/trace behavior
   has a checked-path witness.
-- [ ] Update the transition ledger with exact direct-only modules/helpers and
+- [x] Update the transition ledger with exact direct-only modules/helpers and
   their AD08 removal owner.
 
 **Tests:** affected x86 backend suites against both explicit direct shape and
@@ -171,6 +171,20 @@ checked behavior paths; symbol and visibility searches.
 
 **Exit criteria:** a production facade change cannot silently retarget a direct
 emitter unit test, and every hidden native assertion has run on checked output.
+
+The x86 test-only direct emitter is independent of the production facade.
+Raw-MIR, source, source-backed trace, retained-artifact, and static-shutdown
+adapters now route through it. For the 53 direct-shape witnesses with a later
+native assertion, checked execution runs before any direct shape assertion;
+AD08 retains these checked assertions while deleting the direct-specific
+assertions and adapters. Direct instruction rewriting that fabricates saturated
+owner or optional guard state remains an implementation-only AD08 deletion
+input: its checked run covers the unmodified program, not the fabricated
+state. The original source and final ownership for all 91 direct-shape rows
+remain enumerated in the CC01 witness-disposition manifest. This work also
+exposed and fixed a nested optional-array lowering error: the inner tagged
+optional must be copied and cleaned through its presence-aware lifecycle,
+rather than treating its presence word as an array handle.
 
 ### CC06 — Migrate public and cross-phase contracts
 
@@ -241,7 +255,10 @@ production-boundary task.
 | --- | --- | --- | --- |
 | No-go raw log and 146-row manifest | AD07 first attempt / AD07C planning | Retain as immutable evidence through LA05 closure | Active |
 | Private candidate seam | AD01 | CC02–CC06 use; AD07 or AD08 removes | Existing temporary seam |
-| Test-only direct-emitter helper | CC05 | AD08 deletes with direct backend tests | Planned |
+| `x86_64_sysv::emit_direct_assembly` and `tests::{emit_assembly, lower_source_to_assembly}` | CC05 | AD08 deletes with direct emitter; checked assertions remain | Active, test-only |
+| `FinalMirWithSources::emit_direct_assembly` in x86 tests and source/trace/static-shutdown adapters | CC05 | AD08 deletes direct adapters; retains checked behavior | Active, test-only |
+| Direct-only x86 suites `tests/{assembler,calls,destruction,instruction_selection,legality,objects,static_planning}.rs` | Existing; isolated in CC05 | AD08 removes with direct emitter after retaining any independent phase assertions | Active, direct-only |
+| Direct x86 shape assertions: 91 CC05 rows in the [witness-disposition manifest](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/witness-dispositions.tsv), with exact module paths in `source` | Before CC05; isolated in CC05 | AD08 deletes direct-only assertions; retains pre-shape checked execution and phase regressions | Isolated |
 | Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | CC01 patch retained and reversed; reuse/reconcile in CC07 |
 
 ## Ordering and dependencies

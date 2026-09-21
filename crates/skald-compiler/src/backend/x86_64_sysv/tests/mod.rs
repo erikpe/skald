@@ -1,3 +1,4 @@
+use super::emit_direct_assembly;
 use crate::mir::test_fixtures::{
     add_body_storage_lifetimes as fixture_add_body_storage_lifetimes, assign as fixture_assign,
     block as fixture_block, call as fixture_call,
@@ -39,7 +40,7 @@ use crate::{
         MirVirtualFamilyTable, StorageId, ValueId,
     },
     source::SourceDatabase,
-    test_support::{lower_source_to_assembly, lower_source_to_final_mir, lower_source_to_mir},
+    test_support::{lower_source_to_final_mir, lower_source_to_mir},
 };
 
 mod source_support;
@@ -117,5 +118,33 @@ fn emit_assembly(
             format!("input MIR failed verification:\n{errors}"),
         )
     })?;
-    crate::backend::emit_assembly(target, BackendInput::without_runtime_trace(&verified))
+    assert_eq!(target, Target::X86_64SysV);
+    emit_direct_assembly(BackendInput::without_runtime_trace(&verified))
+}
+
+fn lower_source_to_assembly(
+    text: impl Into<String>,
+    target: Target,
+) -> Result<String, crate::backend::BackendError> {
+    let mir = lower_source_to_final_mir(text);
+    let verified = crate::passes::run_mir_pipeline(mir).map_err(|errors| {
+        crate::backend::BackendError::new(
+            target,
+            None,
+            format!("input MIR failed verification:\n{errors}"),
+        )
+    })?;
+    assert_eq!(target, Target::X86_64SysV);
+    emit_direct_assembly(BackendInput::without_runtime_trace(&verified))
+}
+
+impl crate::test_support::FinalMirWithSources {
+    pub(in crate::backend::x86_64_sysv) fn emit_direct_assembly(
+        &self,
+        target: Target,
+        policy: crate::backend::RuntimeTracePolicy,
+    ) -> Result<String, crate::backend::BackendError> {
+        assert_eq!(target, Target::X86_64SysV);
+        emit_direct_assembly(self.backend_input(policy))
+    }
 }

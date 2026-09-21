@@ -210,10 +210,10 @@ fn runtime_trace_metadata_omission_never_requests_or_emits_trace_data() {
     assert!(!assembly.contains(".data.rel.ro"));
 
     let enabled = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let omitted = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
         .unwrap();
     assert_ne!(
         enabled, omitted,
@@ -281,7 +281,7 @@ fn runtime_trace_frame_emits_the_frozen_push_and_pop_sequences() {
     let increment = function(&fixture, "increment");
     let symbol = symbol::callable(&fixture.mir, increment);
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let function = assembly_function(&assembly, &symbol);
     let lines = function.lines().collect::<Vec<_>>();
@@ -331,10 +331,10 @@ fn runtime_trace_frame_adds_one_aligned_record_only_to_source_bodies() {
         ),
     );
     let enabled = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let omitted = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
         .unwrap();
     let definition_count = fixture.mir.executable_definitions().count();
 
@@ -367,7 +367,7 @@ fn runtime_trace_frame_adds_one_aligned_record_only_to_source_bodies() {
 fn runtime_trace_frame_uses_local_exec_tls_relocations_and_caller_saved_scratch() {
     let fixture = trace_frame_fixture();
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     assert_system_assembler_accepts(&assembly);
     let relocations = assembly_relocations(&assembly);
@@ -385,7 +385,7 @@ fn runtime_trace_frame_omission_preserves_the_pre_trace_function_shape() {
     let increment = function(&fixture, "increment");
     let symbol = symbol::callable(&fixture.mir, increment);
     let omitted = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
         .unwrap();
     let function = assembly_function(&omitted, &symbol);
 
@@ -429,7 +429,7 @@ fn runtime_trace_frame_recursive_panic_reports_newest_first_with_real_runtime() 
         ),
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 
@@ -477,7 +477,7 @@ fn runtime_trace_frame_mixed_returns_preserve_results_and_restore_null() {
         ),
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 

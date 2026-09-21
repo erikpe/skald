@@ -182,8 +182,7 @@ fn decimal_power_table_artifacts_are_pay_for_use() {
     let unused_field = eisel_power_table(&unused);
     let unused_symbol = symbol::static_field(unused.program(), unused_field);
     let unused_initializer_symbol = format!("{unused_symbol}.initialize");
-    let unused_assembly = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let unused_assembly = emit_direct_assembly(
         BackendInput::without_runtime_trace(&unused).with_reachable_artifacts_only(),
     )
     .unwrap();
@@ -209,8 +208,7 @@ fn decimal_power_table_artifacts_are_pay_for_use() {
     let used_field = eisel_power_table(&used);
     let used_symbol = symbol::static_field(used.program(), used_field);
     let used_initializer_symbol = format!("{used_symbol}.initialize");
-    let used_assembly = crate::backend::emit_assembly(
-        Target::X86_64SysV,
+    let used_assembly = emit_direct_assembly(
         BackendInput::without_runtime_trace(&used).with_reachable_artifacts_only(),
     )
     .unwrap();

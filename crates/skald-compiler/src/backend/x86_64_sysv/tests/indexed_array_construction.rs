@@ -324,6 +324,7 @@ fn shared_owner_indexed_arrays_preserve_polymorphism_transfers_and_outer_ownersh
         "}\n",
         "fn main() -> i64 { return exercise(); }\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     assert_eq!(output, assembly(source));
     assert!(output.contains("ownership_retain_overflow"), "{output}");

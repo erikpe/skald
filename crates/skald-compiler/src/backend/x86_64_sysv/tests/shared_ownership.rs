@@ -302,6 +302,8 @@ fn checked_retain_reports_exhaustion_but_invalid_state_is_a_silent_hard_trap() {
         "}\n",
     );
 
+    assert_checked_native_code(source, &[simple_ownership_stubs()], 0);
+
     for (count, expected_code, expected_stderr) in [
         (0, None, &b""[..]),
         (1, Some(0), &b""[..]),
@@ -397,7 +399,7 @@ fn shared_views_execute_deep_virtual_interface_and_mutable_member_access() {
 
 #[test]
 fn shared_call_anchor_survives_later_argument_replacement_until_call_completion() {
-    let mut output = assembly(concat!(
+    let source = concat!(
         "extern fn observe(value: i64) -> unit;\n",
         "extern fn observed() -> i64;\n",
         "class Leaf {\n",
@@ -418,7 +420,9 @@ fn shared_call_anchor_survives_later_argument_replacement_until_call_completion(
         "  var holder: Holder = Holder();\n",
         "  return holder.edge->read(replace(holder));\n",
         "}\n",
-    ));
+    );
+    assert_checked_native_code(source, &[anchor_observer_stubs()], 9);
+    let mut output = assembly(source);
     assert!(output.contains("ownership_field_retain_overflow"));
     assert!(output.contains("ownership_field_retain_invalid"));
     output.push_str(anchor_observer_stubs());
@@ -457,7 +461,7 @@ fn checked_place_anchor_survives_later_argument_replacement_until_call_completio
 
 #[test]
 fn shared_casts_execute_named_retain_produced_transfer_and_cross_view_checks() {
-    let mut output = assembly(concat!(
+    let source = concat!(
         "interface Left { fn value() -> i64; }\n",
         "interface Right { fn value() -> i64; }\n",
         "class Root { init() {} virtual fn value() -> i64 { return 1; } }\n",
@@ -477,7 +481,9 @@ fn shared_casts_execute_named_retain_produced_transfer_and_cross_view_checks() {
         "  var root: shared Root = (shared Root) new Leaf();\n",
         "  return leaf->value() + right->value() + root->value();\n",
         "}\n",
-    ));
+    );
+    assert_checked_native_code(source, &[simple_ownership_stubs()], 21);
+    let mut output = assembly(source);
     assert!(output.contains("ownership_cast_retain_overflow"));
     assert!(output.contains("ownership_cast_retain_invalid"));
     output.push_str(simple_ownership_stubs());

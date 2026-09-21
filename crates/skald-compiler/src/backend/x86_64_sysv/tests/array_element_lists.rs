@@ -135,6 +135,7 @@ fn exact_class_element_lists_execute_all_source_shapes_and_outer_ownership() {
         "  return 42;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     assert!(output.contains("call .Lska.class.main.Item.c0.init.i0"));
     assert!(output.contains("call .Lska.class.main.Item.c0.copy.k0"));
@@ -248,6 +249,11 @@ fn class_optional_element_lists_preserve_copy_and_conditional_cleanup() {
         "}\n",
         "fn main() -> i64 { build(); return validate(); }\n",
     );
+    assert_checked_native_code(
+        source,
+        &[native_allocator(), optional_class_element_lifecycle_probe()],
+        0,
+    );
     let mut output = assembly(source);
     assert!(output.contains("call .Lska.class.main.Item.c0.copy.k0"));
     output.push_str(native_allocator());
@@ -275,6 +281,7 @@ fn nested_array_element_lists_deep_copy_named_rows_and_adopt_produced_rows() {
         "}\n",
         "fn main() -> i64 { exercise(); return validate_counts(); }\n",
     );
+    assert_checked_native_code(source, &[nested_array_allocation_probe()], 42);
     let mut output = assembly(source);
     assert!(output.contains("call .Lska_array_0_clone"));
     output.push_str(nested_array_allocation_probe());
@@ -363,6 +370,7 @@ fn shared_owner_element_lists_execute_all_transfers_and_outer_ownership_modes() 
         "  return 42;\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     assert!(output.contains("ownership_retain_overflow"));
     assert!(output.contains("call .Lska_array_"));

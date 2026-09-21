@@ -137,3 +137,20 @@ fn nested_shared_optional_copy_and_cleanup_declare_owner_helpers() {
         }));
     lower_program(&planned, |_| Ok(())).unwrap();
 }
+
+#[test]
+fn nested_array_optional_copies_the_inner_presence_and_payload() {
+    let fixture = lower_source_to_complete_final_mir_with_sources(
+        "nested-array-optional.ska",
+        concat!(
+            "fn main() -> i64 {",
+            "  var first: i64[]?? = some(some(i64[]{40, 2}));",
+            "  var second: i64[]?? = first;",
+            "  first = none;",
+            "  return second!![0] + second!![1];",
+            "}",
+        ),
+    );
+    let planned = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+    lower_program(&planned, |_| Ok(())).unwrap();
+}

@@ -193,14 +193,6 @@ impl FinalMirWithSources {
         }
     }
 
-    pub(crate) fn emit_assembly(
-        &self,
-        target: Target,
-        policy: RuntimeTracePolicy,
-    ) -> Result<String, BackendError> {
-        emit_assembly(target, self.backend_input(policy))
-    }
-
     pub(crate) fn emit_checked_assembly(
         &self,
         target: Target,

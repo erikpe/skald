@@ -91,6 +91,7 @@ fn coordinator_uses_dependency_order_and_wrapper_runs_it_before_entry() {
         "}\n",
         "fn main() -> i64 { return State.dependent + 1; }\n",
     );
+    assert_checked_native_code(source, &[], 42);
     let assembly = compile(source);
     let coordinator = function_assembly(&assembly, ".Lska.static.initialize");
     let base_call = "call .Lska.class.main.State.c0.static.s2.initialize";

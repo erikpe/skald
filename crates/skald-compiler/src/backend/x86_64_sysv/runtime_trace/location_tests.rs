@@ -59,7 +59,7 @@ fn runtime_trace_location_precedes_every_explicit_call_target_after_marshalling(
     assert_eq!(calls.len(), 6);
 
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let caller_symbol = symbol::callable(&fixture.mir, caller);
     let function = assembly_function(&assembly, &caller_symbol);
@@ -137,7 +137,7 @@ fn runtime_trace_location_is_failure_only_and_immediately_precedes_reporters() {
         ),
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
 
     for name in [
@@ -186,10 +186,10 @@ fn runtime_trace_location_does_not_instrument_hard_traps_or_omitted_output() {
         ),
     );
     let enabled = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let omitted = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Omitted)
         .unwrap();
 
     for function in enabled.split(".size ") {
@@ -232,7 +232,7 @@ fn runtime_trace_location_covers_user_lifecycle_calls_from_their_source_operatio
     );
     let main = function(&fixture, "main");
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let main_symbol = symbol::callable(&fixture.mir, main);
     let function = assembly_function(&assembly, &main_symbol);
@@ -306,7 +306,7 @@ fn runtime_trace_location_native_chain_distinguishes_all_skald_dispatch_sites() 
         trace_row(&fixture, main, first_call_span(&fixture, main)),
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 
@@ -361,7 +361,7 @@ fn runtime_trace_location_native_function_values_keep_target_and_indirect_call_f
             trace_row(&fixture, main, first_call_span(&fixture, main)),
         );
         let assembly = fixture
-            .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+            .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
             .unwrap();
         let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 
@@ -385,7 +385,7 @@ fn runtime_trace_location_native_external_failure_stays_at_the_call_site() {
         trace_row(&fixture, main, first_call_span(&fixture, main))
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 
@@ -417,7 +417,7 @@ fn runtime_trace_location_native_destructor_failure_retains_the_cleanup_site() {
         trace_row(&fixture, main, first_cleanup_span(&fixture, main)),
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 
@@ -437,7 +437,7 @@ fn runtime_trace_location_native_explicit_panic_omits_the_intrinsic_frame() {
         trace_row(&fixture, main, first_termination_span(&fixture, main))
     );
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let main_symbol = symbol::callable(&fixture.mir, main);
     let function = assembly_function(&assembly, &main_symbol);
@@ -490,7 +490,7 @@ fn runtime_trace_location_native_renders_one_based_unicode_scalar_columns() {
     fixture.mir = verify_final_mir(mir).unwrap();
 
     let assembly = fixture
-        .emit_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .emit_direct_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
         .unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&assembly);
 

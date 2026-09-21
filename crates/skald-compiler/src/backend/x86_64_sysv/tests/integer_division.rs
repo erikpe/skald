@@ -239,6 +239,12 @@ fn literal_and_call_produced_zero_divisors_take_the_same_checked_failure_edge() 
             "fn main() -> i64 { return 7 / produce_zero(); }\n",
         ),
     ] {
+        let mut checked = checked_assembly(source);
+        checked.push_str(native_panic_reporter());
+        let checked_result = run_native_assembly_output(&checked);
+        assert_eq!(checked_result.status.code(), Some(1));
+        assert_eq!(checked_result.stderr, b"panic: integer division by zero\n");
+
         let mut assembly = assembly(source);
         assert!(!assembly.contains("integer-divisor-check"));
         assert!(assembly.contains("test rax, rax"));

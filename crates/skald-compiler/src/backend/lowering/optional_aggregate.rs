@@ -399,7 +399,9 @@ impl<'plan> Lowerer<'plan, '_> {
                             )
                         }
                     }
-                    OptionalStorageFact::Nested(_) => {
+                    // An inline array inside another optional still has its
+                    // own presence word before the array handle.
+                    OptionalStorageFact::Nested(_) | OptionalStorageFact::InlineArray(_) => {
                         if assigning {
                             self.aggregate_optional_assign(
                                 block,
@@ -424,14 +426,6 @@ impl<'plan> Lowerer<'plan, '_> {
                             )
                         }
                     }
-                    OptionalStorageFact::InlineArray(array) => self.copy_inline_array_payload(
-                        block,
-                        destination,
-                        source,
-                        array,
-                        assigning,
-                        span,
-                    ),
                 }
             }
             _ => Err(PlanError::InvalidDomain.into()),
@@ -510,18 +504,15 @@ impl<'plan> Lowerer<'plan, '_> {
                     span,
                 },
             ),
-            OptionalStorageFact::Nested(_) => self.aggregate_optional_cleanup(
-                block,
-                &MirAggregateOptionalCleanup {
-                    optional,
-                    destination,
-                    span,
-                },
-            ),
-            OptionalStorageFact::InlineArray(array) => {
-                let handle = self.load_place(block, &destination)?;
-                self.release_inline_array(block, handle, array, span)
-            }
+            OptionalStorageFact::Nested(_) | OptionalStorageFact::InlineArray(_) => self
+                .aggregate_optional_cleanup(
+                    block,
+                    &MirAggregateOptionalCleanup {
+                        optional,
+                        destination,
+                        span,
+                    },
+                ),
         }
     }
 

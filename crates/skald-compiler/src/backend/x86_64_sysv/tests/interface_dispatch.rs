@@ -193,6 +193,7 @@ fn generic_applications_emit_distinct_exact_witness_entries() {
         "}\n",
     );
 
+    assert_checked_native_code(source, &[], 42);
     let first = assembly(source);
     let second = assembly(source);
     assert_eq!(first, second);
@@ -231,6 +232,7 @@ fn generic_interface_shared_results_casts_and_dynamic_tests_keep_the_object_abi(
         "fn main() -> i64 { var maker: Maker = Maker(); return read(maker); }\n",
     );
 
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut output = assembly(source);
     output.push_str(native_allocator());
     assert_eq!(run_native_assembly(&output).code(), Some(42));
@@ -263,7 +265,7 @@ fn generic_interface_checked_failure_keeps_source_callable_trace_identity() {
         ),
     );
     let output = fixture
-        .emit_assembly(
+        .emit_direct_assembly(
             Target::X86_64SysV,
             crate::backend::RuntimeTracePolicy::Enabled,
         )
