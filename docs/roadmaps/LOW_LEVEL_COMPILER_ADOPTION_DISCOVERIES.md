@@ -1,8 +1,8 @@
 # Low-Level Compiler Adoption Discoveries
 
-Status: two measured optimization obligations retained from AD06R. The checked
-deep-array compile blocker is corrected; the continuing isolated cutover proof
-exposed three later cross-process fixture failures.
+Status: two measured optimization obligations retained from AD06R and one
+target-neutral diagnostic follow-up. The checked deep-array compile blocker
+and full-suite cutover gaps are corrected; AD07 production adoption is next.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 
@@ -68,8 +68,8 @@ frames or physical verification.
 
 ## D03 — AD07 cutover coverage gaps
 
-**Status:** the isolated cutover passes the full repository gate; CC08 and
-parent AD07C closure remain before production adoption.
+**Status:** resolved by the archived cutover correction; production adoption
+remains a separate AD07 task.
 
 The first unconditional production cutover was attempted from committed AD06R
 baseline `0b1230af` on 2026-09-20. Focused public-shaped backend and inspection
@@ -101,11 +101,10 @@ rather than treating all 146 results as one PR.
 The retained
 [no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md)
 now names and classifies all 146 witnesses. The accepted
-[correction design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
-and [implementation roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
-own the multi-PR correction; this discovery remains open until their isolated
-cutover proof closes parent AD07C. CC07's isolated compiler-library proof now
-passes every original and supplemental witness. The
+[correction design](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
+and [archived implementation roadmap](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
+own the multi-PR correction. Every original and supplemental witness passes
+under the isolated cutover. The
 [intermediate checkpoint](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
 exposed three later cross-process fixture failures. Their phase-owned and
 contract-test corrections, along with further golden-corpus planning and
@@ -113,5 +112,17 @@ lowering corrections, are verified by the
 [complete CC07 proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md):
 `make check` passes under the same unconditional cutover, including 3,562
 compiler-library tests and 650 golden cases. The isolated patch was reversed
-after capture, leaving production on direct lowering. CC08 owns cumulative
-review and parent-roadmap reconciliation before AD07 retries adoption.
+after capture, leaving production on direct lowering. The cumulative review
+closed AD07C; AD07 can retry the minimal unconditional cutover.
+
+## Target-neutral retained-resource error mapping
+
+**Status:** deferred until the shared planner is used by another target.
+**Priority and owner:** medium for a second backend; backend planning/error
+boundary. `BackendInput::retained_resources` lives in shared backend code but
+constructs an `X86_64SysV` `BackendError` when dependency extraction fails.
+That was already true of its predecessor static-field projection and does not
+affect the current single target. Before an AArch64 implementation reuses this
+projection, return a target-neutral planning/extraction error and attach the
+actual target at the target facade. Keep extraction failures structured; do not
+add target selection to `BackendInput` solely for error wording.

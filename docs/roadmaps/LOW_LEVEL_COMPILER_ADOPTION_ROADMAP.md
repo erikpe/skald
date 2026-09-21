@@ -1,8 +1,8 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD06R complete with reviewed transitional costs
-accepted. The first AD07 cutover attempt was rolled back after the complete
-compiler suite exposed coverage gaps; AD07C is next.
+Status: in progress; AD01–AD07C complete with reviewed transitional costs
+accepted. The first AD07 attempt was rolled back; the corrected isolated
+cutover now passes the full repository gate. AD07 is next.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -62,7 +62,7 @@ architecture to LA06 register allocation.
 - [x] AD06 — Measure and decide foundation adoption cost (no-go)
 - [x] AD06C — Correct checked-backend emission scalability
 - [x] AD06R — Repeat and decide foundation adoption cost
-- [ ] AD07C — Close full-suite cutover gaps
+- [x] AD07C — Close full-suite cutover gaps
 - [ ] AD07 — Adopt the checked production default
 - [ ] AD08 — Retire direct lowering and transition scaffolding
 - [ ] AD09 — Publish living contracts and reconcile migration records
@@ -538,13 +538,13 @@ before retrying the production-boundary change.
 - [x] Capture a stable manifest of every failed full-suite witness and classify
   each as a checked planning/lowering/selection defect, native behavior defect,
   durable implementation-neutral contract, or direct-emitter shape assertion.
-- [ ] Repair checked-pipeline defects under their phase owners with focused
+- [x] Repair checked-pipeline defects under their phase owners with focused
   regressions. Preserve independent verification and do not add fallback,
   eligibility, or production selection logic.
-- [ ] Move durable behavior witnesses onto public or phase-owned checked paths.
+- [x] Move durable behavior witnesses onto public or phase-owned checked paths.
   Keep direct-emitter spelling/offset/register tests isolated as AD08 deletion
   input rather than weakening them or treating them as production contracts.
-- [ ] Reapply the minimal cutover in an isolated working diff and prove the
+- [x] Reapply the minimal cutover in an isolated working diff and prove the
   complete compiler suite passes before retrying AD07. Record the exact test
   count and remaining direct-only witness disposition.
 - [x] Decide whether the size of the classified work requires a focused design
@@ -567,9 +567,17 @@ lowering defects, six selection defects, six durable contracts, and 120
 direct-emitter shape dependencies. Several shape-coupled tests contain later
 native assertions, so their behavior remains an explicit migration obligation.
 Because correction crosses independent phase and test owners, the work is
-split by the accepted [focused design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
-and [child roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md). Parent
-AD07C remains open until that roadmap proves the isolated cutover and closes.
+split by the accepted [focused design](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
+and [archived child roadmap](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md).
+Its cumulative review closed from correction endpoint `173ee0868765ea590cc0fbac6ae20050e4ad0d87`.
+The [complete isolated proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md)
+passes `make check`: 3,562 compiler-library tests, 53 cross-process
+determinism tests, and 650 golden cases. The temporary patch was reversed and
+the restored production gate passed; there is no selector or fallback. All 146
+original and 14 supplemental witnesses are reconciled, with 100 direct-only
+shape witnesses assigned to AD08. AD07C is complete. AD07 may retry the
+boundary-only production cutover, while AD08 retains ownership of direct-test
+removal.
 
 ### AD08 — Retire direct lowering and transition scaffolding
 
@@ -687,7 +695,7 @@ AD05, AD06/AD06R, AD07, and AD08 are mandatory checkpoints, not informational ta
 | --- | --- | --- |
 | AD05 public-adapter readiness | Complete public-shaped parity, observation correctness, determinism, and portability review | Keep legacy default; retain sound adapters/tests; insert corrective tasks before measurement |
 | AD06/AD06R foundation cost | Two compatible full pairs; every workload resolved; repeated review triggers corrected or explicitly accepted | Keep legacy default; retain valid evidence; remove rejected bridges; complete AD06C and retry before cutover |
-| AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | First attempt from `0b1230af` restored the direct facade after 146 compiler-suite failures; AD07C owns diagnosis and correction before retry, without fallback |
+| AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | First attempt from `0b1230af` restored the direct facade after 146 compiler-suite failures; AD07C corrected and proved the full isolated cutover, so AD07 may retry without fallback |
 | AD08 legacy retirement | No production caller or unique invariant remains; replacement witnesses and owner searches complete | Leave source temporarily unreachable but present; add corrective task; do not call LA05 complete |
 
 A no-go does not discard independently accepted phase contracts, private
@@ -712,6 +720,7 @@ retained. A clean working tree never implies that a committed bridge is gone.
 | Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
 | `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
 | `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `CandidateArtifactPolicy`, and candidate driver helpers | Test-only public-shaped candidate parity across complete/reachable artifact policies while legacy remains default | `e2461ca0`; policy matrix expanded in AD05 / user commit pending | AD07 after cutover, mandatory AD08 latest | Active temporary; AD05 readiness accepted |
+| Singleton checked-source driver adapters and `test_support` checked source/MIR helpers | Checked native contract witnesses while production remains direct | CC06, committed in `c5b201df` | AD07 replaces with ordinary facade where possible; AD08 removes residual comparison-only adapters | Active test-only bridge; no production selector |
 | Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
 | AD06 no-go smoke, failure, build-patch and bounded-preflight records | Diagnostic foundation cost decision | AD06 / commit pending | Retain through AD10 and future architecture review; never reinterpret as a qualifying pair | Retained in Git; production bridge absent |
 | AD06R paired raw reports, comparison, frame review and decision | Foundation cost acceptance after scalability correction | AD06R / user commit pending | Durable evidence retained through AD10 and future architecture review | Retained go with explicit transitional tradeoffs |
@@ -727,8 +736,9 @@ those two tasks may be split further but both must finish before AD05. AD05
 proves correctness and portability while rollback is trivial. AD06 recorded a
 cost no-go, so AD06C corrected emission scalability and AD06R repeated the
 checkpoint using the final candidate. Its reviewed go permitted AD07's first
-cutover attempt; full-suite failures caused the specified rollback, so AD07C
-must close those gaps before AD07 is retried. AD08 removes the direct path after
+cutover attempt; full-suite failures caused the specified rollback. AD07C
+corrected those gaps and passed the isolated repository gate, so AD07 may now
+be retried. AD08 removes the direct path after
 the cutover commit is validated. AD09 publishes the final contracts,
 and AD10 reviews the complete committed history and archives the records.
 

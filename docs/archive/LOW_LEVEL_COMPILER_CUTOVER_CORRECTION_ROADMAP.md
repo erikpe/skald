@@ -1,8 +1,9 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC07 are complete. CC08 remains the cumulative
-review and correction-roadmap closure.
+Status: complete; CC01–CC08 closed after cumulative review on 2026-09-21.
 Implementation baseline: `0b1230af`.
+Reviewed implementation endpoint: `173ee0868765ea590cc0fbac6ae20050e4ad0d87`;
+CC08 documentation and archive changes await the user's local commit.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
 
@@ -34,7 +35,7 @@ focused implementation of parent task AD07C.
 - [x] CC05 — Isolate direct x86 emitter witnesses
 - [x] CC06 — Migrate public and cross-phase contracts
 - [x] CC07 — Prove the complete suite under isolated cutover
-- [ ] CC08 — Cumulative review, cleanup, and closure
+- [x] CC08 — Cumulative review, cleanup, and closure
 
 ## PR-sized implementation sequence
 
@@ -255,22 +256,15 @@ Five additional compiler tests and two CLI tests were corrected when the full
 proof exposed residual direct-shape assertions. The exact patch, reconciliation,
 toolchain, hashes, logs, and rollback are in the [CC07 evidence bundle](../../tests/measurements/low_level_compiler/cutover_correction_cc07_c5b201df/README.md).
 
-The cutover `make check` cleared formatting, build, lint, documentation, CLI,
-and compiler-library gates but was interrupted after the checked deep indexed
-array determinism test ran for at least 15 minutes. Its repository-wide result
-is therefore unproven. The isolated cutover patch was reversed, leaving only
-the accepted test corrections. Restored production passes full `make check`,
-including 3,556 compiler-library and 650 golden cases; its generative
-robustness suite finishes in 2.56 seconds. CC07 remains open until the
-compile-cost finding in the
-[adoption discoveries](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md) is resolved
-and the complete cutover gate passes.
+The first cutover `make check` was interrupted after the checked deep indexed
+array determinism test ran for at least 15 minutes. The isolated patch was
+reversed; the accepted test corrections remained. The compile-cost finding is
+recorded in the [adoption discoveries](../roadmaps/LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md).
 
 The [focused deep-array profile](../../tests/measurements/low_level_compiler/deep_array_compile_cost_cc07_c5b201df/README.md)
 now identifies repeated owner-prefix lowering as the source of superlinear LIR
 growth and full active-state scans during placement checking as a second cost.
-This investigation changes no production or gate code and does not satisfy
-CC07's repository-check exit criterion.
+The investigation changed no production or gate code.
 
 The [prefix-lowering correction checkpoint](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
 reduces the checked depth-8 compile from 6.98 to 0.57 seconds; depth 16 now
@@ -293,14 +287,14 @@ the restored production gate passes as well. CC07's exit criteria are met.
 **Purpose:** review the correction as one change and return a clean cutover
 handoff to the parent roadmap.
 
-- [ ] Review `git diff 0b1230af..HEAD`, including committed history and local
+- [x] Review `git diff 0b1230af..HEAD`, including committed history and local
   changes, for temporary adapters, duplicated fixtures, widened visibility,
   stale direct assumptions, and task vocabulary outside roadmap records.
-- [ ] Reconcile the manifest, parent transition ledger, discovery D03, design,
+- [x] Reconcile the manifest, parent transition ledger, discovery D03, design,
   readiness record, and migration coverage with final source and tests.
-- [ ] Run the final repository and documentation gates from an artifact-free
+- [x] Run the final repository and documentation gates from an artifact-free
   snapshot, archive this design/roadmap, and mark parent AD07C complete.
-- [ ] Record the exact correction endpoint and make AD07 the next task without
+- [x] Record the exact correction endpoint and make AD07 the next task without
   carrying any production selector or fallback.
 
 **Tests:** all task-focused suites, `make check`, `make docs-check`, supported
@@ -311,17 +305,48 @@ toolchain checks required by changed Rust syntax/manifests, and
 suite proof is retained, this roadmap is archived, and AD07 is again a minimal
 production-boundary task.
 
+The cumulative review spans `0b1230af..173ee086` (ten commits, CC01–CC07 and
+two compile-cost checkpoints) plus this closing documentation change. It found
+no production selection, fallback, profiling instrumentation, duplicate
+implementation, or widened correction-only export. The accepted planning,
+lowering, selection, reachability, and contract-test corrections remain under
+their phase owners. The 146 original and 14 supplemental manifest rows are
+accounted for in the CC07 reconciliation; 100 direct-only shape witnesses are
+explicit AD08 deletion input. The test-only direct emitter, private candidate
+driver seam, and checked source/MIR helpers remain intentionally available
+until AD07/AD08 as recorded below and in the parent ledger. The isolated patch
+is evidence only and was reversed; production remains on direct lowering.
+The pre-existing x86-specific error mapping in shared retained-resource
+extraction is recorded as a deferred second-target concern in the
+[adoption discoveries](../roadmaps/LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md).
+
+The complete isolated cutover and restored-production gates passed in the
+[CC07 proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md).
+The final artifact-free source snapshot passed `make check`, `make docs-check`,
+and `make msrv-check`; the closing worktree passed `git diff --check`. The
+reviewed committed endpoint is
+`173ee086`; this closure's document moves and reconciliations remain uncommitted
+for the user's local commit. Parent AD07C is complete; AD07 can retry the
+minimal unconditional production cutover.
+
+The cumulative `git diff --check 0b1230af..HEAD` reports trailing spaces only
+inside frozen embedded `.patch` evidence, where they are part of the captured
+patch bytes and hashes. The same cumulative check excluding those evidence
+patches passes; the closing worktree `git diff --check` also passes. The evidence
+was left unchanged.
+
 ## Transition artifact ledger
 
 | Artifact | Introduced | Removal or retention owner | Status |
 | --- | --- | --- | --- |
 | No-go raw log and 146-row manifest | AD07 first attempt / AD07C planning | Retain as immutable evidence through LA05 closure | Active |
 | Private candidate seam | AD01 | CC02–CC06 use; AD07 or AD08 removes | Existing temporary seam |
+| `driver::pipeline` singleton checked-source helpers and `test_support` checked source/MIR helpers | CC06 | AD07 replaces with ordinary facade where possible; AD08 removes residual comparison-only adapters | Active, test-only; no production selector |
 | `x86_64_sysv::emit_direct_assembly` and `tests::{emit_assembly, lower_source_to_assembly}` | CC05 | AD08 deletes with direct emitter; checked assertions remain | Active, test-only |
 | `FinalMirWithSources::emit_direct_assembly` in x86 tests and source/trace/static-shutdown adapters | CC05 | AD08 deletes direct adapters; retains checked behavior | Active, test-only |
 | Direct-only x86 suites `tests/{assembler,calls,destruction,instruction_selection,legality,objects,static_planning}.rs` | Existing; isolated in CC05 | AD08 removes with direct emitter after retaining any independent phase assertions | Active, direct-only |
 | Direct x86 shape assertions: 91 CC05 rows in the [witness-disposition manifest](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/witness-dispositions.tsv), with exact module paths in `source` | Before CC05; isolated in CC05 | AD08 deletes direct-only assertions; retains pre-shape checked execution and phase regressions | Isolated |
-| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | Reapplied for complete CC07 proof, then reversed |
+| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | Reapplied for complete CC07 proof, then reversed; absent from source |
 
 ## Ordering and dependencies
 

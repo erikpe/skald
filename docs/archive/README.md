@@ -25,6 +25,8 @@ For current information, use:
 
 Archived plans:
 
+- [Low-level compiler cutover correction frozen design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
+- [Low-level compiler cutover correction](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 - [Low-level compiler consolidation and adoption frozen design](LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md)
 - [Placement checking scalability frozen design](PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md)
 - [Placement checking scalability](PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md)

@@ -1,8 +1,7 @@
 # Low-Level Compiler Public-Adapter Readiness
 
-Status: public-adapter and cost readiness remain accepted, but production
-adoption is blocked by the full-suite gaps found in the first AD07 attempt.
-AD07C is next.
+Status: public-adapter and cost readiness accepted; the full-suite correction
+passes its isolated proof. Production adoption remains for AD07.
 
 This record reconciles the checked native pipeline with the public compiler
 shape and the target-neutral low-level contracts before cost measurement. The
@@ -114,6 +113,9 @@ artifact-closure regressions. The first AD07 attempt from `0b1230af` restored
 direct lowering after the complete compiler suite reported 146 failures,
 including 20 structured checked planning/lowering/selection errors.
 Public-adapter and cost evidence remains valid within its measured scope, but
-it did not cover the repository-wide transition surface. AD07C now owns that
-gap; the private candidate seam remains temporary until a corrected
-unconditional cutover passes the complete gate.
+it did not cover the repository-wide transition surface. The
+[archived cutover correction](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
+closed that gap: the same unconditional isolated cutover passes the complete
+repository gate, including 3,562 compiler-library tests and 650 golden cases.
+Its patch was reversed after proof, so production remains on direct lowering.
+The private candidate seam remains temporary until AD07/AD08 retires it.
