@@ -1,10 +1,9 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD09 complete with reviewed transitional costs
-accepted. The checked pipeline is the sole production and test backend;
-AD10 is the cumulative foundation review and closure.
+Status: complete; AD01–AD10 accepted, 2026-09-21. The checked pipeline is the
+sole production and test backend; LA06 register allocation is next.
 Accepted design:
-[frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
+[frozen consolidation and adoption design](LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
 Implementation baseline: `2e7e3a42`, the committed roadmap immediately before
 AD01 implementation. Program baseline: `495debd3`. Complete private
@@ -66,7 +65,7 @@ architecture to LA06 register allocation.
 - [x] AD07 — Adopt the checked production default
 - [x] AD08 — Retire direct lowering and transition scaffolding
 - [x] AD09 — Publish living contracts and reconcile migration records
-- [ ] AD10 — Cumulative foundation review, cleanup, and closure
+- [x] AD10 — Cumulative foundation review, cleanup, and closure
 
 ## PR-sized implementation sequence
 
@@ -527,7 +526,7 @@ private candidate adoption suite, `make check`, `make docs-check`, and
 `git diff --check`. Long and MSRV cutover gates were not run because the
 complete compiler gate had already made the attempt a no-go. The failure
 inventory is recorded as
-[discovery D03](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md#d03--ad07-cutover-coverage-gaps);
+[discovery D03](../roadmaps/LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md#d03--ad07-cutover-coverage-gaps);
 At that checkpoint AD07 remained incomplete until AD07C resolved it and the
 full gate could be rerun.
 
@@ -595,8 +594,8 @@ lowering defects, six selection defects, six durable contracts, and 120
 direct-emitter shape dependencies. Several shape-coupled tests contain later
 native assertions, so their behavior remains an explicit migration obligation.
 Because correction crosses independent phase and test owners, the work is
-split by the accepted [focused design](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
-and [archived child roadmap](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md).
+split by the accepted [focused design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
+and [archived child roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md).
 Its cumulative review closed from correction endpoint `173ee0868765ea590cc0fbac6ae20050e4ad0d87`.
 The [complete isolated proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md)
 passes `make check`: 3,562 compiler-library tests, 53 cross-process
@@ -703,27 +702,27 @@ allocation and A22 completion remain separate work.
 **Purpose:** review LA01-LA05 as one architecture, remove cross-task residue,
 and leave an artifact-free, documented foundation ready for LA06 design.
 
-- [ ] Review `git diff 495debd3..HEAD` and the LA05 implementation-baseline diff
+- [x] Review `git diff 495debd3..HEAD` and the LA05 implementation-baseline diff
   using `--stat`, `--name-status`, and full patches. Include staged, unstaged,
   and untracked work; distinguish unrelated intervening commits.
-- [ ] Read phase and target boundaries as one design. Verify final-MIR authority,
+- [x] Read phase and target boundaries as one design. Verify final-MIR authority,
   target neutrality, consuming edits, independent checks, exact snapshot/parent
   receipts, sparse bodies, trace omission, ABI ownership, baseline placement,
   typed closure, deterministic output, and request-local observation.
-- [ ] Reconcile every ledger entry with current source and `git log -S` where
+- [x] Reconcile every ledger entry with current source and `git log -S` where
   needed. Search beyond it for duplicate implementations, selectors, adapters,
   compatibility aliases, gates, allowances, dead exports, test-only production
   seams, stale comments, and experimental names.
-- [ ] Make small cleanup/consistency fixes directly. Add an explicit corrective
+- [x] Make small cleanup/consistency fixes directly. Add an explicit corrective
   task for any substantial correctness, architecture, portability, or evidence
   gap; do not close around it.
-- [ ] Verify retained measurements, synthetic-target tests, public parity tests,
+- [x] Verify retained measurements, synthetic-target tests, public parity tests,
   living documentation, and final interfaces. Run the full gates from an
   artifact-free snapshot or clean checkout.
-- [ ] Record the reviewed baseline and endpoint, residual uncommitted changes,
+- [x] Record the reviewed baseline and endpoint, residual uncommitted changes,
   final artifact dispositions, cost decision, adoption/deletion commits, and
   validation results.
-- [ ] Mark the roadmap complete, archive it and the reconciled migration coverage
+- [x] Mark the roadmap complete, archive it and the reconciled migration coverage
   record, update both indexes and all links, and leave the closing change for the
   user to commit. Record LA06 register-allocation design as the next workstream.
 
@@ -736,6 +735,53 @@ and final cumulative diff review.
 and inherited transition artifacts are reconciled; foundation behavior, cost,
 portability, observations, and documentation have accepted evidence; the
 roadmap and coverage record are archived; LA06 has a clean handoff.
+
+AD10 reviewed the program patch and file inventory from `495debd3` through
+`4e18b517` (614 files, including the LA01–LA04 phase/model/target work), and
+the adoption implementation patch from `2e7e3a42` through `4e18b517` (390
+files). The intervening golden-artifact ownership commit `edff66b5` is
+independent of this program. The working tree was clean at the endpoint; the
+closing edits in this task await the user's commit. Historical stored patch
+files and one older measurement script contain whitespace flagged by a
+baseline-wide `git diff --check`; the closing diff has no whitespace errors.
+
+The final source has one x86 entry, through `native::compile_native_pipeline*`.
+Final MIR supplies planning; lowered and selected products carry exact
+snapshot/parent receipts, consuming edits and independent checks. The native
+pipeline retains sparse bodies, trace omission, target-owned ABI facts,
+verified baseline placement, typed physical closure and deterministic output.
+The driver remains the request-local report/inspection owner. Synthetic
+AArch64-shaped tests protect shared contracts without registering a second
+backend. The ledger rows above reconcile to their named owners and deletion
+commits: production cutover `f7e9bb29`, direct retirement `cc16757a`, and
+living-document reconciliation `4e18b517`. `git log -S` confirms removal of
+candidate policy and direct planning observer. The remaining 186 item-scoped
+allowances have the test and portability owners recorded in the retirement
+record; the native phase profiler is test-only and does not select an emitter.
+Two stale candidate names in negative tests were changed to neutral invalid
+inputs. No corrective architecture gap was found.
+
+AD06R's two-pair go decision accepts measured compile/RSS, native runtime,
+text-size and frame costs as transitional baseline-placement tradeoffs; it
+does not claim optimized native code. The retained evidence and phase tests
+remain executable. Allocation and copy coalescing belong to LA06, while the
+independent checked-pipeline cost and target-neutral diagnostic follow-ups
+remain in the active discoveries record.
+
+Validation: the current worktree passed `cargo fmt --all -- --check`,
+`make docs-check`, and `git diff --check`. In an artifact-free snapshot of
+`4e18b517` plus the pending closing edits, `make check-long` passed after the
+snapshot was given Git metadata for benchmark provenance: workspace/runtime
+tests, 650 full-determinism goldens, 650 release goldens, MSRV checking, six
+extended robustness tests with 10,000 generated cases, the generic-vector
+measurement and the range-loop target check. The first snapshot attempt passed
+through robustness but stopped at the vector benchmark because its tar-only
+copy lacked `.git`; the complete retry passed. `make measurement-support-test`
+passed 61 tests, and the retained pre-migration evidence verifier passed with
+its historically inconclusive timing outcome. The AD06R cost evidence is also
+replayed by the measurement-support suite. The only residual changes are this
+uncommitted closing diff, including archived records and two test-input edits;
+the user owns the closing commit.
 
 ## Go/no-go control flow
 

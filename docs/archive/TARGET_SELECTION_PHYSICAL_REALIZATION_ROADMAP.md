@@ -16,8 +16,8 @@ backend or claim full-language migration.
 
 - Preserve the [phase contract](LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md),
   [model contract and accepted streaming amendment](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#accepted-streaming-publication-amendment),
-  [completed-model evidence](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
-  and [native obligations](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#target-implementation-obligations).
+  [completed-model evidence](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
+  and [native obligations](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#target-implementation-obligations).
 - Linux x86-64 SysV remains the only native pilot target. Synthetic second-target
   tests exercise shared contracts without registering an AArch64 backend.
 - Admission matches the frozen pilot whitelist across the whole retained program.

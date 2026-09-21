@@ -42,8 +42,8 @@ annotations, including the whole-target dead-code allowance and projection
 facade allowance. The 186 retained item-scoped annotations are owned by the
 following current private phase APIs. Removing them without gating or deleting
 the associated test/portability surface produces non-test unused-item warnings;
-the phase owners retain responsibility for those surfaces in AD10's cumulative
-review. This is not an allowance for an alternate emitter.
+the phase owners retain responsibility for those surfaces. The AD10 cumulative
+review found no alternate-emitter allowance or unexplained annotation.
 
 | Owner | Retained annotations | Current reason |
 | --- | ---: | --- |
@@ -60,8 +60,8 @@ AD08 go/no-go: **go**. The direct implementation has no remaining module
 entry, driver switch, or test adapter. The checked pipeline passes the compiler
 and golden behavior suites, deterministic golden rerun, static checks, and
 MSRV check. The retained phase-model allowances above have explicit owners and
-do not restore direct lowering. AD09 owns current-document reconciliation;
-AD10 owns the cumulative source and allowance review before LA05 closure.
+do not restore direct lowering. AD09 reconciled current documentation and AD10
+completed the cumulative source and allowance review.
 
 The source audit searched `crates/skald-compiler/src` for
 `emit_direct_assembly`, `CandidateArtifactPolicy`, `candidate_backend`,

@@ -1,29 +1,28 @@
 # Low-Level Compiler Architecture Design Proposal
 
-Status: accepted architectural direction. LA01–LA04 and the blocking D01/D02
-placement scalability correction are complete. LA05's checked production
-pipeline and direct-backend retirement are implemented; its cumulative review
-remains the final closure gate before separate LA06 allocation design. The
+Status: accepted architectural direction. LA01–LA05 and the blocking D01/D02
+placement scalability correction are complete. The checked pipeline is the
+sole production backend; LA06 allocation design is the next workstream. The
 [archived design](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md), and
 [retained measurements](../development/PLACEMENT_CHECKING_PERFORMANCE.md)
-clear LA05 to implement the accepted, frozen
+supported the accepted, frozen
 [architecture consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md)
-through its active
-[roadmap](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md).
+through its completed
+[roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md).
 The first child
 [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
 is accepted and frozen, and its
 [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) is complete.
-The [handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
+The [handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 now informs the accepted, frozen and promoted
 [LIR model, construction and verification design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md).
 The [model implementation roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md) is complete.
 Checked lowered/selected models, independent verification and immutable
 publication, inventories/receipts, consuming edits, snapshot-bound analyses and
-deterministic inspection are delivered. The active
-[migration handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
-records executable-model evidence and retained-artifact removal obligations.
+deterministic inspection are delivered. The archived
+[migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
+records executable-model evidence and artifact dispositions.
 Native [resource facts and component ABI classification](../compiler/X86_NATIVE_CONTRACTS.md),
 selection, deterministic baseline placement, independent placement checking,
 checked frame planning, typed physical realization, independent verification,
@@ -323,15 +322,15 @@ inherited invariants, detailed decisions, scope, tests, and transition artifacts
 | Workstream | Focused design | Required handoff | Dependencies |
 | --- | --- | --- | --- |
 | LA01 | **[Phase architecture and backend ownership](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md):** phase products, LIR scope, shared/target split, invariants, observation and error boundaries | Accepted contracts, representative x86/AArch64 walkthroughs, coverage inventory, and foundation validation/measurement policy | This overarching direction accepted |
-| LA02 | **[LIR model, construction, and verification](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md):** identities, values, memory, CFG/edges, effects, calls, mutation and dumps | Complete; [archived roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md). Executable checked models and current [handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness) delivered | Common/selected readiness passed; concrete native counterparts remain LA03 |
+| LA02 | **[LIR model, construction, and verification](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md):** identities, values, memory, CFG/edges, effects, calls, mutation and dumps | Complete; [archived roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md). Executable checked models and current [handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness) delivered | Common/selected readiness passed; concrete native counterparts remain LA03 |
 | LA03 | **[Target selection and physical realization](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** x86 instruction/ABI selection, stack-based placement, symbolic frames, transfer resolution, legalization, and emission | Complete; [archived roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md) delivers an executable checked scalar/control-flow/call pilot through every new phase | LA01–LA02; complete, with migration/adoption/allocation transferred to LA04–LA06 |
 | LA04 | **[Complete lowering migration](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** all remaining operations, ownership, objects, optionals, arrays, helpers, static lifecycle, traces, entry, and artifact retention | Complete; the [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) delivers complete supported x86 behavior through LIR and stack placement, explicit operation/helper coverage and native parity | LA03 and durable migration ownership complete |
-| LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (implemented, cumulative review pending):** production default, phase observations, living contracts, fallback removal, and cumulative review | Active [roadmap](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement and foundation costs are accepted; final cumulative audit remains | LA04 and D01/D02 placement-cost closure complete; adoption implementation complete |
+| LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (complete):** production default, phase observations, living contracts, fallback removal, and cumulative review | [Archived roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement, foundation costs and cumulative audit accepted | LA04 and D01/D02 placement-cost closure complete |
 | LA06 | **Register allocation:** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Proper allocation implemented through the existing placement contract; separate acceptance evidence and explicit disposition of baseline placement | LA05; own design and implementation roadmap |
 
 LA01 preparation is complete; its [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 records contract, regression and baseline qualification. The maintained
-[coverage/handoff inventory](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
+[coverage/handoff inventory](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 carries pending delivery and joint LA02/LA03 questions.
 The foundation is LA01–LA05; LA06 is the final
 planned consumer. Early contract exercises can reason about allocation without
@@ -460,4 +459,4 @@ deliver complete private parity and transfer production adoption to LA05, using 
 [archived native design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md),
 [frozen model design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md), and active
-[handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs).
+[handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs).

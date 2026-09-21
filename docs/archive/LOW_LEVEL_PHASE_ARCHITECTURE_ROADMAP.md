@@ -66,7 +66,7 @@ behavior; do not implement the illustrative future directory tree in advance.
 | Timing, identities, digests and workload selection | [Cleanup measurement script](../../scripts/measure_cleanup_baseline.py), [support tests](../../scripts/tests/test_cleanup_baseline.py) | Reproducible foundation manifest/procedure and any narrowly necessary harness support |
 | Current compiler/test contracts | [Backend guide](../compiler/BACKEND.md), [reporting](../compiler/REPORTING.md), [testing](../development/TESTING.md) | Accurate current behavior and links to planned work, without claiming LIR exists |
 
-The [migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) is the
+The [migration coverage record](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) is the
 program-wide migration record created by LP01. Keep it active through LA05;
 LA01 closure does not archive pending migration obligations. The
 [foundation measurement procedure](../development/LOW_LEVEL_COMPILER_MEASUREMENTS.md)
@@ -119,7 +119,7 @@ current-behavior tests and measurement capabilities. No detailed schema decision
 is disguised as an already-implemented phase contract.
 
 **Completion evidence (2026-09-17):** the
-[migration record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) reconciles 42
+[migration record](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) reconciles 42
 instructions, 20 terminators, 29 array operations, five I/O operations, all 12
 termination reasons, and 19 rvalues (including the excluded proof-rich
 `PathCondition`). It also covers place forms, generated bodies, runtime/data
@@ -441,7 +441,7 @@ records, source attestations and comparison remain unchanged. The measurement
 guide records the changed harness fingerprint and future baseline/candidate
 recapture requirement. No new timing experiment or cost clearance is claimed.
 
-The active [handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
+The active [handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 records accepted constraints, pending delivery/test ownership, baseline limits
 and joint LA02/LA03 decisions. Next is LA02's focused design with coordinated
 target review before dependent implementation. A22 and the overarching program

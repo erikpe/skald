@@ -422,8 +422,8 @@ mod tests {
             "unsupported target `aarch64-linux`; supported targets: x86_64-sysv"
         );
 
-        let error = target_by_name("x86_64-sysv-candidate").unwrap_err();
-        assert_eq!(error.requested(), "x86_64-sysv-candidate");
+        let error = target_by_name("x86_64-sysv-unknown").unwrap_err();
+        assert_eq!(error.requested(), "x86_64-sysv-unknown");
     }
 
     #[test]

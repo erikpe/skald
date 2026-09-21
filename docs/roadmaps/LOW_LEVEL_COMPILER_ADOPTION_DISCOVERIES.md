@@ -2,7 +2,7 @@
 
 Status: two measured optimization obligations retained from AD06R and one
 target-neutral diagnostic follow-up. The checked deep-array compile blocker
-and full-suite cutover gaps are corrected; AD07 production adoption passed.
+and full-suite cutover gaps are corrected; the LA05 foundation is complete.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 

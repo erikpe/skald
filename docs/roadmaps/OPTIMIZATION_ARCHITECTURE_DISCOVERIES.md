@@ -9,7 +9,7 @@ followed by a separate final register-allocation workstream. Its first focused
 [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
 is frozen, with a completed
 [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) and maintained
-[migration handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs).
+[migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs).
 The reachability constraint is resolved by the completed
 [target-independent whole-world reachability design](../archive/TARGET_INDEPENDENT_WHOLE_WORLD_REACHABILITY_DESIGN_PROPOSAL.md),
 [implementation roadmap](../archive/TARGET_INDEPENDENT_WHOLE_WORLD_REACHABILITY_ROADMAP.md),
@@ -465,14 +465,14 @@ The first [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DE
 freezes the shared lowering and target ownership contracts. Its
 [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) records qualified
 coverage, regressions and durable baseline inputs. The
-[handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
+[handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 informs the accepted, frozen and promoted
 [LIR model design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md).
 The [model implementation roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md) is complete.
 Checked lowered/selected models, independent verification and immutable
 publication, inventories/receipts, consuming edits, snapshot-bound analyses and
 deterministic inspection are delivered. The active
-[migration handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
+[migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
 records executable-model evidence and retained-artifact removal obligations.
 The [archived native target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
 and [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md)
@@ -483,7 +483,7 @@ whole-program pipeline. The implemented
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
 deliver full-language checked parity. Public readiness and foundation cost are
 accepted through AD06R; production cutover and direct-backend retirement are
-complete. Cumulative adoption review and allocation remain pending. The
+complete. Cumulative adoption review is complete; allocation remains pending. The
 accepted baseline-placement costs transfer directly to LA06 rather than claiming
 optimized native code.
 ### Optimization possibilities unlocked

@@ -6,7 +6,7 @@ accepted
 [low-level compiler architecture](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 Source assessment: `0c56a9f9`, after complete private lowering parity and the
 placement-checking scalability correction. Implementation is planned by the
-[consolidation and adoption roadmap](../roadmaps/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md).
+[consolidation and adoption roadmap](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md).
 
 Inherited contracts are frozen by the archived
 [phase architecture](LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md),
@@ -14,7 +14,7 @@ Inherited contracts are frozen by the archived
 [target selection and physical realization](TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md),
 and [complete lowering migration](COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 designs. The maintained
-[migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) is the
+[migration coverage record](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) is the
 authoritative handoff for operation coverage, retained transition artifacts,
 observations, and unresolved cost evidence.
 

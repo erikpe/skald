@@ -1,9 +1,9 @@
 # Low-Level Compiler Migration Coverage
 
-Status: historical migration and adoption evidence, awaiting archival after
-the cumulative adoption review. The focused
-[complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
-and [roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) are
+Status: archived migration and adoption evidence after the cumulative
+foundation review. The focused
+[complete lowering migration design](COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
+and [roadmap](COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) are
 implemented and archived, 2026-09-20.
 Model cumulative review covers `f1053782..495df6b9` plus the closing static-effect
 receipt fix and payload-contract/documentation changes. Production full-language
@@ -12,16 +12,16 @@ foundation cost are accepted. AD08 retired the direct backend; allocation
 remains pending. Historical direct-test paths below are frozen evidence from
 `f7e9bb29`, not current test owners. The current owner and witness map below
 reconciles their obligations.
-Archived child roadmaps own validation history; this record owns the LA05 handoff.
+Archived child roadmaps own validation history; this record preserves the LA05 handoff.
 Program implementation baseline: `495debd3`.
 
 This is the dated migration/handoff record for the
-[architecture program](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
-The [frozen phase design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md) owns
-architectural decisions; the [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
+[architecture program](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
+The [frozen phase design](LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md) owns
+architectural decisions; the [preparation roadmap](LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 owns current-boundary tests and baseline evidence. Update this inventory when
 schemas or helpers change, retain it through the cumulative foundation review,
-and archive after its recorded obligations have a final disposition.
+and preserve it with the completed foundation review.
 
 ## Adopted owner and witness map
 
@@ -445,7 +445,7 @@ contracts. AD07 now routes production `skac` through the checked pipeline. The
 indexed AD06R pairs accept its measured transitional costs, while
 the rolled-back first AD07 attempt showed that this matrix did not cover the
 complete repository transition surface. The
-[cutover correction](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
+[cutover correction](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 covered that gap and passed the full isolated repository gate. The AD07 retry
 passed ordinary and long repository gates on the actual default.
 
@@ -512,7 +512,7 @@ removal.
 
 ## Joint design questions and measurement readiness
 
-The [frozen model design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#joint-review-and-promotion-checkpoint)
+The [frozen model design](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#joint-review-and-promotion-checkpoint)
 settles the common LA02 contracts. The archived roadmap records passed readiness checks; concrete
 LA03 counterparts below must be resolved before dependent native implementation.
 They refine accepted boundaries; they do not reopen shared lowering or
@@ -543,7 +543,7 @@ retained-inactive references are accepted only in complete mode with declared
 all-zero physical storage and no lifecycle work. Public compile-fail tests
 and maintained phase-boundary guards protect private APIs and dependency owners.
 The [living IR guide](../compiler/LOW_LEVEL_IR.md) owns detailed API contracts;
-the [archived implementation record](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md) owns task
+the [archived implementation record](LOW_LEVEL_IR_MODEL_ROADMAP.md) owns task
 history and final gate evidence. Maintained evidence lives with the
 [lowered owner](../../crates/skald-compiler/src/backend/lir/tests/mod.rs),
 [program owner](../../crates/skald-compiler/src/backend/lir/program/tests/mod.rs)
@@ -679,18 +679,18 @@ subsequent native roadmaps must ledger any allowances still pending at closure.
 
 ## Preparation handoff and next designs
 
-The [model/construction/verification design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md)
-is accepted, frozen and implemented. Its [archived roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md)
+The [model/construction/verification design](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md)
+is accepted, frozen and implemented. Its [archived roadmap](LOW_LEVEL_IR_MODEL_ROADMAP.md)
 records cumulative review and artifact-free validation. The
 [common readiness record](#common-model-readiness) and
 [retained artifacts](#retained-model-artifacts-and-removal-owners) remain the
 handoff through adoption. The architecture program and cleanup audit's A22
 remain in progress: full private parity does not deliver production adoption or
 allocation.
-The [accepted, frozen native target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
-and [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md)
+The [accepted, frozen native target design](TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
+and [completed roadmap](TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md)
 define and implement the private pipeline. The
-[owning model amendment](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#accepted-streaming-publication-amendment)
+[owning model amendment](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#accepted-streaming-publication-amendment)
 accepts plan-bound target catalogs and final exact-receipt reconciliation. The
 amendment is implemented in publication APIs: catalogs bind the checked plan,
 source selection requires genuine verified callables, and selected closure
@@ -742,8 +742,8 @@ Carry these accepted constraints into the native design:
 | --- | --- |
 | LA02 | Complete: checked declarations, full lowered vocabulary/verification/publication, program inventories/target extensions, selected structural and mandatory target verification, consuming edits, snapshot analysis and deterministic inspection; native obligations transferred above |
 | LA03 | Complete private scalar/control-flow/call pipeline: target resources, selection, checked baseline placement, symbolic frames, physical verification/closure, hardened x86 execution and synthetic target contract witnesses. Its private gate and observation adapters transfer to LA05 |
-| LA04 | Complete: the [accepted design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) deliver full operation/helper migration and native parity for lifecycle, objects, optionals, arrays, strings, I/O, aggregate calls/results, dispatch, generated helpers, entry/static initialization/shutdown and complete-mode inactive statics |
-| LA05 | In progress: public observations, reporting/determinism parity, foundation cost acceptance, full-suite correction, and AD07 production cutover are complete; AD08–AD10 own direct-path removal, living contracts, and cumulative review |
+| LA04 | Complete: the [accepted design](COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) and [archived roadmap](COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) deliver full operation/helper migration and native parity for lifecycle, objects, optionals, arrays, strings, I/O, aggregate calls/results, dispatch, generated helpers, entry/static initialization/shutdown and complete-mode inactive statics |
+| LA05 | Complete: public observations, reporting/determinism parity, accepted foundation costs, full-suite correction, checked production cutover, direct-path removal, living contracts, and cumulative review |
 | LA06 | Separate allocation design, implementation/checking and measured adoption after foundation consolidation |
 
 Use the existing named witnesses, acceptance walkthroughs and future negative-test
@@ -777,7 +777,7 @@ opcode/event walkthroughs were frozen for downstream target consumers before
 native execution evidence. Public/default production emission was unchanged at
 that checkpoint; AD07 later adopted the checked pipeline.
 
-[Signature-boundary slot validation](../archive/LOW_LEVEL_COMPILER_ARCHITECTURE_DISCOVERIES.md#abi-slot-shapes-must-be-local-to-the-signature-boundary)
+[Signature-boundary slot validation](LOW_LEVEL_COMPILER_ARCHITECTURE_DISCOVERIES.md#abi-slot-shapes-must-be-local-to-the-signature-boundary)
 is resolved: one selection context now validates per-signature shapes. Shared
 publication tests cover heterogeneous outgoing slot zero in one graph; native
 publication tests cover heterogeneous incoming slot zero and strict negatives.

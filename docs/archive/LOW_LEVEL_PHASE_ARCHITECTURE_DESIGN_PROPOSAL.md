@@ -4,7 +4,7 @@ Status: accepted and frozen LA01 design, 2026-09-17. Assessed against
 `d5a33858`; accepted text recorded at `97fdaf49`. The
 [phase preparation roadmap](LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) is complete
 and archived, with qualified current-boundary witnesses and durable baseline
-inputs. The active [handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
+inputs. The active [handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 carries pending delivery; no new compiler pipeline is implemented by preparation.
 Exact LIR schemas and target realization belong to LA02 and LA03 respectively.
 

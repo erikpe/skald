@@ -1,6 +1,6 @@
 # Low-Level Compiler Public-Adapter Readiness
 
-Status: public-adapter and cost readiness accepted; full-suite correction and
+Status: archived public-adapter and cost readiness. Full-suite correction and
 AD07 validation of the checked production default passed.
 
 This record captured readiness before the production cutover. AD07 now validates
@@ -111,7 +111,7 @@ direct lowering after the complete compiler suite reported 146 failures,
 including 20 structured checked planning/lowering/selection errors.
 Public-adapter and cost evidence remains valid within its measured scope, but
 it did not cover the repository-wide transition surface. The
-[archived cutover correction](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
+[archived cutover correction](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 closed that gap: the same unconditional isolated cutover passes the complete
 repository gate, including 3,562 compiler-library tests and 650 golden cases.
 Its patch was reversed after proof. AD07 then applied the same unconditional
@@ -119,5 +119,5 @@ cutover from committed base `ccbb5e95` and passed `make check` and
 `make check-long` on the actual default, including public reports/checkpoints,
 native/ABI/trace tests, 650 full-determinism goldens, 650 release goldens,
 MSRV, and the extended robustness and benchmark gates. The direct emitter is
-now test-only AD08 deletion material. The user's adoption commit is pending.
-The private candidate seam remains temporary until AD07/AD08 retires it.
+now retired. The adoption commit and direct-backend retirement are recorded in
+the completed adoption roadmap. The private candidate seam was removed in AD08.

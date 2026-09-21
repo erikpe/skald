@@ -36,7 +36,7 @@ clobbers all caller-saved integer/SIMD registers, and replaces the mutable owner
 slot; free must receive the original header exactly once. These tests compare
 semantic results and allocation identity rather than temporary registers or
 stack offsets. The
-[migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md)
+[migration coverage record](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md)
 preserves the historical operation inventory and maps checked phase, trace,
 sparse-artifact and reporting witnesses to their current owners.
 A generated-retain helper native probe checks the runtime's SysV stack alignment

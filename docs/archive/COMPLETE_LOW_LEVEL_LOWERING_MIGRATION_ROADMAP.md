@@ -8,7 +8,7 @@ is committed as `a099d228`.
 Parent program:
 [Low-Level Compiler Architecture](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 Exhaustive handoff:
-[Low-Level Compiler Migration Coverage](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md).
+[Low-Level Compiler Migration Coverage](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md).
 
 This roadmap expands the checked private native pilot into a complete
 full-language x86-64 path. It preserves the production legacy backend as the

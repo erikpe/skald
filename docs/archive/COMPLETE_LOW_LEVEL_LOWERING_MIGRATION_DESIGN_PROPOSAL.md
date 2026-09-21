@@ -11,7 +11,7 @@ Inherited contracts: the frozen
 [LIR model](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md), and
 [target selection and physical realization](TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
 designs. The maintained
-[migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) is the
+[migration coverage record](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) is the
 exhaustive handoff and remains authoritative for operation, helper, witness,
 and transition status.
 

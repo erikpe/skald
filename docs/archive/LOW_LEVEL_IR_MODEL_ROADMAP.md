@@ -79,7 +79,7 @@ the illustrative directory sketch.
 | Selected operands and resources | [Selected interface](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md#selected-graph-and-target-facing-structural-interface) | Borrowed structural descriptions, verifier and test-only target adapters |
 | Phase dependencies | [Boundary tests](../../crates/skald-compiler/tests/phase_boundaries.rs) | Narrow maintained guards for new graph/model/verifier scopes |
 | Inspection and model tests | New private phase owners; [testing guide](../development/TESTING.md) | Read-only views, deterministic dumps and colocated malformed fixtures |
-| Migration accounting | [Program coverage/handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) | Implemented model evidence distinguished from pending native delivery |
+| Migration accounting | [Program coverage/handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) | Implemented model evidence distinguished from pending native delivery |
 
 Keep `mod.rs` files as concise facades with selective visibility. Shared graph,
 model and verification owners cannot import frontend state, MIR executable enums,
@@ -174,7 +174,7 @@ against `f1053782`. Added 13 declaration tests, three arena tests, one maintaine
 boundary guard test and two public private-path compile-fail examples. Focused owner and
 boundary suites passed. Final `make check` passed, including 3,178 compiler unit
 tests and 650 golden observations; `make msrv-check` passed on Rust 1.82.0.
-The [common readiness record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
+The [common readiness record](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
 lists every native counterpart still pending. No design amendment or independent
 discovery was needed; temporary non-test allowances are accounted for below.
 
@@ -438,7 +438,7 @@ indirect-target slots and atomic/bounded recipes. Catalogs represent banks, view
 reservations and partial preservation; ABI slots remain symbolic. Synthetic
 payloads exercise destructive ties, three-address shapes, fixed call results,
 early clobbers and explicit flag edges. Readiness is recorded in the
-[handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness).
+[handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness).
 No selected seal, target hook, native opcode/switch or placeholder placement is
 introduced; independent descriptor verification/publication remains LI08.
 
@@ -701,7 +701,7 @@ not a shared-core x86 dependency or an emitter-only workaround.
 Closing disposition: every entry below was checked against committed source and
 history. Durable regression fixtures stay test-only. Outstanding native-consumer
 allowances are transferred to the active
-[program handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#retained-model-artifacts-and-removal-owners),
+[program handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#retained-model-artifacts-and-removal-owners),
 which retains their exact file/API owners and removal criteria.
 
 Maintain this ledger during implementation, including committed artifacts.

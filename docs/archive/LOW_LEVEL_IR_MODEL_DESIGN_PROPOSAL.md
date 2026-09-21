@@ -7,14 +7,14 @@ is implemented and the child workstream is archived. The streaming publication
 amendment accepted on 2026-09-18 below is implemented by the active native
 phase roadmap; the completed model roadmap validates the original schedule.
 The [implementation roadmap](LOW_LEVEL_IR_MODEL_ROADMAP.md) records cumulative
-review and validation; the [active program handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
+review and validation; the [active program handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
 owns native counterpart and retained-artifact obligations. Changes to these
 contracts require an explicit design amendment
 before dependent implementation.
 
 Parent: [Low-Level Compiler Architecture](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 Inherited authority: [frozen phase design](LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md).
-Preparation input: [migration handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs).
+Preparation input: [migration handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs).
 Program implementation baseline remains `495debd3`; a child implementation
 baseline must be recorded immediately before its first implementation task.
 
@@ -60,7 +60,7 @@ The frozen contract selects layout-specialized shared lowering, separate verifie
 phase products, single-definition values, block parameters, explicit memory and
 complete lifecycle expansion before lowered publication. This proposal refines
 those decisions; it does not replace them. The continuing
-[coverage inventory](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) owns exhaustive
+[coverage inventory](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md) owns exhaustive
 MIR/helper migration accounting rather than a second inventory in this document.
 
 ## Accepted decisions

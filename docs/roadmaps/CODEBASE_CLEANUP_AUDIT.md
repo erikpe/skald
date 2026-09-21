@@ -1071,15 +1071,15 @@ machine value flow, and foundation validation. Its
 archived. Boundary regressions and complete durable pre-migration inputs are
 qualified; eleven noisy compile timings remain inconclusive, without adoption
 cost clearance. The maintained
-[migration handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
+[migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 maps current owners, pending delivery, witnesses and joint design questions.
 The [LIR model design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md) is accepted, frozen
 and promoted from that handoff. The [model implementation roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md) is complete.
 Checked lowered/selected models, independent verification and immutable
 publication, inventories/receipts, consuming edits, snapshot-bound analyses and
-deterministic inspection are delivered. The active
-[migration handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
-records executable-model evidence and retained-artifact removal obligations.
+deterministic inspection are delivered. The archived
+[migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
+records executable-model evidence and final artifact dispositions.
 The [archived native target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
 and [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md)
 deliver concrete native selection, ABI handling, transfers, checked baseline
@@ -1090,8 +1090,8 @@ and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.
 deliver whole-program, no-fallback parity across the full language,
 lifecycle, helper, data and artifact surface. AD06R accepts the checked
 foundation's explicit transitional costs; the production cutover and direct-
-backend retirement are complete. The adoption roadmap's cumulative review
-remains before LA06; register allocation and A22 completion are pending.
+backend retirement and cumulative review are complete. LA06 register
+allocation and A22 completion are pending.
 Scalar promotion and semantic SSA remain separate follow-ups.
 
 **Planning/validation:** use the existing

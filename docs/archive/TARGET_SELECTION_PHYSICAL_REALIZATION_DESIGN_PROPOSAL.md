@@ -10,9 +10,9 @@ Source assessment: `f59d3fff`, the committed executable-model closing change.
 Parent: [Low-Level Compiler Architecture](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 Inherited contracts: [frozen phase design](LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
 and [frozen model design](LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md).
-Preparation: [completed-model handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness),
-[target obligations](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#target-implementation-obligations)
-and [retained artifacts](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#retained-model-artifacts-and-removal-owners).
+Preparation: [completed-model handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness),
+[target obligations](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#target-implementation-obligations)
+and [retained artifacts](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#retained-model-artifacts-and-removal-owners).
 Program implementation baseline remains `495debd3`. Record the child baseline
 immediately before implementation; this document does not start implementation.
 

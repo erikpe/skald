@@ -41,7 +41,7 @@ Both compiler builds use the optimized, assertion-enabled `golden` profile,
 explicit `x86_64-sysv` target and default MIR optimization with no exclusions.
 The manifest selects the trace mode for each workload. Minimum optimization and
 broader ABI/correctness parity remain regression-suite obligations, documented
-in the [migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md).
+in the [migration coverage record](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md).
 This measurement manifest does not replace those suites.
 
 ## Prepare builds and host
@@ -284,7 +284,7 @@ The complete private low-level pipeline now has structural and native parity
 evidence across both MIR schedules, both trace policies, both artifact policies,
 all callable/value families, success, reported failure, hard-defect negatives,
 recursive cleanup and ABI pressure. The exact witness matrix is maintained in
-the [migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#full-private-parity-checkpoint).
+the [migration coverage record](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#full-private-parity-checkpoint).
 Its requested checkpoints expose lowered, selected, placement, frame and
 physical structure; tests assert aggregate destination/receiver roles, nonzero
 outgoing areas, trace-policy resources, recursive helper closure and exact
@@ -324,9 +324,9 @@ and renewed cost review below.
 
 The exact candidate patch, binaries' hashes, runtime/toolchain identities,
 manifest, compressed smoke/failure records and indexed preflight are retained.
-The active adoption roadmap owns a backend-emission scalability correction and
-a new two-pair checkpoint. The no-go evidence must not be pooled with or
-substituted for that future qualifying comparison.
+The completed adoption roadmap records the backend-emission scalability
+correction and subsequent two-pair checkpoint. The no-go evidence must not be
+pooled with or substituted for that qualifying comparison.
 
 AD06C subsequently identified independent placement checking as the owner. It
 replaced full Jacobi rounds and dense materialized top states with deterministic

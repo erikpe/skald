@@ -713,5 +713,5 @@ The maintained phase-boundary test also guards these narrower core scopes:
 frontend/MIR execution and pass inputs, source lookup and physical x86 owners
 cannot enter the declaration/arena/lowered/selected core. Item-scoped non-test
 lint allowances retained for phase-model test and synthetic-target surfaces are
-inventoried in the [retirement record](../roadmaps/LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md);
+inventoried in the [retirement record](../archive/LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md);
 the ordinary test build retains dead-code/import checking.
