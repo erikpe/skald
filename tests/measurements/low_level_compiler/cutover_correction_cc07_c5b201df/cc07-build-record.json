@@ -1,0 +1,75 @@
+{
+  "schema": "skald-low-level-cutover-proof-v1",
+  "recorded_at": "2026-09-21",
+  "correction_boundary": "c5b201dffeb156f6cfaf3c79ddf94f051dcaf33d",
+  "cutover_patch": {
+    "path": "isolated-cutover.patch",
+    "sha256": "d5bef6627d8e0fce4dd80b12926ee0e112ca2a27b074fcc0e947ac07c83d1043",
+    "production_selector_or_fallback": false,
+    "restored_after_capture": true
+  },
+  "retained_corrections": {
+    "path": "retained-corrections.patch",
+    "sha256": "e1ab3e9d0e18673a020aecef0eb95bd0088a81e9dc9b594f349fe6cd8c322769"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "rustc_commit": "8bab26f4f68e0e26f0bb7960be334d5b520ea452",
+    "llvm": "22.1.6",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "host": "x86_64-unknown-linux-gnu",
+    "kernel": "Linux 5.15.167.4-microsoft-standard-WSL2"
+  },
+  "compiler_library": {
+    "command": "cargo test -p skald-compiler --lib",
+    "status": 0,
+    "passed": 3556,
+    "failed": 0,
+    "log": "compiler-lib-test.log.gz",
+    "log_sha256": "4ffd7bcabd51761ae4f32c0da5b7832cbd598743e17b25cf479e0759a1153596"
+  },
+  "cli_integration": {
+    "command": "cargo test --locked -p skac --test cli",
+    "status": 0,
+    "passed": 16,
+    "failed": 0,
+    "log": "cli-test.log.gz",
+    "log_sha256": "e79bcc5f4fa6489ae11995e2da4b501cdb4d31760d7bbabd2bb64fc90310e095"
+  },
+  "witnesses": {
+    "path": "witness-reconciliation.tsv",
+    "sha256": "638d16d5389224080b7c9191617f2b409de9bea51bcde19ddac0273921c3529b",
+    "original_rows_passed": 146,
+    "supplemental_rows_passed": 14,
+    "renamed_rows": 3,
+    "direct_only_rows_retained_for_ad08": 100
+  },
+  "cutover_repository_check": {
+    "command": "make check",
+    "status": 130,
+    "complete": false,
+    "interrupted_after_seconds_at_least": 900,
+    "last_running_test": "bounded_deep_indexed_arrays_compile_deterministically",
+    "log": "make-check-interrupted.log.gz",
+    "log_sha256": "c432dd6f899d87f4d1c040743872109b76f56571370fdc7db0a3b6d6bfd616b9"
+  },
+  "restored_repository_check": {
+    "command": "make check",
+    "status": 0,
+    "complete": true,
+    "compiler_library_passed": 3556,
+    "compiler_library_failed": 0,
+    "deep_indexed_array_suite_seconds": 2.56,
+    "golden_passed": 650,
+    "golden_failed": 0,
+    "log": "restored-make-check.log.gz",
+    "log_sha256": "0c7b09c680da6b0aa79b2bb02972a612f9dbdae5ee26bc245469f78f45280c32"
+  },
+  "restored_msrv_check": {
+    "command": "make msrv-check",
+    "status": 0,
+    "toolchain": "1.82.0",
+    "log": "restored-msrv-check.log.gz",
+    "log_sha256": "8dec5f871b189108695e3e40981506e844ef022a5837eb02a4c69dba44d4f412"
+  }
+}

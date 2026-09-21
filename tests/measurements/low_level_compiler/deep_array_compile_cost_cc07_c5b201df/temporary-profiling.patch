@@ -1,0 +1,177 @@
+diff --git a/crates/skald-compiler/src/backend/placement/check.rs b/crates/skald-compiler/src/backend/placement/check.rs
+index 1bca9b11..6fd86013 100644
+--- a/crates/skald-compiler/src/backend/placement/check.rs
++++ b/crates/skald-compiler/src/backend/placement/check.rs
+@@ -69,6 +69,10 @@ fn check_placement_with_metrics<'s, 'p, P: Payload>(
+     target: &impl PlacementTarget,
+     mut metrics: Option<&mut PlacementCheckMetrics>,
+ ) -> Result<CheckedPlacement<'s, 'p, P>, CheckFailure> {
++    #[cfg(test)]
++    let profile = std::env::var_os("SKALD_DEEP_ARRAY_DEPTH").is_some() && draft.storage.len() > 1000;
++    #[cfg(test)]
++    let mut started = std::time::Instant::now();
+     draft.validate_structure().map_err(|error| {
+         let location = match error {
+             PlacementError::DuplicateAssignment(a)
+@@ -118,13 +122,39 @@ fn check_placement_with_metrics<'s, 'p, P: Payload>(
+         }
+         failure
+     })?;
++    #[cfg(test)]
++    if profile {
++        eprintln!("CHECK_PHASE structure_ms={} storage={}", started.elapsed().as_millis(), draft.storage.len());
++        started = std::time::Instant::now();
++    }
+     let mut requirements = Requirements::collect(&draft, target)?;
++    #[cfg(test)]
++    if profile {
++        eprintln!("CHECK_PHASE collect_ms={}", started.elapsed().as_millis());
++        started = std::time::Instant::now();
++    }
+     requirements.validate(&draft, target)?;
++    #[cfg(test)]
++    if profile {
++        eprintln!("CHECK_PHASE validate_ms={}", started.elapsed().as_millis());
++        started = std::time::Instant::now();
++    }
+     requirements.seed(&draft)?;
+     if let Some(metrics) = metrics.as_deref_mut() {
+         metrics.observe_requirements(&draft, &requirements)?;
+     }
++    #[cfg(test)]
++    if profile {
++        eprintln!("CHECK_PHASE seed_metrics_ms={}", started.elapsed().as_millis());
++        started = std::time::Instant::now();
++    }
+     requirements.solve(&draft, metrics)?;
++    #[cfg(test)]
++    if profile {
++        eprintln!("CHECK_PHASE solve_ms={}", started.elapsed().as_millis());
++        let (forget_ns, scanned) = State::forget_profile();
++        eprintln!("CHECK_PHASE forget_ms={} scanned_locations={scanned}", forget_ns / 1_000_000);
++    }
+     // No sibling has access to this field or another checked constructor.
+     Ok(CheckedPlacement { draft })
+ }
+@@ -309,8 +339,23 @@ impl<P: Payload> Requirements<'_, P> {
+         draft: &PlacementDraft<'_, '_, P>,
+         metrics: Option<&mut PlacementCheckMetrics>,
+     ) -> Result<(), CheckFailure> {
++        #[cfg(test)]
++        let profile = std::env::var_os("SKALD_DEEP_ARRAY_DEPTH").is_some() && draft.storage.len() > 1000;
++        #[cfg(test)]
++        let started = std::time::Instant::now();
+         let states = self.converge(draft, metrics)?;
+-        self.replay(draft, &states)
++        #[cfg(test)]
++        if profile {
++            eprintln!("CHECK_PHASE converge_ms={}", started.elapsed().as_millis());
++        }
++        #[cfg(test)]
++        let started = std::time::Instant::now();
++        let result = self.replay(draft, &states);
++        #[cfg(test)]
++        if profile {
++            eprintln!("CHECK_PHASE replay_ms={}", started.elapsed().as_millis());
++        }
++        result
+     }
+ 
+     fn converge(
+diff --git a/crates/skald-compiler/src/backend/placement/state.rs b/crates/skald-compiler/src/backend/placement/state.rs
+index 7a1b96c5..1fffdc16 100644
+--- a/crates/skald-compiler/src/backend/placement/state.rs
++++ b/crates/skald-compiler/src/backend/placement/state.rs
+@@ -5,6 +5,13 @@ use std::{
+     collections::{BTreeMap, BTreeSet},
+     sync::Arc,
+ };
++#[cfg(test)]
++use std::sync::atomic::{AtomicU64, Ordering};
++
++#[cfg(test)]
++static FORGET_NANOS: AtomicU64 = AtomicU64::new(0);
++#[cfg(test)]
++static FORGET_SCANS: AtomicU64 = AtomicU64::new(0);
+ 
+ /// The deterministic mapping from semantic identities to checker-private bits.
+ #[derive(Debug, Eq, PartialEq)]
+@@ -53,6 +60,13 @@ impl PartialEq for State {
+ impl Eq for State {}
+ 
+ impl State {
++    #[cfg(test)]
++    pub(super) fn forget_profile() -> (u64, u64) {
++        (
++            FORGET_NANOS.load(Ordering::Relaxed),
++            FORGET_SCANS.load(Ordering::Relaxed),
++        )
++    }
+     pub fn empty(locations: usize, layout: &Arc<TokenLayout>) -> Option<Self> {
+         locations.checked_mul(layout.tokens.len())?;
+         Some(Self {
+@@ -121,6 +135,12 @@ impl State {
+     }
+ 
+     pub fn forget(&mut self, token: TransferValue) {
++        #[cfg(test)]
++        let profile = std::env::var_os("SKALD_DEEP_ARRAY_DEPTH").is_some();
++        #[cfg(test)]
++        let started = std::time::Instant::now();
++        #[cfg(test)]
++        let scanned = self.contents.len();
+         let bit = self.layout.bit(token);
+         self.contents.retain(|_, tokens| {
+             if let Ok(index) = tokens.binary_search(&bit) {
+@@ -128,6 +148,11 @@ impl State {
+             }
+             !tokens.is_empty()
+         });
++        #[cfg(test)]
++        if profile {
++            FORGET_NANOS.fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
++            FORGET_SCANS.fetch_add(scanned as u64, Ordering::Relaxed);
++        }
+     }
+ }
+ 
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/tests.rs b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/tests.rs
+index 8852edc3..7c50cf2d 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/tests.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/tests.rs
+@@ -336,6 +336,35 @@ fn placement_measurement_is_out_of_band() {
+     assert!(record.contains("\"reachable_blocks\":"));
+ }
+ 
++#[test]
++#[ignore = "local deep-array compile-cost investigation"]
++fn profile_deep_indexed_array_investigation() {
++    let depth: usize = std::env::var("SKALD_DEEP_ARRAY_DEPTH")
++        .expect("set SKALD_DEEP_ARRAY_DEPTH")
++        .parse()
++        .expect("depth must be an integer");
++    let mut array_type = "i64".to_owned();
++    let mut expression = "42".to_owned();
++    let mut observation = String::new();
++    for level in 0..depth {
++        array_type.push_str("[]");
++        let element = if level == 0 {
++            format!("{expression} + index_{level}")
++        } else {
++            expression
++        };
++        expression = format!("{array_type}(1u; index_{level} => {element})");
++        observation.push_str("[0]");
++    }
++    let source = format!(
++        "fn main() -> i64 {{ var values: {array_type} = {expression}; return values{observation}; }}"
++    );
++    let fixture = fixture(MirMode::Default, &source);
++    let input = fixture.backend_input(RuntimeTracePolicy::Enabled);
++    let (_, profile) = super::orchestrate::compile_native_pipeline_profiled(input).unwrap();
++    eprintln!("{}", profile.render());
++}
++
+ #[test]
+ fn nontrivial_array_element_lifecycle_executes_through_generated_helpers() {
+     let fixture = fixture(

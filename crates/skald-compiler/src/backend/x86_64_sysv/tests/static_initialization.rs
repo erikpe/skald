@@ -1,10 +1,8 @@
 use super::*;
-use crate::{backend::x86_64_sysv::layout::DataLayout, driver::compile_source_to_assembly};
+use crate::backend::x86_64_sysv::layout::DataLayout;
 
 fn compile(source: &str) -> String {
-    compile_source_to_assembly("static-initialization.ska", source, Target::X86_64SysV)
-        .expect("initialized static source must compile")
-        .assembly
+    assembly(source)
 }
 
 #[test]
@@ -74,6 +72,7 @@ fn initialized_owning_values_execute_before_entry() {
         "    State.values[0] + State.values[1];\n",
         "}\n",
     );
+    assert_checked_native_code(source, &[native_allocator()], 42);
     let mut assembly = compile(source);
     assembly.push_str(native_allocator());
 
@@ -119,6 +118,7 @@ fn initializer_side_effects_and_post_publication_cleanup_finish_in_order() {
         "}\n",
         "fn main() -> i64 { return State.next + State.item.value + 39; }\n",
     );
+    assert_checked_native_code(source, &[ordered_step_stub()], 42);
     let mut assembly = compile(source);
     assembly.push_str(ordered_step_stub());
 
@@ -131,6 +131,7 @@ fn ordinary_static_access_has_no_lifecycle_guard() {
         "class State { static value: i64 = 42; init() {} }\n",
         "fn main() -> i64 { return State.value; }\n",
     );
+    assert_checked_native_code(source, &[], 42);
     let assembly = compile(source);
     let entry = function_assembly(&assembly, ".Lska.fn.main.main.f0");
 

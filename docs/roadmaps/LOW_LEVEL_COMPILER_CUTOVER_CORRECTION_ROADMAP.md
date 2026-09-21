@@ -1,6 +1,7 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC06 are complete and CC07 is next.
+Status: in progress; CC01–CC06 are complete. CC07's compiler-library proof
+passes, but the repository gate is blocked by checked deep-array compile cost.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -231,12 +232,12 @@ lowering.
 **Purpose:** establish that AD07 can return to a boundary-only production
 change.
 
-- [ ] Reapply the minimal unconditional cutover with no selector or fallback.
-- [ ] Run the complete compiler library suite and reconcile every result with
+- [x] Reapply the minimal unconditional cutover with no selector or fallback.
+- [x] Run the complete compiler library suite and reconcile every result with
   the original 146-row manifest.
-- [ ] Record exact pass/fail counts, remaining direct-only witnesses, patch,
+- [x] Record exact pass/fail counts, remaining direct-only witnesses, patch,
   toolchain, and hashes in an appended evidence bundle.
-- [ ] Roll back only the isolated facade/test-selection diff after proof,
+- [x] Roll back only the isolated facade/test-selection diff after the proof run,
   retaining accepted corrections and evidence.
 
 **Tests:** focused default-selection tests,
@@ -245,6 +246,31 @@ change.
 **Exit criteria:** the isolated unconditional cutover passes the complete
 compiler suite and repository check; every original failure has a verified
 disposition; production remains unchanged for the AD07 review boundary.
+
+The isolated compiler-library run passed 3,556 tests with zero failures. All
+146 original and 14 supplemental failure witnesses passed; three historical
+names have explicit replacements. One hundred manifest rows remain direct-only
+shape witnesses owned by AD08, with their checked-native behavior split out.
+Five additional compiler tests and two CLI tests were corrected when the full
+proof exposed residual direct-shape assertions. The exact patch, reconciliation,
+toolchain, hashes, logs, and rollback are in the [CC07 evidence bundle](../../tests/measurements/low_level_compiler/cutover_correction_cc07_c5b201df/README.md).
+
+The cutover `make check` cleared formatting, build, lint, documentation, CLI,
+and compiler-library gates but was interrupted after the checked deep indexed
+array determinism test ran for at least 15 minutes. Its repository-wide result
+is therefore unproven. The isolated cutover patch was reversed, leaving only
+the accepted test corrections. Restored production passes full `make check`,
+including 3,556 compiler-library and 650 golden cases; its generative
+robustness suite finishes in 2.56 seconds. CC07 remains open until the
+compile-cost finding in the
+[adoption discoveries](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md) is resolved
+and the complete cutover gate passes.
+
+The [focused deep-array profile](../../tests/measurements/low_level_compiler/deep_array_compile_cost_cc07_c5b201df/README.md)
+now identifies repeated owner-prefix lowering as the source of superlinear LIR
+growth and full active-state scans during placement checking as a second cost.
+This investigation changes no production or gate code and does not satisfy
+CC07's repository-check exit criterion.
 
 ### CC08 — Cumulative review, cleanup, and closure
 

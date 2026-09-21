@@ -1,11 +1,7 @@
 use super::*;
 use crate::{
-    backend::Target,
-    identity::OptionalBoxTypeId,
-    passes::run_mir_pipeline,
-    test_support::{
-        emit_assembly_without_runtime_trace as emit_assembly, lower_source_to_final_mir,
-    },
+    backend::Target, identity::OptionalBoxTypeId, passes::run_mir_pipeline,
+    test_support::lower_source_to_final_mir,
 };
 
 fn main_instructions(program: &MirProgram) -> &[MirInstruction] {
@@ -854,14 +850,18 @@ fn rejects_prepublication_observation_and_owner_cfg_disagreement() {
 }
 
 #[test]
-fn x86_backend_executes_verified_primitive_optional_box_mir() {
+fn checked_backend_executes_verified_primitive_optional_box_mir() {
     let program = primitive_box_program();
     verify_mir(&program).expect("primitive backend fixture must be valid MIR");
-    crate::test_support::emit_checked_assembly_without_runtime_trace(Target::X86_64SysV, &program)
-        .expect("verified optional-box MIR must lower through the checked backend");
-    let assembly = emit_assembly(Target::X86_64SysV, &program).unwrap();
-    assert_eq!(assembly.matches("call ska_rt_alloc").count(), 2);
-    assert_eq!(assembly.matches("call ska_rt_free").count(), 3);
-    assert!(assembly.contains(".Lska_optional_box_0_metadata"));
-    assert!(assembly.contains(".Lska_optional_box_0_finalize"));
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+        Target::X86_64SysV,
+        &program,
+    )
+    .expect("verified optional-box MIR must lower through the checked backend");
+    assert_eq!(
+        crate::test_support::run_native_assembly_with_runtime_args(&assembly, &[])
+            .status
+            .code(),
+        Some(0)
+    );
 }

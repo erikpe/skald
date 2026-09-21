@@ -1,0 +1,250 @@
+diff --git a/crates/skald-compiler/src/backend/mod.rs b/crates/skald-compiler/src/backend/mod.rs
+index 495419d5..6627b370 100644
+--- a/crates/skald-compiler/src/backend/mod.rs
++++ b/crates/skald-compiler/src/backend/mod.rs
+@@ -22,6 +22,9 @@ mod plan;
+ mod planning;
+ mod retained_domain;
+ mod selected;
++// The direct emitter stays available only for transition tests during this
++// isolated cutover proof; production emission uses the checked pipeline.
++#[cfg_attr(not(test), allow(dead_code))]
+ mod x86_64_sysv;
+ 
+ pub use inspection::{
+@@ -29,12 +32,12 @@ pub use inspection::{
+     LowLevelInspectionStage, LowLevelInspector,
+ };
+ pub(crate) use inspection::{LowLevelInspectionRequest, LowLevelInspectionSession};
++#[cfg(test)]
++pub(crate) use observation::RecordingBackendObserver;
+ pub(crate) use observation::{
+-    BackendMetric, BackendObserver, BackendReportEvent, BackendReportOutcome, BackendReportPhase,
+-    Unobserved,
++    BackendMetric, BackendMetricValue, BackendObserver, BackendReportEvent, BackendReportOutcome,
++    BackendReportPhase, Unobserved,
+ };
+-#[cfg(test)]
+-pub(crate) use observation::{BackendMetricValue, RecordingBackendObserver};
+ pub(crate) use retained_domain::BackendRequiredRuntimeEntity;
+ 
+ // Keep this link guard synchronized with runtime/include/skald_runtime.h and
+@@ -396,6 +399,19 @@ pub fn emit_assembly(target: Target, input: BackendInput<'_>) -> Result<String,
+     }
+ }
+ 
++pub(crate) fn emit_assembly_observed(
++    target: Target,
++    input: BackendInput<'_>,
++    observer: &mut dyn BackendObserver,
++    inspection: Option<LowLevelInspectionRequest<'_>>,
++) -> Result<String, BackendError> {
++    match target {
++        Target::X86_64SysV => {
++            x86_64_sysv::emit_checked_assembly_observed(input, observer, inspection)
++        }
++    }
++}
++
+ #[cfg(test)]
+ pub(crate) fn emit_candidate_assembly_observed(
+     target: Target,
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs b/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
+index 63356a01..d5231bb5 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/mod.rs
+@@ -33,14 +33,23 @@ mod symbol;
+ use super::{BackendError, BackendInput};
+ 
+ pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
+-    emit_assembly_observed(input, &mut planning::Unobserved)
++    native::compile_native_pipeline(input).map_err(|error| error.backend_error())
+ }
+ 
+ /// Pins legacy x86 implementation tests to the direct emitter while the
+ /// production facade is being migrated. Removed with the direct emitter.
+ #[cfg(test)]
+ fn emit_direct_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
+-    emit_assembly(input)
++    emit_direct_assembly_observed(input, &mut planning::Unobserved)
++}
++
++pub(in crate::backend) fn emit_checked_assembly_observed(
++    input: BackendInput<'_>,
++    observer: &mut dyn crate::backend::BackendObserver,
++    inspection: Option<crate::backend::LowLevelInspectionRequest<'_>>,
++) -> Result<String, BackendError> {
++    native::compile_native_pipeline_observed(input, observer, inspection)
++        .map_err(|error| error.backend_error())
+ }
+ 
+ #[cfg(test)]
+@@ -53,7 +62,8 @@ pub(in crate::backend) fn emit_candidate_assembly_observed(
+         .map_err(|error| error.backend_error())
+ }
+ 
+-fn emit_assembly_observed(
++#[cfg(test)]
++fn emit_direct_assembly_observed(
+     input: BackendInput<'_>,
+     observer: &mut impl planning::PlanningObserver,
+ ) -> Result<String, BackendError> {
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs b/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
+index 433ff67d..99a6d71a 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/mod.rs
+@@ -19,10 +19,7 @@ pub(in crate::backend) use physical::{
+ pub(in crate::backend) use physical::{
+     PhysicalFact, PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
+ };
+-#[cfg(test)]
+-pub(in crate::backend) use pipeline::compile_native_pipeline;
+-#[cfg(test)]
+-pub(in crate::backend) use pipeline::compile_native_pipeline_observed;
++pub(in crate::backend) use pipeline::{compile_native_pipeline, compile_native_pipeline_observed};
+ #[cfg(test)]
+ pub(in crate::backend) use placement::check_native_placement;
+ pub(in crate::backend) use placement::place_native_baseline;
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
+index 6d2168a2..92553b92 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/mod.rs
+@@ -1,12 +1,11 @@
+ //! Whole-program native orchestration over checked low-level phase products.
+-//! Candidate access remains private while public emission deliberately stays legacy.
++//! The target facade owns access to this checked production pipeline.
+ mod error;
+ mod orchestrate;
+ mod profile;
+ mod reporting;
+ 
+ pub(in crate::backend) use error::NativePipelineError;
+-#[cfg(test)]
+ pub(in crate::backend) use orchestrate::{
+     compile_native_pipeline, compile_native_pipeline_observed,
+ };
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs
+index d03937e3..28c0e80a 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs
+@@ -20,9 +20,7 @@ use std::time::{Duration, Instant};
+ 
+ /// Compile one wholly planned final-MIR program through every new native phase.
+ ///
+-/// This entry is deliberately compiler-private and has no legacy fallback. The
+-/// production target registry continues to use the established backend.
+-#[cfg_attr(not(test), allow(dead_code))]
++/// This entry is compiler-private and has no legacy fallback.
+ pub(in crate::backend) fn compile_native_pipeline(
+     input: BackendInput<'_>,
+ ) -> Result<String, NativePipelineError> {
+@@ -30,7 +28,6 @@ pub(in crate::backend) fn compile_native_pipeline(
+     compile(input, &mut observer, None)
+ }
+ 
+-#[cfg(test)]
+ pub(in crate::backend) fn compile_native_pipeline_observed(
+     input: BackendInput<'_>,
+     observer: &mut dyn BackendObserver,
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/tests/retained_domain.rs b/crates/skald-compiler/src/backend/x86_64_sysv/tests/retained_domain.rs
+index b2307437..e4bc53aa 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/tests/retained_domain.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/tests/retained_domain.rs
+@@ -2,7 +2,7 @@ use super::*;
+ 
+ use crate::{
+     backend::x86_64_sysv::{
+-        emit_assembly_observed,
++        emit_direct_assembly_observed as emit_assembly_observed,
+         planning::{DefinitionPlanningPhase, PlanningObserver},
+     },
+     identity::CallableId,
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/tests/static_planning.rs b/crates/skald-compiler/src/backend/x86_64_sysv/tests/static_planning.rs
+index fe0f8387..6f26b647 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/tests/static_planning.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/tests/static_planning.rs
+@@ -3,7 +3,7 @@ use super::*;
+ use crate::{
+     backend::{
+         x86_64_sysv::{
+-            emit_assembly_observed,
++            emit_direct_assembly_observed as emit_assembly_observed,
+             planning::{PlanningObserver, StaticPlanningPhase},
+             symbol,
+         },
+diff --git a/crates/skald-compiler/src/driver/observation.rs b/crates/skald-compiler/src/driver/observation.rs
+index 48033c33..7ec72e2f 100644
+--- a/crates/skald-compiler/src/driver/observation.rs
++++ b/crates/skald-compiler/src/driver/observation.rs
+@@ -7,11 +7,9 @@ use crate::reporting::{
+     ReportScope,
+ };
+ 
+-#[cfg(test)]
+ mod backend;
+ mod mir_pipeline;
+ 
+-#[cfg(test)]
+ pub(super) use backend::BackendReportAdapter;
+ pub(super) use mir_pipeline::observe_mir_pipeline;
+ 
+diff --git a/crates/skald-compiler/src/driver/pipeline.rs b/crates/skald-compiler/src/driver/pipeline.rs
+index b3e1f1ce..929d9f25 100644
+--- a/crates/skald-compiler/src/driver/pipeline.rs
++++ b/crates/skald-compiler/src/driver/pipeline.rs
+@@ -4,8 +4,8 @@ use std::path::Path;
+ 
+ use crate::{
+     backend::{
+-        emit_assembly, BackendError, BackendInput, LowLevelInspectionRequest, RuntimeTracePolicy,
+-        Target,
++        emit_assembly_observed, BackendError, BackendInput, LowLevelInspectionRequest,
++        RuntimeTracePolicy, Target,
+     },
+     diagnostics::Diagnostics,
+     lexer::lex,
+@@ -42,7 +42,6 @@ use super::{
+     statistics, CompilationRequest, MirOptimizationConfigurationError, MirOptimizationOptions,
+ };
+ 
+-#[cfg(test)]
+ use super::observation::BackendReportAdapter;
+ 
+ #[derive(Debug)]
+@@ -93,15 +92,18 @@ impl BackendImplementation {
+         self,
+         target: Target,
+         input: BackendInput<'_>,
+-        _observer: &mut dyn ReportObserver,
+-        _inspection: Option<LowLevelInspectionRequest<'_>>,
++        observer: &mut dyn ReportObserver,
++        inspection: Option<LowLevelInspectionRequest<'_>>,
+     ) -> Result<String, BackendError> {
+         match self {
+-            Self::Production => emit_assembly(target, input),
++            Self::Production => {
++                let mut observer = BackendReportAdapter::new(observer);
++                emit_assembly_observed(target, input, &mut observer, inspection)
++            }
+             #[cfg(test)]
+             Self::CheckedCandidate(_) => {
+-                let mut observer = BackendReportAdapter::new(_observer);
+-                emit_candidate_assembly_observed(target, input, &mut observer, _inspection)
++                let mut observer = BackendReportAdapter::new(observer);
++                emit_candidate_assembly_observed(target, input, &mut observer, inspection)
+             }
+         }
+     }
+diff --git a/crates/skald-compiler/src/driver/tests/pipeline/request.rs b/crates/skald-compiler/src/driver/tests/pipeline/request.rs
+index 84283dc8..74335d02 100644
+--- a/crates/skald-compiler/src/driver/tests/pipeline/request.rs
++++ b/crates/skald-compiler/src/driver/tests/pipeline/request.rs
+@@ -111,7 +111,7 @@ fn checked_candidate_is_injected_only_through_the_private_request_test_seam() {
+ 
+     assert!(production.assembly.contains(".globl main"));
+     assert!(candidate.assembly.contains(".globl main"));
+-    assert_ne!(production.assembly, candidate.assembly);
++    assert_eq!(production.assembly, candidate.assembly);
+     assert!(production.report.diagnostics.is_empty());
+     assert!(candidate.report.diagnostics.is_empty());
+ }
