@@ -6,8 +6,9 @@ and [roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) are
 implemented and archived, 2026-09-20.
 Model cumulative review covers `f1053782..495df6b9` plus the closing static-effect
 receipt fix and payload-contract/documentation changes. Production full-language
-migration is complete; public readiness and foundation cost are accepted, while
-production cutover, direct-backend retirement and allocation remain pending.
+migration and AD07 production cutover are complete; public readiness and
+foundation cost are accepted, while direct-backend retirement and allocation
+remain pending.
 Archived child roadmaps own validation history; this record owns the LA05 handoff.
 Program implementation baseline: `495debd3`.
 
@@ -393,13 +394,13 @@ still supplies the 21-configuration compile/RSS/text/frame/native baseline and
 its eleven inconclusive short compile timings. The
 [AD05 public-adapter readiness review](LOW_LEVEL_COMPILER_ADOPTION_READINESS.md)
 reconciles this matrix with normal driver services and the synthetic target
-contracts. The candidate remains deliberately unavailable through production
-`skac`. The indexed AD06R pairs accept its measured transitional costs, while
+contracts. AD07 now routes production `skac` through the checked pipeline. The
+indexed AD06R pairs accept its measured transitional costs, while
 the rolled-back first AD07 attempt showed that this matrix did not cover the
 complete repository transition surface. The
 [cutover correction](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
-now covers that gap and passes the full isolated repository gate. AD07 may
-retry the production boundary change.
+covered that gap and passed the full isolated repository gate. The AD07 retry
+passed ordinary and long repository gates on the actual default.
 
 Analyses borrow exact immutable products or belong to phase-local sessions;
 mutation invalidates them. IDs alone do not certify freshness. Shared immutable
@@ -688,7 +689,7 @@ Carry these accepted constraints into the native design:
 | LA02 | Complete: checked declarations, full lowered vocabulary/verification/publication, program inventories/target extensions, selected structural and mandatory target verification, consuming edits, snapshot analysis and deterministic inspection; native obligations transferred above |
 | LA03 | Complete private scalar/control-flow/call pipeline: target resources, selection, checked baseline placement, symbolic frames, physical verification/closure, hardened x86 execution and synthetic target contract witnesses. Its private gate and observation adapters transfer to LA05 |
 | LA04 | Complete: the [accepted design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) deliver full operation/helper migration and native parity for lifecycle, objects, optionals, arrays, strings, I/O, aggregate calls/results, dispatch, generated helpers, entry/static initialization/shutdown and complete-mode inactive statics |
-| LA05 | In progress: public requested observations, reporting/determinism parity, foundation cost acceptance, and full-suite cutover correction are complete; AD07–AD10 own production cutover, private-gate/direct-path removal, living contracts and cumulative review |
+| LA05 | In progress: public observations, reporting/determinism parity, foundation cost acceptance, full-suite correction, and AD07 production cutover are complete; AD08–AD10 own direct-path removal, living contracts, and cumulative review |
 | LA06 | Separate allocation design, implementation/checking and measured adoption after foundation consolidation |
 
 Use the existing named witnesses, acceptance walkthroughs and future negative-test
@@ -718,8 +719,9 @@ immutable checked register banks/views, conservative overlap/preservation,
 reservations, complete caller clobbers and component-role classification over
 checked signatures. Owner tests cross-check the legacy classifier at argument
 pressure and hidden-destination/receiver/alias boundaries. Numeric/call/trace
-opcode/event walkthroughs are frozen for downstream target consumers, not yet
-native execution evidence. Public/default production emission is unchanged.
+opcode/event walkthroughs were frozen for downstream target consumers before
+native execution evidence. Public/default production emission was unchanged at
+that checkpoint; AD07 later adopted the checked pipeline.
 
 [Signature-boundary slot validation](../archive/LOW_LEVEL_COMPILER_ARCHITECTURE_DISCOVERIES.md#abi-slot-shapes-must-be-local-to-the-signature-boundary)
 is resolved: one selection context now validates per-signature shapes. Shared

@@ -1,10 +1,11 @@
-//! Public-shaped readiness witnesses for the checked backend candidate.
+//! Public request and native execution witnesses for the production backend.
 
 use std::{env, fs, process::Command};
 
 use crate::{
     backend::{RuntimeTracePolicy, Target},
     driver::{
+        compile_request_to_assembly_observed_inspected,
         pipeline::{
             compile_request_to_assembly_with_candidate_backend_services, CandidateArtifactPolicy,
         },
@@ -28,9 +29,9 @@ fn write_canonical_standard_library(root: &std::path::Path) {
     }
 }
 
-const DETERMINISM_CHILD: &str = "SKALD_CANDIDATE_ADOPTION_DETERMINISM_CHILD";
-const DETERMINISM_BEGIN: &str = "CANDIDATE-ADOPTION-BEGIN\n";
-const DETERMINISM_END: &str = "CANDIDATE-ADOPTION-END\n";
+const DETERMINISM_CHILD: &str = "SKALD_PRODUCTION_DETERMINISM_CHILD";
+const DETERMINISM_BEGIN: &str = "PRODUCTION-BEGIN\n";
+const DETERMINISM_END: &str = "PRODUCTION-END\n";
 
 fn request(
     directory: &TemporaryDirectory,
@@ -79,7 +80,7 @@ fn deterministic_event_signature(events: &[ReportEvent]) -> String {
 }
 
 #[test]
-fn public_shaped_candidate_crosses_schedule_trace_and_artifact_policies() {
+fn production_crosses_schedule_trace_and_artifact_policies() {
     for profile in [
         MirOptimizationProfile::Default,
         MirOptimizationProfile::None,
@@ -89,22 +90,34 @@ fn public_shaped_candidate_crosses_schedule_trace_and_artifact_policies() {
                 CandidateArtifactPolicy::Complete,
                 CandidateArtifactPolicy::Reachable,
             ] {
-                let directory = TemporaryDirectory::new("candidate-adoption-matrix").unwrap();
+                let directory = TemporaryDirectory::new("production-adoption-matrix").unwrap();
                 let request = request(&directory, profile, trace);
                 let mut inspection = String::new();
                 let mut inspector = |checkpoint: crate::driver::LowLevelCheckpoint<'_>| {
                     checkpoint.write_to(&mut inspection)
                 };
                 let mut observer = RecordingObserver::new(ReportDetail::Details);
-                let artifact = compile_request_to_assembly_with_candidate_backend_services(
-                    &request,
-                    &mut observer,
-                    CompilationInspectors::new().with_low_level(
-                        crate::driver::LowLevelInspectionSelection::all(),
-                        &mut inspector,
-                    ),
-                    policy,
-                )
+                let inspectors = CompilationInspectors::new().with_low_level(
+                    crate::driver::LowLevelInspectionSelection::all(),
+                    &mut inspector,
+                );
+                let artifact = match policy {
+                    CandidateArtifactPolicy::Reachable => {
+                        compile_request_to_assembly_observed_inspected(
+                            &request,
+                            &mut observer,
+                            inspectors,
+                        )
+                    }
+                    CandidateArtifactPolicy::Complete => {
+                        compile_request_to_assembly_with_candidate_backend_services(
+                            &request,
+                            &mut observer,
+                            inspectors,
+                            policy,
+                        )
+                    }
+                }
                 .unwrap_or_else(|error| panic!("{profile:?}/{trace:?}/{policy:?}: {error:?}"));
 
                 assert!(artifact.report.diagnostics.is_empty());
@@ -152,8 +165,8 @@ fn public_shaped_candidate_crosses_schedule_trace_and_artifact_policies() {
 }
 
 #[test]
-fn candidate_executes_installed_process_arguments_with_shared_string_storage() {
-    let directory = TemporaryDirectory::new("candidate-process-arguments").unwrap();
+fn production_executes_installed_process_arguments_with_shared_string_storage() {
+    let directory = TemporaryDirectory::new("production-process-arguments").unwrap();
     let application = directory.join("application");
     let installed = directory.join("installed");
     fs::create_dir_all(&application).unwrap();
@@ -181,11 +194,10 @@ fn candidate_executes_installed_process_arguments_with_shared_string_storage() {
         CompilationEnvironment::new(directory.path().to_owned(), installed),
     );
     let mut observer = RecordingObserver::new(ReportDetail::Off);
-    let artifact = compile_request_to_assembly_with_candidate_backend_services(
+    let artifact = compile_request_to_assembly_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new(),
-        CandidateArtifactPolicy::Reachable,
     )
     .unwrap();
 
@@ -195,8 +207,8 @@ fn candidate_executes_installed_process_arguments_with_shared_string_storage() {
 }
 
 #[test]
-fn candidate_closes_nested_generic_array_lifecycle_artifacts() {
-    let directory = TemporaryDirectory::new("candidate-nested-generic-arrays").unwrap();
+fn production_closes_nested_generic_array_lifecycle_artifacts() {
+    let directory = TemporaryDirectory::new("production-nested-generic-arrays").unwrap();
     let application = directory.join("application");
     let installed = directory.join("installed");
     fs::create_dir_all(&application).unwrap();
@@ -224,11 +236,10 @@ fn candidate_closes_nested_generic_array_lifecycle_artifacts() {
         CompilationEnvironment::new(directory.path().to_owned(), installed),
     );
     let mut observer = RecordingObserver::new(ReportDetail::Off);
-    let artifact = compile_request_to_assembly_with_candidate_backend_services(
+    let artifact = compile_request_to_assembly_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new(),
-        CandidateArtifactPolicy::Reachable,
     )
     .unwrap();
 
@@ -238,35 +249,34 @@ fn candidate_closes_nested_generic_array_lifecycle_artifacts() {
 }
 
 #[test]
-fn candidate_artifact_crosses_driver_toolchain_and_atomic_publication() {
-    let directory = TemporaryDirectory::new("candidate-adoption-publication").unwrap();
+fn production_artifact_crosses_driver_toolchain_and_atomic_publication() {
+    let directory = TemporaryDirectory::new("production-adoption-publication").unwrap();
     let request = request(
         &directory,
         MirOptimizationProfile::Default,
         RuntimeTracePolicy::Omitted,
     );
     let mut observer = RecordingObserver::new(ReportDetail::Off);
-    let artifact = compile_request_to_assembly_with_candidate_backend_services(
+    let artifact = compile_request_to_assembly_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new(),
-        CandidateArtifactPolicy::Reachable,
     )
     .unwrap();
     let runtime = directory.join("runtime.a");
     let output = directory.join("program");
     fs::write(&runtime, "test runtime marker").unwrap();
 
-    Toolchain::new("candidate-test-cc", &runtime)
+    Toolchain::new("production-test-cc", &runtime)
         .link_assembly_with(&artifact.assembly, &output, |invocation| {
             assert_eq!(invocation.stdin(), artifact.assembly.as_bytes());
             assert_eq!(invocation.arguments()[5], runtime.as_os_str());
-            fs::write(&invocation.arguments()[7], "linked candidate").unwrap();
+            fs::write(&invocation.arguments()[7], "linked production").unwrap();
             Ok(LinkObservation::new(Some(0), Vec::new(), Vec::new()))
         })
         .unwrap();
 
-    assert_eq!(fs::read_to_string(output).unwrap(), "linked candidate");
+    assert_eq!(fs::read_to_string(output).unwrap(), "linked production");
     assert_system_assembler_accepts(&artifact.assembly);
     assert_eq!(
         run_native_assembly_output(&artifact.assembly).status.code(),
@@ -275,9 +285,9 @@ fn candidate_artifact_crosses_driver_toolchain_and_atomic_publication() {
 }
 
 #[test]
-fn candidate_public_products_and_metrics_are_deterministic_across_processes() {
+fn production_products_and_metrics_are_deterministic_across_processes() {
     if env::var_os(DETERMINISM_CHILD).is_some() {
-        let directory = TemporaryDirectory::new("candidate-adoption-determinism").unwrap();
+        let directory = TemporaryDirectory::new("production-adoption-determinism").unwrap();
         let request = request(
             &directory,
             MirOptimizationProfile::Default,
@@ -288,14 +298,13 @@ fn candidate_public_products_and_metrics_are_deterministic_across_processes() {
             checkpoint.write_to(&mut inspection)
         };
         let mut observer = RecordingObserver::new(ReportDetail::Details);
-        let artifact = compile_request_to_assembly_with_candidate_backend_services(
+        let artifact = compile_request_to_assembly_observed_inspected(
             &request,
             &mut observer,
             CompilationInspectors::new().with_low_level(
                 crate::driver::LowLevelInspectionSelection::all(),
                 &mut inspector,
             ),
-            CandidateArtifactPolicy::Reachable,
         )
         .unwrap();
         print!(
@@ -310,7 +319,7 @@ fn candidate_public_products_and_metrics_are_deterministic_across_processes() {
         let output = Command::new(env::current_exe().unwrap())
             .args([
                 "--exact",
-                "driver::tests::pipeline::candidate_adoption::candidate_public_products_and_metrics_are_deterministic_across_processes",
+                "driver::tests::pipeline::production_adoption::production_products_and_metrics_are_deterministic_across_processes",
                 "--nocapture",
             ])
             .env(DETERMINISM_CHILD, "1")
@@ -322,7 +331,7 @@ fn candidate_public_products_and_metrics_are_deterministic_across_processes() {
             .split_once(DETERMINISM_BEGIN)
             .and_then(|(_, rest)| rest.split_once(DETERMINISM_END))
             .map(|(payload, _)| payload.to_owned())
-            .expect("child emitted candidate adoption evidence")
+            .expect("child emitted production backend evidence")
     };
 
     assert_eq!(run(), run());

@@ -1,8 +1,8 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD07C complete with reviewed transitional costs
-accepted. The first AD07 attempt was rolled back; the corrected isolated
-cutover now passes the full repository gate. AD07 is next.
+Status: in progress; AD01–AD07 complete with reviewed transitional costs
+accepted. The corrected checked cutover is the validated production default;
+AD08 removes the now-unreachable direct implementation and test bridges.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -63,7 +63,7 @@ architecture to LA06 register allocation.
 - [x] AD06C — Correct checked-backend emission scalability
 - [x] AD06R — Repeat and decide foundation adoption cost
 - [x] AD07C — Close full-suite cutover gaps
-- [ ] AD07 — Adopt the checked production default
+- [x] AD07 — Adopt the checked production default
 - [ ] AD08 — Retire direct lowering and transition scaffolding
 - [ ] AD09 — Publish living contracts and reconcile migration records
 - [ ] AD10 — Cumulative foundation review, cleanup, and closure
@@ -485,18 +485,18 @@ optimized native code or weakening any check.
 **Purpose:** make one reversible production-boundary change and validate it
 before the direct implementation is removed.
 
-- [ ] Change the x86-64 target facade so ordinary `backend::emit_assembly`
+- [x] Change the x86-64 target facade so ordinary `backend::emit_assembly`
   always invokes the checked pipeline with request-local reporting/inspection.
   Add no runtime selector or fallback.
-- [ ] Route all compiler, CLI, golden runner, measurement, and library callers
+- [x] Route all compiler, CLI, golden runner, measurement, and library callers
   through that ordinary facade. Remove AD01's private candidate injection when
   it no longer has a parity role, or ledger it for mandatory AD08 removal if
   legacy differential tests still require it.
-- [ ] Update production-facing error, report, metric, and checkpoint tests to
+- [x] Update production-facing error, report, metric, and checkpoint tests to
   assert the checked path without naming rollout tasks or pilot concepts.
-- [ ] Run the complete supported configuration matrix through the actual default,
+- [x] Run the complete supported configuration matrix through the actual default,
   including assembler/linker/native/ABI/trace/artifact/determinism behavior.
-- [ ] Record the exact adoption commit and validation results. If any exit gate
+- [x] Record the exact adoption base and validation results. If any exit gate
   fails, restore only the facade selection to the still-present direct entry in
   this task, retain useful diagnostics/tests, and schedule correction before
   retrying. Do not add automatic fallback.
@@ -528,7 +528,35 @@ private candidate adoption suite, `make check`, `make docs-check`, and
 complete compiler gate had already made the attempt a no-go. The failure
 inventory is recorded as
 [discovery D03](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md#d03--ad07-cutover-coverage-gaps);
-AD07 remains incomplete until AD07C resolves it and the full gate is rerun.
+At that checkpoint AD07 remained incomplete until AD07C resolved it and the
+full gate could be rerun.
+
+AD07 was retried from committed CC08 endpoint
+`ccbb5e95a0f51317ec34c579d388e9b23dfe7ad8`; the adoption change is
+still uncommitted for the user's PR-sized commit, so its final commit ID is
+pending. Both quiet `backend::emit_assembly` and observed driver requests now
+run the checked native pipeline unconditionally. The implementation selector
+and duplicate candidate backend adapter are gone; only a `cfg(test)` complete
+artifact-retention policy and candidate-named test compatibility helpers remain
+for mandatory AD08 reconciliation. Direct lowering is test-only and has no
+production caller. Public request tests and the maintained production adoption
+matrix cover default/none MIR schedules, enabled/omitted tracing, reachable and
+test-only complete retention, all low-level checkpoints, reports/metrics,
+assembler/linker/native execution, process arguments, ownership, atomic
+publication, and cross-process deterministic products.
+
+`make check` passed with 3,562 compiler-library tests and 650 goldens.
+`make check-long` passed with 650 full-determinism and 650 release goldens,
+Rust 1.82 MSRV checking, runtime-trace and generic-Vec benchmarks, 10,000-case
+robustness, and the range-loop target. The initial long-gate attempts exposed
+two measurement scripts tied to direct-emitter assembly spelling; both now
+recognize checked output and retain meaningful checks without inventing trace
+event counts. All 61 measurement-support tests pass. The nonqualifying
+current-default two-workload foundation smoke is retained under ignored
+`build/measurements/low-level-compiler/adoption-ad07-smoke/pair-e4g005ho/`;
+it is functional compatibility evidence, not a new cost decision. AD07 is a
+go; AD08 may remove the direct implementation after the user commits this
+validated cutover.
 
 ### AD07C — Close full-suite cutover gaps
 
@@ -695,7 +723,7 @@ AD05, AD06/AD06R, AD07, and AD08 are mandatory checkpoints, not informational ta
 | --- | --- | --- |
 | AD05 public-adapter readiness | Complete public-shaped parity, observation correctness, determinism, and portability review | Keep legacy default; retain sound adapters/tests; insert corrective tasks before measurement |
 | AD06/AD06R foundation cost | Two compatible full pairs; every workload resolved; repeated review triggers corrected or explicitly accepted | Keep legacy default; retain valid evidence; remove rejected bridges; complete AD06C and retry before cutover |
-| AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | First attempt from `0b1230af` restored the direct facade after 146 compiler-suite failures; AD07C corrected and proved the full isolated cutover, so AD07 may retry without fallback |
+| AD07 production adoption | Unconditional checked default passes focused, complete, long, MSRV, native, ABI, trace, artifact, and observation gates | First attempt from `0b1230af` restored the direct facade after 146 compiler-suite failures; AD07C corrected the gaps; the retry from `ccbb5e95` passed all adoption gates without fallback |
 | AD08 legacy retirement | No production caller or unique invariant remains; replacement witnesses and owner searches complete | Leave source temporarily unreachable but present; add corrective task; do not call LA05 complete |
 
 A no-go does not discard independently accepted phase contracts, private
@@ -710,17 +738,18 @@ retained. A clean working tree never implies that a committed bridge is gone.
 
 | Artifact | Present owner / purpose | Introduced | Removal or retention owner | Status |
 | --- | --- | --- | --- | --- |
-| `x86_64_sysv::native::pipeline`, `compile_native_pipeline*`, `NativePipelineError` | Production-owned no-fallback orchestration, typed compilation/observation failures, private candidate access | Renamed/reworked from `2d252cc3` in AD02; user commit pending | Retain orchestration/error owner; AD03 reporting and AD04 inspection adapters consume it | Retained production owner |
-| `x86_64_sysv::emit_assembly_observed` and legacy `planning::PlanningObserver` | Direct-backend default and planning tests | `7e6557fd` | AD07 cuts over; AD08 deletes or migrates witnesses | Pending |
-| Direct `abi`, `array_legality`, `artifacts`, `dispatch`, `emit`, `frame`, `layout`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Current production MIR-to-assembly implementation | Exact per-owner history in [AD01 inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#direct-backend-ownership) | AD08, except exact canonical inputs proven consumed by checked owners | Inventoried |
+| `x86_64_sysv::native::pipeline`, `compile_native_pipeline*`, `NativePipelineError` | Production-owned no-fallback orchestration and typed compilation/observation failures | Renamed/reworked from `2d252cc3` in AD02 | Retain orchestration/error owner | Retained production owner |
+| Direct `emit_direct_assembly_observed` and `planning::PlanningObserver` | Legacy x86 shape tests only; no production caller | `7e6557fd`; isolated in AD07 | AD08 deletes or migrates witnesses | Test-only pending deletion |
+| Direct `abi`, `array_legality`, `artifacts`, `dispatch`, `emit`, `frame`, `layout`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Legacy MIR-to-assembly implementation used only by direct tests | Exact per-owner history in [AD01 inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#direct-backend-ownership) | AD08, except exact canonical inputs proven consumed by checked owners | Unreachable from production; pending deletion |
 | `x86_64_sysv::fact_projection` exports and facade allowance | Canonical projection bridge into checked planning | `879bfb47`; semantic expansion `b0536e52` | AD02/AD08: retain under accurate owner only when checked pipeline consumes it | Inventoried |
 | Shared LIR/plan/selected/inspection item allowances and facade re-export allowances listed in migration coverage | 337 baseline annotations across 71 files; 329 across 69 files after AD02 and AD04 production consumption and trimming | LA01-LA04 history; exact snapshot at `2e7e3a42` | AD08/AD10 remove residuals | Active, reduced by 8 |
 | `NativePipelineInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Replaced in AD04 by the driver inspection contract | Removed; no residual symbol or private writer entry |
 | `LowLevelCheckpoint`, `LowLevelInspectionSelection`, `LowLevelInspector`, and backend presentation session | Borrowed render-only low-level streams composed by `CompilationInspectors` | AD04 / user commit pending | Retain as the request-local inspection boundary; AD07 makes the checked producer the default and AD10 reviews residual surface | Retained production boundary |
 | Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
 | `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
-| `backend::emit_candidate_assembly`, target candidate adapter, `BackendImplementation::CheckedCandidate`, `CandidateArtifactPolicy`, and candidate driver helpers | Test-only public-shaped candidate parity across complete/reachable artifact policies while legacy remains default | `e2461ca0`; policy matrix expanded in AD05 / user commit pending | AD07 after cutover, mandatory AD08 latest | Active temporary; AD05 readiness accepted |
-| Singleton checked-source driver adapters and `test_support` checked source/MIR helpers | Checked native contract witnesses while production remains direct | CC06, committed in `c5b201df` | AD07 replaces with ordinary facade where possible; AD08 removes residual comparison-only adapters | Active test-only bridge; no production selector |
+| `CandidateArtifactPolicy` and candidate-named driver test helpers | `cfg(test)` complete-artifact coverage and compatibility aliases; no implementation selector remains | `e2461ca0`; policy matrix expanded in AD05; selector removed in AD07 | AD08 removes policy and migrates residual test callers to ordinary entries | Test-only pending deletion; duplicate backend adapter removed |
+| Singleton checked-source driver adapters and `test_support` checked source/MIR helpers | Checked native contract witnesses now using the ordinary facade | CC06, committed in `c5b201df`; switched in AD07 | AD08 removes residual comparison-only aliases | Test-only bridge; no production selector |
+| `#[cfg_attr(not(test), allow(dead_code))]` on `x86_64_sysv` | Keeps the direct implementation available to legacy tests after AD07 cutover | AD07, pending user commit | AD08 removes with direct modules | Temporary test-retention allowance |
 | Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
 | AD06 no-go smoke, failure, build-patch and bounded-preflight records | Diagnostic foundation cost decision | AD06 / commit pending | Retain through AD10 and future architecture review; never reinterpret as a qualifying pair | Retained in Git; production bridge absent |
 | AD06R paired raw reports, comparison, frame review and decision | Foundation cost acceptance after scalability correction | AD06R / user commit pending | Durable evidence retained through AD10 and future architecture review | Retained go with explicit transitional tradeoffs |
@@ -737,9 +766,8 @@ proves correctness and portability while rollback is trivial. AD06 recorded a
 cost no-go, so AD06C corrected emission scalability and AD06R repeated the
 checkpoint using the final candidate. Its reviewed go permitted AD07's first
 cutover attempt; full-suite failures caused the specified rollback. AD07C
-corrected those gaps and passed the isolated repository gate, so AD07 may now
-be retried. AD08 removes the direct path after
-the cutover commit is validated. AD09 publishes the final contracts,
+corrected those gaps, and AD07 passed the actual default gates. AD08 removes
+the direct path after the user commits the cutover. AD09 publishes the final contracts,
 and AD10 reviews the complete committed history and archives the records.
 
 Do not begin LA06 allocation design until AD10 closes this roadmap. Allocation

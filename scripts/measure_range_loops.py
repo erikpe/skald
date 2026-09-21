@@ -23,6 +23,16 @@ SOURCE_DIRECTORY = REPOSITORY / "tests/benchmarks/range_loop"
 OUTPUT_ROOT = REPOSITORY / "build/measurements/range-loop"
 INTEGER_TYPES = ("u8", "u64", "i64")
 SOURCE_FUNCTION = re.compile(r"^\.type (\.Lska\.fn\..*\.main\.f\d+), @function$")
+NATIVE_SOURCE_CALL = re.compile(r"^call (\.Lska_native_callable_\d+)$")
+
+
+def function_body(lines: list[str], symbol: str) -> list[str]:
+    start = lines.index(f"{symbol}:") + 1
+    end = next(
+        index for index in range(start, len(lines))
+        if lines[index].startswith(f".size {symbol},")
+    )
+    return lines[start:end]
 
 
 def source_instruction_profile(assembly: Path) -> dict[str, int]:
@@ -31,12 +41,21 @@ def source_instruction_profile(assembly: Path) -> dict[str, int]:
         (match.group(1) for line in lines if (match := SOURCE_FUNCTION.match(line))),
         None,
     )
+    if symbol is None and "main:" in lines:
+        # The checked emitter gives source callables private numbered symbols.
+        # The public entry wrapper names the one it invokes; profiling that
+        # callable excludes startup/runtime setup from the source comparison.
+        source_calls = {
+            match.group(1)
+            for line in function_body(lines, "main")
+            if (match := NATIVE_SOURCE_CALL.match(line.strip()))
+        }
+        if len(source_calls) == 1:
+            symbol = source_calls.pop()
     if symbol is None:
         raise SystemExit(f"could not locate the Skald main function in {assembly}")
-    start = lines.index(f"{symbol}:") + 1
-    end = lines.index(f".size {symbol}, .-{symbol}")
     profile: dict[str, int] = {}
-    for line in lines[start:end]:
+    for line in function_body(lines, symbol):
         stripped = line.strip()
         if not stripped or stripped.startswith(".") or stripped.endswith(":"):
             continue

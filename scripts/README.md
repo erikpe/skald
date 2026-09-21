@@ -35,6 +35,8 @@ Call the script directly to change repeat counts, select workloads, or emit
 JSON after building `skac` and the runtime. Generated measurement artifacts
 remain in a unique run directory under the ignored
 `build/measurements/panic-runtime-trace/` directory.
+The checked backend reports text TLS references and instruction totals; exact
+push/pop sequence counts are available only for the former direct emitter.
 
 `measure_cleanup_baseline.py` is the cross-cutting measurement entry point for
 cleanup work. It captures deterministic compiler and artifact facts separately

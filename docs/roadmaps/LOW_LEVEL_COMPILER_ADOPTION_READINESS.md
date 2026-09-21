@@ -1,38 +1,35 @@
 # Low-Level Compiler Public-Adapter Readiness
 
-Status: public-adapter and cost readiness accepted; the full-suite correction
-passes its isolated proof. Production adoption remains for AD07.
+Status: public-adapter and cost readiness accepted; full-suite correction and
+AD07 validation of the checked production default passed.
 
-This record reconciles the checked native pipeline with the public compiler
-shape and the target-neutral low-level contracts before cost measurement. The
-production target entry remains on direct lowering until AD07. Candidate selection remains
-available only to compiler tests through the private driver injection created
-for the adoption roadmap; there is no CLI, request, environment, feature, or
-failure-triggered selector.
+This record captured readiness before the production cutover. AD07 now validates
+the checked native pipeline as the default target entry. The only remaining
+private request policy is complete artifact retention for test coverage; there
+is no CLI, request, environment, feature, or failure-triggered backend selector.
 
 ## Public-shaped matrix
 
-The maintained `candidate_adoption` driver suite loads a normal module request,
-runs the ordinary frontend and final-MIR pipeline, selects the candidate only at
-the backend implementation seam, and then crosses the target facade, reports,
+The maintained `production_adoption` driver suite loads a normal module request,
+runs the ordinary frontend and final-MIR pipeline, and crosses the default
+target facade, reports,
 low-level inspection, host assembly, native execution, toolchain invocation,
 and atomic artifact publication.
 
 | Dimension | Maintained evidence | Result |
 | --- | --- | --- |
-| MIR schedule | Default and `None` profiles in `public_shaped_candidate_crosses_schedule_trace_and_artifact_policies` | Both pass |
+| MIR schedule | Default and `None` profiles in `production_crosses_schedule_trace_and_artifact_policies` | Both pass |
 | Runtime trace | Enabled and omitted policies in the same matrix; trace TLS presence is policy-exact and enabled execution uses the trace-chain probe | Both pass |
 | Artifact closure | Complete and reachable candidate policies in the same matrix; the unoptimized dead source callable appears only in complete inspection | Exact |
 | Reporting and inspection | Details plus every low-level checkpoint across all eight schedule/trace/artifact combinations | Requested products are present; compilation remains successful |
 | Host acceptance and execution | System assembler plus real runtime link/execution for every matrix cell | Accepted; every executable returns 42 |
-| Driver toolchain/publication | `candidate_artifact_crosses_driver_toolchain_and_atomic_publication` sends the exact candidate bytes through `Toolchain` and publishes the pending executable atomically | Accepted |
-| Determinism | `candidate_public_products_and_metrics_are_deterministic_across_processes` compares assembly, all requested checkpoints, and deterministic event/metric payloads from two processes | Byte-identical |
+| Driver toolchain/publication | `production_artifact_crosses_driver_toolchain_and_atomic_publication` sends the exact emitted bytes through `Toolchain` and publishes the pending executable atomically | Accepted |
+| Determinism | `production_products_and_metrics_are_deterministic_across_processes` compares assembly, all requested checkpoints, and deterministic event/metric payloads from two processes | Byte-identical |
 
-The public request intentionally has reachable retention as its production
-policy. AD05 adds complete retention only to the existing `cfg(test)` candidate
-injection so the backend matrix crosses the same driver frontend without
-creating a production mode. AD08 owns removal of this test selector after the
-cutover and replacement-witness reconciliation.
+The public request has reachable retention as its production policy. Complete
+retention remains `cfg(test)` only, with the same checked compiler and frontend;
+AD08 owns removal of that test-only policy after replacement-witness
+reconciliation.
 
 ## Language, ABI, and failure reconciliation
 
@@ -53,9 +50,9 @@ inspection, and artifact services do not alter that pipeline.
 | Deterministic publication | E22 private artifact/checkpoint process witness plus the AD05 public-shaped assembly/checkpoint/report process witness |
 
 No E22 witness was removed or replaced by an implementation-detail assertion.
-The ordinary golden corpus remains the public behavioral oracle while
-production uses direct lowering; candidate-specific equivalents are maintained
-in E22 until AD07 makes the checked path the golden compiler.
+The ordinary golden corpus remains the public behavioral oracle. At AD05 it
+exercised direct production lowering and E22 kept checked equivalents; AD07
+now runs the golden compiler through the checked default.
 
 ## Target-portability audit
 
@@ -117,5 +114,10 @@ it did not cover the repository-wide transition surface. The
 [archived cutover correction](../archive/LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 closed that gap: the same unconditional isolated cutover passes the complete
 repository gate, including 3,562 compiler-library tests and 650 golden cases.
-Its patch was reversed after proof, so production remains on direct lowering.
+Its patch was reversed after proof. AD07 then applied the same unconditional
+cutover from committed base `ccbb5e95` and passed `make check` and
+`make check-long` on the actual default, including public reports/checkpoints,
+native/ABI/trace tests, 650 full-determinism goldens, 650 release goldens,
+MSRV, and the extended robustness and benchmark gates. The direct emitter is
+now test-only AD08 deletion material. The user's adoption commit is pending.
 The private candidate seam remains temporary until AD07/AD08 retires it.

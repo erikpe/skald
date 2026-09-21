@@ -22,6 +22,8 @@ mod plan;
 mod planning;
 mod retained_domain;
 mod selected;
+// Direct lowering remains for its legacy shape tests until AD08 removes it.
+#[cfg_attr(not(test), allow(dead_code))]
 mod x86_64_sysv;
 
 pub use inspection::{
@@ -29,12 +31,12 @@ pub use inspection::{
     LowLevelInspectionStage, LowLevelInspector,
 };
 pub(crate) use inspection::{LowLevelInspectionRequest, LowLevelInspectionSession};
-pub(crate) use observation::{
-    BackendMetric, BackendObserver, BackendReportEvent, BackendReportOutcome, BackendReportPhase,
-    Unobserved,
-};
 #[cfg(test)]
-pub(crate) use observation::{BackendMetricValue, RecordingBackendObserver};
+pub(crate) use observation::RecordingBackendObserver;
+pub(crate) use observation::{
+    BackendMetric, BackendMetricValue, BackendObserver, BackendReportEvent, BackendReportOutcome,
+    BackendReportPhase, Unobserved,
+};
 pub(crate) use retained_domain::BackendRequiredRuntimeEntity;
 
 // Keep this link guard synchronized with runtime/include/skald_runtime.h and
@@ -396,8 +398,7 @@ pub fn emit_assembly(target: Target, input: BackendInput<'_>) -> Result<String, 
     }
 }
 
-#[cfg(test)]
-pub(crate) fn emit_candidate_assembly_observed(
+pub(crate) fn emit_assembly_observed(
     target: Target,
     input: BackendInput<'_>,
     observer: &mut dyn BackendObserver,
@@ -405,7 +406,7 @@ pub(crate) fn emit_candidate_assembly_observed(
 ) -> Result<String, BackendError> {
     match target {
         Target::X86_64SysV => {
-            x86_64_sysv::emit_candidate_assembly_observed(input, observer, inspection)
+            x86_64_sysv::emit_checked_assembly_observed(input, observer, inspection)
         }
     }
 }

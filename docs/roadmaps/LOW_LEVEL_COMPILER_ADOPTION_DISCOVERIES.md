@@ -2,7 +2,7 @@
 
 Status: two measured optimization obligations retained from AD06R and one
 target-neutral diagnostic follow-up. The checked deep-array compile blocker
-and full-suite cutover gaps are corrected; AD07 production adoption is next.
+and full-suite cutover gaps are corrected; AD07 production adoption passed.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 
@@ -68,8 +68,8 @@ frames or physical verification.
 
 ## D03 — AD07 cutover coverage gaps
 
-**Status:** resolved by the archived cutover correction; production adoption
-remains a separate AD07 task.
+**Status:** resolved by the archived cutover correction and validated AD07
+production adoption.
 
 The first unconditional production cutover was attempted from committed AD06R
 baseline `0b1230af` on 2026-09-20. Focused public-shaped backend and inspection

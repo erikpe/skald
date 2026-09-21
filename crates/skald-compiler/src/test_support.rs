@@ -13,8 +13,8 @@ use std::{
 
 use crate::{
     backend::{
-        emit_assembly, emit_candidate_assembly_observed, BackendError, BackendInput,
-        RuntimeTracePolicy, Target, Unobserved, RUNTIME_ABI_MARKER_SYMBOL,
+        emit_assembly, emit_assembly_observed, BackendError, BackendInput, RuntimeTracePolicy,
+        Target, Unobserved, RUNTIME_ABI_MARKER_SYMBOL,
     },
     lexer::{lex, LexOutput},
     mir::{lower_hir, lower_preliminary_hir, MirProgram},
@@ -198,7 +198,7 @@ impl FinalMirWithSources {
         target: Target,
         policy: RuntimeTracePolicy,
     ) -> Result<String, BackendError> {
-        emit_candidate_assembly_observed(target, self.backend_input(policy), &mut Unobserved, None)
+        emit_assembly_observed(target, self.backend_input(policy), &mut Unobserved, None)
     }
 }
 
@@ -321,7 +321,7 @@ pub(crate) fn lower_source_to_checked_assembly(
             format!("input MIR failed verification:\n{errors}"),
         )
     })?;
-    emit_candidate_assembly_observed(
+    emit_assembly_observed(
         target,
         BackendInput::without_runtime_trace(&verified),
         &mut Unobserved,
@@ -360,7 +360,7 @@ pub(crate) fn emit_checked_assembly_without_runtime_trace(
             format!("input MIR failed verification:\n{errors}"),
         )
     })?;
-    emit_candidate_assembly_observed(
+    emit_assembly_observed(
         target,
         BackendInput::without_runtime_trace(&verified),
         &mut Unobserved,

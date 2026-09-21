@@ -3,10 +3,7 @@
 use std::path::Path;
 
 use crate::{
-    backend::{
-        emit_assembly, BackendError, BackendInput, LowLevelInspectionRequest, RuntimeTracePolicy,
-        Target,
-    },
+    backend::{emit_assembly_observed, BackendError, BackendInput, RuntimeTracePolicy, Target},
     diagnostics::Diagnostics,
     lexer::lex,
     mir::{lower_preliminary_hir, verify_preliminary_mir},
@@ -30,9 +27,6 @@ use crate::{
     typeck::type_check,
 };
 
-#[cfg(test)]
-use crate::backend::emit_candidate_assembly_observed;
-
 use super::{
     inspection::CompilationInspectors,
     observation::{
@@ -42,7 +36,6 @@ use super::{
     statistics, CompilationRequest, MirOptimizationConfigurationError, MirOptimizationOptions,
 };
 
-#[cfg(test)]
 use super::observation::BackendReportAdapter;
 
 #[derive(Debug)]
@@ -71,14 +64,14 @@ pub enum CompilationError {
 struct BackendSelection {
     target: Target,
     runtime_trace: RuntimeTracePolicy,
-    implementation: BackendImplementation,
+    artifact_retention: ArtifactRetention,
 }
 
 #[derive(Clone, Copy)]
-enum BackendImplementation {
-    Production,
+enum ArtifactRetention {
+    Reachable,
     #[cfg(test)]
-    CheckedCandidate(CandidateArtifactPolicy),
+    Complete,
 }
 
 #[cfg(test)]
@@ -88,29 +81,12 @@ pub(super) enum CandidateArtifactPolicy {
     Reachable,
 }
 
-impl BackendImplementation {
-    fn emit(
-        self,
-        target: Target,
-        input: BackendInput<'_>,
-        _observer: &mut dyn ReportObserver,
-        _inspection: Option<LowLevelInspectionRequest<'_>>,
-    ) -> Result<String, BackendError> {
-        match self {
-            Self::Production => emit_assembly(target, input),
-            #[cfg(test)]
-            Self::CheckedCandidate(_) => {
-                let mut observer = BackendReportAdapter::new(_observer);
-                emit_candidate_assembly_observed(target, input, &mut observer, _inspection)
-            }
-        }
-    }
-
+impl ArtifactRetention {
     fn retains_reachable_artifacts_only(self) -> bool {
         match self {
-            Self::Production => true,
+            Self::Reachable => true,
             #[cfg(test)]
-            Self::CheckedCandidate(policy) => policy == CandidateArtifactPolicy::Reachable,
+            Self::Complete => false,
         }
     }
 }
@@ -120,18 +96,7 @@ impl BackendSelection {
         Self {
             target,
             runtime_trace,
-            implementation: BackendImplementation::Production,
-        }
-    }
-
-    #[cfg(test)]
-    fn checked_candidate(target: Target, runtime_trace: RuntimeTracePolicy) -> Self {
-        Self {
-            target,
-            runtime_trace,
-            implementation: BackendImplementation::CheckedCandidate(
-                CandidateArtifactPolicy::Reachable,
-            ),
+            artifact_retention: ArtifactRetention::Reachable,
         }
     }
 }
@@ -160,7 +125,7 @@ pub fn compile_request_to_assembly_observed(
         request,
         observer,
         CompilationInspectors::new(),
-        BackendImplementation::Production,
+        ArtifactRetention::Reachable,
     )
 }
 
@@ -180,12 +145,12 @@ pub fn compile_request_to_assembly_observed_inspected(
         request,
         observer,
         inspectors,
-        BackendImplementation::Production,
+        ArtifactRetention::Reachable,
     )
 }
 
-/// Exercise the checked candidate through the ordinary request pipeline while
-/// production target selection remains unchanged.
+/// Temporary alias for checked-path request witnesses. AD08 removes it once
+/// those witnesses use the ordinary production entry directly.
 #[cfg(test)]
 pub(super) fn compile_request_to_assembly_with_candidate_backend(
     request: &CompilationRequest,
@@ -237,7 +202,10 @@ pub(super) fn compile_request_to_assembly_with_candidate_backend_services(
         request,
         observer,
         inspectors,
-        BackendImplementation::CheckedCandidate(artifact_policy),
+        match artifact_policy {
+            CandidateArtifactPolicy::Complete => ArtifactRetention::Complete,
+            CandidateArtifactPolicy::Reachable => ArtifactRetention::Reachable,
+        },
     )
 }
 
@@ -245,7 +213,7 @@ fn compile_request_to_assembly_instrumented(
     request: &CompilationRequest,
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
-    implementation: BackendImplementation,
+    artifact_retention: ArtifactRetention,
 ) -> Result<AssemblyArtifact, CompilationError> {
     let mir_schedule = request
         .mir_optimization()
@@ -298,7 +266,7 @@ fn compile_request_to_assembly_instrumented(
                 &mir_schedule,
                 observer,
                 inspectors,
-                implementation,
+                artifact_retention,
             )
         },
         result_outcome,
@@ -335,8 +303,8 @@ pub fn compile_source_to_assembly_observed(
     )
 }
 
-/// Exercises the singleton driver with checked native lowering before the
-/// production cutover. This test-only seam is retired with the candidate seam.
+/// Compatibility alias for the checked-path singleton witnesses. AD08 removes
+/// it when those tests use the ordinary production entry directly.
 #[cfg(test)]
 pub(super) fn compile_source_to_assembly_with_candidate_backend_observed(
     path: impl AsRef<Path>,
@@ -347,7 +315,7 @@ pub(super) fn compile_source_to_assembly_with_candidate_backend_observed(
     compile_source_to_assembly_instrumented(
         path,
         text,
-        BackendSelection::checked_candidate(target, RuntimeTracePolicy::Enabled),
+        BackendSelection::production(target, RuntimeTracePolicy::Enabled),
         observer,
         CompilationInspectors::new(),
     )
@@ -466,7 +434,7 @@ fn compile_module_graph_to_assembly(
     mir_schedule: &MirPassSchedule,
     observer: &mut dyn ReportObserver,
     inspectors: CompilationInspectors<'_>,
-    implementation: BackendImplementation,
+    artifact_retention: ArtifactRetention,
 ) -> Result<AssemblyArtifact, CompilationError> {
     let resolved = observe_phase_with_metrics(
         observer,
@@ -483,7 +451,7 @@ fn compile_module_graph_to_assembly(
         BackendSelection {
             target,
             runtime_trace,
-            implementation,
+            artifact_retention,
         },
         mir_schedule,
         observer,
@@ -578,12 +546,19 @@ fn finish_compilation(
                 RuntimeTracePolicy::Enabled => BackendInput::with_runtime_trace(&mir, &sources),
                 RuntimeTracePolicy::Omitted => BackendInput::without_runtime_trace(&mir),
             };
-            if backend.implementation.retains_reachable_artifacts_only() {
+            if backend
+                .artifact_retention
+                .retains_reachable_artifacts_only()
+            {
                 input = input.with_reachable_artifacts_only();
             }
-            backend
-                .implementation
-                .emit(backend.target, input, observer, low_level_inspection)
+            let mut backend_observer = BackendReportAdapter::new(observer);
+            emit_assembly_observed(
+                backend.target,
+                input,
+                &mut backend_observer,
+                low_level_inspection,
+            )
         },
         result_outcome,
         |result, _| statistics::backend_metrics(result),

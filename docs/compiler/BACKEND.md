@@ -9,16 +9,15 @@ checked facts, stage-owned identities and the complete lowered execution
 vocabulary, including calls, effects and tracing, plus independent
 lowered/selected verification, immutable publication, consuming edits and
 private deterministic inspection. The cohesive native pipeline owns normal
-phase orchestration and typed failure propagation. Its request-pipeline entry
-remains test-only while production emission deliberately stays on direct
-lowering until the adoption checkpoint. The candidate accepts the driver's
+phase orchestration and typed failure propagation. Production emission now
+uses this checked pipeline. It accepts the driver's
 borrowed request-local report observer and emits real nested low-level events
 and requested immutable-product metrics beneath backend emission. It stores no
 observer in compiler or target state, and quiet compilation performs no
 report-only structural traversal. The same request-local driver service may
 select borrowed lowered, selected, placement, frame, and physical checkpoints.
 Those checkpoints expose only stable labels and streaming text rendering;
-fallible sinks stop candidate compilation before assembly publication.
+fallible sinks stop compilation before assembly publication.
 Source-visible language semantics remain owned by the
 [language documentation](../language/README.md); the runtime C interface is a
 separate contract. The shared-handle/header layout, generated

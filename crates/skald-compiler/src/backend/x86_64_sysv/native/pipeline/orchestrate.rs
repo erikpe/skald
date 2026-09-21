@@ -20,9 +20,7 @@ use std::time::{Duration, Instant};
 
 /// Compile one wholly planned final-MIR program through every new native phase.
 ///
-/// This entry is deliberately compiler-private and has no legacy fallback. The
-/// production target registry continues to use the established backend.
-#[cfg_attr(not(test), allow(dead_code))]
+/// This entry is compiler-private and has no legacy fallback.
 pub(in crate::backend) fn compile_native_pipeline(
     input: BackendInput<'_>,
 ) -> Result<String, NativePipelineError> {
@@ -30,7 +28,6 @@ pub(in crate::backend) fn compile_native_pipeline(
     compile(input, &mut observer, None)
 }
 
-#[cfg(test)]
 pub(in crate::backend) fn compile_native_pipeline_observed(
     input: BackendInput<'_>,
     observer: &mut dyn BackendObserver,

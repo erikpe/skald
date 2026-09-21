@@ -57,9 +57,13 @@ One existing whole-program golden source supplies broader compiler output:
 | `representative_golden` | The primitive operator profile plus its reachable standard-library closure; representative assembly/metadata size and short native smoke timing. |
 
 Assembly instruction counts include only instructions in text sections, not
-directives or static records. `push/pop/replace` reports trace event counts;
-their instruction contribution is respectively six, two, and two. Assembly
-bytes include deterministic metadata and strings. Executable bytes are the
+directives or static records. `tls_refs` counts text references to the trace
+TLS symbol and must be zero when tracing is omitted. The old direct emitter's
+frozen sequence permits exact `push/pop/replace` and trace-instruction counts;
+the checked low-level emitter lowers trace operations through ordinary LIR and
+placement, so those fields are `n/a` rather than inferred from incidental
+instruction spellings. Assembly bytes include deterministic metadata and
+strings. Executable bytes are the
 linked file size, including the common runtime and linker alignment. Wall time
 is the median successful process duration; the sub-millisecond representative
 golden timing is dominated by process launch and must not be interpreted as a

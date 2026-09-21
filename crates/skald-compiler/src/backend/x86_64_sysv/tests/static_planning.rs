@@ -3,7 +3,7 @@ use super::*;
 use crate::{
     backend::{
         x86_64_sysv::{
-            emit_assembly_observed,
+            emit_direct_assembly_observed as emit_assembly_observed,
             planning::{PlanningObserver, StaticPlanningPhase},
             symbol,
         },

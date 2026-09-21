@@ -16,11 +16,6 @@ use crate::{
     test_support::{canonical_standard_library_sources, run_native_assembly, TemporaryDirectory},
 };
 
-use crate::driver::pipeline::{
-    compile_request_to_assembly_with_candidate_backend,
-    compile_request_to_assembly_with_candidate_backend_observed,
-};
-
 fn write_canonical_standard_library(root: &Path) {
     for (relative, source) in canonical_standard_library_sources(&[]) {
         let path = root.join(relative);
@@ -87,7 +82,7 @@ fn request_pipeline_compiles_the_reachable_multi_module_program() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(artifact.report.sources.len(), 2);
@@ -95,8 +90,8 @@ fn request_pipeline_compiles_the_reachable_multi_module_program() {
 }
 
 #[test]
-fn checked_candidate_is_injected_only_through_the_private_request_test_seam() {
-    let directory = TemporaryDirectory::new("candidate-request-pipeline").unwrap();
+fn production_request_uses_checked_native_phases() {
+    let directory = TemporaryDirectory::new("checked-request-pipeline").unwrap();
     let root = directory.join("modules");
     fs::create_dir_all(&root).unwrap();
     fs::write(root.join("app.ska"), "fn main() -> i64 { return 42; }\n").unwrap();
@@ -106,19 +101,24 @@ fn checked_candidate_is_injected_only_through_the_private_request_test_seam() {
         vec![root],
     );
 
-    let production = compile_request_to_assembly(&request).unwrap();
-    let candidate = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let mut observer = RecordingObserver::new(ReportDetail::Phases);
+    let artifact = compile_request_to_assembly_observed(&request, &mut observer).unwrap();
 
-    assert!(production.assembly.contains(".globl main"));
-    assert!(candidate.assembly.contains(".globl main"));
-    assert_ne!(production.assembly, candidate.assembly);
-    assert!(production.report.diagnostics.is_empty());
-    assert!(candidate.report.diagnostics.is_empty());
+    assert!(artifact.assembly.contains(".globl main"));
+    assert!(artifact.report.diagnostics.is_empty());
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
+    assert!(observer.events().iter().any(|event| matches!(
+        event,
+        ReportEvent::PhaseFinished {
+            phase: ReportPhase::LowLevelPlanning,
+            ..
+        }
+    )));
 }
 
 #[test]
-fn checked_candidate_reports_real_nested_phases_and_requested_metrics() {
-    let directory = TemporaryDirectory::new("candidate-request-reporting").unwrap();
+fn production_reports_real_nested_phases_and_requested_metrics() {
+    let directory = TemporaryDirectory::new("production-request-reporting").unwrap();
     let root = directory.join("modules");
     fs::create_dir_all(&root).unwrap();
     fs::write(
@@ -131,9 +131,7 @@ fn checked_candidate_reports_real_nested_phases_and_requested_metrics() {
         EntrySelector::Module("app".parse().unwrap()),
         vec![root],
     );
-    let quiet = compile_request_to_assembly_with_candidate_backend(&request)
-        .unwrap()
-        .assembly;
+    let quiet = compile_request_to_assembly(&request).unwrap().assembly;
 
     for detail in [
         ReportDetail::Off,
@@ -142,9 +140,7 @@ fn checked_candidate_reports_real_nested_phases_and_requested_metrics() {
         ReportDetail::Trace,
     ] {
         let mut observer = RecordingObserver::new(detail);
-        let observed =
-            compile_request_to_assembly_with_candidate_backend_observed(&request, &mut observer)
-                .unwrap();
+        let observed = compile_request_to_assembly_observed(&request, &mut observer).unwrap();
         assert_eq!(observed.assembly, quiet);
         if detail == ReportDetail::Off {
             assert!(observer.events().is_empty());
@@ -317,8 +313,8 @@ fn assert_backend_emission_encloses_native_phases(events: &[ReportEvent]) {
 }
 
 #[test]
-fn checked_candidate_observers_are_isolated_across_parallel_requests() {
-    let directory = TemporaryDirectory::new("candidate-parallel-reporting").unwrap();
+fn production_observers_are_isolated_across_parallel_requests() {
+    let directory = TemporaryDirectory::new("production-parallel-reporting").unwrap();
     let root = directory.join("modules");
     fs::create_dir_all(&root).unwrap();
     fs::write(root.join("app.ska"), "fn main()->i64{return 42;}").unwrap();
@@ -333,12 +329,9 @@ fn checked_candidate_observers_are_isolated_across_parallel_requests() {
             let request = request.clone();
             thread::spawn(move || {
                 let mut observer = RecordingObserver::new(ReportDetail::Phases);
-                let assembly = compile_request_to_assembly_with_candidate_backend_observed(
-                    &request,
-                    &mut observer,
-                )
-                .unwrap()
-                .assembly;
+                let assembly = compile_request_to_assembly_observed(&request, &mut observer)
+                    .unwrap()
+                    .assembly;
                 (assembly, observer.into_events())
             })
         })
@@ -482,7 +475,7 @@ fn request_pipeline_emits_closed_generic_classes_across_modules() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
@@ -506,7 +499,7 @@ fn request_pipeline_ignores_malformed_sources_outside_the_reachable_closure() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(artifact.report.sources.len(), 1);
@@ -545,7 +538,7 @@ fn literal_program_reaches_target_emission() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(
         crate::test_support::run_native_assembly_with_runtime_args(&artifact.assembly, &[])
@@ -564,7 +557,7 @@ fn request_pipeline_accepts_a_positional_entry_outside_all_roots() {
     fs::write(&input, "fn main() -> i64 { return 42; }\n").unwrap();
     let request = module_request(&directory, EntrySelector::File(input), Vec::new());
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(artifact.report.sources.len(), 1);
@@ -804,7 +797,7 @@ fn installed_process_arguments_reach_verified_assembly_as_ordinary_library_sourc
         CompilationEnvironment::new(directory.path().to_owned(), installed),
     );
 
-    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
+    let artifact = compile_request_to_assembly(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     // Process arguments reach Vec through Str, while their bounded scans also

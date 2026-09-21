@@ -33,18 +33,16 @@ mod symbol;
 use super::{BackendError, BackendInput};
 
 pub fn emit_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
-    emit_assembly_observed(input, &mut planning::Unobserved)
+    native::compile_native_pipeline(input).map_err(|error| error.backend_error())
 }
 
-/// Pins legacy x86 implementation tests to the direct emitter while the
-/// production facade is being migrated. Removed with the direct emitter.
+/// Pins legacy x86 implementation tests to the direct emitter until AD08.
 #[cfg(test)]
 fn emit_direct_assembly(input: BackendInput<'_>) -> Result<String, BackendError> {
-    emit_assembly(input)
+    emit_direct_assembly_observed(input, &mut planning::Unobserved)
 }
 
-#[cfg(test)]
-pub(in crate::backend) fn emit_candidate_assembly_observed(
+pub(in crate::backend) fn emit_checked_assembly_observed(
     input: BackendInput<'_>,
     observer: &mut dyn crate::backend::BackendObserver,
     inspection: Option<crate::backend::LowLevelInspectionRequest<'_>>,
@@ -53,7 +51,8 @@ pub(in crate::backend) fn emit_candidate_assembly_observed(
         .map_err(|error| error.backend_error())
 }
 
-fn emit_assembly_observed(
+#[cfg(test)]
+fn emit_direct_assembly_observed(
     input: BackendInput<'_>,
     observer: &mut impl planning::PlanningObserver,
 ) -> Result<String, BackendError> {

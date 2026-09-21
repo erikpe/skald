@@ -7,11 +7,9 @@ use crate::reporting::{
     ReportScope,
 };
 
-#[cfg(test)]
 mod backend;
 mod mir_pipeline;
 
-#[cfg(test)]
 pub(super) use backend::BackendReportAdapter;
 pub(super) use mir_pipeline::observe_mir_pipeline;
 

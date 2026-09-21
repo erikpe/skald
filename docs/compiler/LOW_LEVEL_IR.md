@@ -712,9 +712,8 @@ complete-program publication. Checkpoint text remains deterministic diagnostic
 output rather than a stable wire format or importer.
 
 The checked pipeline also emits request-local phase events and requested
-metrics. Current CLI compilation still uses the direct production backend until
-the adoption cutover; no inspection or reporting service adds a backend switch
-or makes a native performance claim.
+metrics. Ordinary CLI compilation uses this pipeline through the target facade;
+inspection and reporting add no backend switch or native performance claim.
 
 ## Regression ownership
 

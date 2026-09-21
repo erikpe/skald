@@ -52,12 +52,13 @@ WORKLOADS = (
 class AssemblyMetrics:
     bytes: int
     instructions: int
-    trace_pushes: int
-    trace_pops: int
-    trace_replacements: int
-    trace_instructions: int
-    trace_contexts: int
-    trace_locations: int
+    trace_tls_references: int
+    trace_pushes: int | None
+    trace_pops: int | None
+    trace_replacements: int | None
+    trace_instructions: int | None
+    trace_contexts: int | None
+    trace_locations: int | None
 
 
 @dataclass(frozen=True)
@@ -135,7 +136,12 @@ def instruction_lines(assembly: str) -> list[str]:
             in_text = False
             continue
         stripped = line.strip()
-        if in_text and line.startswith("    ") and stripped and not stripped.startswith("."):
+        if (
+            in_text
+            and stripped
+            and not stripped.startswith((".", "#"))
+            and not stripped.endswith(":")
+        ):
             instructions.append(stripped)
     return instructions
 
@@ -182,24 +188,34 @@ def count_trace_sequences(instructions: list[str]) -> tuple[int, int, int]:
 def analyze_assembly(path: Path, policy: str) -> AssemblyMetrics:
     assembly = path.read_text(encoding="utf-8")
     instructions = instruction_lines(assembly)
-    pushes, pops, replacements = count_trace_sequences(instructions)
-    contexts = assembly.count(".size .Lska.trace.context.")
-    locations = assembly.count(".size .Lska.trace.location.")
-    if policy == "enabled":
-        if pushes == 0 or pops < pushes or contexts != pushes:
-            raise RuntimeError("enabled output has inconsistent trace activation counts")
-    elif any((pushes, pops, replacements, contexts, locations)):
-        raise RuntimeError("omitted output contains runtime-trace artifacts")
+    tls_references = sum("ska_rt_trace_top@tpoff" in instruction for instruction in instructions)
+    if policy == "enabled" and tls_references == 0:
+        raise RuntimeError("enabled output does not access the runtime-trace TLS symbol")
     if policy == "omitted" and "ska_rt_trace_top" in assembly:
         raise RuntimeError("omitted output references the runtime-trace TLS symbol")
+
+    # The direct emitter has a stable sequence whose event counts can be
+    # reconstructed exactly. The checked emitter lowers trace writes through
+    # ordinary LIR/placement, so instruction sequences and data labels are not
+    # stable event boundaries. Do not report invented event counts for it.
+    if ".Lska.trace.context." in assembly:
+        pushes, pops, replacements = count_trace_sequences(instructions)
+        contexts = assembly.count(".size .Lska.trace.context.")
+        locations = assembly.count(".size .Lska.trace.location.")
+        if policy == "enabled" and (pushes == 0 or pops < pushes or contexts != pushes):
+            raise RuntimeError("enabled output has inconsistent trace activation counts")
+        trace_instructions = pushes * 6 + pops * 2 + replacements * 2
+    else:
+        pushes = pops = replacements = contexts = locations = trace_instructions = None
 
     return AssemblyMetrics(
         bytes=path.stat().st_size,
         instructions=len(instructions),
+        trace_tls_references=tls_references,
         trace_pushes=pushes,
         trace_pops=pops,
         trace_replacements=replacements,
-        trace_instructions=pushes * 6 + pops * 2 + replacements * 2,
+        trace_instructions=trace_instructions,
         trace_contexts=contexts,
         trace_locations=locations,
     )
@@ -295,6 +311,7 @@ def print_table(measurements: list[WorkloadMeasurement]) -> None:
         "policy",
         "asm_bytes",
         "instructions",
+        "tls_refs",
         "push/pop/replace",
         "trace_instr",
         "binary_bytes",
@@ -314,8 +331,17 @@ def print_table(measurements: list[WorkloadMeasurement]) -> None:
                     variant.policy,
                     str(assembly.bytes),
                     str(assembly.instructions),
-                    f"{assembly.trace_pushes}/{assembly.trace_pops}/{assembly.trace_replacements}",
-                    str(assembly.trace_instructions),
+                    str(assembly.trace_tls_references),
+                    (
+                        f"{assembly.trace_pushes}/{assembly.trace_pops}/{assembly.trace_replacements}"
+                        if assembly.trace_pushes is not None
+                        else "n/a"
+                    ),
+                    (
+                        str(assembly.trace_instructions)
+                        if assembly.trace_instructions is not None
+                        else "n/a"
+                    ),
                     str(variant.executable_bytes),
                     f"{variant.runtime.median_ms:.3f}",
                     delta,
