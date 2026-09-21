@@ -905,3 +905,83 @@ fn semantic_catalog_rejects_foreign_recursive_and_inconsistent_layout_facts() {
         .dynamic_metadata_offset = 0;
     rejected(inconsistent, PlanError::InvalidLayout);
 }
+
+#[test]
+fn class_domain_accepts_forward_bases_but_rejects_unknown_and_cyclic_bases() {
+    fn class(class: ClassId, base: Option<ClassId>) -> ClassLayoutFact {
+        ClassLayoutFact {
+            class,
+            exact_layout: LayoutId::new(0),
+            complete_layout: LayoutId::new(0),
+            base: base.map(|class| BaseLayoutFact { class, offset: 0 }),
+            fields: vec![],
+            shared_allocation: SharedAllocationLayout {
+                byte_count: 8,
+                payload_offset: 0,
+            },
+            destruction: vec![],
+        }
+    }
+
+    let mut forward = minimal_semantic_facts();
+    forward.semantic.classes = vec![
+        class(ClassId::new(0), Some(ClassId::new(1))),
+        class(ClassId::new(1), None),
+    ];
+    forward.semantic.types.extend([
+        TypeLayoutBinding {
+            ty: SemanticType::Class(ClassId::new(0)),
+            layout: LayoutId::new(0),
+        },
+        TypeLayoutBinding {
+            ty: SemanticType::Class(ClassId::new(1)),
+            layout: LayoutId::new(0),
+        },
+    ]);
+    forward.semantic.dispatch_tables = vec![
+        ClassDispatchFact {
+            class: ClassId::new(0),
+            targets: vec![],
+        },
+        ClassDispatchFact {
+            class: ClassId::new(1),
+            targets: vec![],
+        },
+    ];
+    let components = vec![
+        ObjectComponent::StaticAddress,
+        ObjectComponent::CompleteAddress,
+        ObjectComponent::DynamicMetadata,
+    ];
+    forward.semantic.object_views = vec![
+        ObjectViewFact {
+            target: ObjectViewTarget::Obj,
+            components: components.clone(),
+            members: vec![ClassId::new(0), ClassId::new(1)],
+        },
+        ObjectViewFact {
+            target: ObjectViewTarget::Class(ClassId::new(0)),
+            components: components.clone(),
+            members: vec![ClassId::new(0)],
+        },
+        ObjectViewFact {
+            target: ObjectViewTarget::Class(ClassId::new(1)),
+            components,
+            members: vec![ClassId::new(0), ClassId::new(1)],
+        },
+    ];
+    CheckedPlan::check(forward.clone()).expect("class IDs do not encode inheritance order");
+
+    let mut unknown = forward.clone();
+    unknown.semantic.classes[0].base = Some(BaseLayoutFact {
+        class: ClassId::new(2),
+        offset: 0,
+    });
+    rejected(unknown, PlanError::InvalidDomain);
+
+    forward.semantic.classes[1].base = Some(BaseLayoutFact {
+        class: ClassId::new(0),
+        offset: 0,
+    });
+    rejected(forward, PlanError::InvalidLayout);
+}

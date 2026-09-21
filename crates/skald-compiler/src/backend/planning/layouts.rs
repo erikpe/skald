@@ -31,6 +31,12 @@ pub(super) fn collect_types(program: &MirProgram) -> Vec<MirType> {
         .classes
         .iter()
         .flat_map(|class| class.fields.iter().map(|field| field.ty))
+        .chain(
+            program
+                .classes
+                .iter()
+                .flat_map(|class| class.static_fields.iter().map(|field| field.ty)),
+        )
         .chain(program.array_types.iter().map(|array| array.element))
         .chain(
             program

@@ -1,6 +1,6 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01 is complete and CC02 is next.
+Status: in progress; CC01–CC02 are complete and CC03 is next.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -27,7 +27,7 @@ focused implementation of parent task AD07C.
 ## Progress
 
 - [x] CC01 — Freeze reproducer and witness ownership
-- [ ] CC02 — Correct planning-domain coverage
+- [x] CC02 — Correct planning-domain coverage
 - [ ] CC03 — Correct selected-reference publication
 - [ ] CC04 — Correct optional-box and trace lowering coverage
 - [ ] CC05 — Isolate direct x86 emitter witnesses
@@ -73,10 +73,10 @@ the restored compiler-library suite passes all 3,547 tests.
 **Purpose:** make planning accept all supported program-domain shapes exposed by
 module imports and polymorphic static closure.
 
-- [ ] Minimize the three `InvalidDomain` failures into planning-owned fixtures.
-- [ ] Correct canonical domain construction without querying later phases or
+- [x] Minimize the three `InvalidDomain` failures into planning-owned fixtures.
+- [x] Correct canonical domain construction without querying later phases or
   weakening plan verification.
-- [ ] Prove qualified imports, selective imports, and polymorphic box statics
+- [x] Prove qualified imports, selective imports, and polymorphic box statics
   retain their required declarations and artifacts.
 
 **Tests:** focused planning publication/verification tests and the three
@@ -84,6 +84,19 @@ originating repository witnesses through the checked path.
 
 **Exit criteria:** all three planning failures compile through verified plans;
 malformed-domain negatives still fail at planning.
+
+Completed on 2026-09-21. Planning now treats class IDs as canonical identities
+rather than an inheritance topological order: forward-ID imported bases are
+accepted, while unknown and cyclic bases remain rejected by domain and layout
+verification. Canonical type collection now includes static-field types, so a
+polymorphic optional-box type used only by static storage receives the layout
+needed by storage and generated-artifact planning. Phase-owned fixtures cover
+qualified and selective imported bases plus the static-only type closure. The
+three original witnesses run through the private checked pipeline; the
+polymorphic static witness also executes natively with the expected result.
+Planning, plan-verification, resolver-module, shared-optional-box, and the full
+3,550-test compiler library suites pass with production still on direct
+lowering.
 
 ### CC03 — Correct selected-reference publication
 

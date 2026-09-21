@@ -173,7 +173,7 @@ fn check_classes(facts: &PlanFacts) -> Result<(), PlanError> {
             return Err(PlanError::InvalidLayout);
         }
         if let Some(base) = class.base {
-            if base.class.index() >= index {
+            if base.class.index() >= facts.semantic.classes.len() {
                 return Err(PlanError::InvalidDomain);
             }
             let base_layout = addressable_layout(

@@ -8,6 +8,10 @@ pub(super) fn assembly(text: &str) -> String {
     lower_source_to_assembly(text, Target::X86_64SysV).unwrap()
 }
 
+pub(super) fn checked_assembly(text: &str) -> String {
+    crate::test_support::lower_source_to_checked_assembly(text, Target::X86_64SysV).unwrap()
+}
+
 /// Emits verified final MIR without running target-independent optimizations.
 ///
 /// Use this for instruction-selection tests that deliberately define isolated

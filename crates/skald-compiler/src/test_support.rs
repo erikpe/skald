@@ -13,8 +13,8 @@ use std::{
 
 use crate::{
     backend::{
-        emit_assembly, BackendError, BackendInput, RuntimeTracePolicy, Target,
-        RUNTIME_ABI_MARKER_SYMBOL,
+        emit_assembly, emit_candidate_assembly_observed, BackendError, BackendInput,
+        RuntimeTracePolicy, Target, Unobserved, RUNTIME_ABI_MARKER_SYMBOL,
     },
     lexer::{lex, LexOutput},
     mir::{lower_hir, lower_preliminary_hir, MirProgram},
@@ -304,6 +304,31 @@ pub(crate) fn lower_source_to_assembly(
     emit_assembly(target, BackendInput::without_runtime_trace(&verified))
 }
 
+/// Runs ordinary source through the private checked native pipeline.
+///
+/// Cutover-correction tests use this seam while production remains on the
+/// direct backend. The seam has no fallback and therefore preserves the phase
+/// and invariant that rejected an input.
+pub(crate) fn lower_source_to_checked_assembly(
+    text: impl Into<String>,
+    target: Target,
+) -> Result<String, BackendError> {
+    let mir = lower_source_to_final_mir(text);
+    let verified = run_mir_pipeline(mir).map_err(|errors| {
+        BackendError::new(
+            target,
+            None,
+            format!("input MIR failed verification:\n{errors}"),
+        )
+    })?;
+    emit_candidate_assembly_observed(
+        target,
+        BackendInput::without_runtime_trace(&verified),
+        &mut Unobserved,
+        None,
+    )
+}
+
 /// Seals test-owned raw final MIR and emits it without trace metadata.
 ///
 /// This adapter exists for malformed and optimization-shaped MIR fixtures;
@@ -320,6 +345,27 @@ pub(crate) fn emit_assembly_without_runtime_trace(
         )
     })?;
     emit_assembly(target, BackendInput::without_runtime_trace(&verified))
+}
+
+/// Seals test-owned final MIR and plans it through the private checked native
+/// pipeline without attaching runtime-trace sources.
+pub(crate) fn emit_checked_assembly_without_runtime_trace(
+    target: Target,
+    mir: &MirProgram,
+) -> Result<String, BackendError> {
+    let verified = verify_final_mir(mir.clone()).map_err(|errors| {
+        BackendError::new(
+            target,
+            None,
+            format!("input MIR failed verification:\n{errors}"),
+        )
+    })?;
+    emit_candidate_assembly_observed(
+        target,
+        BackendInput::without_runtime_trace(&verified),
+        &mut Unobserved,
+        None,
+    )
 }
 
 pub(crate) fn load_module_sources(

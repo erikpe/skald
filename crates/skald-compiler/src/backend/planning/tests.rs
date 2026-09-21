@@ -9,6 +9,33 @@ fn fixture(source: &str) -> crate::test_support::FinalMirWithSources {
     lower_source_to_complete_final_mir_with_sources("planning.ska", source)
 }
 
+fn imported_base_fixture(import: &str, base: &str) -> crate::passes::VerifiedFinalMirProgram {
+    let (_workspace, graph) = crate::test_support::load_module_sources(
+        "app",
+        &[
+            (
+                "app.ska",
+                &format!(
+                    "{import}\nclass Derived extends {base} {{ init() {{ super(); }} }}\nfn main() -> i64 {{ return 0; }}\n"
+                ),
+            ),
+            ("dep.ska", "public class Base { init() {} }\n"),
+        ],
+    );
+    let resolved = crate::resolve::resolve_module_graph(&graph);
+    assert!(
+        resolved.diagnostics.is_empty(),
+        "{:?}",
+        resolved.diagnostics
+    );
+    let checked = crate::typeck::type_check(&resolved.program);
+    assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
+    let mir = crate::test_support::lower_hir_to_final_mir(
+        &checked.hir.expect("valid imported base must produce HIR"),
+    );
+    crate::passes::verify_final_mir(mir).expect("imported base fixture must produce final MIR")
+}
+
 #[test]
 fn scalar_and_higher_order_signatures_have_complete_checked_pools() {
     let fixture = fixture("fn add(value: i64) -> i64 { return value + 1; } fn choose() -> fn(i64) -> i64 { return add; } fn invoke(callback: fn(i64) -> i64) -> i64 { return callback(4); } fn main() -> i64 { var callback: fn(i64) -> i64 = choose(); return invoke(callback); }");
@@ -86,6 +113,52 @@ fn static_storage_is_planned_under_both_artifact_policies() {
             .statics
             .iter()
             .any(|fact| fact.disposition == StaticStorageDisposition::Active));
+    }
+}
+
+#[test]
+fn imported_bases_remain_in_the_canonical_class_domain_regardless_of_publication_order() {
+    for (import, base) in [
+        ("from dep import Base;", "Base"),
+        ("import dep;", "dep::Base"),
+    ] {
+        let fixture = imported_base_fixture(import, base);
+        let planned = plan_program(BackendInput::without_runtime_trace(&fixture))
+            .expect("imported base identities are valid planning-domain members");
+        let derived = planned
+            .plan()
+            .view()
+            .semantic()
+            .class(crate::identity::ClassId::new(0))
+            .expect("entry-module derived class is retained");
+        assert_eq!(
+            derived.base.map(|base| base.class),
+            Some(crate::identity::ClassId::new(1))
+        );
+    }
+}
+
+#[test]
+fn static_field_types_are_part_of_the_canonical_layout_domain() {
+    let fixture = fixture(concat!(
+        "interface Marker { fn mark() -> i64; }\n",
+        "class Base { value: i64; init(value: i64) { self.value = value; } virtual fn mark() -> i64 { return self.value; } }\n",
+        "class Derived extends Base implements Marker { init(value: i64) { super(value); } override fn mark() -> i64 { return self.value + 1; } }\n",
+        "class State {\n",
+        "  private static exact: shared Derived? = new Derived?(Derived(20));\n",
+        "  static base: shared Base? = State.exact;\n",
+        "  static marker: shared Marker? = State.exact;\n",
+        "  static absent: shared? Marker?;\n",
+        "  init() {}\n",
+        "}\n",
+        "fn main() -> i64 { if (State.absent is some) { return 1; } return (*State.base)!.mark() + (*State.marker)!.mark(); }\n",
+    ));
+    let planned = plan_program(BackendInput::without_runtime_trace(&fixture.mir))
+        .expect("static-only owner and object-view types must have layouts");
+    let view = planned.plan().view();
+    assert_eq!(view.resources().statics.len(), 4);
+    for storage in &view.resources().statics {
+        assert_eq!(view.semantic().layout(storage.ty), Some(storage.layout));
     }
 }
 

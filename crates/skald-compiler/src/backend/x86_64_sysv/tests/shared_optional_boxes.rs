@@ -488,7 +488,7 @@ fn polymorphic_box_statics_preserve_dependencies_and_dynamic_dispatch() {
         "  return (*State.base)!.mark() + (*State.marker)!.mark();\n",
         "}\n",
     );
-    let mut output = assembly(source);
+    let mut output = checked_assembly(source);
     output.push_str(native_allocator());
     assert_eq!(run_native_assembly(&output).code(), Some(42), "{output}");
 }
