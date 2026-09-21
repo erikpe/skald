@@ -68,7 +68,7 @@ failure categories, or source ownership.
 Both public compilation adapters request closed-world target artifact
 retention. Verified HIR and MIR stay complete, while functions and data not
 reachable from an exported machine symbol are omitted from published assembly.
-Direct backend consumers may retain complete output when inspecting lowering
+Backend callers may request complete output when inspecting lowering
 of otherwise uncalled MIR definitions.
 
 `compile_source_to_assembly(path, text, target)` is the in-memory singleton
@@ -226,9 +226,8 @@ follow their callable streams. Shared plan or target-catalog context is emitted
 once per selected stage. The checkpoint cannot escape its callback or expose
 model, builder, editing, or verification authority. Sink failure terminates the
 checked backend before assembly publication and retains the backend observation
-failure classification. Until the checked backend becomes the production
-default, low-level callbacks occur only through its private compiler-test
-selection seam.
+failure classification. These callbacks observe the production checked
+pipeline; they do not select a backend implementation.
 
 ## Local final-MIR simplification selection
 

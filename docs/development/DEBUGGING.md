@@ -31,12 +31,22 @@ Start at the earliest incorrect product and move one boundary at a time.
 | Diagnostics | `diagnostics::render_diagnostics` | diagnostic model, wording, spans, and source lookup |
 | GNU assembly in Intel syntax | `backend::emit_assembly`, or `skac --emit asm` | selected backend |
 
-Private verified lowered and selected products also own immutable visitors and
-canonical text dumps, described in [Low-level inspection](../compiler/LOW_LEVEL_IR.md#immutable-inspection-and-text-dumps).
-Their headers distinguish verified checkpoints from best-effort unverified
-construction drafts. Inventory dumps report completion and dependencies without
-reconstructing released bodies. These phases do not execute in production yet;
-the APIs expose model fixtures and future phase consumers, with no CLI adapter.
+The production low-level pipeline also exposes requested lowered, selected,
+placement, frame and physical checkpoints through the request-local driver
+inspection service. See [low-level inspection](../compiler/LOW_LEVEL_IR.md#immutable-inspection-and-text-dumps).
+Their headers distinguish verified checkpoints from unverified construction
+drafts. Inventory dumps report completion and dependencies without
+reconstructing released bodies. Select only the needed streams; an inspection
+writer failure stops compilation before assembly publication.
+
+Stable low-level labels are `lowered-callable`, `lowered-program`,
+`selected-callable`, `selected-program`, `placement`, `frame`, and `physical`.
+Use `CompilationInspectors::with_low_level` with a
+`LowLevelInspectionSelection` built from the stage needed; there is no CLI
+low-level dump switch. For a native mismatch, compare the first incorrect
+verified checkpoint before reading the final assembly. Request-local phase
+reports can locate a planning, lowering, selection, placement, frame,
+realization or closure failure without granting the observer edit authority.
 
 The phase renderers are repository-internal Rust APIs. There are no CLI modes
 for token, AST, resolved, HIR, preliminary MIR, static-effect, or MIR dumps.
@@ -146,6 +156,8 @@ cargo test --locked -p skald-compiler hir_dump
 cargo test --locked -p skald-compiler mir_dump
 cargo test --locked -p skald-compiler passes::static_lifecycle
 cargo test --locked -p skald-compiler specialization
+cargo test --locked -p skald-compiler low_level_inspection
+cargo test --locked -p skald-compiler production_adoption
 cargo test --locked -p skald-compiler --test pipeline_determinism generic_module_phase_products
 ```
 
@@ -664,8 +676,10 @@ schema and matching reference.
 | Unknown, duplicate, or misbound name | resolved dump, then resolver |
 | Wrong type, access, operation, or destination selection | HIR dump, then type checker |
 | Wrong evaluation order, storage, branch, temporary, or cleanup | MIR dump, then MIR lowering/verifier |
-| Correct MIR but rejected target operation or layout | backend legality and layout |
-| Correct MIR but wrong instruction, call ABI, or address | backend lowering and assembly |
+| Correct MIR but rejected target operation or layout | checked planning, then target layout/ABI facts |
+| Correct LIR but wrong target operation or ABI | selected checkpoint and selection verifier |
+| Correct selection but wrong location or transfer | placement checkpoint and independent checker |
+| Correct placement but wrong offset or instruction | frame and physical checkpoints, then assembly |
 | Correct executable but wrong output or runtime failure | runtime ABI and direct runtime harness |
 | Wrong CLI status, stream, path, tool invocation, or preserved output | driver and artifact tests |
 | Output changes only across processes | identity allocation, unordered traversal, path rendering, or label generation |

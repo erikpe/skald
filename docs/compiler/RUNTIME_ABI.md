@@ -340,9 +340,11 @@ silent and never request trace rendering. Compile-time omission publishes no
 frame, so a runtime containing this support still produces the current
 single-line record for an omitted-trace program.
 
-The compiler references the version-9 compatibility marker and its x86-64
-backend plans and emits deterministic requested context/location metadata and
-maintains one linked frame for every enabled source activation. It replaces
+The checked x86-64 pipeline references the version-9 compatibility marker,
+plans enabled trace data in its typed artifact catalog, and emits deterministic
+retained context/location metadata only after exact program closure. LIR trace
+actions and selected target operations maintain one linked frame for every
+enabled source activation. The compiled code replaces
 the active location at source/external calls, taken dynamic or static reporter
 edges, source operations entering generated helpers or allocation, and taken
 inline ownership-overflow edges. Omitted helpers inherit their caller's

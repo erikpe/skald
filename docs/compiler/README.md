@@ -8,10 +8,11 @@ Skald uses a visible, forward-moving compiler pipeline. Each phase owns one
 kind of decision, exposes an inspectable product, and passes stable identities
 forward instead of asking later phases to repeat source analysis.
 
-The private native pipeline now includes checked placement,
+The production x86-64 backend uses checked planning and LIR lowering,
+target selection, independent [placement checking](PLACEMENT_CHECKING.md),
 [frame planning](FRAME_PLANNING.md), typed
-[physical verification](PHYSICAL_REALIZATION.md), and whole-program checked
-assembly publication. Native execution remains planned.
+[physical verification](PHYSICAL_REALIZATION.md), and exact whole-program
+closure before deterministic assembly publication.
 
 ## Architecture principles
 

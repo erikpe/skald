@@ -26,7 +26,7 @@ runs through ordinary workspace and repository gates. Opaque phase seals and
 mutation authority remain enforced by Rust visibility and their existing
 compile-fail documentation tests.
 
-Backend migration witnesses remain in their existing owners. Feature-owned
+Backend behavior witnesses remain in their phase and feature owners. Feature-owned
 native goldens cover runtime-loaded arithmetic inputs through calls and
 division joins (`operators/live_integer_inputs.ska`) and hidden object results
 with receiver and mixed register/stack pressure (`calls/aggregate_pressure.ska`).
@@ -37,8 +37,8 @@ slot; free must receive the original header exactly once. These tests compare
 semantic results and allocation identity rather than temporary registers or
 stack offsets. The
 [migration coverage record](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md)
-maps reused trace, sparse-artifact and reporting witnesses to their exact modes
-and assigns negative tests for future low-level products to their future owners.
+preserves the historical operation inventory and maps checked phase, trace,
+sparse-artifact and reporting witnesses to their current owners.
 A generated-retain helper native probe checks the runtime's SysV stack alignment
 on the count-exhaustion edge; normal frameless returns remain independently covered.
 The opt-in [foundation measurement protocol](LOW_LEVEL_COMPILER_MEASUREMENTS.md)
@@ -46,6 +46,16 @@ uses deterministic Python fixtures for extraction, paired collection and noisy/
 missing/incompatible evidence classification. Its support tests run through
 `make measurement-support-test`; operational timing runs remain outside ordinary
 correctness gates.
+
+Native pipeline tests under `backend::x86_64_sysv::native::pipeline` cross MIR
+schedules, complete/reachable artifact policy and enabled/omitted tracing.
+Phase-owned lowering, selected, placement, frame and physical tests supply
+malformed-product and exact-parent negatives; driver inspection/reporting tests
+cover stable checkpoint labels, quiet execution and terminal writer failure.
+Feature goldens prove source-to-executable behavior. New backend behavior should
+keep its invariant at the narrowest owning phase and add a public or golden
+witness when the behavior crosses the driver/runtime boundary. Do not assert
+incidental baseline home offsets or instruction spellings as semantic results.
 
 Generic-interface coverage follows the complete compiler pipeline. Syntax
 tests own source shape, punctuation, nested closers, and recovery. Resolution

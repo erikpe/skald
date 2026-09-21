@@ -4,7 +4,10 @@ Status: authoritative for the foundation collection/comparison protocol, the
 durably retained pre-migration baseline at `9e3cebb1`, and the reviewed AD06R
 adoption decision. The equivalent-build timing comparison remains
 **inconclusive**; the later compatible AD06R pairs accept explicit transitional
-costs for production cutover. The
+costs for the now-adopted production pipeline. For a new comparison, preserve
+the current production `skac` as the candidate binary and use its exact build
+record; the legacy binary is only a historical baseline. Phase timing and
+placement metrics are requested observations, not correctness thresholds. The
 [completed preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) records
 baseline qualification and durable evidence; the
 [frozen phase design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md#foundation-measurement-and-adoption-policy)
@@ -287,16 +290,17 @@ physical structure; tests assert aggregate destination/receiver roles, nonzero
 outgoing areas, trace-policy resources, recursive helper closure and exact
 callable/data reconciliation.
 
-The private path remains intentionally unavailable through production `skac`.
-Running the paired timing collector against the current compiler would therefore
-measure legacy emission and cannot qualify the candidate architecture. The
+At this historical checkpoint the checked path was unavailable through
+production `skac`; production now uses it exclusively.
+At that checkpoint, running the paired timing collector against the then-current
+compiler would have measured direct emission and could not qualify the checked
+architecture. The
 retained 21-configuration baseline and comparator were reverified at the private
 parity checkpoint with `verify_low_level_baseline.py` and
 `make measurement-support-test`. Its eleven short compile timing classifications
-remain inconclusive without a cost exception. LA05 owns the reviewed production
-selection boundary and the first compatible paired candidate capture; it must
-recapture the preserved baseline when required by the harness fingerprint rules
-below. Private-parity completion grants no cost clearance.
+remain inconclusive without a cost exception. The later compatible adoption
+captures below supply the reviewed production-selection decision; private
+parity alone granted no cost clearance.
 
 ### Adoption cost no-go
 
@@ -314,8 +318,9 @@ compiler completed in 1.75 seconds with 74,236 KiB peak RSS; the candidate did
 not finish within the configured ten-minute bound and had consumed 2,438,568
 KiB peak RSS when terminated. Those observations give lower bounds of 325.05
 times the wall time and 32.85 times the peak memory. Running repeated captures
-would not produce practical, compatible full reports, so production remains on
-direct lowering.
+would not have produced practical, compatible full reports, so the then-current
+production compiler stayed on direct lowering until the scalability correction
+and renewed cost review below.
 
 The exact candidate patch, binaries' hashes, runtime/toolchain identities,
 manifest, compressed smoke/failure records and indexed preflight are retained.

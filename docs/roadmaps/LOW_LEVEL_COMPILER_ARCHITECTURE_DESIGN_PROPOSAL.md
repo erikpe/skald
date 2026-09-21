@@ -1,7 +1,9 @@
 # Low-Level Compiler Architecture Design Proposal
 
-Status: accepted architectural direction, updated 2026-09-20. LA01–LA04 and
-the blocking D01/D02 placement scalability correction are complete. The
+Status: accepted architectural direction. LA01–LA04 and the blocking D01/D02
+placement scalability correction are complete. LA05's checked production
+pipeline and direct-backend retirement are implemented; its cumulative review
+remains the final closure gate before separate LA06 allocation design. The
 [archived design](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md), and
 [retained measurements](../development/PLACEMENT_CHECKING_PERFORMANCE.md)
@@ -25,16 +27,16 @@ records executable-model evidence and retained-artifact removal obligations.
 Native [resource facts and component ABI classification](../compiler/X86_NATIVE_CONTRACTS.md),
 selection, deterministic baseline placement, independent placement checking,
 checked frame planning, typed physical realization, independent verification,
-program closure and private whole-program orchestration are implemented under the
+program closure and production whole-program orchestration are implemented under the
 [archived target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
 and [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md).
 The owning model records the implemented streaming publication amendment.
 The accepted, frozen and implemented
 [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [archived implementation roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
-deliver complete private native parity without per-operation fallback.
-The LA05 public boundary and foundation-cost checkpoint are accepted; production
-cutover, direct-backend retirement and allocation remain pending. The retained
+deliver complete native parity without per-operation fallback.
+The LA05 public boundary, foundation-cost checkpoint, production cutover and
+direct-backend retirement are accepted; allocation remains pending. The retained
 [AD06R evidence](../../tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e/README.md)
 accepts explicit baseline-placement and checked-phase costs for that cutover.
 Repository assessment baseline:
@@ -57,10 +59,10 @@ sequences before dependent work begins.
 
 ## Purpose and completion boundaries
 
-The current native backend combines instruction selection, physical register
-choices, memory placement, and assembly construction. Separate these concerns
-so that each phase has a clear input, output, owner, and independently testable
-contract.
+The former native backend combined instruction selection, physical register
+choices, memory placement, and assembly construction. The adopted pipeline
+separates these concerns so each phase has a clear input, output, owner and
+independently testable contract.
 
 The architectural foundation is complete when:
 
@@ -115,8 +117,8 @@ currently places frame planning before instruction selection:
 | `crates/skald-compiler/src/backend/x86_64_sysv/machine.rs` (retired in AD08; source at `f7e9bb29`) | Typed physical assembly with implicit instruction constraints | Selected virtual operands and constraints, followed by physical instructions |
 | `crates/skald-compiler/src/backend/x86_64_sysv/lower/call.rs` (retired in AD08; source at `f7e9bb29`) | ABI classification, argument movement, calls, and result storage | Call contracts and constrained operands before physical movement |
 
-The [architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-direct-physical-register-backend-lowering)
-and [optimization catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#target-private-low-level-value-and-control-flow-graph)
+The [architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-baseline-stack-placement-after-checked-low-level-lowering)
+and [optimization catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph)
 identify the missing low-level transformation boundary. Register allocation is
 one consequence: values are assigned homes before a placement algorithm can
 choose otherwise. Target instruction combining, branch layout, and other
@@ -324,7 +326,7 @@ inherited invariants, detailed decisions, scope, tests, and transition artifacts
 | LA02 | **[LIR model, construction, and verification](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md):** identities, values, memory, CFG/edges, effects, calls, mutation and dumps | Complete; [archived roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md). Executable checked models and current [handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness) delivered | Common/selected readiness passed; concrete native counterparts remain LA03 |
 | LA03 | **[Target selection and physical realization](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** x86 instruction/ABI selection, stack-based placement, symbolic frames, transfer resolution, legalization, and emission | Complete; [archived roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md) delivers an executable checked scalar/control-flow/call pilot through every new phase | LA01–LA02; complete, with migration/adoption/allocation transferred to LA04–LA06 |
 | LA04 | **[Complete lowering migration](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** all remaining operations, ownership, objects, optionals, arrays, helpers, static lifecycle, traces, entry, and artifact retention | Complete; the [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) delivers complete supported x86 behavior through LIR and stack placement, explicit operation/helper coverage and native parity | LA03 and durable migration ownership complete |
-| LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (accepted, frozen and in progress):** production default, phase observations, living contracts, fallback removal, and cumulative review | Active [roadmap](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); public readiness, foundation costs, and the validated AD07 production cutover are accepted; AD08 retires the direct path | LA04 and D01/D02 placement-cost closure complete; AD01–AD07 complete |
+| LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (implemented, cumulative review pending):** production default, phase observations, living contracts, fallback removal, and cumulative review | Active [roadmap](LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement and foundation costs are accepted; final cumulative audit remains | LA04 and D01/D02 placement-cost closure complete; adoption implementation complete |
 | LA06 | **Register allocation:** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Proper allocation implemented through the existing placement contract; separate acceptance evidence and explicit disposition of baseline placement | LA05; own design and implementation roadmap |
 
 LA01 preparation is complete; its [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)

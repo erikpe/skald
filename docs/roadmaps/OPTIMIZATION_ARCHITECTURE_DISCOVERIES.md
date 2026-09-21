@@ -1,8 +1,8 @@
 # Optimization Architecture Discoveries
 
-Status: three architectural constraints remain; phase architecture preparation is complete;
-proof-provenance normalization is implemented and archived.
-The native backend constraint now has an accepted
+Status: checked low-level architecture is adopted; register allocation and
+other measured optimization opportunities remain. Proof-provenance normalization
+is implemented and archived. The native backend direction has an accepted
 [overarching design proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
 for explicit LIR phases, backend ownership, migration, and consolidation,
 followed by a separate final register-allocation workstream. Its first focused
@@ -416,25 +416,24 @@ composition and observation, and source-to-native equivalence coverage.
 toward extra-large effort and should be coordinated with, rather than
 duplicated by, any later SSA work.
 
-## 5. Direct physical-register backend lowering
+## 5. Baseline stack placement after checked low-level lowering
 
 ### Current constraint
 
-The x86-64 backend intentionally gives every MIR storage and transient value a
-fixed stack home. Instruction selection immediately uses concrete scratch and
-ABI registers in the private assembly model. There is no target-private CFG of
-virtual registers between semantic MIR and physical machine instructions. The
-current ordering is specified in
+The checked x86-64 backend now has shared LIR, selected target operations,
+explicit CFG/value/resource facts, independent placement checking, frame
+planning and physical verification. Baseline placement intentionally gives
+selected values unique stack homes. The current ordering is specified in
 [Backend input and legality](../compiler/BACKEND.md#input-and-legality-boundary).
 
-Assembly peepholes can remove local redundancies, but they cannot recover the
-information and freedom expected by a real register allocator. Values are
-already repeatedly loaded into and stored from fixed homes, and physical
-register choices have already constrained scheduling.
+The selected representation preserves the information needed for a future
+allocator, but the current placement policy still creates repeated frame
+traffic and larger frames. Local assembly cleanup alone cannot substitute for
+allocating values to physical registers.
 
 ### Nature and impact
 
-This was an intentional bootstrap backend. It is now the clearest hard ceiling
+This is an intentional bootstrap placement policy. It is now the clearest hard ceiling
 on generated scalar code and likely the largest eventual source of runtime
 improvement. It is independent of the source program being single-threaded,
 although single-threaded semantics simplify motion around ordinary memory. The
@@ -443,14 +442,10 @@ allocation remains primarily callable-local target work.
 
 ### Resolution direction
 
-Introduce a target-private low-level IR between MIR and the current physical
-assembly model. It should provide:
+The checked LIR and selected target representation provide the phase boundary.
+The separate allocation workstream should add:
 
-- typed virtual integer and floating-point registers;
-- explicit CFG and call-clobber information;
-- target instructions before final physical-register assignment;
-- use/definition and side-effect descriptions;
-- liveness and live intervals or interference information;
+- liveness and live intervals or interference information over selected values;
 - register allocation, coalescing, and spilling;
 - stack homes only for addressable values and actual spills; and
 - post-allocation peepholes and branch cleanup.
@@ -486,8 +481,9 @@ symbolic frames, independently verified physical realization and a private
 whole-program pipeline. The implemented
 [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
-deliver private full-language parity. Public readiness and foundation cost are
-accepted through AD06R; production cutover and allocation remain pending. The
+deliver full-language checked parity. Public readiness and foundation cost are
+accepted through AD06R; production cutover and direct-backend retirement are
+complete. Cumulative adoption review and allocation remain pending. The
 accepted baseline-placement costs transfer directly to LA06 rather than claiming
 optimized native code.
 ### Optimization possibilities unlocked
@@ -716,9 +712,9 @@ architectural investments.
 
 ### Larger performance investments
 
-10. Add a virtual-register target LIR and register allocation. This is likely
-   the largest eventual improvement because the current backend gives every MIR
-   value a stack home.
+10. Add register allocation through the adopted selected-LIR placement boundary.
+   This is likely the largest eventual improvement because baseline placement
+   still gives every selected value a stack home.
 11. Introduce scalar SSA or a separate optimization IR only when global scalar
    and loop optimization benefits justify the extra maintained boundary.
 

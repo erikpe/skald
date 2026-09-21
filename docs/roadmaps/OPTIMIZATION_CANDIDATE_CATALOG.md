@@ -239,13 +239,13 @@ active statics or their dependency schedule.
 | SLD-03 | Compile-time materialization of active static initializers | After a deterministic constant-evaluation contract; before final MIR | Contract decision / **Extra large** | High startup reduction for eligible programs | Allocation failure, object identity, addresses, dynamic dispatch, destruction, runtime trace, host independence, and serialized representation |
 | SLD-04 | Simplify initialization/shutdown coordinator CFG after active-field gating | After lifecycle realization and final-MIR constant/CFG passes; before backend lowering | Follow-up / **Medium** | Medium code size and compile time | Shutdown is a separate entry region; publication endpoints and exact reverse-destruction order are protected |
 
-## Target-private low-level value and control-flow graph
+## Low-level value and control-flow graph
 
-Skald currently lowers verified MIR directly into physical-register-oriented
-x86-64 assembly with fixed stack homes. Most candidates in this group become
-practical only after introducing a target-private virtual-register LIR. That
-foundation is itself listed because it is the placement boundary for a large
-family of optimizations, not because it should be disguised as a pass.
+Skald now lowers verified MIR into shared LIR, selects target operations and
+checks placement before producing physical x86-64 instructions. Baseline
+placement still gives selected values stack homes. The checked LIR foundation
+is listed because it provides the placement boundary for a large family of
+optimizations, not because it is itself an optimizing pass.
 
 The accepted
 [low-level compiler architecture proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
@@ -257,15 +257,16 @@ remain unimplemented. The frozen phase architecture design's
 [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) is complete:
 existing-boundary witnesses and durable pre-migration inputs are qualified.
 The [handoff](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
-now carries the executable LIR model and complete private native pipeline from
+records the executable LIR model and complete native pipeline from
 the implemented [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md).
-Production adoption and cost acceptance remain pending.
+Production adoption and transitional cost acceptance are complete; the
+cumulative architecture review remains before separate allocator work.
 
 | ID | Candidate | Placement and ordering | Status / effort | Potential value | Main pitfalls |
 |---|---|---|---|---|---|
-| TLI-01 | Target-private virtual-register LIR with verification | After verified optimized final MIR; before physical assembly | Foundation needed / **Extra large** | Very high architectural and runtime value | ABI, calls, clobbers, failure/reporting pseudo-operations, ownership calls, traces, typed integer/floating registers, CFG, dumps, and lowering parity |
-| TLI-02 | Register allocation with spilling | After TLI-01 instruction selection; before physical encoding | Foundation needed / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, rematerialization, exceptional termination, and deterministic allocation |
+| TLI-01 | Checked shared/target LIR with verification | After verified optimized final MIR; before physical assembly | Implemented; cumulative review pending | Architectural foundation; does not itself promise native speedup | ABI, calls, clobbers, failure/reporting operations, ownership calls, traces, typed integer/floating resources, CFG, dumps, and lowering parity |
+| TLI-02 | Register allocation with spilling | After target selection; before physical encoding | LA06 design pending / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, rematerialization, exceptional termination, and deterministic allocation |
 | TLI-03 | Copy coalescing and redundant move elimination | Around register allocation | Foundation needed / **Medium to large** | High runtime and code quality | Interference, register classes, fixed operands, debug/runtime identity, and spill interactions |
 | TLI-04 | Target instruction combining and addressing-mode selection | After target lowering; before allocation when profitable, finalized afterward | Foundation needed / **Large** | High runtime and code size | Flag dependencies, signedness/width, memory effects, immediate ranges, call boundaries, and interaction with allocation |
 | TLI-05 | Target-specific constant materialization and strength reduction | After target lowering; before allocation | Foundation needed / **Medium** | Medium runtime and code size | Cost is architecture-specific; must preserve wrapping, floating, flag, and checked-failure semantics |

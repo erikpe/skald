@@ -1,7 +1,8 @@
 # Low-Level Compiler Migration Coverage
 
-Status: phase preparation, executable model and complete private native parity
-are delivered. The focused [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
+Status: historical migration and adoption evidence, awaiting archival after
+the cumulative adoption review. The focused
+[complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) are
 implemented and archived, 2026-09-20.
 Model cumulative review covers `f1053782..495df6b9` plus the closing static-effect
@@ -9,17 +10,60 @@ receipt fix and payload-contract/documentation changes. Production full-language
 migration and AD07 production cutover are complete; public readiness and
 foundation cost are accepted. AD08 retired the direct backend; allocation
 remains pending. Historical direct-test paths below are frozen evidence from
-`f7e9bb29`, not current test owners. AD09 reconciles each row to current owners.
+`f7e9bb29`, not current test owners. The current owner and witness map below
+reconciles their obligations.
 Archived child roadmaps own validation history; this record owns the LA05 handoff.
 Program implementation baseline: `495debd3`.
 
-This is the continuing migration/handoff record for the
+This is the dated migration/handoff record for the
 [architecture program](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 The [frozen phase design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md) owns
 architectural decisions; the [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 owns current-boundary tests and baseline evidence. Update this inventory when
-schemas or helpers change, retain it through foundation adoption, and archive
-only after all migration obligations have a disposition.
+schemas or helpers change, retain it through the cumulative foundation review,
+and archive after its recorded obligations have a final disposition.
+
+## Adopted owner and witness map
+
+The operation, place, terminator, suboperation, helper, artifact and
+configuration tables below are the **migration-era inventory**. Their
+`Current owner` columns name the direct implementation at `f7e9bb29`; they
+are not paths to edit now. Every supported row enters the checked pipeline via
+[whole-program planning](../../crates/skald-compiler/src/backend/planning/mod.rs)
+and [shared lowering](../../crates/skald-compiler/src/backend/lowering/mod.rs),
+then crosses [target selection](../../crates/skald-compiler/src/backend/x86_64_sysv/native/selected/mod.rs),
+[checked baseline placement](../../crates/skald-compiler/src/backend/x86_64_sysv/native/placement.rs),
+[frame planning](../../crates/skald-compiler/src/backend/x86_64_sysv/native/frame.rs),
+and [physical verification and closure](../../crates/skald-compiler/src/backend/x86_64_sysv/native/physical/mod.rs).
+`PathCondition` remains proof-rich-only. The two policy/schedule matrices in
+[native pipeline tests](../../crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/tests.rs)
+exercise complete/reachable emission, enabled/omitted trace and both MIR
+schedules; feature goldens exercise the ordinary public entry.
+
+| Migration rows and obligations | Adopted source owner | Durable checked/public witness |
+| --- | --- | --- |
+| Instruction storage, assignment, scalar rvalues, guarded division/shift/casts, ordinary CFG and failure terminators (E01–E04; scalar/guard rows) | `backend/lowering/{scalar,numeric,control,memory}.rs` and `native/selected` | Native `primitive_integer_float_byte_boolean_and_cast_cells_execute`, `adversarial_numeric_boundaries_execute_through_the_verified_path`, `full_width_shift_count_reports_before_native_cl_narrowing`, failure tests; operator goldens. |
+| Places, origins, aggregate results, receiver components, calls, initializer and function addresses (E02/E05/E13/E19; call/place rows) | `backend/lowering/{place,calls,dispatch}.rs`, x86 `native/abi.rs` and `native/selected/calls.rs` | Native `scalar_c_calls_return_through_c_and_cross_register_pressure_boundaries`, object/function execution matrices; call pressure goldens. |
+| Copy, cleanup, class destruction and finalizer helpers (E06; lifecycle/helper rows) | `backend/lowering/{lifecycle,generated}.rs` | Native `class_copy_cleanup_and_nested_finalizers_execute_through_the_verified_path`, failure trace tests; class lifecycle goldens. |
+| Shared allocation, retain/release, casts, dynamic finalization and original-header free (E07/E20/E21; shared/helper rows) | `backend/lowering/{ownership,generated_ownership}.rs` | Native `shared_owners_execute_allocation_transfer_fields_casts_and_finalization`, `last_shared_owner_finalizes_once_before_releasing_the_original_allocation`; ownership goldens and ABI probes. |
+| Primitive, aggregate, class, shared and boxed optionals, presence, views, guards and cleanup (E08; optional rows) | `backend/lowering/{optional,optional_access,optional_aggregate}.rs` | Native optional execution, nested-copy, box-finalization and guarded-mutation tests; optional goldens. |
+| All 29 array suboperations, positions, anchors, indexed construction, element lists, slices and generated lifecycle helpers (E09/E10; array/helper rows) | `backend/lowering/array.rs`, `backend/lowering/array/{indexed,slices}.rs`, `backend/lowering/generated.rs` | Native allocation/length, generated lifecycle, indexed/alias, copied-slice, shared-array and slice-assignment tests; array goldens. |
+| Strings, literal data, source panic and all five standard I/O operations (E11; I/O/data rows) | `backend/lowering/{strings,io,data}.rs` | Native `literal_strings_and_standard_io_execute_through_the_verified_path`, I/O error and source-panic tests; string/I/O goldens. |
+| Object tests/casts, virtual/interface dispatch and dynamic metadata (E12; dispatch/data rows) | `backend/lowering/{dispatch,place}.rs`, x86 `dispatch.rs` and `fact_projection.rs` | Native `object_initialization_dispatch_and_checked_views_execute_through_the_verified_path`, checked-cast failure test; interface goldens. |
+| Static active/inactive slots, initializer/finalizer coordinators and process entry (E14; static/helper rows) | `backend/lowering/{static_lifecycle,entry}.rs`, checked planning and data closure | Native `static_lifecycle_executes_through_both_artifact_and_trace_policies` and source-frame failure test; public static driver tests. |
+| Sparse bodies, complete/reachable roots, typed dependencies, data, external links and closure (E15/E17; artifact rows) | `backend/planning`, `backend/lir/program`, `backend/x86_64_sysv/native/physical/program` | Native policy/schedule matrix and cross-process deterministic artifact test; final-MIR seal and phase-boundary tests. |
+| Enabled/omitted trace, TLS, metadata and attribution; reporting and requested inspection (E16/E18; trace/observation rows) | `backend/lowering/trace.rs`, x86 `trace_projection.rs`, native pipeline observation, driver adapters | Native trace-policy/failure and terminal writer-failure tests; driver reporting/runtime-trace and pipeline-determinism tests. |
+
+The supported configuration space is checked against the same owner map:
+`MirMode` schedules, artifact policies, trace policies, C/internal ABI pressure,
+generated versus source bodies, sparse versus complete programs and synthetic
+second-target facts. Retired E01–E16/E20–E21 direct tests remain a historical
+oracle only; E17–E19 and E22 plus the current phase and golden tests are the
+maintained witnesses. No direct-backend test or fallback is required for any
+row. The [retirement record](LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md)
+accounts for retained phase-model allowances; the adoption roadmap ledger
+accounts for transition artifacts. This record can move to the archive after
+the cumulative review confirms those dispositions and repairs its links.
 
 ## Review scope and inventory rules
 
@@ -115,11 +159,12 @@ delivery; production adoption remains LA05.
 
 ## MIR instruction inventory
 
-Current owners below are relative to
-`crates/skald-compiler/src/backend/x86_64_sysv/`. They are source paths, not
-proposed module declarations. `lower.rs` dispatches all 42 variants.
+Former direct owners below are relative to
+`crates/skald-compiler/src/backend/x86_64_sysv/` at `f7e9bb29`; they are
+source-at-commit paths, not current module declarations. `lower.rs` dispatched
+all 42 variants in that implementation.
 
-| `MirInstruction` members | Current owner | Shared lowering obligation / invariant | Evidence | Gap | Delivery |
+| `MirInstruction` members | Former direct owner | Shared lowering obligation / invariant | Evidence | Gap | Delivery |
 | --- | --- | --- | --- | --- | --- |
 | `StorageLive`, `StorageDead` | `lower.rs`, `frame.rs` | Preserve lifetime information for addressable objects; current emission is a no-op, not machine liveness or permission to reuse storage | E01 | — | LA03 |
 | `Assign` | `lower/assignment.rs` and scalar/type/optional/array selectors | See exhaustive rvalue inventory; widths and canonical forms survive home removal | E01, E03, E22 | G01, G02 | Delivered by LA03 and LM05–LM15 |
@@ -147,7 +192,7 @@ proposed module declarations. `lower.rs` dispatches all 42 variants.
 
 ## Rvalues, operations and places
 
-| `MirRvalueKind` members | Current owner | Disposition / invariant | Evidence | Gap | Delivery |
+| `MirRvalueKind` members | Former direct owner | Disposition / invariant | Evidence | Gap | Delivery |
 | --- | --- | --- | --- | --- | --- |
 | `ConstantI64`, `ConstantU64`, `ConstantU8`, `ConstantF64Bits`, `ConstantBool` | `lower/assignment.rs` | Explicit scalar width/raw float bits; canonical bytes/booleans | E01, E02 | — | LA03 |
 | `CallableAddress` | `lower/assignment.rs`, `symbol.rs` | Typed code reference to exact eligible callable, not string resolution | E13, E15 | — | LA03 |
@@ -191,10 +236,11 @@ imply owning object slots.
 
 ## Terminators and failures
 
-Current owner paths are again relative to the x86 target. Specialized selectors
-handle checked terminators before the basic `lower/terminator.rs` fallback.
+Former owner paths are again relative to the x86 target at `f7e9bb29`.
+Specialized selectors handled checked terminators before the basic
+`lower/terminator.rs` fallback.
 
-| `MirTerminator` members | Current owner | Shared lowering obligation / invariant | Evidence | Gap | Delivery |
+| `MirTerminator` members | Former direct owner | Shared lowering obligation / invariant | Evidence | Gap | Delivery |
 | --- | --- | --- | --- | --- | --- |
 | `Return` | `lower/terminator.rs`, `lower/call/*` | Unit/scalar or previously materialized aggregate destination; result survives cleanup and trace pop | E02, E05, E06, E16, E22 | G03 | Delivered by LA03 and LM05 |
 | `ReturnShared`, `ReturnOptionalShared` | `lower/terminator.rs` | Transfer live owner or zero niche to caller, no hidden aggregate destination | E07, E08 | — | `ReturnShared` delivered by LM08; `ReturnOptionalShared` delivered by LM10 |
@@ -233,7 +279,7 @@ generated range-clone helper used by snapshot construction.
 `backend/lowering/generated_array/` owns generated loop and element-lifecycle
 bodies. E09/E10 remain the legacy parity oracle until production adoption.
 
-| `MirArrayInstruction` members | Current specialized owner | Shared expansion invariant |
+| `MirArrayInstruction` members | Former direct specialized owner | Shared expansion invariant |
 | --- | --- | --- |
 | `Allocate`, `AllocateElements` | `lower/array.rs` | Overflow/allocation check before construction; inline/shared backing representation and prefix zero |
 | `BeginIndexed`, `BindIndexed`, `InitializeIndexedElement`, `AdvanceIndexedElement` | `lower/array.rs` | Explicit prefix/length/binding state; element epoch evaluates once; advance only after completion |
@@ -309,7 +355,7 @@ preconditions retain hard-defect handling; I/O returns status to ordinary
 checked library code. User external symbols remain their own reviewed C ABI.
 No new runtime service or marker revision is implied by this migration.
 
-| Artifact family/root | Current owner | Responsibility / invariant | Evidence | Delivery |
+| Artifact family/root | Former direct owner | Responsibility / invariant | Evidence | Delivery |
 | --- | --- | --- | --- | --- |
 | Required runtime entities: `ClassDispatch`, `VirtualFamily`, `InterfaceRequirement`, `FunctionType`, `ArrayLifecycle`, `OptionalLifecycle`, `OptionalBoxLayout`, `StaticStorage`, `LiteralBacking` | `backend/retained_domain.rs`, `planning.rs` | Checked plan consumes narrow certified queries, never analysis internals or mutable certificates | E15, E17, E22 | Delivered by LM04–LM17 |
 | Class dispatch/interface witnesses, shared-array and optional-box descriptors | `dispatch.rs`, `layout.rs` | Shared plan identities/dependencies, target encoding; stable dense slots with null only for verified-unused selections | E08, E12, E15 | Class dispatch/interface data delivered by LM06; optional-box and array descriptors delivered by LM11–LM14 |
@@ -328,7 +374,7 @@ equivalence evidence; it is not a hidden prerequisite for LA01.
 
 ## Trace, observation and error handoffs
 
-| Current responsibility | Current owner/evidence | Handoff and required check | Delivery |
+| Migration responsibility | Former owner/evidence | Handoff and required check | Delivery |
 | --- | --- | --- | --- |
 | Source visibility, frame eligibility and initial location | `runtime_trace/activation.rs`, E16 | Shared checked plan/lowering; only eligible source bodies push; helpers inherit outer attribution | Delivered by LM17 |
 | Push/pop, call-site replacement, reporting-edge replacement | `runtime_trace/instrumentation.rs`, E16 | Shared ordered trace actions; selection expands explicit TLS/address operations, temporaries and clobbers before placement | Delivered by LA02/LA03 and completed by LM17 |
@@ -591,6 +637,13 @@ in the child and program ledgers, even after local commits. This record is
 maintained through LA05, which reconciles its obligations and archives it.
 
 ### Retained model artifacts and removal owners
+
+The table below preserves the **pre-adoption removal plan**. Its pending
+allowance language is historical: production consumes the checked phases, and
+the AD08 [retirement ledger](LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md)
+records the final per-owner annotation counts and continuing test/portability
+reasons. The AD10 cumulative review will recheck those retained surfaces. No
+model item remains solely to bridge to a removed direct emitter.
 
 Cumulative review found no provisional seals, placeholder placement, production
 switch, compatibility alias or abandoned emitter. LM04 removed the unused

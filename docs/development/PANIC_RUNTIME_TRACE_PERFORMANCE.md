@@ -39,9 +39,10 @@ identity and build configuration alongside the workload measurements. The
 procedure is not a
 pass/fail timing gate: host load, CPU policy, kernel, linker, and toolchain all
 affect wall time and file size. It does fail if compilation or execution fails,
-if omitted assembly retains any trace artifact, or if enabled assembly no
-longer uses well-formed six-instruction pushes, two-instruction pops, and
-two-instruction replacements.
+if omitted assembly retains any trace artifact. Historical direct-emitter
+captures additionally check their frozen six/two/two trace sequences; checked
+emission reports those sequence fields as `n/a` and relies on native trace
+behavior and omission checks rather than instruction spelling.
 
 ## Workloads and metrics
 
@@ -103,10 +104,12 @@ source increased generated assembly by 20.4%, instructions by 4.4%, and the
 linked executable by 22.3%. Small programs gained only 0–80 linked bytes after
 section and page alignment despite visibly larger textual assembly.
 
-These results support the default-on policy and the documented zero-cost
-omission escape hatch. They do not justify a target-private dataflow
-optimization: the measured instruction deltas are entirely the reviewed
-sequences, failure-only stores are already off successful paths, and removing
+These historical direct-emitter results supported the default-on policy. The
+current checked emitter retains the same enabled/omitted trace contract, but
+its cost must be measured against a checked build before interpreting the old
+instruction and runtime deltas as current. They did not justify a target-private
+dataflow optimization: the measured instruction deltas were the reviewed
+sequences, failure-only stores were off successful paths, and removing
 a location update without a proven incoming-location fact would weaken
 correctness for modest uncertain gain. Future optimization work should begin
 with a fresh profile and retain `--omit-runtime-trace` as the exact baseline.

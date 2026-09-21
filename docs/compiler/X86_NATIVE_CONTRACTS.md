@@ -1,13 +1,12 @@
 # x86 Native Resource and Component ABI Contracts
 
 Status: immutable target resource facts and checked-signature component
-classification and the complete pipeline selected vocabulary, including calls and
-trace memory operations, and independent placement checking are implemented
-privately. Deterministic baseline placement marshals operands and ABI values
-through independently checked explicit transfers. Symbolic frame planning,
-typed physical realization, independent verification and exact final program
-closure are implemented in the private pipeline. Production still uses the
-[existing backend](BACKEND.md).
+classification and the complete selected vocabulary, including calls and
+trace memory operations, are used by the production x86-64 pipeline.
+Deterministic baseline placement marshals operands and ABI values through
+independently checked explicit transfers. Symbolic frame planning, typed
+physical realization, independent verification and exact final program
+closure are mandatory production stages.
 Shared [placement drafts and checking](PLACEMENT_CHECKING.md) enforce exact-input
 binding, target constraints, preservation and finite CFG availability.
 These contracts refine the [shared low-level model](LOW_LEVEL_IR.md) and
@@ -269,7 +268,7 @@ remain mandatory on calls under either policy.
 Pure request collection reads the authenticated lower receipt. Immediate integer
 and binary64 constants need no additional data artifact; failure/source bytes use
 canonical shared keys. Selection requires frozen catalog authority and rejects
-any concrete reference outside its discovered set. The ABI-compatible private pipeline
+any concrete reference outside its discovered set. The production pipeline
 requires no thunks and rejects every thunk form explicitly. Whole-program selected
 closure reconciles exact lower receipts after callable bodies are released.
 These witnesses establish selected publication; physical marshaling, TLS encoding

@@ -1,8 +1,8 @@
 # Low-Level Compiler Consolidation and Adoption Roadmap
 
-Status: in progress; AD01–AD08 complete with reviewed transitional costs
+Status: in progress; AD01–AD09 complete with reviewed transitional costs
 accepted. The checked pipeline is the sole production and test backend;
-AD09 reconciles living documentation before the cumulative AD10 review.
+AD10 is the cumulative foundation review and closure.
 Accepted design:
 [frozen consolidation and adoption design](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md).
 Planning baseline: `b7c838fa`, the committed reviewed proposal.
@@ -65,7 +65,7 @@ architecture to LA06 register allocation.
 - [x] AD07C — Close full-suite cutover gaps
 - [x] AD07 — Adopt the checked production default
 - [x] AD08 — Retire direct lowering and transition scaffolding
-- [ ] AD09 — Publish living contracts and reconcile migration records
+- [x] AD09 — Publish living contracts and reconcile migration records
 - [ ] AD10 — Cumulative foundation review, cleanup, and closure
 
 ## PR-sized implementation sequence
@@ -653,24 +653,24 @@ documentation rewrite; AD10 reviews the cumulative architecture.
 **Purpose:** make current documentation and maintained evidence describe the
 adopted architecture before the cumulative closing audit.
 
-- [ ] Rewrite backend and phase documentation around checked planning, LIR,
+- [x] Rewrite backend and phase documentation around checked planning, LIR,
   selection, baseline placement, frame planning, physical verification, typed
   closure, and deterministic target emission. Remove direct-backend and private
   pilot descriptions.
-- [ ] Update low-level IR, physical realization, placement checking, reporting,
+- [x] Update low-level IR, physical realization, placement checking, reporting,
   debugging, testing, runtime ABI, trace, profile, and measurement guidance for
   production ownership, public observation labels, streaming checkpoints,
   failure behavior, and accepted cost evidence.
-- [ ] Reconcile every operation/helper/configuration row and retained-artifact
+- [x] Reconcile every operation/helper/configuration row and retained-artifact
   obligation in `LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md` with final source and
   durable tests. Move independent actionable findings to an indexed discoveries
   record rather than broadening this roadmap.
-- [ ] Update the overarching architecture, cleanup audit A22, optimization
+- [x] Update the overarching architecture, cleanup audit A22, optimization
   catalog/discoveries, and active index to mark LA05 implemented and LA06 as the
   next separate workstream. Do not claim register allocation or A22 complete.
-- [ ] Prepare the migration coverage record for archival after AD10 validation;
+- [x] Prepare the migration coverage record for archival after AD10 validation;
   preserve it as historical evidence rather than living architecture.
-- [ ] Reconcile the transition ledger and identify any substantial gap that
+- [x] Reconcile the transition ledger and identify any substantial gap that
   requires an explicit corrective task before cumulative closure.
 
 **Tests:** `make docs-check`, `make docs-test`, current-source symbol/link
@@ -680,6 +680,23 @@ searches, coverage-to-test spot checks across every feature family, and
 **Exit criteria:** living documents contain one coherent adopted architecture,
 all historical rollout claims are confined to roadmap/archive records, and the
 coverage/ledger audit has no unexplained artifact or missing owner.
+
+AD09 reconciled living backend, driver, phase, inspection, reporting, runtime,
+testing, debugging and measurement guidance with the checked production source.
+The [coverage record](LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#adopted-owner-and-witness-map)
+preserves every migration-era operation, helper and configuration row while
+mapping each family to its adopted owner and durable tests. The transition
+ledger above has committed AD03/AD04/AD06/AD06R provenance; the AD08 retirement
+record accounts for all 186 retained item-scoped allowances. No unexplained
+transition artifact or substantial corrective gap was found. The 38 native
+pipeline tests, including policy/schedule and feature-family witnesses, pass;
+the renamed cross-process witness passes after its terminology cleanup.
+`make docs-check`, `make docs-test`, `cargo fmt --all --check` and
+`git diff --check` pass. The ordinary `make check` gate also passes, including
+3,107 compiler-library tests and 650 golden cases. AD10 still owns the
+cumulative baseline diff, final allowance review, artifact-free full repository
+gate and archival decision;
+allocation and A22 completion remain separate work.
 
 ### AD10 — Cumulative foundation review, cleanup, and closure
 
@@ -746,18 +763,18 @@ retained. A clean working tree never implies that a committed bridge is gone.
 | `x86_64_sysv::native::pipeline`, `compile_native_pipeline*`, `NativePipelineError` | Production-owned no-fallback orchestration and typed compilation/observation failures | Renamed/reworked from `2d252cc3` in AD02 | Retain orchestration/error owner | Retained production owner |
 | Direct `emit_direct_assembly_observed` and `planning::PlanningObserver` | Former direct x86 shape tests | `7e6557fd`; isolated in AD07 | AD08 deleted after CC07 witness reconciliation | Removed |
 | Direct `abi`, `array_legality`, `artifacts`, `emit`, `frame`, `legality`, `literal_data`, `lower`, `machine`, `planning`, `runtime_trace`, `static_fields`, and `symbol` owners | Former MIR-to-assembly implementation | Exact per-owner history in [AD01 inventory](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#direct-backend-ownership) | AD08 deletion | Removed; only checked native implementation remains |
-| `x86_64_sysv::{layout,dispatch,fact_projection,trace_projection}` | Canonical target layout, dispatch, semantic and trace facts for checked planning | `879bfb47`; semantic expansion `b0536e52`; trace projection in AD08 | Retain under checked target fact ownership | Retained production facts; no assembly emission |
+| `x86_64_sysv::{layout,dispatch,fact_projection,trace_projection}` | Canonical target layout, dispatch, semantic and trace facts for checked planning | `879bfb47`; semantic expansion `b0536e52`; trace projection in AD08 / `cc16757a` | Retain under checked target fact ownership | Retained production facts; no assembly emission |
 | Shared phase item allowances and facade re-exports | 329 pre-AD08 `cfg_attr` annotations in backend; 143 redundant removed | LA01-LA04 history; AD08 [retention ledger](LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md) | Phase-owned current test/portability surfaces; AD10 cumulative review | 186 item-scoped retained with explicit owners |
 | `NativePipelineInspection` and private checkpoint writer path | Requested-only verified checkpoint adapter | `bcf4cb6d`; renamed in AD02 | Replaced in AD04 by the driver inspection contract | Removed; no residual symbol or private writer entry |
-| `LowLevelCheckpoint`, `LowLevelInspectionSelection`, `LowLevelInspector`, and backend presentation session | Borrowed render-only low-level streams composed by `CompilationInspectors` | AD04 / user commit pending | Retain as the request-local inspection boundary; AD07 makes the checked producer the default and AD10 reviews residual surface | Retained production boundary |
+| `LowLevelCheckpoint`, `LowLevelInspectionSelection`, `LowLevelInspector`, and backend presentation session | Borrowed render-only low-level streams composed by `CompilationInspectors` | AD04 / `fa3b61a8` | Retain as the request-local inspection boundary; AD10 reviews residual surface | Retained production boundary; checked producer is the default |
 | Native pipeline profiling seam and phase names | Test-only phase-cost support subordinate to the production orchestrator | `2d252cc3`; expanded through LA04; renamed in AD02 | AD03 retains only production-owned measurement support | Retained test seam |
-| `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports; adapter is private while the candidate is test-only | AD03 / user commit pending | Retain the neutral event boundary; AD07 makes the adapter live with the production cutover and AD10 reviews residual surface | Retained production boundary; private adapter |
+| `backend::observation`, native pipeline phase reporting, and `driver::observation::BackendReportAdapter` | Target-neutral request-local backend events translated by the driver into public reports | AD03 / `baad9c2d` | Retain the neutral event boundary; AD10 reviews residual surface | Retained production boundary; private adapter |
 | `CandidateArtifactPolicy` and candidate-named driver test helpers | Former test-only artifact policy and compatibility aliases | `e2461ca0`; expanded in AD05; selector removed in AD07 | AD08 migrated callers to ordinary entries | Removed |
 | Singleton checked-source driver adapters and `test_support` checked source/MIR helpers | Former checked-only aliases | CC06, committed in `c5b201df`; switched in AD07 | AD08 migrated callers to ordinary facade | Removed |
 | Whole-target `#[cfg_attr(not(test), allow(dead_code))]` | Kept direct implementation for old tests after cutover | AD07, committed in `f7e9bb29` | AD08 removed with direct modules | Removed |
-| Preserved legacy compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible AD06 baseline | AD01 from clean `2e7e3a42` archive | AD06 retains small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Active local |
-| AD06 no-go smoke, failure, build-patch and bounded-preflight records | Diagnostic foundation cost decision | AD06 / commit pending | Retain through AD10 and future architecture review; never reinterpret as a qualifying pair | Retained in Git; production bridge absent |
-| AD06R paired raw reports, comparison, frame review and decision | Foundation cost acceptance after scalability correction | AD06R / user commit pending | Durable evidence retained through AD10 and future architecture review | Retained go with explicit transitional tradeoffs |
+| Preserved direct compiler/runtime and [build record](LOW_LEVEL_COMPILER_ADOPTION_INVENTORY.md#baselines-and-preserved-legacy-build) | Compatible historical baseline | AD01 from clean `2e7e3a42` archive | Retain small records/hashes; executable stays out of Git and may be discarded after accepted evidence | Historical evidence; local binary optional |
+| AD06 no-go smoke, failure, build-patch and bounded-preflight records | Diagnostic foundation cost decision | AD06 / `a4272c77` | Retain through AD10 and future architecture review; never reinterpret as a qualifying pair | Retained in Git; production bridge absent |
+| AD06R paired raw reports, comparison, frame review and decision | Foundation cost acceptance after scalability correction | AD06R / `0b1230af` | Durable evidence retained through AD10 and future architecture review | Retained go with explicit transitional tradeoffs |
 | Direct differential tests and comparison fixtures | Temporary behavioral/cost oracle | AD01-AD06 as needed | AD08 after CC07 witness reconciliation | Removed; checked/public semantic witnesses retained |
 | Synthetic target fixtures and malformed verifier inputs | Durable portability and independent-checking evidence | LA01-LA04 history | Retain while shared target contracts exist | Retained |
 | Semantic goldens, native execution, C/runtime ABI probes and deterministic reporting tests | Durable observable-behavior evidence | Existing/history | Retain under public/compiler/golden owners | Retained |

@@ -1,28 +1,14 @@
 # Low-Level Execution and Publication
 
-Status: private checked declarations and the complete lowered draft vocabulary
-are implemented. Production emission still uses the [current backend](BACKEND.md).
-Independent graph/value-flow and full lowered callable verification are implemented.
-Complete lowered-program inventory publication, plan-bound target catalogs,
-selected graphs with exact parent reconciliation and consuming edits are implemented. Verified
-products support immutable visitors and private deterministic text inspection.
-The [x86 native contracts](X86_NATIVE_CONTRACTS.md) implement resource facts and
-component classification. Private whole-program checked planning and final-MIR
-fact projection are implemented for the complete verified language surface,
-including lower program closure, generated families, calls, tracing and entry.
-Private native scalar/numeric/call/trace selection and joint checking are
-implemented with signature-local ABI slot shapes. Shared unchecked placement
-drafts, structural validation and independent
-[placement checking](PLACEMENT_CHECKING.md) are implemented, including finite CFG
-availability analysis and immutable checked-placement publication. Deterministic
-baseline placement with unique private homes and explicit parallel transfers is
-implemented. [Checked frame planning](FRAME_PLANNING.md) is implemented over
-exact checked placement. Private typed [physical realization](PHYSICAL_REALIZATION.md)
-and independent native checking are implemented, with immutable physical
-publication and requested-only inspection. A private whole-program x86 pipeline
-streams planned bodies through both construction passes, every mandatory check,
-frame planning and exact final program closure, then returns immutable assembly.
-The public/default backend remains unchanged.
+Status: authoritative for the checked low-level execution and publication
+boundary used by the production x86-64 backend. Verified final MIR feeds
+whole-program planning, shared LIR lowering and publication, target selection,
+independently checked [placement](PLACEMENT_CHECKING.md),
+[frame planning](FRAME_PLANNING.md), typed
+[physical realization](PHYSICAL_REALIZATION.md), exact program closure and
+deterministic assembly emission. Callable products and requested inspection
+checkpoints stream through this pipeline. Immutable phase products, consuming
+edits and exact parent receipts keep each check independent of its producer.
 
 ## Shared final-MIR lowering
 
@@ -122,16 +108,16 @@ Unused aggregate/alias declarations remain inspectable; they do not grant
 lowering support. Empty lifecycle coordinators are absent. Selection and later
 phases use plan views rather than the planned product's MIR access.
 
-Existing checked x86 layout, dispatch and trace services have narrow projection
-adapters. Layout and dispatch computation occurs once during projection; legacy
-planner types do not cross into the shared checked plan.
+The x86 layout, dispatch and trace owners project narrow target facts. Layout
+and dispatch computation occurs once during projection; target-private planner
+types do not cross into the shared checked plan.
 Enabled trace planning freezes owned byte strings, context/location records and
 source-span mappings in canonical order; target symbols and source databases do
 not escape the adapter. `TraceBytes` keys distinguish byte backing from activation
 records. Omitted tracing returns empty metadata before any source lookup and
 creates no trace/TLS declarations. Later artifact closure retains the used subset.
-The public backend remains on legacy emission; planning creates no executable
-lowered, selected or physical body and never falls back after a private failure.
+Planning creates no executable lowered, selected or physical body. A failure in
+any checked phase stops production emission; there is no alternate backend.
 
 The private shared adapter closes the complete planned lower inventory. It
 forms local, caller-provided, static and shared-backed addresses from checked
@@ -187,9 +173,8 @@ including failure and enabled trace bytes/context/location data with checked
 relocations, then publishes the lower inventory witness. A different byte,
 relocation target, category or addend cannot satisfy the planned definition.
 Trace TLS has a frozen declaration and exact all-zero initialization recipe.
-Consumer
-failure cannot publish closure. This proves shared lowering, without granting
-selected, physical or executable authority; the public backend remains legacy.
+Consumer failure cannot publish closure. This proves shared lowering without
+granting selected, physical or executable authority.
 
 Layouts distinguish addressable objects, including size-zero objects, from
 elided unit/metadata views. Sizes/alignment and extent arithmetic are checked.
@@ -494,8 +479,8 @@ missing-definition, duplicate and foreign-context completions fail.
 
 These APIs permit callable-at-a-time construction before lower-program closure;
 physical closure now retains exact receipts while spooling verified fragments.
-The private x86 pipeline reconciles both finalized parents before publishing
-assembly; production adoption remains planned. The
+The production x86 pipeline reconciles both finalized parents before publishing
+assembly. The
 supplied catalog remains declaration authority: checks do not rediscover semantic
 reachability, build real helpers or certify production MIR projection.
 
@@ -594,11 +579,11 @@ There is no default accepting verifier. Synthetic tests demonstrate guard and
 correction graphs, simultaneous edges, secured indirect calls, inherited helper
 attribution, partial resource preservation and receipt binding. They prove the
 shared interface is usable across two target shapes, not physical preservation.
-The private x86 pipeline implements concrete opcodes, its ABI catalog, baseline
+The production x86 pipeline implements concrete opcodes, its ABI catalog, baseline
 placement, independent placement acceptance, typed physical realization,
 independent verification and exact program closure.
 [Checked frame planning](FRAME_PLANNING.md) consumes exact checked placement and
-validated signature-local ABI layouts. Production adoption remains future work.
+validated signature-local ABI layouts.
 
 ### Selected numeric and call-effect checking
 
@@ -621,9 +606,9 @@ memory-read, call, report, trace-state and hard-trap effects and exact ABI/data
 associations. General native calls, entry and explicit TLS/trace memory selection
 are implemented; see [call and trace publication](X86_NATIVE_CONTRACTS.md#concrete-call-and-trace-publication).
 Shared indirect descriptors accept the target-defined early or late use timing;
-the native verifier requires a secured late target in R11. The private pipeline
-executes both direct and secured indirect calls through verified physical code;
-full private migration is complete and production adoption remains planned.
+the native verifier requires a secured late target in R11. The production
+pipeline executes both direct and secured indirect calls through verified
+physical code.
 
 ## Consuming edits and snapshot analyses
 
@@ -726,8 +711,7 @@ handling. Public compile-fail examples protect private paths.
 
 The maintained phase-boundary test also guards these narrower core scopes:
 frontend/MIR execution and pass inputs, source lookup and physical x86 owners
-cannot enter the declaration/arena/lowered/selected core. Private APIs without native
-consumers temporarily have item-scoped non-test lint allowances. Their removal
-obligations
-are tracked in the active [program handoff](../roadmaps/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#retained-model-artifacts-and-removal-owners);
+cannot enter the declaration/arena/lowered/selected core. Item-scoped non-test
+lint allowances retained for phase-model test and synthetic-target surfaces are
+inventoried in the [retirement record](../roadmaps/LOW_LEVEL_COMPILER_ADOPTION_RETIREMENT.md);
 the ordinary test build retains dead-code/import checking.

@@ -734,7 +734,7 @@ fn post_planning_observation_failure_is_terminal() {
 }
 
 #[test]
-fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes() {
+fn production_pipeline_artifact_and_checkpoints_are_deterministic_across_processes() {
     const CHILD: &str = "SKALD_NATIVE_PIPELINE_DETERMINISM_CHILD";
     const BEGIN: &str = "NATIVE-PIPELINE-BEGIN\n";
     const END: &str = "NATIVE-PIPELINE-END\n";
@@ -752,7 +752,7 @@ fn private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes(
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "backend::x86_64_sysv::native::pipeline::tests::private_pipeline_artifact_and_checkpoints_are_deterministic_across_processes",
+                "backend::x86_64_sysv::native::pipeline::tests::production_pipeline_artifact_and_checkpoints_are_deterministic_across_processes",
                 "--nocapture",
             ])
             .env(CHILD, "1")

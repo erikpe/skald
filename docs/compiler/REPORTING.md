@@ -212,8 +212,8 @@ Request compilation emits these boundaries in order:
 10. the target-independent MIR pass pipeline; and
 11. backend assembly emission.
 
-The checked x86-64 candidate, currently selected only by the compiler's private
-adoption seam, nests stable low-level events inside backend assembly emission:
+The production x86-64 pipeline nests stable low-level events inside backend
+assembly emission:
 low-level planning; LIR lowering and publication; instruction selection and
 selected closure; placement and independent checking; frame planning; physical
 realization and verification; and program closure and emission. The streaming

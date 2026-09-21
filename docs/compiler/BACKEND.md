@@ -1,16 +1,14 @@
 # Backend and Target Contract
 
 Status: authoritative for the public backend interface and supported target
-registry. AD08 removed the former direct MIR-to-assembly implementation.
-Detailed x86-64 lowering descriptions below still need the AD09 reconciliation
-against the checked low-level pipeline; they are historical where they describe
-direct planning or emission internals. Explicitly marked frozen additions define
-selected future target boundaries without claiming current backend support.
+registry. The x86-64 target uses the checked low-level pipeline for every
+production compilation. Explicitly marked frozen additions define future target
+boundaries without claiming current backend support.
 The implemented [low-level execution and publication](LOW_LEVEL_IR.md) provide
 checked facts, stage-owned identities and the complete lowered execution
 vocabulary, including calls, effects and tracing, plus independent
 lowered/selected verification, immutable publication, consuming edits and
-private deterministic inspection. The cohesive native pipeline owns normal
+deterministic inspection. The cohesive native pipeline owns normal
 phase orchestration and typed failure propagation. Production emission now
 uses this checked pipeline. It accepts the driver's
 borrowed request-local report observer and emits real nested low-level events
@@ -102,17 +100,18 @@ frontend or target-independent IR code.
 
 ## Input and legality boundary
 
-The x86-64 backend performs these steps in order:
-
-1. reject verified MIR features not yet implemented by this target;
-2. compute deterministic class dispatch tables from verified virtual families,
-   interfaces, requirements, conformances, and classes;
-3. compute checked primitive and class layouts;
-4. check that every executable signature and called member can be represented
-   by the target calling convention;
-5. plan fixed stack frames and target addresses;
-6. select target instructions into a private assembly model; and
-7. emit deterministic GNU assembly text in Intel syntax with `noprefix`.
+The x86-64 backend first projects target layout, dispatch, trace and retained-
+domain facts into a checked whole-program plan. Shared lowering publishes
+verified LIR bodies and an exact program inventory. Target selection publishes
+verified selected bodies and a closed target catalog. Baseline placement is
+independently checked, then exact checked frame plans feed typed physical
+realization and independent physical verification. Typed program closure checks
+all retained callable and data dependencies before deterministic GNU assembly
+emission. The pipeline streams callable products and requested inspection
+checkpoints; it does not retain all bodies for final rendering. See
+[low-level execution](LOW_LEVEL_IR.md), [placement](PLACEMENT_CHECKING.md),
+[frame planning](FRAME_PLANNING.md), and
+[physical realization](PHYSICAL_REALIZATION.md) for phase authority.
 
 Raw or malformed MIR cannot construct `BackendInput`. Target-specific
 failures—including recursive layout,
@@ -830,14 +829,13 @@ destinations already present in verified MIR. Those choices are owned by
 
 ## Frames and places
 
-The current backend gives every MIR storage entry and transient scalar value a
-fixed stack home. Scalar values and pointer homes use eight-byte size and
-alignment. Inline object locals and temporaries receive their complete checked
-class layout. The complete frame is rounded to 16-byte alignment and uses
-`rbp`-relative addressing. With the implemented runtime-trace extension, each
-eligible traced callable adds exactly one 16-byte trace record before that
-rounding; generated helpers add none, and omitted tracing leaves frame layout
-unchanged.
+Baseline placement gives selected values unique symbolic homes. Semantic
+objects retain their distinct checked layouts. Frame planning assigns concrete
+offsets only after independent placement checking; the x86-64 frame is rounded
+to 16-byte alignment and uses `rbp`-relative addressing. Eligible traced
+callables add one 16-byte trace record before rounding; generated helpers do
+not, and omitted tracing leaves frame layout unchanged. The resulting frame and
+physical instructions are checked independently before emission.
 
 Primitive, inline-optional (including optional-array), optional shared-owner,
 and inline-array static roots do not receive frame homes. A private target-data
@@ -918,16 +916,14 @@ dynamic-class metadata.
 
 ## Instruction selection and cleanup realization
 
-The private target assembly model represents registers, memory operands,
-labels, calls, arithmetic, branches, prologue/epilogue operations, and the
-implemented floating-point instructions. An exhaustive MIR-instruction
-dispatcher delegates to responsibility-specific lowering for values, calls,
-assignment, copying, cleanup, and terminators.
-
-Instruction selection uses caller-saved scratch registers and does not rely on
-unpreserved callee-saved scratch state. Control-flow blocks are emitted in
-deterministic `BlockId` order, with explicit branches and one function
-epilogue.
+Shared MIR-to-LIR lowering owns source operations and effects. The x86-64
+selector turns verified LIR into constrained target operations, ABI roles,
+resource requirements and typed artifact references. Baseline placement then
+assigns locations and explicit transfers; frame planning resolves symbolic
+storage. Physical realization emits typed registers, memory operands, labels,
+calls, branches and frame actions. Independent verifiers check selected,
+placement and physical products. No phase infers language operations from
+assembly text or relies on undeclared scratch state.
 
 Copy, construction, object-result, full-expression, and cleanup ordering are
 not rediscovered here. Verified MIR names the selected operation, target
@@ -1167,32 +1163,26 @@ pin native results, failures, runtime traces, lifecycle order, and a productive
 reduction in emitted jump instructions without depending on target label or
 mnemonic spelling as a semantic oracle.
 
-The backend boundary accepts no path-condition or logical-expression
-record, no path-condition rvalue, and no `PathCondition` storage declaration.
-Complete proof-rich verification must already have succeeded. The mandatory
-normalizer replaces each path read with an ordinary load from the identical
-activation storage and reclassifies that boolean home as
-`NormalizedPathActivation`, so the x86-64 selector observes the same
-executable load and addressable boolean stack home it emitted before the
-classification became explicit. Proof records themselves never reach
-legality, layout, frame, instruction-selection, or artifact planning.
+The backend boundary accepts no path-condition or logical-expression record,
+path-condition rvalue, or `PathCondition` storage declaration. Complete
+proof-rich verification must already have succeeded. The mandatory normalizer
+replaces each path read with an ordinary load from the same activation storage
+and reclassifies it as `NormalizedPathActivation`. Shared LIR lowering treats
+this as addressable boolean storage; proof records never enter checked planning,
+selection, placement or physical realization.
 
 The implemented
 [normalization-stable path-activation provenance design](../archive/NORMALIZATION_STABLE_PATH_ACTIVATION_PROVENANCE_DESIGN_PROPOSAL.md)
 and completed
 [implementation roadmap](../archive/NORMALIZATION_STABLE_PATH_ACTIVATION_PROVENANCE_ROADMAP.md)
 have refined that final storage discriminant to
-`NormalizedPathActivation`. Backend legality, frame planning, place
-addressing, load/store selection, and emission treat it as the identical
-addressable boolean stack home. The new kind adds no ABI category, register
-class, relocation, runtime symbol, or instruction, and focused acceptance
-requires byte-for-byte unchanged assembly. `PathCondition` storage remains a
-hard normalized-input error. Frame planning owns an exhaustive disposition for
-every shared `MirStorageKind`: executable roles receive their reviewed layout,
-while the proof-only role fails closed if it reaches this boundary. Backend
-tests compare normalized activations directly with the former scalar-spill
-representation and require identical frame plans and assembly in both complete
-and reachable-artifacts-only emission.
+`NormalizedPathActivation`. Planning and shared lowering treat it as the same
+addressable boolean object without adding an ABI category, runtime symbol or
+semantic operation. `PathCondition` storage remains a hard normalized-input
+error. The planner has an exhaustive disposition for every shared
+`MirStorageKind`: executable roles receive reviewed layouts and the proof-only
+role fails closed. Phase and native tests check the normalized storage and
+runtime behavior under complete and reachable-artifacts-only emission.
 
 The cleanup pass changes this target input only when the final-MIR analysis has
 certified a complete dead protocol. Focused backend coverage pins the target
@@ -1252,24 +1242,16 @@ guard, once-state, synchronization, atomic operation, or thread-local variant.
 
 ## Assembly emission and artifact retention
 
-The production driver requests closed-world artifact retention after target
-instruction selection and before textual emission. Exported functions seed a
-deterministic symbol graph; direct calls, callable addresses, static slots,
-dispatch entries, literal metadata, panic messages, and runtime-trace records
-form its edges. Unreachable functions and data are omitted together, while an
-ordinary reference retains its complete transitive implementation. This
-target-level boundary sees only explicit machine symbols and has no knowledge
-of source sugar or language-item identities. Once the retained symbol set is
-fixed, runtime-trace metadata planning rebuilds its target-local string labels;
-it does not influence which artifacts are reachable.
+The checked plan freezes complete or reachable artifact policy before body
+construction. Typed callable and data dependencies, including generated
+helpers, dispatch, literals, static slots and enabled trace metadata, determine
+the exact retained set. Closure reconciles finalized selected and physical
+receipts with that frozen inventory. Unreachable functions and data are omitted
+together in reachable mode; complete mode remains available to phase-owner
+tests and diagnostics. Neither mode mutates verified MIR or resurrects an absent
+body. Omitted tracing creates no trace metadata or TLS references.
 
-Direct backend consumers may instead request complete emission. That mode is
-used for phase-owner diagnostics and tests which need to inspect lowering of
-an otherwise uncalled verified MIR body. HIR and every MIR product remain
-complete and deterministic in both modes; artifact retention does not mutate
-or replace the verified program.
-
-The target assembly model is rendered as deterministic GNU assembler text
+The checked physical program is rendered as deterministic GNU assembler text
 beginning with `.intel_syntax noprefix`. Instructions use destination-first
 operands, bare register names, bracketed memory operands, and explicit memory
 widths where required. Function metadata, explicit local labels, and a
@@ -1297,13 +1279,11 @@ assignment, cleanup, dispatch, and generic symbol machinery as assignment
 through a mutable root. The cell evidence is a compiler trust-boundary fact;
 it is not emitted metadata and does not alter field layout or callable ABI.
 
-## Private native phase consumers
+## Native phase owners
 
-The private [native resource and component ABI contracts](X86_NATIVE_CONTRACTS.md)
-provide checked-signature classification and complete register facts for the new
-phase architecture. They do not change production emission or external support.
-Private native selection, baseline placement and independent placement acceptance
-are implemented; see the [shared phase status](LOW_LEVEL_IR.md).
-[Checked frame planning](FRAME_PLANNING.md) consumes exact checked placement.
-Physical realization and verification remain
-separate planned phases before production adoption.
+The [native resource and component ABI contracts](X86_NATIVE_CONTRACTS.md)
+provide checked-signature classification and complete x86-64 register facts.
+Selection, baseline placement, [checked frame planning](FRAME_PLANNING.md),
+physical realization, verification and exact closure are production phases.
+These target-private owners consume shared checked products; they introduce no
+second public backend or external target name.

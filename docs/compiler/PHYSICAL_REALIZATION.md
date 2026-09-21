@@ -5,7 +5,7 @@ callable, immutable checked placement and checked frame plan into a typed draft.
 The frame plan borrows its placement, which borrows its selected publication.
 Realization checks both identities, including replacement products with equal
 contents. The draft retains that borrow chain; it cannot outlive its authorities.
-Production emission still uses the existing backend.
+Production emission consumes only this checked physical product.
 
 ## Concrete representation
 
@@ -115,7 +115,7 @@ and cleanup failures produce errors and the temporary store removes residual
 files on drop. External linker spellings are explicit projected inputs keyed by
 typed external identities; absent or surplus entries reject before construction.
 
-The private whole-program pipeline consumes this closed product after mandatory
+The production whole-program pipeline consumes this closed product after mandatory
 selection, placement, frame and physical checks. Its native execution matrix
 covers default/minimal MIR schedules, both trace policies and complete/reachable
 artifact policies; scalar C probes exercise both call directions and integer/SIMD
