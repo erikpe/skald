@@ -1,8 +1,7 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC06 are complete. CC07's compiler-library and
-deep-array proofs pass, but the repository gate has three later determinism
-fixture failures.
+Status: in progress; CC01–CC07 are complete. CC08 remains the cumulative
+review and correction-roadmap closure.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -34,7 +33,7 @@ focused implementation of parent task AD07C.
 - [x] CC04 — Correct optional-box and trace lowering coverage
 - [x] CC05 — Isolate direct x86 emitter witnesses
 - [x] CC06 — Migrate public and cross-phase contracts
-- [ ] CC07 — Prove the complete suite under isolated cutover
+- [x] CC07 — Prove the complete suite under isolated cutover
 - [ ] CC08 — Cumulative review, cleanup, and closure
 
 ## PR-sized implementation sequence
@@ -248,7 +247,7 @@ change.
 compiler suite and repository check; every original failure has a verified
 disposition; production remains unchanged for the AD07 review boundary.
 
-The isolated compiler-library run passed 3,556 tests with zero failures. All
+The initial isolated compiler-library run passed 3,556 tests with zero failures. All
 146 original and 14 supplemental failure witnesses passed; three historical
 names have explicit replacements. One hundred manifest rows remain direct-only
 shape witnesses owned by AD08, with their checked-native behavior split out.
@@ -279,8 +278,15 @@ finishes in 2.40 seconds. All 3,558 compiler-library tests and the six-test
 generative robustness suite pass under the isolated cutover. The subsequent
 cross-process determinism suite has 50 passes and three failures: two
 `AbsentBody` fixture errors and one direct-emitter assembly-shape assertion.
-The isolated patch was reversed after capture. CC07 remains open until those
-separate failures are corrected and the full repository gate passes.
+The isolated patch was reversed after that checkpoint. The subsequent
+[complete CC07 proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md)
+records the correction of those three contracts and further checked planning,
+reachability, and lowering gaps exposed by the full golden corpus. With the
+same unconditional cutover reapplied, `make check` passes: 3,562
+compiler-library tests, 53 cross-process determinism tests, and 650 golden
+cases, with no failures or cancellations. `make msrv-check` also passes. The
+isolated patch was then reversed while retaining the accepted corrections;
+the restored production gate passes as well. CC07's exit criteria are met.
 
 ### CC08 — Cumulative review, cleanup, and closure
 
@@ -315,7 +321,7 @@ production-boundary task.
 | `FinalMirWithSources::emit_direct_assembly` in x86 tests and source/trace/static-shutdown adapters | CC05 | AD08 deletes direct adapters; retains checked behavior | Active, test-only |
 | Direct-only x86 suites `tests/{assembler,calls,destruction,instruction_selection,legality,objects,static_planning}.rs` | Existing; isolated in CC05 | AD08 removes with direct emitter after retaining any independent phase assertions | Active, direct-only |
 | Direct x86 shape assertions: 91 CC05 rows in the [witness-disposition manifest](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/witness-dispositions.tsv), with exact module paths in `source` | Before CC05; isolated in CC05 | AD08 deletes direct-only assertions; retains pre-shape checked execution and phase regressions | Isolated |
-| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | CC01 patch retained and reversed; reuse/reconcile in CC07 |
+| Isolated unconditional cutover patch | CC01/CC07 evidence | Retain patch as evidence; production change belongs to AD07 | Reapplied for complete CC07 proof, then reversed |
 
 ## Ordering and dependencies
 

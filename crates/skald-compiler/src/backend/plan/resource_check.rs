@@ -3,9 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    ArtifactDeclaration, ArtifactId, ArtifactPolicy, BodyDisposition, CallableDeclaration,
-    DataFact, DataInitializerFact, DataKey, DataPurpose, LayoutDisposition, LirCallableId,
-    PlanError, PlanFacts, StaticActivationKind, StaticCleanupFact, StaticStorageDisposition,
+    ArtifactDeclaration, ArtifactId, BodyDisposition, CallableDeclaration, DataFact,
+    DataInitializerFact, DataKey, DataPurpose, LayoutDisposition, LirCallableId, PlanError,
+    PlanFacts, StaticActivationKind, StaticCleanupFact, StaticStorageDisposition,
 };
 
 pub(super) fn check(
@@ -93,8 +93,6 @@ fn check_statics(
         }
         if storage.disposition == StaticStorageDisposition::Active {
             active.insert(storage.field);
-        } else if facts.artifact_policy == ArtifactPolicy::Reachable {
-            return Err(PlanError::InvalidDomain);
         }
     }
     if active != facts.active_statics {

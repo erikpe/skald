@@ -84,12 +84,19 @@ fn static_resources_distinguish_active_and_retained_inactive_storage() {
 }
 
 #[test]
-fn resource_catalog_rejects_static_promotion_missing_storage_and_nonzero_retention() {
+fn resource_catalog_accepts_inert_reachable_storage_but_rejects_promotion_and_invalid_data() {
     let field = StaticFieldId::new(ClassId::new(0), 0);
 
     let mut reachable = resource_facts(StaticStorageDisposition::RetainedInactive);
     reachable.artifact_policy = ArtifactPolicy::Reachable;
-    rejected(reachable, PlanError::InvalidDomain);
+    let plan = CheckedPlan::check(reachable).unwrap();
+    assert!(!plan.view().is_active_static(field));
+    assert!(!plan
+        .view()
+        .resources()
+        .reachable_roots
+        .iter()
+        .any(|root| { root.artifact == ArtifactId::Data(DataKey::Static(field)) }));
 
     let mut promoted = resource_facts(StaticStorageDisposition::RetainedInactive);
     promoted.resources.activation.push(StaticActivationFact {

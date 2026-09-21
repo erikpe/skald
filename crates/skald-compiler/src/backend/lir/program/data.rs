@@ -1,8 +1,7 @@
 //! Explicit initializer bytes and relocatable addresses; never assembly parsing.
 use super::inventory::ProgramError;
 use crate::backend::plan::{
-    ArtifactCategory, ArtifactId, ArtifactPolicy, DataInitializerFact, DataKey, PlanView,
-    StaticStorageDisposition,
+    ArtifactCategory, ArtifactId, DataInitializerFact, DataKey, PlanView, StaticStorageDisposition,
 };
 use std::collections::BTreeSet;
 
@@ -140,9 +139,7 @@ pub(super) fn parent_artifact(
     if let ArtifactId::Data(DataKey::Static(field)) = key {
         let permitted = match parent.static_storage_disposition(field) {
             Some(StaticStorageDisposition::Active) => true,
-            Some(StaticStorageDisposition::RetainedInactive) => {
-                parent.artifact_policy() == ArtifactPolicy::Complete
-            }
+            Some(StaticStorageDisposition::RetainedInactive) => true,
             None => parent.is_active_static(field),
         };
         if !permitted {

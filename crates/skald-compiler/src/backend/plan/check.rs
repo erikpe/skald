@@ -365,6 +365,7 @@ fn check_artifact(facts: &PlanFacts, d: &ArtifactDeclaration) -> Result<(), Plan
             if let ArtifactId::Data(DataKey::Static(field)) = d.key {
                 if facts.artifact_policy == ArtifactPolicy::Reachable
                     && !facts.active_statics.contains(&field)
+                    && facts.resources.static_storage(field).is_none()
                 {
                     return Err(PlanError::InvalidDomain);
                 }

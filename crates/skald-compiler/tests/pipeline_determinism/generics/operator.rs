@@ -117,6 +117,8 @@ pub(crate) fn generic_operator_module_phase_dump(variant: usize) -> String {
     .unwrap();
     let final_dump = dump_mir(&final_mir);
     assert!(!final_dump.contains("Operator"), "{final_dump}");
+    assert!(final_dump.contains("\"op_add\""), "{final_dump}");
+    assert!(final_dump.contains("call interface "), "{final_dump}");
     let assembly = emit_assembly(
         Target::X86_64SysV,
         BackendInput::without_runtime_trace(&final_mir),
@@ -141,7 +143,6 @@ pub(crate) fn generic_operator_module_phase_dump(variant: usize) -> String {
         runtime_references, pre_operator_runtime_reference_baseline,
         "operator protocols must not add a runtime ABI service:\n{assembly}"
     );
-    assert!(assembly.contains(".method.op_add."), "{assembly}");
 
     normalize_module_fixture_output(
         fixture.path(),

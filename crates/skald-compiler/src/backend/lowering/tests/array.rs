@@ -7,7 +7,9 @@ use crate::{
         planning::plan_program,
         BackendInput,
     },
-    test_support::lower_source_to_complete_final_mir_with_sources,
+    test_support::{
+        lower_source_to_complete_final_mir_with_sources, lower_source_to_final_mir_with_sources,
+    },
 };
 
 #[test]
@@ -81,6 +83,30 @@ fn deep_indexed_read_lowers_each_array_owner_once() {
     assert!(
         source_values < 2_000,
         "deep indexed read expanded to {source_values} LIR values"
+    );
+}
+
+#[test]
+fn complete_array_helpers_do_not_call_removed_class_lifecycle_bodies() {
+    let fixture = lower_source_to_final_mir_with_sources(
+        "dormant-array-lifecycle.ska",
+        concat!(
+            "class Item { value: i64; init(value: i64) { self.value = value; } ",
+            "copy(ref other: Item) { self.value = other.value; } destroy {} } ",
+            "fn dead() -> unit { var first: Item[] = Item[]{Item(7)}; ",
+            "var second: Item[] = first; } fn main() -> i64 { return 0; }",
+        ),
+    );
+    let planned = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+    let lowered = lower_program(&planned, |_| Ok(())).unwrap();
+    assert_eq!(
+        lowered.receipts().count(),
+        planned
+            .plan()
+            .view()
+            .callables()
+            .filter(|c| c.body == crate::backend::plan::BodyDisposition::Required)
+            .count()
     );
 }
 

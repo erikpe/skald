@@ -36,6 +36,7 @@ pub(crate) enum MirDependencyExtractionError {
     UnknownOptionalType(OptionalTypeId),
     UnknownOptionalBoxType(OptionalBoxTypeId),
     UnknownStorage(StorageId),
+    InvalidSharedPublicationType(StorageId),
     InvalidPlaceBase(MirPlaceBase),
     InvalidStaticLifecycleDestination {
         source: CallableId,
@@ -101,6 +102,12 @@ impl fmt::Display for MirDependencyExtractionError {
                 write!(formatter, "unknown optional-box type {optional_box}")
             }
             Self::UnknownStorage(storage) => write!(formatter, "unknown storage {storage}"),
+            Self::InvalidSharedPublicationType(storage) => {
+                write!(
+                    formatter,
+                    "shared publication storage {storage} is not a class or optional"
+                )
+            }
             Self::InvalidPlaceBase(base) => {
                 write!(formatter, "invalid dependency place base {base:?}")
             }

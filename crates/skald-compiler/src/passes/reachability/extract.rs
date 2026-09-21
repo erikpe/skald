@@ -6,7 +6,8 @@ use crate::{
     identity::{CallableId, FunctionTypeId},
     mir::{
         MirArrayLifecycleOperation, MirClassLifecycleOperation, MirDefinitionRef, MirExecutionNode,
-        MirInstruction, MirProgram, MirStaticInitializerBody, MirTerminator, PreliminaryMirProgram,
+        MirInstruction, MirProgram, MirStaticInitializerBody, MirTerminator, MirType,
+        PreliminaryMirProgram,
     },
     source::Span,
 };
@@ -355,6 +356,29 @@ impl<'mir> MirDependencyExtractor<'mir> {
                 region,
                 span,
             )?,
+            MirInstruction::SharedPublish(publish) => {
+                let ty = definition
+                    .storage(publish.allocation)
+                    .ok_or(MirDependencyExtractionError::UnknownStorage(
+                        publish.allocation,
+                    ))?
+                    .ty;
+                let entity = match ty {
+                    MirType::Class(class) => MirRuntimeEntity::ClassDispatch(class),
+                    MirType::Optional(optional) => MirRuntimeEntity::OptionalBoxLayout(
+                        self.program()
+                            .exact_optional_box_type(optional)
+                            .ok_or(MirDependencyExtractionError::UnknownOptionalType(optional))?
+                            .id,
+                    ),
+                    _ => {
+                        return Err(MirDependencyExtractionError::InvalidSharedPublicationType(
+                            publish.allocation,
+                        ));
+                    }
+                };
+                self.add_runtime_entity(source, entity, region, span);
+            }
             MirInstruction::SharedRelease(release) => {
                 let ty = definition
                     .storage(release.owner)
@@ -452,7 +476,6 @@ impl<'mir> MirDependencyExtractor<'mir> {
             | MirInstruction::BindCheckedView(_)
             | MirInstruction::EndCheckedView(_)
             | MirInstruction::SharedAllocate(_)
-            | MirInstruction::SharedPublish(_)
             | MirInstruction::SharedStatic(_)
             | MirInstruction::SharedAdopt(_)
             | MirInstruction::SharedCopy(_)

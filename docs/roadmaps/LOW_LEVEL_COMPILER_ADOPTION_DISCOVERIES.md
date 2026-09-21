@@ -68,8 +68,8 @@ frames or physical verification.
 
 ## D03 — AD07 cutover coverage gaps
 
-**Status:** original compiler-library witnesses corrected; full repository
-proof remains open under AD07C for three later cross-process fixture failures.
+**Status:** the isolated cutover passes the full repository gate; CC08 and
+parent AD07C closure remain before production adoption.
 
 The first unconditional production cutover was attempted from committed AD06R
 baseline `0b1230af` on 2026-09-20. Focused public-shaped backend and inspection
@@ -105,11 +105,13 @@ now names and classifies all 146 witnesses. The accepted
 and [implementation roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 own the multi-PR correction; this discovery remains open until their isolated
 cutover proof closes parent AD07C. CC07's isolated compiler-library proof now
-passes every original and supplemental witness. After the deep-array fix,
-`make check` clears its generative suite but reaches three `pipeline_determinism`
-failures: indexed-array frontend and imported unused static fixtures report
-`AbsentBody`, while the generic-operator fixture still asserts a direct-emitter
-symbol. The [checkpoint log](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
-records them. Resolve these at their respective planning/public-test owners
-before repeating the isolated full gate; they do not warrant changing the
-array-prefix correction or weakening the determinism contract.
+passes every original and supplemental witness. The
+[intermediate checkpoint](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
+exposed three later cross-process fixture failures. Their phase-owned and
+contract-test corrections, along with further golden-corpus planning and
+lowering corrections, are verified by the
+[complete CC07 proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md):
+`make check` passes under the same unconditional cutover, including 3,562
+compiler-library tests and 650 golden cases. The isolated patch was reversed
+after capture, leaving production on direct lowering. CC08 owns cumulative
+review and parent-roadmap reconciliation before AD07 retries adoption.

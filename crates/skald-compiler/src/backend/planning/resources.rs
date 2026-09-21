@@ -16,9 +16,17 @@ pub(super) fn project(
     facts: &mut PlanFacts,
 ) -> Result<(), PlanningError> {
     let program = input.program();
+    let retained = input.retained_resources()?;
+    let required = input
+        .required_runtime_entities()
+        .chain(retained.runtime_entities)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>();
     declare_runtime_services(facts)?;
-    declare_static_resources(input, program, layouts, facts)?;
+    declare_static_resources(input, program, layouts, &retained.static_fields, facts)?;
     retire_inactive_array_defaults(input, facts)?;
+    retire_inactive_class_destructors(program, facts);
     let mut entry_dependencies = [
         ArtifactId::Runtime(RuntimeService::AbiMarker),
         ArtifactId::Callable(LirCallableId::Source(program.entry_function.into())),
@@ -36,10 +44,10 @@ pub(super) fn project(
         attribution: GeneratedAttribution::EntryWrapper,
         dependencies: entry_dependencies,
     });
-    declare_generated_resources(input, facts)?;
+    declare_generated_resources(input, &required, facts)?;
     complete_static_coordinator_dependencies(facts)?;
-    declare_metadata(input, facts)?;
-    declare_literals(input, program, facts)?;
+    declare_metadata(input, &required, facts)?;
+    declare_literals(input, &required, program, facts)?;
     declare_failure_messages(facts)?;
     declare_trace(trace, facts)?;
     declare_roots(input, facts);
@@ -85,6 +93,17 @@ fn retire_inactive_array_defaults(
     Ok(())
 }
 
+/// Complete plans retain class layouts after MIR has removed unreachable
+/// destructor bodies. Their dormant finalizers cannot call those bodies.
+fn retire_inactive_class_destructors(program: &MirProgram, facts: &mut PlanFacts) {
+    for class in &mut facts.semantic.classes {
+        class.destruction.retain(|step| {
+            !matches!(step, DestructionStepFact::UserBody(id)
+                if !program.has_executable_definition((*id).into()))
+        });
+    }
+}
+
 fn declare_runtime_services(facts: &mut PlanFacts) -> Result<(), PlanError> {
     for service in [
         RuntimeService::Allocate,
@@ -118,6 +137,7 @@ fn declare_static_resources(
     input: BackendInput<'_>,
     program: &MirProgram,
     layouts: &[(MirType, LayoutId)],
+    retained_fields: &[crate::identity::StaticFieldId],
     facts: &mut PlanFacts,
 ) -> Result<(), PlanningError> {
     let active = input
@@ -125,21 +145,14 @@ fn declare_static_resources(
         .iter()
         .copied()
         .collect::<BTreeSet<_>>();
-    let referenced = input
-        .retained_static_fields()?
+    let referenced = retained_fields.iter().copied().collect::<BTreeSet<_>>();
+    // Selected dependencies may discover a physically retained body even
+    // when MIR reachability pruning is disabled. Such bodies need inert static
+    // storage without promoting its lifecycle or reachable root.
+    let retained = referenced
         .into_iter()
+        .chain(active.iter().copied())
         .collect::<BTreeSet<_>>();
-    if input.reachable_artifacts_only() && !referenced.is_subset(&active) {
-        return Err(PlanError::InvalidDomain.into());
-    }
-    let retained = if input.reachable_artifacts_only() {
-        active.clone()
-    } else {
-        referenced
-            .into_iter()
-            .chain(active.iter().copied())
-            .collect()
-    };
     for field in retained {
         let declaration = program
             .static_field(field)
@@ -229,11 +242,11 @@ fn declare_static_resources(
 
 fn declare_generated_resources(
     input: BackendInput<'_>,
+    required: &[BackendRequiredRuntimeEntity],
     facts: &mut PlanFacts,
 ) -> Result<(), PlanError> {
-    let required = input.required_runtime_entities().collect::<Vec<_>>();
-    let class_artifacts = required_class_artifacts(input, &required, facts)?;
-    let array_artifacts = required_array_artifacts(input, facts)?;
+    let array_artifacts = required_array_artifacts(input, required, facts)?;
+    let class_artifacts = required_class_artifacts(input, required, &array_artifacts, facts)?;
     for array in &facts.semantic.arrays.clone() {
         if !array_artifacts.contains(&array.array) {
             continue;
@@ -567,11 +580,13 @@ fn declare_generated_resources(
 
 fn required_array_artifacts(
     input: BackendInput<'_>,
+    required_entities: &[BackendRequiredRuntimeEntity],
     facts: &PlanFacts,
 ) -> Result<BTreeSet<crate::identity::ArrayTypeId>, PlanError> {
     let mut required = if input.reachable_artifacts_only() {
-        input
-            .required_runtime_entities()
+        required_entities
+            .iter()
+            .copied()
             .filter_map(|entity| match entity {
                 BackendRequiredRuntimeEntity::ArrayLifecycle(array) => Some(array),
                 BackendRequiredRuntimeEntity::LiteralBacking(literal) => input
@@ -786,6 +801,11 @@ fn declare_raw_class_copy_dependencies(
         let mut dependencies = BTreeSet::new();
         match capability {
             crate::mir::MirCopyCapability::User(copy) => {
+                if !program.has_executable_definition(copy.operation.into()) {
+                    // The complete plan may retain a dormant raw-copy helper
+                    // for an array declaration whose copy body was removed.
+                    continue;
+                }
                 dependencies.insert(ArtifactId::Callable(LirCallableId::Source(
                     copy.operation.into(),
                 )));
@@ -1101,10 +1121,13 @@ fn optional_cleanup_dependencies(
     Ok(dependencies)
 }
 
-fn declare_metadata(input: BackendInput<'_>, facts: &mut PlanFacts) -> Result<(), PlanError> {
-    let required = input.required_runtime_entities().collect::<Vec<_>>();
-    let class_artifacts = required_class_artifacts(input, &required, facts)?;
-    let array_artifacts = required_array_artifacts(input, facts)?;
+fn declare_metadata(
+    input: BackendInput<'_>,
+    required: &[BackendRequiredRuntimeEntity],
+    facts: &mut PlanFacts,
+) -> Result<(), PlanError> {
+    let array_artifacts = required_array_artifacts(input, required, facts)?;
+    let class_artifacts = required_class_artifacts(input, required, &array_artifacts, facts)?;
     let word = facts.profile.data_layout.pointer_bytes;
     for dispatch in facts.semantic.dispatch_tables.clone() {
         if input.reachable_artifacts_only() && !class_artifacts.contains(&dispatch.class) {
@@ -1217,6 +1240,7 @@ fn declare_metadata(input: BackendInput<'_>, facts: &mut PlanFacts) -> Result<()
 fn required_class_artifacts(
     input: BackendInput<'_>,
     required: &[BackendRequiredRuntimeEntity],
+    arrays: &BTreeSet<crate::identity::ArrayTypeId>,
     facts: &PlanFacts,
 ) -> Result<BTreeSet<crate::identity::ClassId>, PlanError> {
     if !input.reachable_artifacts_only() {
@@ -1239,6 +1263,56 @@ fn required_class_artifacts(
             _ => None,
         })
         .collect::<BTreeSet<_>>();
+    // An exact optional box can need its class finalizer even when the class
+    // exists only as a checked cast target and has no executable constructor.
+    for optional_box in required.iter().filter_map(|entity| match entity {
+        BackendRequiredRuntimeEntity::OptionalBoxLayout(id) => Some(*id),
+        _ => None,
+    }) {
+        if let Some(class) = facts
+            .semantic
+            .optional_box(optional_box)
+            .and_then(|fact| fact.exact_dynamic_class)
+        {
+            classes.insert(class);
+        }
+    }
+    let mut pending_types = arrays
+        .iter()
+        .map(|array| {
+            facts
+                .semantic
+                .array(*array)
+                .map(|fact| fact.element)
+                .ok_or(PlanError::UnknownDeclaration)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    while let Some(ty) = pending_types.pop() {
+        match ty {
+            SemanticType::Class(class) => {
+                classes.insert(class);
+            }
+            SemanticType::Optional(optional) => {
+                pending_types.push(
+                    facts
+                        .semantic
+                        .optional(optional)
+                        .ok_or(PlanError::UnknownDeclaration)?
+                        .payload,
+                );
+            }
+            SemanticType::Array(array) => {
+                pending_types.push(
+                    facts
+                        .semantic
+                        .array(array)
+                        .ok_or(PlanError::UnknownDeclaration)?
+                        .element,
+                );
+            }
+            _ => {}
+        }
+    }
     for callable in &reachable {
         match *callable {
             crate::identity::CallableId::Initializer(id) => {
@@ -1538,11 +1612,13 @@ where
 
 fn declare_literals(
     input: BackendInput<'_>,
+    required: &[BackendRequiredRuntimeEntity],
     program: &MirProgram,
     facts: &mut PlanFacts,
 ) -> Result<(), PlanError> {
-    let reachable = input
-        .required_runtime_entities()
+    let reachable = required
+        .iter()
+        .copied()
         .filter_map(|entity| match entity {
             BackendRequiredRuntimeEntity::LiteralBacking(data) => Some(data),
             _ => None,

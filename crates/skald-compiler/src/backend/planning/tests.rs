@@ -1,6 +1,6 @@
 use super::*;
 use crate::{
-    backend::{plan::*, BackendInput, RuntimeTracePolicy},
+    backend::{plan::*, BackendInput, BackendRequiredRuntimeEntity, RuntimeTracePolicy},
     mir::*,
     test_support::{
         lower_source_to_complete_final_mir_with_sources, lower_source_to_final_mir_with_sources,
@@ -45,6 +45,136 @@ fn complete_plan_retires_defaults_whose_constructor_body_was_removed() {
         array.default,
         Some(ArrayDefaultElementFact::Class { .. })
     ));
+}
+
+#[test]
+fn complete_plan_retires_calls_to_removed_class_lifecycle_bodies() {
+    let class = concat!(
+        "class Item { value: i64; init(value: i64) { self.value = value; } ",
+        "copy(ref other: Item) { self.value = other.value; } destroy {} } ",
+    );
+    for (body, retained) in [
+        (
+            "fn dead() -> unit { var first: Item[] = Item[]{Item(7)}; \
+             var second: Item[] = first; } fn main() -> i64 { return 0; }",
+            false,
+        ),
+        (
+            "fn main() -> i64 { var first: Item[] = Item[]{Item(7)}; \
+             var second: Item[] = first; return second[0].value; }",
+            true,
+        ),
+    ] {
+        let fixture = lower_source_to_final_mir_with_sources(
+            "class-lifecycle-retention.ska",
+            format!("{class}{body}"),
+        );
+        let program = fixture.mir.program();
+        let declaration = program.classes.iter().next().unwrap();
+        let MirCopyCapability::User(copy) = &declaration.copy_constructor else {
+            panic!("fixture must have a user copy constructor");
+        };
+        assert_eq!(
+            program.has_executable_definition(copy.operation.into()),
+            retained
+        );
+        let plan = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+        let view = plan.plan().view();
+        let class = view.semantic().class(declaration.id).unwrap();
+        assert_eq!(
+            class
+                .destruction
+                .iter()
+                .any(|step| matches!(step, DestructionStepFact::UserBody(_))),
+            retained
+        );
+        let raw_copy = view
+            .resources()
+            .generated
+            .iter()
+            .find(|fact| {
+                matches!(fact.callable,
+                    LirCallableId::Helper(key) if key.family == HelperFamily::RawClassCopy)
+            })
+            .expect("array copies retain a raw-copy helper");
+        assert_eq!(
+            raw_copy
+                .dependencies
+                .contains(&ArtifactId::Callable(LirCallableId::Source(
+                    copy.operation.into()
+                ))),
+            retained
+        );
+    }
+}
+
+#[test]
+fn reachable_plan_retains_descriptor_for_physically_present_optional_box_publication() {
+    let fixture = fixture(
+        "class Item { init() {} } \
+         fn dead() -> unit { var owner: shared Item? = new Item?(Item()); } \
+         fn main() -> i64 { return 0; }",
+    );
+    let input = BackendInput::without_runtime_trace(&fixture.mir);
+    let box_type = fixture
+        .mir
+        .program()
+        .optional_box_types
+        .iter()
+        .find(|box_type| box_type.exact_optional.is_some())
+        .expect("fixture declares an exact optional box")
+        .id;
+    let entity = BackendRequiredRuntimeEntity::OptionalBoxLayout(box_type);
+    assert!(!input
+        .required_runtime_entities()
+        .any(|required| required == entity));
+    assert!(input
+        .retained_resources()
+        .unwrap()
+        .runtime_entities
+        .contains(&entity));
+
+    let planned = plan_program(input.with_reachable_artifacts_only()).unwrap();
+    assert!(planned
+        .plan()
+        .view()
+        .resources()
+        .data
+        .iter()
+        .any(|fact| fact.key == DataKey::OptionalBoxDescriptor(box_type)));
+}
+
+#[test]
+fn reachable_array_element_resources_include_the_element_class() {
+    let fixture = fixture(
+        "class Item { init(value: i64) {} } \
+         class State { static items: Item[]; init() {} } \
+         fn main() -> i64 { var length: u64 = State.items.len(); return 0; }",
+    );
+    let item = fixture
+        .mir
+        .program()
+        .classes
+        .iter()
+        .find(|class| class.name == "Item")
+        .unwrap()
+        .id;
+    let planned = plan_program(
+        BackendInput::without_runtime_trace(&fixture.mir).with_reachable_artifacts_only(),
+    )
+    .unwrap();
+    let view = planned.plan().view();
+    let layout = view.semantic().class(item).unwrap().complete_layout;
+    assert!(view.resources().generated.iter().any(|fact| {
+        matches!(fact.callable,
+            LirCallableId::Helper(key)
+                if key.family == HelperFamily::ClassFinalizer && key.layout == layout)
+    }));
+    assert!(view.resources().generated.iter().any(|fact| {
+        matches!(fact.callable,
+            LirCallableId::Helper(key)
+                if key.family == HelperFamily::RawClassCopy && key.layout == layout)
+    }));
 }
 
 #[test]
@@ -794,12 +924,22 @@ fn resource_catalog_separates_complete_inactive_storage_from_reachable_storage()
     assert_eq!(resources.activation.len(), 1);
     assert_eq!(resources.shutdown.len(), 1);
 
-    assert!(matches!(
-        super::projection::project_resource_catalog(
-            BackendInput::without_runtime_trace(&fixture.mir).with_reachable_artifacts_only()
-        ),
-        Err(PlanningError::Plan(PlanError::InvalidDomain))
-    ));
+    let reachable = super::projection::project_resource_catalog(
+        BackendInput::without_runtime_trace(&fixture.mir).with_reachable_artifacts_only(),
+    )
+    .unwrap();
+    let resources = reachable.view().resources();
+    assert_eq!(resources.statics.len(), 2);
+    assert_eq!(
+        resources
+            .statics
+            .iter()
+            .filter(|fact| fact.disposition == StaticStorageDisposition::RetainedInactive)
+            .count(),
+        1
+    );
+    assert_eq!(resources.activation.len(), 1);
+    assert_eq!(resources.shutdown.len(), 1);
 
     use crate::mir::retain::{prepare_reachable_definition_retention, MirDefinitionRetention};
     let MirDefinitionRetention::Changed(retention) =

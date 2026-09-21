@@ -232,6 +232,14 @@ pub(super) fn raw_class_copy<'plan>(
         .clone();
     match capability {
         MirCopyCapability::User(copy) => {
+            if !planned
+                .program()
+                .has_executable_definition(copy.operation.into())
+            {
+                // MIR removed this user body with its unreachable uses. The
+                // complete plan still gives the dormant helper a valid body.
+                return emitter.finish(current);
+            }
             if let Some(base) = copy.base {
                 let offset = emitter.class_base_offset(class, base.base)?;
                 let destination = emitter.offset(current, destination, offset)?;

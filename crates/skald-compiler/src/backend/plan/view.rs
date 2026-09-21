@@ -224,10 +224,10 @@ impl<'plan> PlanView<'plan> {
         field: crate::identity::StaticFieldId,
     ) -> bool {
         match self.static_storage_disposition(field) {
-            Some(super::StaticStorageDisposition::Active) => true,
-            Some(super::StaticStorageDisposition::RetainedInactive) => {
-                self.artifact_policy() == super::ArtifactPolicy::Complete
-            }
+            Some(
+                super::StaticStorageDisposition::Active
+                | super::StaticStorageDisposition::RetainedInactive,
+            ) => true,
             None => false,
         }
     }

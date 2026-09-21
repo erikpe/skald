@@ -5,7 +5,7 @@ use crate::{
         ArrayTypeId, ClassId, FunctionTypeId, InterfaceRequirementId, LiteralDataId,
         OptionalBoxTypeId, OptionalTypeId, StaticFieldId, VirtualFamilyId,
     },
-    passes::reachability::MirRuntimeEntity,
+    passes::reachability::{MirDependencyTarget, MirRuntimeEntity},
 };
 
 use super::BackendInput;
@@ -14,7 +14,7 @@ use super::BackendInput;
 ///
 /// This backend-owned vocabulary prevents target implementations from
 /// depending on the reachability analysis representation or its pass policy.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(crate) enum BackendRequiredRuntimeEntity {
     ClassDispatch(ClassId),
     VirtualFamily(VirtualFamilyId),
@@ -25,6 +25,11 @@ pub(crate) enum BackendRequiredRuntimeEntity {
     OptionalBoxLayout(OptionalBoxTypeId),
     StaticStorage(StaticFieldId),
     LiteralBacking(LiteralDataId),
+}
+
+pub(crate) struct BackendRetainedResources {
+    pub(crate) static_fields: Vec<StaticFieldId>,
+    pub(crate) runtime_entities: Vec<BackendRequiredRuntimeEntity>,
 }
 
 impl<'input> BackendInput<'input> {
@@ -56,18 +61,17 @@ impl<'input> BackendInput<'input> {
         self.verified.reachability().reachable_callables()
     }
 
-    /// Returns static slots referenced by any physically retained body, not
-    /// only the reachable semantic domain. Complete artifact planning uses the
-    /// difference to allocate inert zero storage without promoting lifecycle.
-    pub(crate) fn retained_static_fields(
+    /// Returns resource references from physically retained MIR bodies, even
+    /// when a MIR optimization did not prune dead definitions or paths.
+    pub(crate) fn retained_resources(
         self,
-    ) -> Result<Vec<StaticFieldId>, crate::backend::BackendError> {
+    ) -> Result<BackendRetainedResources, crate::backend::BackendError> {
         let extraction = crate::passes::reachability::extract_final_dependencies(self.program())
             .map_err(|error| {
                 crate::backend::BackendError::new(
                     crate::backend::Target::X86_64SysV,
                     None,
-                    format!("cannot project retained static dependencies: {error}"),
+                    format!("cannot project retained dependencies: {error}"),
                 )
             })?;
         let mut fields = extraction
@@ -77,7 +81,22 @@ impl<'input> BackendInput<'input> {
             .collect::<Vec<_>>();
         fields.sort_unstable();
         fields.dedup();
-        Ok(fields)
+        let mut entities = extraction
+            .dependencies()
+            .iter()
+            .filter_map(|dependency| match dependency.edge().target() {
+                MirDependencyTarget::RuntimeEntity(entity) => {
+                    Some(BackendRequiredRuntimeEntity::from(entity))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        entities.sort_unstable();
+        entities.dedup();
+        Ok(BackendRetainedResources {
+            static_fields: fields,
+            runtime_entities: entities,
+        })
     }
 
     pub(crate) fn uses_virtual_family(self, family: VirtualFamilyId) -> bool {
