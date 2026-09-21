@@ -445,7 +445,10 @@ fn runtime_trace_location_native_explicit_panic_omits_the_intrinsic_frame() {
     let end = replacement_end(function, &location);
     assert!(function[end..].starts_with("    call ska_rt_panic\n"));
     assert!(!assembly.contains("std::error::panic"));
-    let result = run_native_assembly_with_runtime_trace_probe(&assembly);
+    let checked = fixture
+        .emit_checked_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .unwrap();
+    let result = run_native_assembly_with_runtime_trace_probe(&checked);
 
     assert_eq!(result.status.code(), Some(1));
     assert_eq!(result.stderr, expected.as_bytes());

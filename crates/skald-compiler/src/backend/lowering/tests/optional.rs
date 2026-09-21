@@ -98,3 +98,42 @@ fn shared_optional_box_pointees_use_the_planned_payload_type() {
 
     lower_program(&planned, |_| Ok(())).unwrap();
 }
+
+#[test]
+fn primitive_optional_box_lowers_through_checked_publication() {
+    let fixture = lower_source_to_complete_final_mir_with_sources(
+        "primitive-optional-box.ska",
+        "fn main() -> i64 { var box: shared i64? = new i64?(1); return 0; }",
+    );
+    let planned = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+    lower_program(&planned, |_| Ok(())).unwrap();
+}
+
+#[test]
+fn nested_shared_optional_copy_and_cleanup_declare_owner_helpers() {
+    let fixture = lower_source_to_complete_final_mir_with_sources(
+        "nested-shared-optional.ska",
+        concat!(
+            "class Value { init() {} destroy {} }",
+            "fn main() -> i64 {",
+            "  var first: (shared? Value)? = some(new Value());",
+            "  var second: (shared? Value)? = first;",
+            "  first = none; second = none; return 0;",
+            "}",
+        ),
+    );
+    let planned = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+    assert!(planned
+        .plan()
+        .view()
+        .resources()
+        .generated
+        .iter()
+        .any(|fact| {
+            matches!(
+                fact.callable,
+                LirCallableId::Helper(key) if key.family == HelperFamily::Release
+            )
+        }));
+    lower_program(&planned, |_| Ok(())).unwrap();
+}

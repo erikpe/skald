@@ -14,6 +14,7 @@ const ALL_PRIMITIVE_BOXES: &str = concat!(
 
 #[test]
 fn primitive_boxes_have_checked_layout_and_distinct_exact_descriptors() {
+    assert!(!checked_assembly(ALL_PRIMITIVE_BOXES).is_empty());
     let first = assembly(ALL_PRIMITIVE_BOXES);
     let second = assembly(ALL_PRIMITIVE_BOXES);
 
@@ -65,7 +66,7 @@ fn primitive_boxes_have_checked_layout_and_distinct_exact_descriptors() {
 
 #[test]
 fn owner_replacement_keeps_the_old_box_alive_and_frees_exact_bases_once() {
-    let mut output = assembly(concat!(
+    let mut output = checked_assembly(concat!(
         "extern fn checkpoint(allocations: i64, frees: i64) -> unit;\n",
         "fn main() -> i64 {\n",
         "  {\n",
@@ -211,7 +212,7 @@ fn allocation_failure_uses_the_common_runtime_trace_boundary() {
         ),
     );
     let output = fixture
-        .emit_assembly(
+        .emit_checked_assembly(
             Target::X86_64SysV,
             crate::backend::RuntimeTracePolicy::Enabled,
         )
@@ -688,7 +689,7 @@ fn exact_box_observers_and_contained_mutation_execute_natively() {
 
 #[test]
 fn absent_exact_box_unwrap_reports_the_canonical_native_failure() {
-    let mut output = assembly(concat!(
+    let mut output = checked_assembly(concat!(
         "fn main() -> i64 {\n",
         "  var box: shared i64? = new i64?();\n",
         "  return (*box)!;\n",

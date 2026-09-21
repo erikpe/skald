@@ -857,6 +857,8 @@ fn rejects_prepublication_observation_and_owner_cfg_disagreement() {
 fn x86_backend_executes_verified_primitive_optional_box_mir() {
     let program = primitive_box_program();
     verify_mir(&program).expect("primitive backend fixture must be valid MIR");
+    crate::test_support::emit_checked_assembly_without_runtime_trace(Target::X86_64SysV, &program)
+        .expect("verified optional-box MIR must lower through the checked backend");
     let assembly = emit_assembly(Target::X86_64SysV, &program).unwrap();
     assert_eq!(assembly.matches("call ska_rt_alloc").count(), 2);
     assert_eq!(assembly.matches("call ska_rt_free").count(), 3);

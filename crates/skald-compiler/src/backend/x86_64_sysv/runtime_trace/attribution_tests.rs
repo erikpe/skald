@@ -80,6 +80,13 @@ fn native_result(fixture: &FinalMirWithSources) -> std::process::Output {
     run_native_assembly_with_runtime_trace_probe(&assembly)
 }
 
+fn native_checked_result(fixture: &FinalMirWithSources) -> std::process::Output {
+    let assembly = fixture
+        .emit_checked_assembly(Target::X86_64SysV, RuntimeTracePolicy::Enabled)
+        .unwrap();
+    run_native_assembly_with_runtime_trace_probe(&assembly)
+}
+
 #[test]
 fn runtime_trace_attribution_routes_all_target_calls_through_the_audited_facade() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/backend/x86_64_sysv");
@@ -434,7 +441,7 @@ fn runtime_trace_attribution_native_standard_library_and_static_lifecycle_visibi
         ),
         trace_row(&standard, main, first_call_span(&standard, main)),
     );
-    let result = native_result(&standard);
+    let result = native_checked_result(&standard);
     assert_eq!(result.status.code(), Some(1));
     assert_eq!(result.stderr, expected.as_bytes());
 
@@ -462,7 +469,7 @@ fn runtime_trace_attribution_native_standard_library_and_static_lifecycle_visibi
             first_call_span(&static_initialization, initializer)
         ),
     );
-    let result = native_result(&static_initialization);
+    let result = native_checked_result(&static_initialization);
     assert_eq!(result.status.code(), Some(1));
     assert_eq!(result.stderr, expected.as_bytes());
 
@@ -487,7 +494,7 @@ fn runtime_trace_attribution_native_standard_library_and_static_lifecycle_visibi
             first_termination_span(&static_shutdown, destructor)
         ),
     );
-    let result = native_result(&static_shutdown);
+    let result = native_checked_result(&static_shutdown);
     assert_eq!(result.status.code(), Some(1));
     assert_eq!(result.stderr, expected.as_bytes());
 }

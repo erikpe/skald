@@ -2,11 +2,72 @@ use super::*;
 use crate::{
     backend::{plan::*, BackendInput, RuntimeTracePolicy},
     mir::*,
-    test_support::lower_source_to_complete_final_mir_with_sources,
+    test_support::{
+        lower_source_to_complete_final_mir_with_sources, lower_source_to_final_mir_with_sources,
+    },
 };
 
 fn fixture(source: &str) -> crate::test_support::FinalMirWithSources {
     lower_source_to_complete_final_mir_with_sources("planning.ska", source)
+}
+
+#[test]
+fn complete_plan_retires_defaults_whose_constructor_body_was_removed() {
+    let fixture = lower_source_to_final_mir_with_sources(
+        "inactive-array-default.ska",
+        "class Element { init() {} } fn dead() -> unit { var values: shared Element[] = new Element[](1u); } fn main() -> i64 { return 0; }",
+    );
+    let plan = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+    let array = plan
+        .plan()
+        .view()
+        .semantic()
+        .arrays
+        .iter()
+        .find(|array| matches!(array.element, SemanticType::Class(_)))
+        .expect("the complete plan retains the inactive array declaration");
+    assert!(array.default.is_none());
+
+    let active = lower_source_to_final_mir_with_sources(
+        "active-array-default.ska",
+        "class Element { init() {} } fn main() -> i64 { var values: shared Element[] = new Element[](1u); return 0; }",
+    );
+    let active = plan_program(BackendInput::without_runtime_trace(&active.mir)).unwrap();
+    let array = active
+        .plan()
+        .view()
+        .semantic()
+        .arrays
+        .iter()
+        .find(|array| matches!(array.element, SemanticType::Class(_)))
+        .expect("the active array declaration must be planned");
+    assert!(matches!(
+        array.default,
+        Some(ArrayDefaultElementFact::Class { .. })
+    ));
+}
+
+#[test]
+fn scalar_optional_cleanup_does_not_claim_an_inherited_call_boundary() {
+    let fixture = fixture(
+        "class Holder { value: i64??; init() { self.value = some(none); } } fn main() -> i64 { var holder: Holder = Holder(); return 0; }",
+    );
+    let plan = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
+    let finalizer = plan
+        .plan()
+        .view()
+        .resources()
+        .generated
+        .iter()
+        .find(|fact| {
+            matches!(
+                fact.callable,
+                LirCallableId::Helper(key) if key.family == HelperFamily::ClassFinalizer
+            )
+        })
+        .expect("class finalizer must be declared");
+    assert!(finalizer.dependencies.is_empty());
+    crate::backend::lowering::lower_program(&plan, |_| Ok(())).unwrap();
 }
 
 fn imported_base_fixture(import: &str, base: &str) -> crate::passes::VerifiedFinalMirProgram {

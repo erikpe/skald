@@ -612,7 +612,7 @@ pub(super) fn class_helper(
             }
             _ => None,
         })
-        .ok_or(PlanError::UnknownDeclaration.into())
+        .ok_or_else(|| PlanError::UnknownDeclaration.into())
 }
 
 fn call_source_destructor<'plan>(

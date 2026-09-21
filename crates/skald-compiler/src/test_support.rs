@@ -200,6 +200,14 @@ impl FinalMirWithSources {
     ) -> Result<String, BackendError> {
         emit_assembly(target, self.backend_input(policy))
     }
+
+    pub(crate) fn emit_checked_assembly(
+        &self,
+        target: Target,
+        policy: RuntimeTracePolicy,
+    ) -> Result<String, BackendError> {
+        emit_candidate_assembly_observed(target, self.backend_input(policy), &mut Unobserved, None)
+    }
 }
 
 /// Retains the source database paired with the exact final MIR passed to a

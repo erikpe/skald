@@ -1,6 +1,6 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC03 are complete and CC04 is next.
+Status: in progress; CC01–CC04 are complete and CC05 is next.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -29,7 +29,7 @@ focused implementation of parent task AD07C.
 - [x] CC01 — Freeze reproducer and witness ownership
 - [x] CC02 — Correct planning-domain coverage
 - [x] CC03 — Correct selected-reference publication
-- [ ] CC04 — Correct optional-box and trace lowering coverage
+- [x] CC04 — Correct optional-box and trace lowering coverage
 - [ ] CC05 — Isolate direct x86 emitter witnesses
 - [ ] CC06 — Migrate public and cross-phase contracts
 - [ ] CC07 — Prove the complete suite under isolated cutover
@@ -129,11 +129,11 @@ checks remain in place.
 **Purpose:** make checked lowering accept the eleven supported MIR shapes that
 the cutover exposed.
 
-- [ ] Group and minimize the failures by missing optional-box, ownership,
+- [x] Group and minimize the failures by missing optional-box, ownership,
   initializer, and runtime-trace lowering rule.
-- [ ] Add lowering-owned regressions before extending the relevant lowering
+- [x] Add lowering-owned regressions before extending the relevant lowering
   owner; preserve consuming-edit and snapshot checks.
-- [ ] Rerun the originating compiler, driver, and backend witnesses through the
+- [x] Rerun the originating compiler, driver, and backend witnesses through the
   checked pipeline without relying on direct assembly names.
 
 **Tests:** focused lowering verification/publication tests plus all eleven
@@ -141,6 +141,17 @@ originating witnesses.
 
 **Exit criteria:** all eleven supported inputs lower and verify, while adjacent
 invalid MIR continues to fail with typed lowering context.
+
+The eleven witnesses reduce to four ownership boundaries: generated release
+must recognize an optional-box finalizer signature; aggregate optionals with
+nested shared owners need retain/release helpers; scalar-only optional cleanup
+must not claim a generated-call attribution dependency; and complete plans
+must retire default constructors for inactive arrays after MIR removes their
+bodies. Focused planning and lowering regressions cover those rules. All eleven
+originating witnesses now exercise the private checked path; their native
+ownership, failure, and trace assertions remain intact. Direct assembly-shape
+assertions retained by two mixed witnesses are explicit CC05/CC06 migration
+input.
 
 ### CC05 — Isolate direct x86 emitter witnesses
 

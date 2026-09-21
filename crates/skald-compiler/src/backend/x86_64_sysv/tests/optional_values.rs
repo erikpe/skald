@@ -956,7 +956,7 @@ fn nested_optional_outer_presence_copy_assignment_fields_and_arrays_execute() {
     assert!(dump.contains("aggregate-optional-initialize"));
     assert!(dump.contains("aggregate-optional-assign"));
     assert!(dump.contains("aggregate-optional-cleanup"));
-    let mut output = assembly(source);
+    let mut output = checked_assembly(source);
     output.push_str(native_allocator());
     assert_eq!(run_native_assembly(&output).code(), Some(42));
 }
@@ -975,7 +975,7 @@ fn nested_optional_class_and_shared_payload_lifecycles_execute_recursively() {
         "  return 0;\n",
         "}\n",
     );
-    let mut output = assembly(class_source);
+    let mut output = checked_assembly(class_source);
     output.push_str(record_i64_stub());
     let result = run_native_assembly_output(&output);
     assert_eq!(result.status.code(), Some(42), "{output}");
@@ -992,7 +992,7 @@ fn nested_optional_class_and_shared_payload_lifecycles_execute_recursively() {
         "  return 42;\n",
         "}\n",
     );
-    let mut output = assembly(shared_source);
+    let mut output = checked_assembly(shared_source);
     output.push_str(native_allocator());
     output.push_str(record_i64_stub());
     let result = run_native_assembly_output(&output);
@@ -1071,7 +1071,10 @@ fn nested_optionals_cross_dispatch_recursion_initializers_and_abi_pressure() {
             + holder.value!!;\n\
         }\n";
 
-    assert_eq!(run_native_assembly(&assembly(source)).code(), Some(42));
+    assert_eq!(
+        run_native_assembly(&checked_assembly(source)).code(),
+        Some(42)
+    );
 }
 
 #[test]

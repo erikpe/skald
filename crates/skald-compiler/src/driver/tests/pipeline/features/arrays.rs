@@ -141,12 +141,12 @@ fn owner_element_list_families_cross_the_complete_driver_pipeline() {
 
 #[test]
 fn verified_primitive_optional_boxes_reach_native_assembly() {
-    let artifact = compile_source_to_assembly(
-        "optional-box.ska",
-        "fn main() -> i64 { var box: shared i64? = new i64?(1); return 0; }",
-        Target::X86_64SysV,
-    )
-    .expect("verified primitive optional boxes must lower through the backend");
+    let source = "fn main() -> i64 { var box: shared i64? = new i64?(1); return 0; }";
+    let checked = crate::test_support::lower_source_to_checked_assembly(source, Target::X86_64SysV)
+        .expect("verified primitive optional boxes must lower through the checked backend");
+    assert!(!checked.is_empty());
+    let artifact = compile_source_to_assembly("optional-box.ska", source, Target::X86_64SysV)
+        .expect("verified primitive optional boxes must lower through the backend");
 
     assert!(artifact.report.diagnostics.is_empty());
     assert!(artifact.assembly.contains("mov rdi, 32\n    lea r11"));

@@ -18,6 +18,7 @@ pub(super) fn project(
     let program = input.program();
     declare_runtime_services(facts)?;
     declare_static_resources(input, program, layouts, facts)?;
+    retire_inactive_array_defaults(input, facts)?;
     let mut entry_dependencies = [
         ArtifactId::Runtime(RuntimeService::AbiMarker),
         ArtifactId::Callable(LirCallableId::Source(program.entry_function.into())),
@@ -45,6 +46,42 @@ pub(super) fn project(
     facts.resources.statics.sort_by_key(|item| item.field);
     facts.resources.data.sort_by_key(|item| item.key);
     facts.resources.generated.sort_by_key(|item| item.callable);
+    Ok(())
+}
+
+/// A complete plan retains metadata for arrays whose source constructors were
+/// removed by MIR reachability. Their default-element helper is never used by
+/// executable MIR, so it must not resurrect a call to an absent body.
+fn retire_inactive_array_defaults(
+    input: BackendInput<'_>,
+    facts: &mut PlanFacts,
+) -> Result<(), PlanError> {
+    let executable = input
+        .program()
+        .executable_definitions()
+        .map(|definition| definition.callable())
+        .collect::<BTreeSet<_>>();
+    let required = input
+        .required_runtime_entities()
+        .filter_map(|entity| match entity {
+            BackendRequiredRuntimeEntity::ArrayLifecycle(array) => Some(array),
+            _ => None,
+        })
+        .collect::<BTreeSet<_>>();
+    for array in &mut facts.semantic.arrays {
+        let initializer = match array.default {
+            Some(ArrayDefaultElementFact::Class { initializer, .. })
+            | Some(ArrayDefaultElementFact::SharedClass { initializer, .. }) => initializer,
+            _ => continue,
+        };
+        if executable.contains(&initializer.into()) {
+            continue;
+        }
+        if required.contains(&array.array) {
+            return Err(PlanError::AbsentBody);
+        }
+        array.default = None;
+    }
     Ok(())
 }
 
@@ -406,12 +443,6 @@ fn declare_generated_resources(
     }
     for class in &classes {
         let finalizer = helper_for(facts, HelperFamily::ClassFinalizer, class.complete_layout)?;
-        if !class.destruction.is_empty() {
-            // Inherited attribution names the generated boundary explicitly,
-            // so the verified receipt includes that boundary alongside the
-            // actual callee and data references.
-            add_generated_dependency(facts, finalizer, ArtifactId::Callable(finalizer));
-        }
         for step in &class.destruction {
             let dependency = match *step {
                 DestructionStepFact::UserBody(id) => {
@@ -477,6 +508,18 @@ fn declare_generated_resources(
                 }
             };
             add_generated_dependency(facts, finalizer, dependency);
+        }
+        // Only calls carry inherited attribution. Primitive optional cleanup
+        // can produce control flow without calling another artifact.
+        let has_calls = facts.resources.generated.iter().any(|fact| {
+            fact.callable == finalizer
+                && fact
+                    .dependencies
+                    .iter()
+                    .any(|dependency| matches!(dependency, ArtifactId::Callable(_)))
+        });
+        if has_calls {
+            add_generated_dependency(facts, finalizer, ArtifactId::Callable(finalizer));
         }
         // The dispatch table requires every retained class finalizer. Raw
         // address copy wrappers are array-element machinery and acquire roots
@@ -1379,6 +1422,24 @@ fn owner_helper_needs(
                     release = true;
                 }
                 crate::mir::MirInstruction::OptionalSharedCleanup(_) => release = true,
+                crate::mir::MirInstruction::AggregateOptionalInitialize(initialize) => {
+                    retain |= matches!(
+                        initialize.source,
+                        crate::mir::MirAggregateOptionalSource::Copy(_)
+                    ) && optional_contains_shared_owner(facts, initialize.optional);
+                }
+                crate::mir::MirInstruction::AggregateOptionalAssign(assign) => {
+                    if optional_contains_shared_owner(facts, assign.optional) {
+                        retain |= matches!(
+                            assign.source,
+                            crate::mir::MirAggregateOptionalSource::Copy(_)
+                        );
+                        release = true;
+                    }
+                }
+                crate::mir::MirInstruction::AggregateOptionalCleanup(cleanup) => {
+                    release |= optional_contains_shared_owner(facts, cleanup.optional);
+                }
                 crate::mir::MirInstruction::CopyConstruct(copy) => {
                     retain |= constructor_copy_uses_shared(input.program(), copy.operation)
                 }
@@ -1406,6 +1467,22 @@ fn owner_helper_needs(
         }
     }
     (retain, release)
+}
+
+fn optional_contains_shared_owner(
+    facts: &PlanFacts,
+    mut optional: crate::identity::OptionalTypeId,
+) -> bool {
+    loop {
+        let Some(fact) = facts.semantic.optional(optional) else {
+            return false;
+        };
+        match fact.storage {
+            crate::backend::plan::OptionalStorageFact::SharedOwner(_) => return true,
+            crate::backend::plan::OptionalStorageFact::Nested(inner) => optional = inner,
+            _ => return false,
+        }
+    }
 }
 
 fn constructor_copy_uses_shared(

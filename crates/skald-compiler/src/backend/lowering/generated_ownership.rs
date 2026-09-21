@@ -441,7 +441,9 @@ fn finalizer_signature(
             crate::backend::plan::LirCallableId::Helper(key)
                 if matches!(
                     key.family,
-                    HelperFamily::ClassFinalizer | HelperFamily::ArraySharedFinalizer
+                    HelperFamily::ClassFinalizer
+                        | HelperFamily::ArraySharedFinalizer
+                        | HelperFamily::OptionalBoxFinalizer
                 ) =>
             {
                 Some(fact.callable)
