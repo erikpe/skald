@@ -1,6 +1,6 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC02 are complete and CC03 is next.
+Status: in progress; CC01–CC03 are complete and CC04 is next.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -28,7 +28,7 @@ focused implementation of parent task AD07C.
 
 - [x] CC01 — Freeze reproducer and witness ownership
 - [x] CC02 — Correct planning-domain coverage
-- [ ] CC03 — Correct selected-reference publication
+- [x] CC03 — Correct selected-reference publication
 - [ ] CC04 — Correct optional-box and trace lowering coverage
 - [ ] CC05 — Isolate direct x86 emitter witnesses
 - [ ] CC06 — Migrate public and cross-phase contracts
@@ -103,10 +103,10 @@ lowering.
 **Purpose:** preserve values referenced by failure-only logical branches while
 keeping selected publication independently checked.
 
-- [ ] Minimize the six logical-boundary failures into selection-owned fixtures.
-- [ ] Repair selection/reference publication at the responsible identity or
+- [x] Minimize the six logical-boundary failures into selection-owned fixtures.
+- [x] Repair selection/reference publication at the responsible identity or
   operand projection boundary.
-- [ ] Retain control-flow and unreachable-edge checks, including left-failure
+- [x] Retain control-flow and unreachable-edge checks, including left-failure
   short-circuit behavior.
 
 **Tests:** selection publication negatives and the six logical-boundary
@@ -114,6 +114,15 @@ witnesses through the checked path.
 
 **Exit criteria:** all six fixtures publish verified selected programs without
 accepting dangling or cross-snapshot references.
+
+The six failures shared one selected-verification mismatch: complete-artifact
+plans retain zero-initialized inactive static storage for selected bodies, but
+the verifier required static effects to reference active storage. Its
+selection-owned fixture now checks active and retained storage publication and
+rejects an undeclared static. The six original logical-boundary witnesses run
+through the private checked path, including skipped operands, selected failure
+paths, and left-failure short-circuiting. Existing selected snapshot-boundary
+checks remain in place.
 
 ### CC04 — Correct optional-box and trace lowering coverage
 

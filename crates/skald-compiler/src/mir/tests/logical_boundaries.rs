@@ -1,8 +1,8 @@
 //! Bounded lifetime, failure, and enclosing-control-flow logical expressions.
 
 use super::logical_fixtures::{
-    boolean, function_id, function_id_from_mir, logical_expression, lower_fixture_logical,
-    native_output, replace_return_with_logical_expressions, returned_scalar,
+    boolean, checked_native_output, function_id, function_id_from_mir, logical_expression,
+    lower_fixture_logical, native_output, replace_return_with_logical_expressions, returned_scalar,
 };
 use super::*;
 use crate::{
@@ -488,7 +488,7 @@ fn assert_failure_check_exists_only_on_selected_right_path(failure: &str) {
     let skipped_and = lower_failure_logical(HirLogicalOperation::And, "always_false", failure);
     verify_mir(&skipped_and).unwrap_or_else(|errors| panic!("{failure}: {errors}"));
     assert_eq!(
-        native_output(&skipped_and).status.code(),
+        checked_native_output(&skipped_and).status.code(),
         Some(0),
         "{failure}"
     );
@@ -496,7 +496,7 @@ fn assert_failure_check_exists_only_on_selected_right_path(failure: &str) {
     let skipped_or = lower_failure_logical(HirLogicalOperation::Or, "always_true", failure);
     verify_mir(&skipped_or).unwrap_or_else(|errors| panic!("{failure}: {errors}"));
     assert_eq!(
-        native_output(&skipped_or).status.code(),
+        checked_native_output(&skipped_or).status.code(),
         Some(1),
         "{failure}"
     );
@@ -504,7 +504,7 @@ fn assert_failure_check_exists_only_on_selected_right_path(failure: &str) {
     let selected = lower_failure_logical(HirLogicalOperation::And, "always_true", failure);
     verify_mir(&selected).unwrap_or_else(|errors| panic!("{failure}: {errors}"));
     assert!(
-        !native_output(&selected).status.success(),
+        !checked_native_output(&selected).status.success(),
         "{failure} must terminate when selected"
     );
 }
@@ -513,7 +513,7 @@ fn assert_failure_check_exists_only_on_selected_right_path(failure: &str) {
 fn a_left_failure_precedes_selection_and_never_reaches_the_right_operand() {
     let mir = lower_failure_logical(HirLogicalOperation::Or, "optional_failure", "called_panic");
     verify_mir(&mir).unwrap();
-    let output = native_output(&mir);
+    let output = checked_native_output(&mir);
     assert!(!output.status.success());
     assert!(
         !String::from_utf8_lossy(&output.stderr).contains("selected panic"),

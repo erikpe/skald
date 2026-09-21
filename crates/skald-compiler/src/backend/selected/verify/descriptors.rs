@@ -206,7 +206,7 @@ pub(super) fn check<P: Payload>(
                 let artifact = crate::backend::plan::ArtifactId::Data(
                     crate::backend::plan::DataKey::Static(*field),
                 );
-                if !ctx.catalog.plan().is_active_static(*field)
+                if !ctx.catalog.plan().permits_static_reference(*field)
                     || ctx.catalog.artifact(artifact, artifact.category()).is_err()
                 {
                     errors.push(Reason::Reference);

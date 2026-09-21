@@ -299,21 +299,64 @@ fn call_bindings_cannot_reuse_incoming_slot_area() {
 }
 
 #[test]
-fn static_effects_are_typed_receipt_dependencies_and_inactive_statics_fail() {
+fn static_effects_follow_the_plan_storage_disposition() {
     use crate::backend::effects::MemoryRegion;
     use crate::identity::{ClassId, StaticFieldId};
     let field = StaticFieldId::new(ClassId::new(0), 0);
     let artifact = ArtifactId::Data(plan::DataKey::Static(field));
-    for active in [true, false] {
+    for disposition in [
+        plan::StaticStorageDisposition::Active,
+        plan::StaticStorageDisposition::RetainedInactive,
+    ] {
         let mut f = supplied(Shape::Two);
-        let layout = f.add_layout(f.layouts[0]).unwrap();
+        f.semantic = plan::test_fixtures::minimal_semantic_facts().semantic;
+        let layout = f.semantic.types[0].layout;
+        f.semantic.types.push(plan::TypeLayoutBinding {
+            ty: plan::SemanticType::I64,
+            layout,
+        });
         f.artifacts.push(plan::ArtifactDeclaration {
             key: artifact,
             signature: None,
             layout: Some(layout),
         });
-        if active {
+        f.resources.statics.push(plan::StaticStorageFact {
+            field,
+            ty: plan::SemanticType::I64,
+            layout,
+            disposition,
+        });
+        f.resources.data.push(plan::DataFact {
+            key: plan::DataKey::Static(field),
+            purpose: plan::DataPurpose::StaticStorage(disposition),
+            layout,
+            initializers: vec![plan::DataInitializerFact::Zero(8)],
+            dependencies: Default::default(),
+        });
+        let storage_root = plan::ArtifactRootFact {
+            artifact,
+            reason: plan::ArtifactRootReason::StaticStorage(field),
+        };
+        for index in 0..2 {
+            let root = plan::ArtifactRootFact {
+                artifact: ArtifactId::Callable(source(index)),
+                reason: plan::ArtifactRootReason::CompleteDefinition,
+            };
+            f.resources.complete_roots.insert(root);
+            f.resources.reachable_roots.insert(root);
+        }
+        f.resources.complete_roots.insert(storage_root);
+        if disposition == plan::StaticStorageDisposition::Active {
             f.active_statics.insert(field);
+            f.resources.activation.push(plan::StaticActivationFact {
+                field,
+                action: plan::StaticActivationKind::ZeroDefault,
+            });
+            f.resources.shutdown.push(plan::StaticShutdownFact {
+                field,
+                cleanup: plan::StaticCleanupFact::None,
+            });
+            f.resources.reachable_roots.insert(storage_root);
         }
         let p = CheckedPlan::check(f).unwrap();
         let bodies = [lower(&p, source(0)), lower(&p, source(1))];
@@ -322,48 +365,51 @@ fn static_effects_are_typed_receipt_dependencies_and_inactive_statics_fail() {
             builder.begin(body.receipt().owner().key()).unwrap();
             builder.complete(body, &body.receipt()).unwrap();
         }
-        if active {
-            builder
-                .define_data(lir::DataDefinition {
-                    key: plan::DataKey::Static(field),
-                    initializers: vec![lir::DataInitializer::Zero(8)],
-                })
-                .unwrap();
-        }
+        builder
+            .define_data(lir::DataDefinition {
+                key: plan::DataKey::Static(field),
+                initializers: vec![lir::DataInitializer::Zero(8)],
+            })
+            .unwrap();
         let program = builder.finish().unwrap();
         let extension = lir::TargetDeclarations::new(program.parent())
             .freeze()
             .unwrap();
         let (r, views, _) = resources();
         let ctx = context(&extension, r, vec![repr(); 2]);
-        let (mut b, entry, args) = begin(&ctx, &bodies[0]);
-        let out = b.value(repr(), None).unwrap();
-        let mut node = Node::new(
-            Op::Add {
-                a: vf(args[0], repr()),
-                b: vf(args[1], repr()),
-                out: vf(out, repr()),
-                destructive: true,
-            },
-            &views,
-        );
-        // Widened effects are valid even without an opcode's explicit artifact operand.
-        node.effects = Effects::new([
-            Effect::Read(MemoryRegion::Static(field)),
-            Effect::Write(MemoryRegion::Static(field)),
-        ]);
-        b.append(entry, node).unwrap();
-        ret(&mut b, entry, vec![], vec![], &views);
         let target = WitnessTarget {
             profile: p.view().profile(),
             shape: Shape::Two,
             reject: false,
         };
-        let result = verify_selected(b.finish(), &target);
-        if active {
-            assert!(result.unwrap().receipt().references().contains(&artifact));
-        } else {
-            assert!(reasons(result).contains(&SelectedReason::Reference));
+        for referenced_field in [field, StaticFieldId::new(ClassId::new(0), 1)] {
+            let (mut b, entry, args) = begin(&ctx, &bodies[0]);
+            let out = b.value(repr(), None).unwrap();
+            let mut node = Node::new(
+                Op::Add {
+                    a: vf(args[0], repr()),
+                    b: vf(args[1], repr()),
+                    out: vf(out, repr()),
+                    destructive: true,
+                },
+                &views,
+            );
+            // Widened effects are valid even without an opcode's explicit artifact operand.
+            node.effects = Effects::new([
+                Effect::Read(MemoryRegion::Static(referenced_field)),
+                Effect::Write(MemoryRegion::Static(referenced_field)),
+            ]);
+            b.append(entry, node).unwrap();
+            ret(&mut b, entry, vec![], vec![], &views);
+            let result = verify_selected(b.finish(), &target);
+            if referenced_field == field {
+                assert!(
+                    result.unwrap().receipt().references().contains(&artifact),
+                    "{disposition:?} must publish its storage dependency"
+                );
+            } else {
+                assert!(reasons(result).contains(&SelectedReason::Reference));
+            }
         }
     }
 }
