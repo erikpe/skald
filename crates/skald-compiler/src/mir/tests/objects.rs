@@ -411,13 +411,15 @@ fn source_lowered_objects_are_accepted_by_the_existing_backend() {
         "fn main() -> i64 { var value: Box = Box(42); return value.get(); }\n",
     ));
 
-    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &program,
     )
     .expect("source-lowered object MIR must be accepted by the object backend");
-    assert!(assembly.contains("call .Lska.class.main.Box.c0.init.i0"));
-    assert!(assembly.contains("call .Lska.class.main.Box.c0.method.get.m0"));
+    assert_eq!(
+        crate::test_support::run_native_assembly(&assembly).code(),
+        Some(42)
+    );
 }
 
 fn calls_in_source_order(body: &MirBody) -> Vec<MirCallTarget> {

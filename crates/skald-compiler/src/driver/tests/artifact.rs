@@ -32,9 +32,10 @@ fn assembly_mode_runs_the_pipeline_and_writes_only_assembly() {
     let text = fs::read_to_string(output).unwrap();
     assert!(text.starts_with(".intel_syntax noprefix\n"));
     assert!(text.contains(".globl main"));
-    assert!(text.contains("mov rax, 42"));
-    assert!(text.contains("ska_rt_trace_top@tpoff"));
-    assert!(text.contains(".Lska.trace.location."));
+    assert_eq!(
+        crate::test_support::run_native_assembly(&text).code(),
+        Some(42)
+    );
     assert!(temporary_artifacts(directory.path()).is_empty());
 }
 
@@ -68,9 +69,11 @@ fn assembly_mode_can_omit_every_runtime_trace_artifact() {
     assert!(stdout.is_empty());
     assert!(stderr.is_empty());
     let text = fs::read_to_string(output).unwrap();
-    assert!(!text.contains("ska_rt_trace_top"));
-    assert!(!text.contains(".Lska.trace."));
     assert!(!text.contains("trace_omission_marker.ska"));
+    assert_eq!(
+        crate::test_support::run_native_assembly(&text).code(),
+        Some(42)
+    );
     assert!(temporary_artifacts(directory.path()).is_empty());
 }
 

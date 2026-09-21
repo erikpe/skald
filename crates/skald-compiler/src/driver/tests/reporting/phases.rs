@@ -1,11 +1,12 @@
 use std::fs;
 
+use crate::driver::pipeline::{
+    compile_request_to_assembly_with_candidate_backend_observed_inspected,
+    compile_source_to_assembly_with_candidate_backend_observed,
+};
 use crate::{
     backend::Target,
-    driver::{
-        compile_request_to_assembly_observed_inspected, compile_source_to_assembly_observed,
-        CompilationInspectors, EntrySelector,
-    },
+    driver::{CompilationInspectors, EntrySelector},
     mir::dump_mir,
     passes::{
         available_mir_passes, static_lifecycle::StaticActivationInspectionLabel, MirPassStage,
@@ -48,10 +49,29 @@ const REQUEST_SUCCESS_PHASES: [ReportPhase; 11] = [
     ReportPhase::BackendEmission,
 ];
 
+const CHECKED_NATIVE_PHASES: [ReportPhase; 7] = [
+    ReportPhase::LowLevelPlanning,
+    ReportPhase::LirLowering,
+    ReportPhase::InstructionSelection,
+    ReportPhase::PlacementChecking,
+    ReportPhase::FramePlanning,
+    ReportPhase::PhysicalRealization,
+    ReportPhase::ProgramEmission,
+];
+
+pub(super) fn assert_checked_native_phases(events: &[ReportEvent]) {
+    for phase in CHECKED_NATIVE_PHASES {
+        assert!(events.iter().any(|event| matches!(event,
+            ReportEvent::PhaseFinished { phase: finished, outcome: ReportOutcome::Completed, .. }
+                if *finished == phase
+        )), "missing checked phase {phase:?}: {events:#?}");
+    }
+}
+
 #[test]
 fn singleton_success_observes_every_owned_phase_and_compilation_total() {
     let mut observer = RecordingObserver::new(ReportDetail::Phases);
-    let artifact = compile_source_to_assembly_observed(
+    let artifact = compile_source_to_assembly_with_candidate_backend_observed(
         "observed.ska",
         "fn main() -> i64 { return 42; }",
         Target::X86_64SysV,
@@ -60,12 +80,16 @@ fn singleton_success_observes_every_owned_phase_and_compilation_total() {
     .unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact.assembly.contains("mov rax, 42"));
+    assert_eq!(
+        crate::test_support::run_native_assembly(&artifact.assembly).code(),
+        Some(42)
+    );
     assert_observation(
         observer.events(),
         &completed(&SINGLETON_SUCCESS_PHASES),
         ReportOutcome::Completed,
     );
+    assert_checked_native_phases(observer.events());
     assert!(observer.events().iter().all(|event| !matches!(
         event,
         ReportEvent::PhaseFinished { metrics, .. } if !metrics.is_empty()
@@ -99,7 +123,7 @@ fn request_success_observes_loading_and_the_shared_compiler_pipeline() {
         };
     };
 
-    let artifact = compile_request_to_assembly_observed_inspected(
+    let artifact = compile_request_to_assembly_with_candidate_backend_observed_inspected(
         &request,
         &mut observer,
         CompilationInspectors::new()
@@ -109,7 +133,10 @@ fn request_success_observes_loading_and_the_shared_compiler_pipeline() {
     .unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact.assembly.contains("mov rax, 42"));
+    assert_eq!(
+        crate::test_support::run_native_assembly(&artifact.assembly).code(),
+        Some(42)
+    );
     assert_eq!(
         activation_labels,
         [StaticActivationInspectionLabel::VerifiedPlanning]
@@ -120,6 +147,7 @@ fn request_success_observes_loading_and_the_shared_compiler_pipeline() {
         &completed(&REQUEST_SUCCESS_PHASES),
         ReportOutcome::Completed,
     );
+    assert_checked_native_phases(observer.events());
     assert_eq!(
         observer
             .events()
@@ -310,21 +338,36 @@ pub(super) fn assert_observation(
             )
         })
         .collect::<Vec<_>>();
-    assert_eq!(phase_events.len(), expected.len() * 2, "{events:#?}");
-    for (index, (phase, outcome)) in expected.iter().copied().enumerate() {
-        let offset = index * 2;
-        assert_eq!(*phase_events[offset], ReportEvent::PhaseStarted { phase });
-        let ReportEvent::PhaseFinished {
-            phase: finished,
-            outcome: actual,
-            ..
-        } = phase_events[offset + 1]
-        else {
-            panic!("phase start was not followed by a finish: {events:#?}");
-        };
-        assert_eq!(*finished, phase);
-        assert_eq!(*actual, outcome);
+    let mut starts = expected.iter().copied();
+    let mut active = Vec::new();
+    for event in phase_events {
+        match event {
+            ReportEvent::PhaseStarted { phase } => {
+                if CHECKED_NATIVE_PHASES.contains(phase) {
+                    assert!(
+                        active
+                            .iter()
+                            .any(|(parent, _)| *parent == ReportPhase::BackendEmission),
+                        "checked phase outside backend emission: {events:#?}"
+                    );
+                    active.push((*phase, ReportOutcome::Completed));
+                } else {
+                    let (next, outcome) = starts.next().expect("unexpected phase start");
+                    assert_eq!(*phase, next);
+                    active.push((next, outcome));
+                }
+            }
+            ReportEvent::PhaseFinished { phase, outcome, .. } => {
+                let (started, expected_outcome) =
+                    active.pop().expect("phase finished before start");
+                assert_eq!(*phase, started);
+                assert_eq!(*outcome, expected_outcome);
+            }
+            _ => unreachable!(),
+        }
     }
+    assert!(starts.next().is_none(), "missing phase starts: {events:#?}");
+    assert!(active.is_empty(), "unfinished phases: {events:#?}");
     assert!(matches!(
         events.last(),
         Some(ReportEvent::RunFinished {

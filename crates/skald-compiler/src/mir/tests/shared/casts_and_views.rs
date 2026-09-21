@@ -28,10 +28,17 @@ fn lowers_static_and_runtime_shared_casts_without_allocating_for_the_cast() {
     assert!(dump.contains("copy"));
     assert!(dump.contains("adopt"));
 
-    let assembly =
-        emit_assembly(Target::X86_64SysV, &program).expect("shared casts must reach the backend");
-    assert_eq!(assembly.matches("call ska_rt_alloc").count(), 2);
-    assert!(assembly.contains("_cast_"));
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+        Target::X86_64SysV,
+        &program,
+    )
+    .expect("shared casts must reach checked native lowering");
+    assert_eq!(
+        crate::test_support::run_native_assembly_with_runtime_args(&assembly, &[])
+            .status
+            .code(),
+        Some(6)
+    );
 }
 
 #[test]
@@ -198,8 +205,15 @@ fn shared_upviews_retain_header_provenance_for_members_dispatch_and_type_tests()
     assert!(dump.contains("interface "));
     assert!(dump.contains("type-test view(shared-pointee("));
 
-    let assembly = emit_assembly(Target::X86_64SysV, &program)
-        .expect("shared polymorphic views must reach the backend");
-    assert!(assembly.contains(" + 16]"));
-    assert!(assembly.contains(" + 8]"));
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
+        Target::X86_64SysV,
+        &program,
+    )
+    .expect("shared polymorphic views must reach checked native lowering");
+    assert_eq!(
+        crate::test_support::run_native_assembly_with_runtime_args(&assembly, &[])
+            .status
+            .code(),
+        Some(60)
+    );
 }

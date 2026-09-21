@@ -3,7 +3,9 @@ use crate::{
     hir::{HirStatement, HirWhile},
     identity::LoopId,
     passes::run_mir_pipeline,
-    test_support::{emit_assembly_without_runtime_trace as emit_assembly, run_native_assembly},
+    test_support::{
+        emit_checked_assembly_without_runtime_trace as emit_assembly, run_native_assembly,
+    },
 };
 
 use super::*;
@@ -523,10 +525,6 @@ fn loop_dump_pipeline_backend_and_native_execution_accept_the_backedge() {
 
     let assembly = emit_assembly(Target::X86_64SysV, &mir)
         .expect("the generic loop CFG must reach the native backend");
-    assert!(
-        assembly.contains("jmp .Lska.fn.main.main.f0.block_1"),
-        "assembly must retain a mechanical backward jump to the header"
-    );
     assert_eq!(run_native_assembly(&assembly).code(), Some(3));
 }
 

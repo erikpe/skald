@@ -3,6 +3,10 @@ use super::*;
 use std::{env, fs, process::Command};
 
 use crate::backend::RuntimeTracePolicy;
+use crate::driver::pipeline::{
+    compile_request_to_assembly_with_candidate_backend,
+    compile_source_to_assembly_with_candidate_backend,
+};
 use crate::test_support::{run_native_assembly_with_runtime_trace_probe, TemporaryDirectory};
 
 const DETERMINISM_OUTPUT: &str = "SKALD_RUNTIME_TRACE_DETERMINISM_OUTPUT";
@@ -11,8 +15,9 @@ const DETERMINISM_TEST: &str =
     "driver::tests::runtime_trace::trace_products_are_deterministic_across_processes_and_provider_roots";
 
 fn compile_and_run(path: &str, source: &str) -> std::process::Output {
-    let artifact = compile_source_to_assembly(path, source, Target::X86_64SysV)
-        .expect("runtime-trace fixture must compile");
+    let artifact =
+        compile_source_to_assembly_with_candidate_backend(path, source, Target::X86_64SysV)
+            .expect("runtime-trace fixture must compile");
     run_native_assembly_with_runtime_trace_probe(&artifact.assembly)
 }
 
@@ -78,15 +83,13 @@ fn trace_products_are_deterministic_across_processes_and_provider_roots() {
     assert!(enabled.contains("STATUS\n1\n"));
     assert!(enabled.contains("  at app::main::fail (app/main.ska:2:10)\n"));
     assert!(enabled.contains("  at app::main::main (app/main.ska:5:10)\n"));
-    assert!(enabled.contains("ASSEMBLY\n"));
-    assert!(enabled.contains("ska_rt_trace_top@tpoff"));
-    assert!(enabled.contains(".Lska.trace.context."));
-    assert!(enabled.contains(".Lska.trace.location."));
+    assert!(enabled.contains("stacktrace:\n"));
 
-    assert!(omitted.contains("STATUS\n1\nSTDERR\npanic: integer division by zero\nASSEMBLY\n"));
+    assert_eq!(
+        omitted,
+        "STATUS\n1\nSTDERR\npanic: integer division by zero\n"
+    );
     assert!(!omitted.contains("stacktrace:"));
-    assert!(!omitted.contains("ska_rt_trace_top"));
-    assert!(!omitted.contains(".Lska.trace."));
 }
 
 fn assert_deterministic_policy(directory: &TemporaryDirectory, policy: &str) -> String {
@@ -142,14 +145,13 @@ fn trace_products(policy: RuntimeTracePolicy) -> String {
         CompilationEnvironment::new(directory.path().to_owned(), directory.join("unused-std")),
     );
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
     let result = run_native_assembly_with_runtime_trace_probe(&artifact.assembly);
     assert!(result.stdout.is_empty());
 
     format!(
-        "STATUS\n{}\nSTDERR\n{}ASSEMBLY\n{}",
+        "STATUS\n{}\nSTDERR\n{}",
         result.status.code().unwrap(),
         String::from_utf8(result.stderr).unwrap(),
-        artifact.assembly,
     )
 }

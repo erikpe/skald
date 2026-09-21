@@ -115,7 +115,7 @@ fn floating_division_composes_across_existing_operands_and_consumers() {
 }
 
 #[test]
-fn source_floating_division_has_deterministic_hir_mir_and_assembly() {
+fn source_floating_division_has_deterministic_hir_mir_and_checked_native_execution() {
     let output = check_text(concat!(
         "fn divide(left: f64, right: f64) -> f64 { return (left / right) / 2.0; }\n",
         "fn main() -> i64 { var result: f64 = divide(9.0, 3.0); return 0; }\n",
@@ -133,18 +133,13 @@ fn source_floating_division_has_deterministic_hir_mir_and_assembly() {
     assert_eq!(mir_dump.matches("div.f64").count(), 2);
     assert!(!mir_dump.contains("integer-divisor-check"));
 
-    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &mir,
     )
     .unwrap();
     assert_eq!(
-        assembly,
-        crate::test_support::emit_assembly_without_runtime_trace(
-            crate::backend::Target::X86_64SysV,
-            &mir,
-        )
-        .unwrap()
+        crate::test_support::run_native_assembly(&assembly).code(),
+        Some(0)
     );
-    assert_eq!(assembly.matches("divsd xmm14, xmm15").count(), 2);
 }

@@ -7,7 +7,7 @@ use crate::{
         HirIntegerDivisionOperation as HirDivisionOperation, HirIntegerType, HirReturnValue,
         HirStatement, Type,
     },
-    test_support::emit_assembly_without_runtime_trace as emit_assembly,
+    test_support::emit_checked_assembly_without_runtime_trace as emit_assembly,
 };
 
 const DIVISION_OPERATIONS: [(HirDivisionOperation, MirIntegerDivisionOperation); 6] = [
@@ -191,11 +191,8 @@ fn lowers_and_dumps_the_complete_checked_integer_division_matrix() {
         )));
     }
 
-    let assembly = emit_assembly(Target::X86_64SysV, &mir).unwrap();
-    assert!(assembly.contains("idiv rcx"));
-    assert!(assembly.contains("div rcx"));
-    assert!(assembly.contains("integer division by zero"));
-    assert!(assembly.contains("integer remainder by zero"));
+    emit_assembly(Target::X86_64SysV, &mir)
+        .expect("the verified division matrix must reach checked native lowering");
 }
 
 #[test]

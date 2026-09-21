@@ -5,7 +5,7 @@ use crate::{
     intrinsic::Intrinsic,
     mir::{verify_mir, MirFunctionLinkage},
     test_support::{
-        emit_assembly_without_runtime_trace as emit_assembly,
+        emit_checked_assembly_without_runtime_trace as emit_assembly,
         load_module_sources_with_standard_library,
         load_module_sources_with_standard_library_overrides, lower_hir_to_final_mir,
         CANONICAL_F64_SOURCE, CANONICAL_IO_SOURCE,
@@ -77,10 +77,8 @@ fn canonical_f64_bit_intrinsics_lower_to_verified_bit_reinterpretation() {
     assert!(mir_dump.contains("cast.f64.u64 bit_reinterpretation"));
     assert!(mir_dump.contains("cast.u64.f64 bit_reinterpretation"));
 
-    let assembly = emit_assembly(Target::X86_64SysV, &mir).unwrap();
-    assert!(assembly.contains("movq rax, xmm14"));
-    assert!(assembly.contains("movq xmm14, rax"));
-    assert!(!assembly.contains("ska_rt_f64"));
+    emit_assembly(Target::X86_64SysV, &mir)
+        .expect("bit reinterpretation MIR must reach checked native lowering");
 }
 
 #[test]

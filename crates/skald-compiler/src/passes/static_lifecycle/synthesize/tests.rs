@@ -4,7 +4,10 @@ use crate::{
         dump_mir, lower_preliminary_hir, MirArgument, MirInstruction, MirPlace,
         MirStaticActivationWork, MirStaticValueCleanup, MirTerminator,
     },
-    test_support::{emit_assembly_without_runtime_trace as emit_assembly, type_check_source},
+    test_support::{
+        emit_checked_assembly_without_runtime_trace as emit_assembly, run_native_assembly,
+        type_check_source,
+    },
 };
 
 use super::{
@@ -364,8 +367,7 @@ fn backend_boundary_accepts_synthesized_static_startup() {
          fn main() -> i64 { return State.value; }",
     );
     let assembly = emit_assembly(Target::X86_64SysV, &program).unwrap();
-    assert!(assembly.contains(".Lska.static.initialize:"));
-    assert!(assembly.contains("call .Lska.static.initialize"));
+    assert_eq!(run_native_assembly(&assembly).code(), Some(1));
 }
 
 mod generic_classes;

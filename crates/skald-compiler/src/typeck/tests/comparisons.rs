@@ -294,12 +294,12 @@ fn floating_comparisons_compose_with_existing_operands_and_consumers() {
 }
 
 #[test]
-fn source_floating_comparisons_have_deterministic_hir_mir_and_assembly() {
+fn source_floating_comparisons_have_deterministic_hir_mir_and_checked_native_execution() {
     let output = check_text(concat!(
         "fn compare(left: f64, right: f64) -> bool {\n",
         "  return left / right < right / left || left == right;\n",
         "}\n",
-        "fn main() -> i64 { return 0; }\n",
+        "fn main() -> i64 { if (compare(3.0, 9.0)) { return 1; } return 0; }\n",
     ));
     assert!(!output.has_errors());
     let hir = output.hir.unwrap();
@@ -314,18 +314,13 @@ fn source_floating_comparisons_have_deterministic_hir_mir_and_assembly() {
     assert!(mir_dump.contains("lt.f64"));
     assert!(mir_dump.contains("eq.f64"));
 
-    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &mir,
     )
     .unwrap();
     assert_eq!(
-        assembly,
-        crate::test_support::emit_assembly_without_runtime_trace(
-            crate::backend::Target::X86_64SysV,
-            &mir,
-        )
-        .unwrap()
+        crate::test_support::run_native_assembly(&assembly).code(),
+        Some(1)
     );
-    assert_eq!(assembly.matches("ucomisd xmm14, xmm15").count(), 2);
 }

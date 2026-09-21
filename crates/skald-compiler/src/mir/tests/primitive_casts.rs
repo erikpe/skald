@@ -444,13 +444,15 @@ fn checked_cast_secures_a_checked_operand_before_its_own_range_check() {
 fn verified_checked_cast_mir_reaches_backend_selection() {
     let mir = checked_primitive_cast_mir(HirPrimitiveType::U8);
     verify_mir(&mir).unwrap();
-    let assembly = crate::test_support::emit_assembly_without_runtime_trace(
+    let assembly = crate::test_support::emit_checked_assembly_without_runtime_trace(
         crate::backend::Target::X86_64SysV,
         &mir,
     )
     .expect("verified checked-cast MIR must be executable");
-    assert!(assembly.contains("cvttsd2si rax, xmm14"));
-    assert!(assembly.contains("call ska_rt_panic"));
+    assert_eq!(
+        crate::test_support::run_native_assembly(&assembly).code(),
+        Some(0)
+    );
 }
 
 fn primitive_cast_mir(source: MirPrimitiveType, target: MirPrimitiveType) -> MirProgram {

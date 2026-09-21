@@ -13,7 +13,7 @@ use crate::{
         EntrySelector, MirOptimizationOptions, MirOptimizationProfile, StandardLibrarySelection,
     },
     reporting::{MetricValue, RecordingObserver, ReportDetail, ReportEvent, ReportPhase},
-    test_support::{canonical_standard_library_sources, TemporaryDirectory},
+    test_support::{canonical_standard_library_sources, run_native_assembly, TemporaryDirectory},
 };
 
 use crate::driver::pipeline::{
@@ -87,14 +87,11 @@ fn request_pipeline_compiles_the_reachable_multi_module_program() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(artifact.report.sources.len(), 2);
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.fn.lib.answer.value.f1"));
-    assert!(artifact.assembly.contains(".globl main"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]
@@ -485,17 +482,10 @@ fn request_pipeline_emits_closed_generic_classes_across_modules() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact
-        .assembly
-        .contains("class.model_x3a__x3a_Box_x3c_model_x3a__x3a_Item_x3e_"));
-    assert!(!artifact
-        .assembly
-        .contains("model_x3a__x3a_model_x3a__x3a_Box"));
-    assert!(artifact.assembly.contains("call ska_rt_abi_v9"));
-    assert!(!artifact.assembly.contains("ClassTemplate"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]
@@ -516,12 +506,11 @@ fn request_pipeline_ignores_malformed_sources_outside_the_reachable_closure() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(artifact.report.sources.len(), 1);
-    assert!(artifact.assembly.contains("mov rax, 42"));
-    assert!(artifact.assembly.contains(".Lska.trace."));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]
@@ -556,10 +545,14 @@ fn literal_program_reaches_target_emission() {
         vec![root],
     );
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact.assembly.contains(".Lska_literal_0_backing:"));
-    assert!(artifact.assembly.contains(".quad 0xffffffffffffffff"));
+    assert_eq!(
+        crate::test_support::run_native_assembly_with_runtime_args(&artifact.assembly, &[])
+            .status
+            .code(),
+        Some(0)
+    );
 }
 
 #[test]
@@ -571,11 +564,11 @@ fn request_pipeline_accepts_a_positional_entry_outside_all_roots() {
     fs::write(&input, "fn main() -> i64 { return 42; }\n").unwrap();
     let request = module_request(&directory, EntrySelector::File(input), Vec::new());
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     assert_eq!(artifact.report.sources.len(), 1);
-    assert!(artifact.assembly.contains("mov rax, 42"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]
@@ -811,31 +804,18 @@ fn installed_process_arguments_reach_verified_assembly_as_ordinary_library_sourc
         CompilationEnvironment::new(directory.path().to_owned(), installed),
     );
 
-    let artifact = compile_request_to_assembly(&request).unwrap();
+    let artifact = compile_request_to_assembly_with_candidate_backend(&request).unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
     // Process arguments reach Vec through Str, while their bounded scans also
     // reach canonical Range and its operator protocol.
     assert_eq!(artifact.report.sources.len(), 16);
-    assert!(artifact.assembly.contains(".Lska.fn.std.process.args."));
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.fn.std.io.read_file."));
-    assert_eq!(artifact.assembly.matches("call ska_rt_abi_v9\n").count(), 1);
-    assert!(artifact.assembly.contains(concat!(
-        "main:\n",
-        "    push rbp\n",
-        "    mov rbp, rsp\n",
-        "    call ska_rt_abi_v9\n",
-        "    call .Lska.static.initialize\n",
-        "    call .Lska.fn.app.main.",
-    )));
-    for runtime_symbol in ["ska_rt_io_open", "ska_rt_io_read", "ska_rt_io_close"] {
-        assert!(artifact
-            .assembly
-            .contains(&format!("call {runtime_symbol}")));
-    }
-    assert!(!artifact.assembly.contains("call ska_rt_io_write"));
+    let output = crate::test_support::run_native_assembly_with_runtime_args(
+        &artifact.assembly,
+        &["first", "second"],
+    );
+    assert_eq!(output.status.code(), Some(3), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
 }
 
 #[test]

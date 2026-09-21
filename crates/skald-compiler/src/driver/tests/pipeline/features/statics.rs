@@ -2,6 +2,10 @@ use crate::{
     backend::Target,
     driver::{compile_source_to_assembly, CompilationError},
 };
+use crate::{
+    driver::pipeline::compile_source_to_assembly_with_candidate_backend,
+    test_support::run_native_assembly,
+};
 
 #[test]
 fn emits_final_static_fields_through_verified_lifecycle_and_backend_paths() {
@@ -24,7 +28,7 @@ fn emits_final_static_fields_through_verified_lifecycle_and_backend_paths() {
 
 #[test]
 fn primitive_static_programs_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "static-field.ska",
         concat!(
             "class State { static count: i64; init() {} }\n",
@@ -33,15 +37,12 @@ fn primitive_static_programs_cross_the_complete_driver_pipeline() {
         Target::X86_64SysV,
     )
     .expect("primitive static fields must lower through x86-64");
-    assert!(artifact
-        .assembly
-        .contains(".Lska.class.main.State.c0.static.s0"));
-    assert!(artifact.assembly.contains("\n.bss\n"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(1));
 }
 
 #[test]
 fn synthesized_static_initializers_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "static-initializer.ska",
         concat!(
             "class State { static count: i64 = 42; init() {} }\n",
@@ -51,10 +52,7 @@ fn synthesized_static_initializers_cross_the_complete_driver_pipeline() {
     )
     .expect("verified static initializer must lower through x86-64 startup");
 
-    assert!(artifact.assembly.contains(".Lska.static.initialize:"));
-    assert!(artifact.assembly.contains(
-        "    call ska_rt_abi_v9\n    call .Lska.static.initialize\n    call .Lska.fn.main.main.f0"
-    ));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]

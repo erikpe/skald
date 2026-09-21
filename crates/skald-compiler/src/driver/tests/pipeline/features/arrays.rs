@@ -1,4 +1,8 @@
 use crate::{backend::Target, driver::compile_source_to_assembly};
+use crate::{
+    driver::pipeline::compile_source_to_assembly_with_candidate_backend,
+    test_support::run_native_assembly_with_runtime_args,
+};
 
 #[test]
 fn indexed_shared_owner_arrays_reach_backend_lowering() {
@@ -24,7 +28,7 @@ fn indexed_shared_owner_arrays_reach_backend_lowering() {
 
 #[test]
 fn primitive_inline_array_locals_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "arrays.ska",
         concat!(
             "fn duplicate(values: i64[]) -> i64[] { return values; }\n",
@@ -38,14 +42,17 @@ fn primitive_inline_array_locals_cross_the_complete_driver_pipeline() {
         Target::X86_64SysV,
     )
     .expect("primitive inline local arrays must lower through x86-64");
-    assert!(artifact.assembly.contains("call ska_rt_alloc"));
-    assert!(artifact.assembly.contains("call ska_rt_free"));
-    assert!(artifact.assembly.contains("[r11 + r10*8 + 16]"));
+    assert_eq!(
+        run_native_assembly_with_runtime_args(&artifact.assembly, &[])
+            .status
+            .code(),
+        Some(7)
+    );
 }
 
 #[test]
 fn primitive_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "array-element-list.ska",
         concat!(
             "fn main() -> i64 {\n",
@@ -56,13 +63,17 @@ fn primitive_array_element_lists_cross_the_complete_driver_pipeline() {
         Target::X86_64SysV,
     )
     .expect("primitive element lists must lower through x86-64");
-    assert!(artifact.assembly.contains("call ska_rt_alloc"));
-    assert!(artifact.assembly.contains("[r11 + r10*8 + 16]"));
+    assert_eq!(
+        run_native_assembly_with_runtime_args(&artifact.assembly, &[])
+            .status
+            .code(),
+        Some(3)
+    );
 }
 
 #[test]
 fn exact_class_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "array-element-list.ska",
         concat!(
             "class Item { init() {} }\n",
@@ -74,14 +85,17 @@ fn exact_class_array_element_lists_cross_the_complete_driver_pipeline() {
         Target::X86_64SysV,
     )
     .expect("exact-class element lists must lower through x86-64");
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.class.main.Item.c0.init.i0"));
+    assert_eq!(
+        run_native_assembly_with_runtime_args(&artifact.assembly, &[])
+            .status
+            .code(),
+        Some(0)
+    );
 }
 
 #[test]
 fn inline_optional_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "array-element-list.ska",
         concat!(
             "class Item { value: i64; init(value: i64) { self.value = value; } }\n",
@@ -94,15 +108,17 @@ fn inline_optional_array_element_lists_cross_the_complete_driver_pipeline() {
         Target::X86_64SysV,
     )
     .expect("inline optional element lists must lower through x86-64");
-    assert!(artifact.assembly.contains("call ska_rt_alloc"));
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.class.main.Item.c0.init.i0"));
+    assert_eq!(
+        run_native_assembly_with_runtime_args(&artifact.assembly, &[])
+            .status
+            .code(),
+        Some(2)
+    );
 }
 
 #[test]
 fn nested_inline_array_element_lists_cross_the_complete_driver_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "array-element-list.ska",
         concat!(
             "fn main() -> i64 {\n",
@@ -114,8 +130,12 @@ fn nested_inline_array_element_lists_cross_the_complete_driver_pipeline() {
         Target::X86_64SysV,
     )
     .expect("nested inline-array element lists must lower through x86-64");
-    assert!(!artifact.assembly.contains("_clone"));
-    assert!(artifact.assembly.contains("_release"));
+    assert_eq!(
+        run_native_assembly_with_runtime_args(&artifact.assembly, &[])
+            .status
+            .code(),
+        Some(3)
+    );
 }
 
 #[test]

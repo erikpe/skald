@@ -123,6 +123,17 @@ impl BackendSelection {
             implementation: BackendImplementation::Production,
         }
     }
+
+    #[cfg(test)]
+    fn checked_candidate(target: Target, runtime_trace: RuntimeTracePolicy) -> Self {
+        Self {
+            target,
+            runtime_trace,
+            implementation: BackendImplementation::CheckedCandidate(
+                CandidateArtifactPolicy::Reachable,
+            ),
+        }
+    }
 }
 
 /// Loads and compiles one request's complete reachable module program.
@@ -321,6 +332,38 @@ pub fn compile_source_to_assembly_observed(
         BackendSelection::production(target, RuntimeTracePolicy::Enabled),
         observer,
         CompilationInspectors::new(),
+    )
+}
+
+/// Exercises the singleton driver with checked native lowering before the
+/// production cutover. This test-only seam is retired with the candidate seam.
+#[cfg(test)]
+pub(super) fn compile_source_to_assembly_with_candidate_backend_observed(
+    path: impl AsRef<Path>,
+    text: impl Into<String>,
+    target: Target,
+    observer: &mut dyn ReportObserver,
+) -> Result<AssemblyArtifact, CompilationError> {
+    compile_source_to_assembly_instrumented(
+        path,
+        text,
+        BackendSelection::checked_candidate(target, RuntimeTracePolicy::Enabled),
+        observer,
+        CompilationInspectors::new(),
+    )
+}
+
+#[cfg(test)]
+pub(super) fn compile_source_to_assembly_with_candidate_backend(
+    path: impl AsRef<Path>,
+    text: impl Into<String>,
+    target: Target,
+) -> Result<AssemblyArtifact, CompilationError> {
+    compile_source_to_assembly_with_candidate_backend_observed(
+        path,
+        text,
+        target,
+        &mut NoopObserver,
     )
 }
 

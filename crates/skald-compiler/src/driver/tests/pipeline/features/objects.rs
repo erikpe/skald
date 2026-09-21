@@ -1,4 +1,8 @@
 use crate::{backend::Target, driver::compile_source_to_assembly};
+use crate::{
+    driver::pipeline::compile_source_to_assembly_with_candidate_backend,
+    test_support::run_native_assembly,
+};
 
 #[test]
 fn unused_destructor_bodies_are_pruned_from_published_assembly() {
@@ -49,7 +53,7 @@ fn unused_copy_lifecycle_bodies_are_pruned_from_published_assembly() {
 
 #[test]
 fn static_inheritance_composes_through_the_complete_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "inheritance.ska",
         concat!(
             "class Base { value: i64; init(value: i64) { self.value = value; } }\n",
@@ -61,14 +65,12 @@ fn static_inheritance_composes_through_the_complete_pipeline() {
     .unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.class.main.Base.c0.init.i0"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(7));
 }
 
 #[test]
 fn composes_the_complete_object_frontend_and_backend_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "object.ska",
         concat!(
             "class Box { value: i64; init(value: i64) { self.value = value; } ",
@@ -80,12 +82,7 @@ fn composes_the_complete_object_frontend_and_backend_pipeline() {
     .unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.class.main.Box.c0.init.i0"));
-    assert!(artifact
-        .assembly
-        .contains("call .Lska.class.main.Box.c0.method.get.m0"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]

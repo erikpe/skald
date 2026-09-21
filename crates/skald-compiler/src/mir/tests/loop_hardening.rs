@@ -5,7 +5,9 @@ use crate::{
     hir::HirStatement,
     identity::LoopId,
     passes::run_mir_pipeline,
-    test_support::{emit_assembly_without_runtime_trace as emit_assembly, run_native_assembly},
+    test_support::{
+        emit_checked_assembly_without_runtime_trace as emit_assembly, run_native_assembly,
+    },
 };
 
 use super::*;
@@ -202,7 +204,6 @@ fn equivalent_split_and_renumbered_loop_cfg_survives_passes_and_backend() {
     );
     let assembly = emit_assembly(Target::X86_64SysV, &mir)
         .expect("backend must consume verified generic CFG without loop metadata");
-    assert!(assembly.contains("jmp .Lska.fn.main.main.f0.block_"));
     assert_eq!(run_native_assembly(&assembly).code(), Some(3));
 }
 

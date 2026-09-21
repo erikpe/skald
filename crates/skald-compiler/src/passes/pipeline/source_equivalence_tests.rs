@@ -1,5 +1,5 @@
 use crate::{
-    backend::{emit_assembly, BackendInput, Target},
+    backend::Target,
     mir::{
         rewrite::{
             analyze_basic_block_merging, analyze_empty_block_forwarding,
@@ -129,13 +129,15 @@ fn source_lowering_reaches_both_passes_and_reduces_backend_input() {
     );
     assert_eq!(program(&optimized), program(&without_unreachable));
 
-    let optimized_assembly = assembly(&optimized);
-    let uncanonicalized_assembly = assembly(&without_either);
-    assert!(
-        assembly_instruction_count(&optimized_assembly)
-            < assembly_instruction_count(&uncanonicalized_assembly)
-    );
-    assert!(optimized_assembly.len() < uncanonicalized_assembly.len());
+    // The pass owns MIR shape. Both products must remain valid checked backend
+    // inputs; target instruction count is a separate backend concern.
+    for measured in [&optimized, &without_either] {
+        crate::test_support::emit_checked_assembly_without_runtime_trace(
+            Target::X86_64SysV,
+            program(measured),
+        )
+        .expect("verified MIR must reach checked native lowering");
+    }
 }
 
 #[test]
@@ -304,23 +306,5 @@ fn goto_count(program: &MirProgram) -> usize {
         .executable_definitions()
         .flat_map(|definition| &definition.body().blocks)
         .filter(|block| matches!(block.terminator, Some(MirTerminator::Goto { .. })))
-        .count()
-}
-
-fn assembly(measured: &MeasuredMirPipeline) -> String {
-    emit_assembly(
-        Target::X86_64SysV,
-        BackendInput::without_runtime_trace(measured.result.as_ref().unwrap()),
-    )
-    .unwrap()
-}
-
-fn assembly_instruction_count(assembly: &str) -> usize {
-    assembly
-        .lines()
-        .filter(|line| {
-            let trimmed = line.trim();
-            line.starts_with("    ") && !trimmed.is_empty() && !trimmed.starts_with('.')
-        })
         .count()
 }

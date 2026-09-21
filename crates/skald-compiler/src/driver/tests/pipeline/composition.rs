@@ -1,8 +1,11 @@
-use crate::{backend::Target, driver::compile_source_to_assembly};
+use crate::{
+    backend::Target, driver::pipeline::compile_source_to_assembly_with_candidate_backend,
+    test_support::run_native_assembly,
+};
 
 #[test]
 fn function_values_compile_through_the_public_driver() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "function-values.ska",
         concat!(
             "fn identity(value: i64) -> i64 { return value; }\n",
@@ -13,15 +16,12 @@ fn function_values_compile_through_the_public_driver() {
     .expect("function-value source must compile through native realization");
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact
-        .assembly
-        .contains("lea rax, [rip + .Lska.fn.main.identity.f0]"));
-    assert!(artifact.assembly.contains("call r11"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]
 fn composes_the_complete_frontend_and_backend_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "complete.ska",
         "fn double(x: i64) -> i64 { return x * 2; }\n\
          fn main() -> i64 { return double(21); }",
@@ -30,13 +30,12 @@ fn composes_the_complete_frontend_and_backend_pipeline() {
     .unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact.assembly.contains("call .Lska.fn.main.double.f0"));
-    assert!(artifact.assembly.contains(".globl main"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(42));
 }
 
 #[test]
 fn typed_alias_syntax_reaches_the_backend_pipeline() {
-    let artifact = compile_source_to_assembly(
+    let artifact = compile_source_to_assembly_with_candidate_backend(
         "alias-syntax.ska",
         concat!(
             "class Dog { init() {} }\n",
@@ -48,5 +47,5 @@ fn typed_alias_syntax_reaches_the_backend_pipeline() {
     .unwrap();
 
     assert!(artifact.report.diagnostics.is_empty());
-    assert!(artifact.assembly.contains(".Lska.fn.main.inspect.f0:"));
+    assert_eq!(run_native_assembly(&artifact.assembly).code(), Some(0));
 }

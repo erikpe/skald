@@ -1,6 +1,6 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC05 are complete and CC06 is next.
+Status: in progress; CC01–CC06 are complete and CC07 is next.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -31,7 +31,7 @@ focused implementation of parent task AD07C.
 - [x] CC03 — Correct selected-reference publication
 - [x] CC04 — Correct optional-box and trace lowering coverage
 - [x] CC05 — Isolate direct x86 emitter witnesses
-- [ ] CC06 — Migrate public and cross-phase contracts
+- [x] CC06 — Migrate public and cross-phase contracts
 - [ ] CC07 — Prove the complete suite under isolated cutover
 - [ ] CC08 — Cumulative review, cleanup, and closure
 
@@ -191,13 +191,13 @@ rather than treating its presence word as an array handle.
 **Purpose:** remove direct assembly details from driver, MIR, pass, resolver,
 and type-checker tests while retaining their actual contracts.
 
-- [ ] Replace private symbol/instruction assertions with owning-product,
+- [x] Replace private symbol/instruction assertions with owning-product,
   public-compilation, checked-phase, or native behavior assertions.
-- [ ] Update reporting expectations for checked phase events and retain
+- [x] Update reporting expectations for checked phase events and retain
   request-local ordering, quiet mode, failure, repetition, and concurrency.
-- [ ] Specify reachable artifact publication for cyclic module selection and
+- [x] Specify reachable artifact publication for cyclic module selection and
   keep deterministic output coverage without whole-assembly equality.
-- [ ] Preserve artifact-mode and runtime-trace behavior without direct symbol
+- [x] Preserve artifact-mode and runtime-trace behavior without direct symbol
   vocabulary.
 
 **Tests:** affected driver, MIR, pass, resolver, and type-checker suites through
@@ -205,6 +205,26 @@ the private checked seam; reporting and inspection determinism.
 
 **Exit criteria:** all six durable contracts and all non-backend shape-coupled
 witnesses pass for semantic reasons on the checked path.
+
+The six durable contracts and the CC06 non-backend witness inventory now use
+phase-owned MIR/HIR assertions, the private checked driver or backend seam,
+and native results where execution is the contract. Reporting tests validate
+request-local top-level ordering and balanced nested checked phases, including
+quiet, repeated, and parallel observations. For cyclic selection, resolved,
+typed, and MIR products remain deterministic after entry normalization; each
+selected entry has deterministic checked output and executes correctly.
+Reachable artifact selection may legitimately produce different assembly for
+the two entries, so whole-assembly equality is not a cross-entry contract.
+CLI assembly-mode tests retain artifact publication, output-path, and trace
+omission checks without relying on private trace symbols; process-level trace
+determinism compares the observable status and diagnostic text. A test-only
+singleton checked-driver adapter was added alongside the existing request
+candidate seam; AD07 must retire both when production adopts the checked path.
+The two type-checker floating-point witnesses were renamed from their
+assembly-determinism names to checked-native-execution names; the CC01 manifest
+keeps their original test identities as historical evidence.
+The 3,556-test compiler library suite passes with production still on direct
+lowering.
 
 ### CC07 — Prove the complete suite under isolated cutover
 
