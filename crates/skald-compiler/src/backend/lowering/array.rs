@@ -780,16 +780,24 @@ impl<'plan> Lowerer<'plan, '_> {
         block: BlockId,
         owner: &MirPlace,
     ) -> Result<(ValueHandle<'plan>, bool), LowerError> {
-        let shared = owner.projections.is_empty()
-            && (matches!(owner.base, MirPlaceBase::SharedPointee(_))
-                || matches!(owner.base, MirPlaceBase::Storage(storage)
-                    if self.array_backings.get(&storage) == Some(&MirArrayOwnership::Shared)));
+        let shared = self.array_owner_is_shared(owner.base, owner.projections.is_empty());
         let handle = if shared {
             self.load_storage(block, owner.base.expect_local_storage())?
         } else {
             self.load_place(block, owner)?
         };
         Ok((handle, shared))
+    }
+
+    pub(super) fn array_owner_is_shared(
+        &self,
+        base: MirPlaceBase,
+        projections_empty: bool,
+    ) -> bool {
+        projections_empty
+            && (matches!(base, MirPlaceBase::SharedPointee(_))
+                || matches!(base, MirPlaceBase::Storage(storage)
+                    if self.array_backings.get(&storage) == Some(&MirArrayOwnership::Shared)))
     }
 
     fn array_backing_elements(

@@ -46,6 +46,45 @@ fn primitive_array_storage_positions_and_loops_lower_as_checked_lir() {
 }
 
 #[test]
+fn deep_indexed_read_lowers_each_array_owner_once() {
+    let mut array_type = "i64".to_owned();
+    let mut expression = "42".to_owned();
+    let mut observation = String::new();
+    for level in 0..8 {
+        array_type.push_str("[]");
+        let element = if level == 0 {
+            format!("{expression} + index_{level}")
+        } else {
+            expression
+        };
+        expression = format!("{array_type}(1u; index_{level} => {element})");
+        observation.push_str("[0]");
+    }
+    let source = format!(
+        "fn main() -> i64 {{ var values: {array_type} = {expression}; \
+         return values{observation}; }}"
+    );
+    let fixture = lower_source_to_complete_final_mir_with_sources("deep-array.ska", &source);
+    let planned = plan_program(
+        BackendInput::without_runtime_trace(&fixture.mir).with_reachable_artifacts_only(),
+    )
+    .unwrap();
+    let mut source_values = None;
+    lower_program(&planned, |body| {
+        if matches!(body.receipt().owner().key(), LirCallableId::Source(_)) {
+            source_values = Some(body.draft().values().count());
+        }
+        Ok(())
+    })
+    .unwrap();
+    let source_values = source_values.expect("main is lowered");
+    assert!(
+        source_values < 2_000,
+        "deep indexed read expanded to {source_values} LIR values"
+    );
+}
+
+#[test]
 fn shared_and_optional_shared_primitive_arrays_close_the_owner_worklist() {
     let fixture = lower_source_to_complete_final_mir_with_sources(
         "shared-primitive-arrays.ska",

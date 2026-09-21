@@ -400,6 +400,22 @@ fn shared_array_construction_preserves_header_and_copied_elements() {
 }
 
 #[test]
+fn nested_indexed_array_read_executes_through_the_verified_path() {
+    let fixture = fixture(
+        MirMode::Default,
+        concat!(
+            "fn main()->i64{",
+            "var values:i64[][][][]=i64[][][][](1u; outer => ",
+            "i64[][][](1u; third => i64[][](1u; second => ",
+            "i64[](1u; first => 42+first))));",
+            "return values[0][0][0][0];}"
+        ),
+    );
+    let assembly = compile(&fixture, RuntimeTracePolicy::Omitted, true).unwrap();
+    assert_runtime_exit(&assembly, RuntimeTracePolicy::Omitted, 42);
+}
+
+#[test]
 fn checked_division_uses_the_expanded_guard_block_as_evidence() {
     let fixture = fixture(
         MirMode::Default,

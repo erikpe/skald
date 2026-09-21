@@ -1,14 +1,14 @@
 # Low-Level Compiler Adoption Discoveries
 
-Status: two measured optimization obligations retained from AD06R; the first
-cutover's correctness/coverage gaps are repaired, but complete adoption proof
-remains blocked by checked compile cost.
+Status: two measured optimization obligations retained from AD06R. The checked
+deep-array compile blocker is corrected; the continuing isolated cutover proof
+exposed three later cross-process fixture failures.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 
 ## D01 — Checked-pipeline compile cost and resident phase state
 
-**Status:** blocking for the deep-array cutover gate; broader compile/RSS
+**Status:** deep-array pathology corrected and measured; broader compile/RSS
 optimization remains a measured follow-up after adoption.
 
 The AD06R full pairs reproduce increased compile wall time and peak RSS across
@@ -24,10 +24,9 @@ indexed-array determinism test before it was interrupted. Formatting, build,
 Clippy, documentation, CLI, and the compiler-library gates had passed. The
 [isolated proof record](../../tests/measurements/low_level_compiler/cutover_correction_cc07_c5b201df/README.md)
 retains the command, toolchain, patch, and interrupted log. After rollback,
-the restored full `make check` passes and the same six-test generative suite
-finishes in 2.56 seconds. This workload is a blocking, concrete profile target
-before production cutover can be cleared. Retain its deterministic depth
-coverage while locating the expensive checked phase or representation.
+the restored full `make check` passed and the same six-test generative suite
+finished in 2.56 seconds. This was the concrete blocking profile target;
+its deterministic depth coverage remains part of the cutover gate.
 
 The [focused depth and phase investigation](../../tests/measurements/low_level_compiler/deep_array_compile_cost_cc07_c5b201df/README.md)
 isolates two costs. The deep indexed *read* grows from 124 MIR instructions and
@@ -40,15 +39,15 @@ locations for each defined token. Depth 10 already spends 13 seconds in
 selection alone and does not finish placement before a 30-second timeout.
 Array construction without the deep indexed read compiles in 0.25 seconds.
 
-Correct repeated prefix lowering first at the lowering owner and retain a
-phase-level size/semantic regression. Then re-measure the full depth range;
-if sparse-state invalidation remains costly, address `State::forget` at the
-placement owner. Preserve independent checking, immutable receipts, exact
-closure, diagnostic context and observable phase boundaries. Neither a
-smaller determinism test nor a relaxed placement check resolves this finding.
-After adoption, profile the broader measured compile/RSS corpus separately.
-The complete cutover gate must be rerun before this blocking part of D01 or
-CC07 can be closed.
+The [post-fix checkpoint](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
+retains the same depth-16 witness. A sequential prefix walk reduces depth-8
+selected `main` values to 1,420 and checked compilation to 0.57 seconds;
+depth 16 now finishes in 2.40 seconds. The independent placement checker is
+unchanged. Its depth-8 time falls to 294 ms because it receives a smaller
+program. The isolated cutover's deep-array determinism test now passes in the
+full generative suite. Keep its coverage intact. Revisit `State::forget` only
+if post-lowering measurements of the broader corpus justify a separate change;
+preserve independent checking, exact closure and observable phase boundaries.
 
 ## D02 — Baseline placement code, frame and runtime cost
 
@@ -69,8 +68,8 @@ frames or physical verification.
 
 ## D03 — AD07 cutover coverage gaps
 
-**Status:** correctness and witness correction complete; final repository proof
-remains open under AD07C because of D01 compile cost.
+**Status:** original compiler-library witnesses corrected; full repository
+proof remains open under AD07C for three later cross-process fixture failures.
 
 The first unconditional production cutover was attempted from committed AD06R
 baseline `0b1230af` on 2026-09-20. Focused public-shaped backend and inspection
@@ -106,5 +105,11 @@ now names and classifies all 146 witnesses. The accepted
 and [implementation roadmap](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 own the multi-PR correction; this discovery remains open until their isolated
 cutover proof closes parent AD07C. CC07's isolated compiler-library proof now
-passes every original and supplemental witness; its `make check` run is
-unproven for the separate D01 scalability reason.
+passes every original and supplemental witness. After the deep-array fix,
+`make check` clears its generative suite but reaches three `pipeline_determinism`
+failures: indexed-array frontend and imported unused static fixtures report
+`AbsentBody`, while the generic-operator fixture still asserts a direct-emitter
+symbol. The [checkpoint log](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
+records them. Resolve these at their respective planning/public-test owners
+before repeating the isolated full gate; they do not warrant changing the
+array-prefix correction or weakening the determinism contract.

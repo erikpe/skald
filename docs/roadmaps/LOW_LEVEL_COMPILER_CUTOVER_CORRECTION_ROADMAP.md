@@ -1,7 +1,8 @@
 # Low-Level Compiler Cutover Correction Roadmap
 
-Status: in progress; CC01–CC06 are complete. CC07's compiler-library proof
-passes, but the repository gate is blocked by checked deep-array compile cost.
+Status: in progress; CC01–CC06 are complete. CC07's compiler-library and
+deep-array proofs pass, but the repository gate has three later determinism
+fixture failures.
 Implementation baseline: `0b1230af`.
 Design: [cutover correction proposal](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md).
 Evidence: [first cutover no-go bundle](../../tests/measurements/low_level_compiler/adoption_ad07_cutover_no_go_0b1230af/README.md).
@@ -271,6 +272,15 @@ now identifies repeated owner-prefix lowering as the source of superlinear LIR
 growth and full active-state scans during placement checking as a second cost.
 This investigation changes no production or gate code and does not satisfy
 CC07's repository-check exit criterion.
+
+The [prefix-lowering correction checkpoint](../../tests/measurements/low_level_compiler/deep_array_prefix_fix_c8ffdbd2/README.md)
+reduces the checked depth-8 compile from 6.98 to 0.57 seconds; depth 16 now
+finishes in 2.40 seconds. All 3,558 compiler-library tests and the six-test
+generative robustness suite pass under the isolated cutover. The subsequent
+cross-process determinism suite has 50 passes and three failures: two
+`AbsentBody` fixture errors and one direct-emitter assembly-shape assertion.
+The isolated patch was reversed after capture. CC07 remains open until those
+separate failures are corrected and the full repository gate passes.
 
 ### CC08 — Cumulative review, cleanup, and closure
 

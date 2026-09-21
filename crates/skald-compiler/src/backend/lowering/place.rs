@@ -77,9 +77,20 @@ impl<'plan> Lowerer<'plan, '_> {
                         .semantic()
                         .array(array)
                         .ok_or(PlanError::UnknownDeclaration)?;
-                    let mut owner = place.clone();
-                    owner.projections.truncate(projection_index);
-                    let (backing, shared) = self.array_owner(block, &owner)?;
+                    let shared = self.array_owner_is_shared(place.base, projection_index == 0);
+                    // `address` already names this owner's place. Loading it
+                    // here avoids lowering every preceding projection again.
+                    let backing = if shared {
+                        self.load_storage(block, place.base.expect_local_storage())?
+                    } else {
+                        self.builder.append(
+                            self.active_blocks[block.index()],
+                            Operation::Load {
+                                address,
+                                representation: self.address_representation(),
+                            },
+                        )?[0]
+                    };
                     address = self.byte_offset(
                         block,
                         backing,
