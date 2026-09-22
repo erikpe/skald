@@ -176,7 +176,9 @@ fn complete_with_policy(
             })
             .unwrap();
         assert!(std::ptr::eq(draft.frame, &frame));
+        assert_eq!(draft.entry, BlockId(0));
         assert_eq!(draft.blocks[draft.entry.0].origin, BlockOrigin::Entry);
+        assert!(matches!(draft.blocks[1].origin, BlockOrigin::Selected(_)));
         assert!(draft.blocks[draft.entry.0]
             .groups
             .iter()
@@ -390,6 +392,74 @@ fn physical_data_publication_obeys_artifact_policy_and_preserves_exact_bytes() {
         assert_eq!(reachable, complete_with_policy(source, trace, true, |_| {}));
     }
 }
+
+#[test]
+fn entry_first_layout_keeps_explicit_cfg_and_encodes_only_next_jumps_as_fallthrough() {
+    let source = "fn numeric(a:i64,b:i64,c:u64,x:f64)->i64{\
+                  var d:i64=a/b;if(a<b){return d;}\
+                  var v:i64=a<<c;return d+v+(i64)x;}\
+                  fn main()->i64{return numeric(-9,2,1u,3.5);}";
+    let mut explicit_jumps = 0;
+    let mut next_jumps = 0;
+    let mut non_next_jumps = 0;
+    let mut forward_blocks = 0;
+    let mut returns = 0;
+    let assembly = complete_with_policy(source, false, true, |draft| {
+        assert_eq!(draft.entry, BlockId(0));
+        assert_eq!(draft.blocks[0].origin, BlockOrigin::Entry);
+        assert!(matches!(draft.blocks[1].origin, BlockOrigin::Selected(_)));
+        for (block_index, block) in draft.blocks.iter().enumerate() {
+            forward_blocks += usize::from(matches!(block.origin, BlockOrigin::Forward { .. }));
+            let terminal = block
+                .groups
+                .iter()
+                .enumerate()
+                .rev()
+                .find_map(|(group, body)| {
+                    body.instructions
+                        .len()
+                        .checked_sub(1)
+                        .map(|instruction| (group, instruction))
+                });
+            let next = draft.blocks.get(block_index + 1).map(|next| next.id);
+            for (group_index, group) in block.groups.iter().enumerate() {
+                for (instruction_index, instruction) in group.instructions.iter().enumerate() {
+                    match instruction {
+                        Instruction::Jump(target) => {
+                            explicit_jumps += 1;
+                            if terminal == Some((group_index, instruction_index))
+                                && Some(*target) == next
+                            {
+                                next_jumps += 1;
+                            } else {
+                                non_next_jumps += 1;
+                            }
+                        }
+                        Instruction::Return => returns += 1,
+                        _ => {}
+                    }
+                }
+            }
+        }
+    });
+
+    let encoded_jumps = assembly
+        .lines()
+        .filter(|line| line.trim_start().starts_with("jmp "))
+        .count();
+    assert!(next_jumps >= 2);
+    assert!(non_next_jumps > 0);
+    assert!(forward_blocks > 0);
+    assert!(returns >= 3);
+    assert_eq!(encoded_jumps, explicit_jumps - next_jumps);
+    let main = assembly
+        .lines()
+        .position(|line| line == "main:")
+        .expect("entry callable symbol must be present");
+    let lines = assembly.lines().collect::<Vec<_>>();
+    assert!(lines[main + 1].starts_with(".Lnative_"));
+    assert!(lines[main + 1].ends_with("_0:"));
+}
 #[test]
 fn concrete_scalar_calls_loops_transfers_and_frames_preserve_derivation() {
     let source = "fn sum(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,h:i64)->i64{return a+b+c+d+e+f+g+h;} fn main()->i64{var a:i64=0;while(a<3){a=a+1;}return sum(a,2,3,4,5,6,7,8);}";
@@ -473,7 +543,6 @@ fn assemble(verified: &super::super::VerifiedPhysicalCallable<'_, '_, '_, '_>) {
     let mut out = String::from(
         ".intel_syntax noprefix\n.text\n.type physical_probe,@function\nphysical_probe:\n",
     );
-    writeln!(out, "jmp .Lphysical_{}", draft.entry.0).unwrap();
     for block in &draft.blocks {
         writeln!(out, ".Lphysical_{}:", block.id.0).unwrap();
         for group in &block.groups {

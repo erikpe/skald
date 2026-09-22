@@ -40,6 +40,9 @@ pub(super) fn check(
     {
         return Err(Reason::Recipe);
     }
+    if draft.entry != BlockId(0) {
+        return Err(Reason::Topology);
+    }
     let a = Authority {
         placement,
         frame,
@@ -85,6 +88,7 @@ pub(super) fn check(
     let mut expected = BTreeMap::<BlockId, Vec<Origin>>::new();
     let mut used = BTreeSet::new();
     let mut selected_entry = None;
+    let mut next_selected_block = 1;
     let mut add_transfers = |id: BlockId, point| {
         for index in 0..placement.transfers(point).len() {
             expected
@@ -108,6 +112,10 @@ pub(super) fn check(
             SelectedFact::Entry { entry, .. } => selected_entry = entry,
             SelectedFact::Block { id, .. } => {
                 let id = *body.get(&id).ok_or(Reason::Topology)?;
+                if id != BlockId(next_selected_block) {
+                    return Err(Reason::Topology);
+                }
+                next_selected_block += 1;
                 used.insert(id);
                 expected.entry(id).or_default();
             }
@@ -234,6 +242,9 @@ pub(super) fn check(
     let entry = *body
         .get(&selected_entry.ok_or(Reason::Topology)?)
         .ok_or(Reason::Topology)?;
+    if entry != BlockId(1) {
+        return Err(Reason::Topology);
+    }
     if groups.last().ok_or(Reason::Topology)?.instructions != [Instruction::Jump(entry)] {
         return Err(Reason::Recipe);
     }

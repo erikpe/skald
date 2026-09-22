@@ -47,7 +47,12 @@ pub(in crate::backend) fn realize_native<'a, 'f, 's, 'p>(
         frame,
         resources,
     };
-    let mut blocks = vec![];
+    let entry = BlockId(0);
+    let mut blocks = vec![Block {
+        id: entry,
+        origin: BlockOrigin::Entry,
+        groups: vec![],
+    }];
     let mut map = BTreeMap::new();
     let mut start = None;
     selected.visit::<RealizeError>(|fact| {
@@ -66,7 +71,6 @@ pub(in crate::backend) fn realize_native<'a, 'f, 's, 'p>(
         }
         Ok(())
     })?;
-    let entry = BlockId(blocks.len());
     let mut prologue = vec![
         Instruction::Push(Gpr::Rbp),
         mov(
@@ -93,11 +97,7 @@ pub(in crate::backend) fn realize_native<'a, 'f, 's, 'p>(
         )],
         dependencies: vec![],
     });
-    blocks.push(Block {
-        id: entry,
-        origin: BlockOrigin::Entry,
-        groups,
-    });
+    blocks[entry.0].groups = groups;
     selected.visit::<RealizeError>(|fact| {
         match fact {
             SelectedFact::Instruction {

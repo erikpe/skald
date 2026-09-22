@@ -88,6 +88,34 @@ fn invalid_encodings_recipes_dependencies_and_provenance_reject() {
                 }),
                 Reason::Topology
             );
+            assert_eq!(
+                rejection(body, |bad| {
+                    bad.blocks.swap(0, 1);
+                    bad.entry = BlockId(1);
+                    for (index, block) in bad.blocks.iter_mut().enumerate() {
+                        block.id = BlockId(index);
+                        for instruction in block
+                            .groups
+                            .iter_mut()
+                            .flat_map(|group| &mut group.instructions)
+                        {
+                            let target = match instruction {
+                                Instruction::Jump(target) => Some(target),
+                                Instruction::JumpIf { destination, .. } => Some(destination),
+                                _ => None,
+                            };
+                            if let Some(target) = target {
+                                target.0 = match target.0 {
+                                    0 => 1,
+                                    1 => 0,
+                                    other => other,
+                                };
+                            }
+                        }
+                    }
+                }),
+                Reason::Topology
+            );
             let mut policy = body.frame.policy();
             policy.direct_max = i64::MAX;
             let loose =

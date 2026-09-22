@@ -1,6 +1,6 @@
 # Baseline Native Emission Cleanup Roadmap
 
-Status: active; BE01 and BE02 are complete and BE03 is next. Accepted design:
+Status: active; BE01-BE03 are complete and BE04 is next. Accepted design:
 [Baseline Native Emission Cleanup Design Proposal](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md).
 Parent workstream:
 [LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
@@ -47,7 +47,7 @@ address-mode design begins.
 
 - [x] BE01 — Finalize exact callee preservation from placement writes
 - [x] BE02 — Close physical data according to artifact policy
-- [ ] BE03 — Publish entry-first physical order and fallthrough encoding
+- [x] BE03 — Publish entry-first physical order and fallthrough encoding
 - [ ] BE04 — Record the structural recovery checkpoint
 - [ ] BE05 — Review the cumulative change, clean artifacts, and close
 
@@ -177,23 +177,23 @@ formatting, and diff hygiene passed.
 **Purpose:** remove the two measured callable-entry trampolines while keeping
 explicit verified control flow in the physical product.
 
-- [ ] Construct the entry/prologue block before selected and forward-transfer
+- [x] Construct the entry/prologue block before selected and forward-transfer
   blocks; keep physical IDs equal to vector positions and remap all edges
   deterministically.
-- [ ] Place the callable symbol immediately before the physical entry label so
+- [x] Place the callable symbol immediately before the physical entry label so
   both names denote the same address without a symbol-to-entry jump.
-- [ ] Teach rendering to omit only a verified unconditional terminal `Jump`
+- [x] Teach rendering to omit only a verified unconditional terminal `Jump`
   whose target is exactly the next emitted physical block.
-- [ ] Keep explicit jumps in physical inspection, CFG verification, receipts,
+- [x] Keep explicit jumps in physical inspection, CFG verification, receipts,
   and any semantic digest. Assembly inspection alone observes fallthrough.
-- [ ] Retain explicit jumps for non-next targets and preserve labels required by
+- [x] Retain explicit jumps for non-next targets and preserve labels required by
   other edges, forward-transfer blocks, multiple returns, and diagnostics.
-- [ ] Update ordinal-sensitive fixtures only where entry-first order is part of
+- [x] Update ordinal-sensitive fixtures only where entry-first order is part of
   the accepted public inspection contract; prefer semantic target assertions.
-- [ ] Add focused entry identity, symbol alias, next/non-next jump,
+- [x] Add focused entry identity, symbol alias, next/non-next jump,
   forward-transfer, multi-return, deterministic dump, assembler, and native
   behavior tests.
-- [ ] Confirm the u64-while witness loses all four entry/prologue jump
+- [x] Confirm the u64-while witness loses all four entry/prologue jump
   instructions and the scalar/call witness shows the corresponding reduction.
 
 **Tests:** focused physical realization, verification, inspection, and renderer
@@ -203,6 +203,27 @@ tests; native assembler/ABI/golden witnesses; `make compiler-test`,
 **Exit criteria:** entry is physical block zero, callable and entry labels alias,
 only verified next-block jumps render as fallthrough, non-next control flow is
 unchanged, and the measured entry trampolines are absent.
+
+**Completed:** physical realization now creates entry block zero before selected
+and forward-transfer blocks, assigns every later block its vector-position ID,
+and remaps edges through the same deterministic table. Independent derivation
+verification requires the entry-first prefix and selected-source entry mapping.
+The physical product retains every explicit jump. Assembly rendering places the
+callable symbol directly before block zero and omits only the final
+unconditional jump whose target is the next emitted block.
+
+Focused regressions cover canonical entry identity, verifier rejection of a
+semantically remapped noncanonical layout, symbol aliasing, terminal and
+nonterminal next edges, non-next and conditional edges, forward-transfer
+blocks, multiple returns, deterministic assembly, and assembler/native
+behavior. The omitted-trace u64 witness fell from 4,282 to 3,996 assembly bytes
+and from eight to three unconditional jumps: all four entry/prologue jumps and
+one other verified next-block edge disappeared. The 50-callable scalar witness
+fell from 534,754 to 513,608 bytes and from 823 to 657 unconditional jumps: all
+100 entry/prologue jumps and 66 other verified next-block edges disappeared.
+Both witnesses linked and executed successfully. All 3,120 compiler unit tests
+plus integration and doc tests, all 650 golden cases, static checks,
+documentation validation, formatting, and diff hygiene passed.
 
 ### BE04 — Record the structural recovery checkpoint
 
@@ -289,8 +310,8 @@ deferring reconstruction to BE05.
 | Artifact | Introduced | Intended disposition | Retention criterion |
 | --- | --- | --- | --- |
 | `placement::preservation::finalize_preservation` and focused preservation regressions | BE01, `19f5f11d` | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
-| `physical::program::data::close` and policy-aware publication regressions | BE02, pending task commit | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
-| Entry-first realization and verified fallthrough renderer rule | Planned BE03 | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
+| `physical::program::data::close` and policy-aware publication regressions | BE02, `df1db240` | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
+| Entry-first realization, `physical::program::render::is_fallthrough`, and focused layout regressions | BE03, pending task commit | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
 | Measurement support, reports, profilers, parsers, and generated artifacts | Planned BE04 | Decide and record in BE04; reconcile in BE05 | Retain only reproducible support/evidence needed by the later combined LA05R checkpoint; remove one-off observation seams and ignored raw output |
 
 ## Ordering and dependencies

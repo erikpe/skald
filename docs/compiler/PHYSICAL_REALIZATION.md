@@ -98,12 +98,26 @@ selected stream while callable bodies remain resident. Sink failure stops
 publication, and quiet checking does not collect dumps or access source
 services. An immutable visitor exposes entry, blocks and instructions.
 
+Physical realization publishes a canonical block order: the entry/prologue is
+block zero, selected blocks retain their deterministic selected order, and edge
+transfer blocks follow them. IDs equal vector positions, and every branch target
+is remapped to those physical IDs. Independent verification checks the entry and
+selected prefix rather than trusting realization history. The physical product
+and its inspection retain every explicit control-flow instruction.
+
 The target-owned formatter accepts one typed instruction and callbacks for
 artifact symbols and scoped block labels. A physical-program builder is its only
 callable/program owner. It renders independently verified callables into private
 temporary fragments, then releases their bodies while retaining exact physical
 and selected receipts plus typed dependencies. Fragment text is never parsed or
 used as verification evidence.
+
+Assembly rendering places each callable symbol immediately before its block-zero
+entry label, so both labels name the same address. It emits an unconditional
+terminal jump as fallthrough only when the verified target is the immediately
+following emitted block. Conditional jumps, nonterminal jumps, jumps to any
+other block, and all block labels remain explicit. This is solely an encoding
+choice over verified CFG structure; it does not reorder or rewrite that structure.
 
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references
