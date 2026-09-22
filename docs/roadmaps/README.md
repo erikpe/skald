@@ -8,15 +8,17 @@ not by roadmap history.
 
 ## Implementation roadmaps
 
-No implementation roadmap is active. The next planned design is LA05R baseline
-emission cleanup under the low-level compiler architecture proposal below.
+No implementation roadmap is active. The proposed LA05R
+[baseline native emission cleanup design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
+is awaiting review before promotion to an implementation roadmap.
 
 ## Pending discovery and planning records
 
 | Record | Status | Purpose | Next step | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md) | Accepted direction; checked foundation complete | Maintain explicit LIR phases and shared/target ownership; bounded native recovery now precedes allocation | Design LA05R baseline emission cleanup | [Archived adoption roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); [baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) |
-| [Low-level native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) | Measured; bounded LA05R tranche recommended | Attribute generated-code regressions and distinguish local backend costs from general allocation costs | Design baseline emission cleanup, then x86 address-mode formation, then measure before LA06 | Production `af1d4288`; preserved legacy compiler; indexed AD06R evidence |
+| [Baseline native emission cleanup design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md) | Proposed for review | Remove unconditional callee preservation, broad data emission, and physical entry trampolines without changing selected instruction semantics | Review, freeze, and create its implementation roadmap | [Baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md); existing checked placement and physical-program contracts |
+| [Low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md) | Accepted direction; checked foundation complete | Maintain explicit LIR phases and shared/target ownership; bounded native recovery now precedes allocation | Review and promote baseline emission cleanup | [Archived adoption roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); [baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) |
+| [Low-level native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) | Measured; bounded LA05R tranche recommended | Attribute generated-code regressions and distinguish local backend costs from general allocation costs | Review and implement baseline emission cleanup, then design x86 address-mode formation and measure before LA06 | Production `af1d4288`; preserved legacy compiler; indexed AD06R evidence |
 | [Low-level compiler adoption discoveries](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md) | Deep-array compile pathology and cutover gaps corrected; LA05R/LA06 and target-neutral diagnostic follow-ups remain | Retain measured costs and deferred error-boundary ownership with concrete evidence | Execute bounded LA05R recovery, then address general placement in LA06 | Indexed [AD06R go evidence](../../tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e/README.md) and [complete cutover proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md) |
 | [Auric port feasibility](AURIC_PORT_FEASIBILITY.md) | Actionable investigation | Assess a silent Oric emulator in Skald, including CPU/VIA/AY keyboard behavior, video, tape loading, and comparison with Doom | Select firmware/game images and validate CPU/bus throughput plus the shared framebuffer bridge | Existing byte arithmetic, arrays and aliases; proposed shared-array native bridge; external firmware and game images |
 | [Doom port feasibility](DOOM_PORT_FEASIBILITY.md) | Actionable investigation | Assess a Skald engine port with a small native platform library, including scope, language gaps, and division-helper evidence | Settle a minimal shared-array handle bridge and numerical helpers, then build the host/framebuffer spike | Existing arrays, I/O, primitive interop; optional 32-bit integer support |

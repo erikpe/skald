@@ -123,9 +123,9 @@ closure ownership into planning and would miss other dormant private data.
 Add a focused **LA05R baseline recovery** workstream before LA06. It should use
 two focused designs rather than one large optimization roadmap:
 
-1. **Baseline emission cleanup:** selective callee preservation, referenced
-   data closure, and entry/fallthrough physical layout. These are small to
-   medium corrections with direct structural tests.
+1. **[Baseline emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md):**
+   selective callee preservation, referenced data closure, and
+   entry/fallthrough physical layout. The focused design is proposed for review.
 2. **x86 address-mode formation:** a separate selected-LIR design and roadmap,
    because it changes the target instruction vocabulary, constraints,
    verification, placement interaction, physical recipes, and dumps.
