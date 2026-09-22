@@ -9,11 +9,12 @@ not by roadmap history.
 ## Implementation roadmaps
 
 The LA05R [baseline native emission cleanup roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md)
-has completed exact callee-preservation finalization; policy-aware data closure
-is next under its accepted, frozen
-[design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md). It removes three
-measured fixed costs in preservation, data publication, and entry layout before the
-separate x86 address-mode design and combined recovery checkpoint.
+has completed exact callee-preservation finalization and policy-aware physical
+data closure. Entry-first physical order and verified fallthrough encoding are
+next under its accepted, frozen
+[design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md). The roadmap removes
+three measured fixed costs in preservation, data publication, and entry layout
+before the separate x86 address-mode design and combined recovery checkpoint.
 
 ## Pending discovery and planning records
 

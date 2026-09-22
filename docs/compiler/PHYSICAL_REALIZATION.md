@@ -109,8 +109,16 @@ Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references
 against the frozen catalog. Only then are fragments read in canonical callable
 order and combined with checked data definitions into an immutable assembly
-product. Trace code refers to the runtime-owned versioned TLS symbol. Missing,
-duplicate, stale or foreign bodies reject; read, write
+product. Complete artifact policy publishes every definition. Reachable policy
+starts from physical-receipt references and explicit plan roots, including active
+static storage, then follows typed initializer references transitively. The full
+catalog remains available to planning, lowering, selection, and inspection;
+filtering occurs only at physical completion. Private symbols retain their
+catalog-derived identities, and emitted definitions retain the catalog's canonical
+lowered-then-target order. Missing or duplicate reached definitions reject with
+their artifact identity.
+Trace code refers to the runtime-owned versioned TLS symbol. Missing, duplicate,
+stale or foreign bodies reject; read, write
 and cleanup failures produce errors and the temporary store removes residual
 files on drop. External linker spellings are explicit projected inputs keyed by
 typed external identities; absent or surplus entries reject before construction.

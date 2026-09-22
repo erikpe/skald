@@ -1,4 +1,5 @@
 //! Whole-program physical closure and temporary fragment ownership.
+mod data;
 mod render;
 mod store;
 #[cfg(test)]
@@ -21,6 +22,7 @@ pub(in crate::backend) use store::TempFragmentStore;
 pub(in crate::backend) enum ProgramError {
     Inventory(InventoryError),
     DuplicateDefinition,
+    DuplicateDataDefinition(ArtifactId),
     MissingDefinition(ArtifactId),
     StaleReceipt,
     Render,
@@ -31,6 +33,9 @@ impl std::fmt::Display for ProgramError {
         match self {
             Self::Inventory(error) => write!(f, "physical program inventory: {error:?}"),
             Self::DuplicateDefinition => f.write_str("duplicate physical fragment"),
+            Self::DuplicateDataDefinition(id) => {
+                write!(f, "duplicate physical data definition: {id:?}")
+            }
             Self::MissingDefinition(id) => write!(f, "missing physical definition: {id:?}"),
             Self::StaleReceipt => f.write_str("stale physical receipt"),
             Self::Render => f.write_str("physical rendering failed"),
@@ -161,14 +166,32 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
         for key in &self.expected {
             text.push_str(&self.store.read(*key)?);
         }
+        let plan = parent.parent().parent();
+        let data = data::close(
+            plan.artifact_policy(),
+            parent.parent().data().chain(self.context.catalog().data()),
+            self.completed
+                .values()
+                .flat_map(|receipt| receipt.references().iter().copied())
+                .chain(
+                    plan.resources()
+                        .reachable_roots
+                        .iter()
+                        .map(|root| root.artifact),
+                ),
+            |id, category| {
+                self.context.catalog().artifact(id, category)?;
+                Ok(())
+            },
+        )?;
         let mut data_section = None;
-        for data in parent.parent().data().chain(self.context.catalog().data()) {
-            let section = render::data_section(data);
+        for definition in data {
+            let section = render::data_section(definition);
             if data_section != Some(section) {
                 text.push_str(section);
                 data_section = Some(section);
             }
-            render::data(&mut text, data, &|id| self.symbols.name(id))?;
+            render::data(&mut text, definition, &|id| self.symbols.name(id))?;
         }
         text.push_str(".section .note.GNU-stack,\"\",@progbits\n");
         for key in self.completed.keys().copied().collect::<Vec<_>>() {

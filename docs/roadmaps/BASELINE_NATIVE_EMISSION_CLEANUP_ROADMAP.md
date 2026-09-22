@@ -1,6 +1,6 @@
 # Baseline Native Emission Cleanup Roadmap
 
-Status: active; BE01 is complete and BE02 is next. Accepted design:
+Status: active; BE01 and BE02 are complete and BE03 is next. Accepted design:
 [Baseline Native Emission Cleanup Design Proposal](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md).
 Parent workstream:
 [LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
@@ -46,7 +46,7 @@ address-mode design begins.
 ## Progress
 
 - [x] BE01 — Finalize exact callee preservation from placement writes
-- [ ] BE02 — Close physical data according to artifact policy
+- [x] BE02 — Close physical data according to artifact policy
 - [ ] BE03 — Publish entry-first physical order and fallthrough encoding
 - [ ] BE04 — Record the structural recovery checkpoint
 - [ ] BE05 — Review the cumulative change, clean artifacts, and close
@@ -119,23 +119,23 @@ validation, formatting, and diff hygiene passed.
 required by complete or reachable artifact policy without weakening the
 validated catalog used by earlier phases.
 
-- [ ] Build one deterministic key-indexed definition catalog across lowered and
+- [x] Build one deterministic key-indexed definition catalog across lowered and
   target data while retaining the existing symbol authority and section order.
-- [ ] For complete policy, publish every validated definition with byte-for-byte
+- [x] For complete policy, publish every validated definition with byte-for-byte
   compatible naming, ordering, and section selection.
-- [ ] For reachable policy, seed closure from data references in completed
+- [x] For reachable policy, seed closure from data references in completed
   physical receipts and explicit reachable plan data roots, including active
   static storage.
-- [ ] Follow initializer artifact references transitively; validate non-data
+- [x] Follow initializer artifact references transitively; validate non-data
   dependencies without treating them as data definitions.
-- [ ] Report missing and duplicate reached definitions through structured
+- [x] Report missing and duplicate reached definitions through structured
   physical-program errors with stable artifact context.
-- [ ] Filter only at physical completion. Do not delete definitions from
+- [x] Filter only at physical completion. Do not delete definitions from
   planning, lowering, selection, or inspection products.
-- [ ] Add tests for complete/reachable behavior, explicit roots, receipt roots,
+- [x] Add tests for complete/reachable behavior, explicit roots, receipt roots,
   transitive initializers, target data, missing/duplicate definitions, stable
   private symbols, deterministic sections, and runtime-trace variants.
-- [ ] Prove an unused failure message is absent and a referenced message retains
+- [x] Prove an unused failure message is absent and a referenced message retains
   its exact bytes; confirm the u64-while witness loses all thirteen unused
   failure strings and the scalar/call witness loses its eight unused definitions.
 
@@ -148,6 +148,29 @@ static-storage, trace-policy, native assembler, and golden witnesses;
 emits the exact deterministic transitive data closure, malformed catalogs fail
 structurally, and no declaration-family special case or parallel symbol catalog
 has been introduced.
+
+**Completed:** physical completion now builds one typed, key-indexed view over
+lowered and target definitions. Complete policy walks the whole view. Reachable
+policy starts from verified physical references and explicit plan roots, then
+follows initializer relocations while validating callable, runtime, external,
+and TLS dependencies without materializing them as data. Missing and duplicate
+reached definitions retain their `ArtifactId`; unreachable duplicate inventory
+does not poison a reachable publication. Rendering still uses the pre-existing
+catalog-derived symbol table, section classifier, and canonical
+lowered-then-target order.
+
+Focused closure tests cover both policies, combined receipt/explicit roots,
+transitive target data, non-data validation, reached and unreachable duplicate
+behavior, missing definitions, ordering, exact initializer bytes, stable private
+symbols, both trace policies, and deterministic output. The existing static
+lifecycle matrix continues to execute in complete/reachable and enabled/omitted
+trace combinations. On the retained omitted-trace witnesses, u64-while fell
+from 6,167 to 4,282 assembly bytes and emits no private data; scalar/calls fell
+from 535,774 to 534,754 bytes and emits 23 private definitions, all referenced.
+Thus the measured 13 and 8 unreferenced definitions are gone. Both witnesses
+linked and executed successfully. All 3,118 compiler unit tests plus integration
+and doc tests, all 650 golden cases, static checks, documentation validation,
+formatting, and diff hygiene passed.
 
 ### BE03 — Publish entry-first physical order and fallthrough encoding
 
@@ -265,8 +288,8 @@ deferring reconstruction to BE05.
 
 | Artifact | Introduced | Intended disposition | Retention criterion |
 | --- | --- | --- | --- |
-| `placement::preservation::finalize_preservation` and focused preservation regressions | BE01, pending task commit | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
-| Policy-aware physical data closure and regressions | Planned BE02 | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
+| `placement::preservation::finalize_preservation` and focused preservation regressions | BE01, `19f5f11d` | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
+| `physical::program::data::close` and policy-aware publication regressions | BE02, pending task commit | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
 | Entry-first realization and verified fallthrough renderer rule | Planned BE03 | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
 | Measurement support, reports, profilers, parsers, and generated artifacts | Planned BE04 | Decide and record in BE04; reconcile in BE05 | Retain only reproducible support/evidence needed by the later combined LA05R checkpoint; remove one-off observation seams and ignored raw output |
 

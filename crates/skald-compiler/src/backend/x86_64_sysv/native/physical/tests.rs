@@ -53,17 +53,29 @@ impl super::program::FragmentStore for FailingStore {
 pub(super) fn complete(
     source: &str,
     trace: bool,
-    mut check: impl FnMut(&PhysicalDraft<'_, '_, '_, '_>),
+    check: impl FnMut(&PhysicalDraft<'_, '_, '_, '_>),
 ) {
+    complete_with_policy(source, trace, false, check);
+}
+
+fn complete_with_policy(
+    source: &str,
+    trace: bool,
+    reachable_only: bool,
+    mut check: impl FnMut(&PhysicalDraft<'_, '_, '_, '_>),
+) -> String {
     let fixture = crate::test_support::lower_source_to_complete_final_mir_with_sources(
         "physical.ska",
         source,
     );
-    let input = if trace {
+    let mut input = if trace {
         BackendInput::with_runtime_trace(&fixture.mir, &fixture.sources)
     } else {
         BackendInput::without_runtime_trace(&fixture.mir)
     };
+    if reachable_only {
+        input = input.with_reachable_artifacts_only();
+    }
     let planned = plan_program(input).unwrap();
     let catalog = TargetDeclarations::new(planned.plan().view())
         .freeze()
@@ -322,6 +334,61 @@ pub(super) fn complete(
     assert!(assembly.as_str().starts_with(".intel_syntax noprefix\n"));
     let assembly = assembly.into_string();
     crate::test_support::assert_system_assembler_accepts(&assembly);
+    assembly
+}
+
+fn rendered_bytes(bytes: &[u8]) -> String {
+    bytes
+        .chunks(24)
+        .map(|chunk| {
+            format!(
+                ".byte {}\n",
+                chunk
+                    .iter()
+                    .map(u8::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            )
+        })
+        .collect()
+}
+
+fn symbol_before(assembly: &str, rendered: &str) -> String {
+    let before = assembly
+        .split_once(rendered)
+        .expect("rendered initializer must be present")
+        .0;
+    before
+        .lines()
+        .rev()
+        .find_map(|line| {
+            line.strip_suffix(':')
+                .filter(|line| line.starts_with(".Lska_native_data_"))
+        })
+        .expect("data initializer must follow its private symbol")
+        .to_owned()
+}
+
+#[test]
+fn physical_data_publication_obeys_artifact_policy_and_preserves_exact_bytes() {
+    use crate::backend::failure::FailureMessage;
+
+    let source = "fn divide(value: i64) -> i64 { return 8 / value; }\n\
+                  fn main() -> i64 { return divide(2); }";
+    let required = rendered_bytes(FailureMessage::IntegerDivisionByZero.bytes());
+    let unused = rendered_bytes(FailureMessage::ArrayIndexOutOfBounds.bytes());
+    let complete = complete_with_policy(source, false, false, |_| {});
+    assert!(complete.contains(&required));
+    assert!(complete.contains(&unused));
+    let complete_symbol = symbol_before(&complete, &required);
+
+    for trace in [false, true] {
+        let reachable = complete_with_policy(source, trace, true, |_| {});
+        assert!(reachable.contains(&required));
+        assert!(!reachable.contains(&unused));
+        assert_eq!(symbol_before(&reachable, &required), complete_symbol);
+        assert_eq!(reachable, complete_with_policy(source, trace, true, |_| {}));
+    }
 }
 #[test]
 fn concrete_scalar_calls_loops_transfers_and_frames_preserve_derivation() {
