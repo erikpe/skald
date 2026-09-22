@@ -1,0 +1,527 @@
+{
+  "schema": 1,
+  "kind": "baseline-native-emission-cleanup-structural-checkpoint",
+  "candidate_revision": "3c3484e829fa65b44baf3507970ea04651419b96",
+  "legacy_revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+  "captures": [
+    "pair-976rouzz",
+    "pair-fpkw3u4c"
+  ],
+  "configuration": {
+    "target": "x86_64-sysv",
+    "mir_profile": "default",
+    "compiler_profile": "golden",
+    "mir_exclusions": [],
+    "compile_repeats": 5,
+    "native_repeats": 9,
+    "compile_warmups": 1,
+    "native_warmups": 1,
+    "timeout": 60.0
+  },
+  "runtime": {
+    "archive": "build/runtime/libskald_runtime.a",
+    "archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_file": "build/runtime/build-config.txt",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "host": {
+    "system": [
+      "Linux",
+      "Erik-PC",
+      "5.15.167.4-microsoft-standard-WSL2",
+      "#1 SMP Tue Nov 5 00:21:55 UTC 2024",
+      "x86_64",
+      "x86_64"
+    ],
+    "cpu_model": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "cpu_affinity": [
+      14
+    ],
+    "governors": [],
+    "python": "3.12.3",
+    "notes": "BE04 subset checkpoint; CPU 14 affinity; otherwise idle WSL2 host; unchanged governor/turbo policy",
+    "tools": {
+      "cc": {
+        "path": "/usr/bin/x86_64-linux-gnu-gcc-13",
+        "sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+        "version": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "size": {
+        "path": "/usr/bin/x86_64-linux-gnu-size",
+        "sha256": "ac2e5c6a62140912c3f36d5b65e12465eb75df372d81093a387a949a7d105fa9",
+        "version": "GNU size (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty."
+      },
+      "time": {
+        "path": "/usr/bin/time",
+        "sha256": "3b11dec50514a8473e9f6efa7a34d584d0657538c09988f61b72d38ad4991a10",
+        "version": "time (GNU Time) UNKNOWN\nCopyright (C) 2018 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by David Keppel, David MacKenzie, and Assaf Gordon."
+      },
+      "as": {
+        "path": "/usr/bin/x86_64-linux-gnu-as",
+        "sha256": "21aff249b692b5c31a44007491f922dcb49f41323e362c57d2ada3f52eddb7f0",
+        "version": "GNU assembler (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or later.\nThis program has absolutely no warranty.\nThis assembler was configured for a target of `x86_64-linux-gnu'."
+      },
+      "ld": {
+        "path": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+        "sha256": "e9ceb054c12207970f2726dfc07e9a66b411602748628baf27399f02a9bbb31b",
+        "version": "GNU ld (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty."
+      }
+    }
+  },
+  "compiler_identities": {
+    "baseline": {
+      "revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+      "dirty": false,
+      "profile": "golden",
+      "build_toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "build_flags": "",
+      "executable_sha256": "28d4557eb172936d294ecfca8e5045f61479cdc8e7c259fc1e80f9f21533a0f4"
+    },
+    "candidate": {
+      "revision": "3c3484e829fa65b44baf3507970ea04651419b96",
+      "dirty": false,
+      "profile": "golden",
+      "build_toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "build_flags": "",
+      "executable_sha256": "ca170374c638af1a1540d6556b516d7c598a75f5f1593ae74b743cc36bc50d0e"
+    }
+  },
+  "input_identities": [
+    {
+      "path": "std/std/bool.ska",
+      "sha256": "447d625018a648772df0ff3922ba5990c3576e2da6b0866a4bec5a8f5881f824",
+      "bytes": 486
+    },
+    {
+      "path": "std/std/error.ska",
+      "sha256": "d1ad06dab2d4f8b4d4a4659c1de63fb60ca4e418f8628ec2fc2d1f2f12dc4c9c",
+      "bytes": 77
+    },
+    {
+      "path": "std/std/f64.ska",
+      "sha256": "212bae65f2c3a957c78fc61fddc9eab4c79cc5a129e3d6f635801bf78d279de9",
+      "bytes": 876
+    },
+    {
+      "path": "std/std/hash.ska",
+      "sha256": "0e73032ecddeb7dad620c0d05ccc7fdcef0af4752765eef642db0f3750082184",
+      "bytes": 302
+    },
+    {
+      "path": "std/std/i64.ska",
+      "sha256": "b6ab251a936f263cf791146bc6183c030d8850df1048ba0b1115a3770c2df5c1",
+      "bytes": 481
+    },
+    {
+      "path": "std/std/io.ska",
+      "sha256": "dc5023e22e975bf54f0249fa15c879b8e44ea634d0561634f99d3ec9b146a398",
+      "bytes": 3830
+    },
+    {
+      "path": "std/std/iter.ska",
+      "sha256": "a7e2afd93d7ed347bcea2b591ee812f0b32ce13a78033c4d9722a12f286026e5",
+      "bytes": 122
+    },
+    {
+      "path": "std/std/lang.ska",
+      "sha256": "90cb3804bf10e226bbdc60c56f543c8941c1a2468c9321769b7cd9de293b56a4",
+      "bytes": 128
+    },
+    {
+      "path": "std/std/map.ska",
+      "sha256": "10f9f517191f8aac639fd5a4ff4b781e7e113336ed3737cf653a278ea1f386dc",
+      "bytes": 6867
+    },
+    {
+      "path": "std/std/ops.ska",
+      "sha256": "20a663c03a430354f94ebff5f17f17eb4e42dd21ff3235a536996cd113fbfabb",
+      "bytes": 1357
+    },
+    {
+      "path": "std/std/process.ska",
+      "sha256": "f5d7968f5ea2cec49dd2a64e0ca6a2e952e2d017de9143a5246fe5fdb93bc2de",
+      "bytes": 746
+    },
+    {
+      "path": "std/std/range.ska",
+      "sha256": "32394dd4b50d4049857a95d4ca00c1b5fee0c16c9e00ded05823f311dff8388e",
+      "bytes": 641
+    },
+    {
+      "path": "std/std/str/format_f64.ska",
+      "sha256": "437921293b8fbd77a12889cb9bb7b5ca11ec345e4a0de0b0d978bbc34cef81e2",
+      "bytes": 46797
+    },
+    {
+      "path": "std/std/str/format_integer.ska",
+      "sha256": "49ed7ec6ef13e541d013324c00dacb6b403887b530f17d26f9f72e7b4cdae100",
+      "bytes": 1523
+    },
+    {
+      "path": "std/std/str/parse_f64.ska",
+      "sha256": "bd7efff22a145c0484dbd68c76c8826cd6da4d1f0a63be2f2f41cf61e03ab982",
+      "bytes": 58843
+    },
+    {
+      "path": "std/std/str/parse_integer.ska",
+      "sha256": "6c821d152436d61a113cd69b7f3011c28cf50a80815ddfb7df117b31891ccf99",
+      "bytes": 2632
+    },
+    {
+      "path": "std/std/str.ska",
+      "sha256": "811909720e934f6e74ee17a83d7756ae491d02f36c16880abf717a71690f2c4f",
+      "bytes": 10108
+    },
+    {
+      "path": "std/std/test.ska",
+      "sha256": "f50f05386f5115fd6b07bb4d16d0cb338c59713009105ee75e4158bc0054449e",
+      "bytes": 1457
+    },
+    {
+      "path": "std/std/u64.ska",
+      "sha256": "52df9f27d72d297c3b2b50d8ab0e27af8fa6b46ff6087052b293e6adc3f28800",
+      "bytes": 473
+    },
+    {
+      "path": "std/std/u8.ska",
+      "sha256": "a99b823a593993cea4d7fa6afd298fbadfbe692f0f077894e553864ac272d753",
+      "bytes": 476
+    },
+    {
+      "path": "std/std/vec.ska",
+      "sha256": "2513222b20d7ea6b4ffd128eadeb6420f423b6355e9bb0e7e6133698ef6cd87b",
+      "bytes": 6163
+    },
+    {
+      "path": "tests/benchmarks/low_level_compiler/scalar_calls.ska",
+      "sha256": "3e15158b871b8b57190b4df0578d44b93ab127103361c4ca8dea2d73b0f5b976",
+      "bytes": 816
+    },
+    {
+      "path": "tests/benchmarks/range_loop/u64_while.ska",
+      "sha256": "fedbc82da70f88b9911008876e652532d1e26a9a3a060584ca802094ee6e2384",
+      "bytes": 319
+    },
+    {
+      "path": "tests/golden/operators/data/primitive_operator_profile.stdout",
+      "sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+      "bytes": 102
+    }
+  ],
+  "harness": [
+    {
+      "path": "scripts/measure_cleanup_baseline.py",
+      "sha256": "5d969fe30b94c5dcdcbf4466cedc6350685eff755f6a826fd121520952e09a7b"
+    },
+    {
+      "path": "scripts/measurement_support.py",
+      "sha256": "258072fd98948933854221e90b75e5090a0b08fd11189593835bc6f9dd563389"
+    },
+    {
+      "path": "scripts/cleanup_measurements/__init__.py",
+      "sha256": "2996568b5d3ef18788c16b3baf0e95969418ec57dfc4062fbc78d9baba78db91"
+    },
+    {
+      "path": "scripts/cleanup_measurements/comparison.py",
+      "sha256": "f0f652c74fce399208e78b0d8543eb2b522985015116909e9b70164fd1be0917"
+    },
+    {
+      "path": "scripts/cleanup_measurements/foundation.py",
+      "sha256": "14d95aaed494f79f6c7746cd6acf2df4fd01aa5b35948c08bb9038740ca73f12"
+    },
+    {
+      "path": "scripts/cleanup_measurements/manifest.py",
+      "sha256": "640e5420497b8c0cc012484b80aa120616da92a8960e524a410ecfbabf1207ee"
+    },
+    {
+      "path": "scripts/cleanup_measurements/metrics.py",
+      "sha256": "47621345aa414e441f2cbcbbd49df7d0610eae6c9177bb5aa2ee162d73e19a5f"
+    },
+    {
+      "path": "scripts/cleanup_measurements/observations.py",
+      "sha256": "97a83f557c82bc56ae096fed0833977bd3723f4f610d2e9db2daadee83f90cd8"
+    },
+    {
+      "path": "scripts/cleanup_measurements/provenance.py",
+      "sha256": "c9313f956b30f677d8b0d17d5abd14ee65a1ca75119138ac7f72b639f41a45bd"
+    },
+    {
+      "path": "scripts/cleanup_measurements/stack.py",
+      "sha256": "49dc5c1d599c666324493d1d9246946f77ea51a312ffb4097e994143d284c385"
+    },
+    {
+      "path": "scripts/cleanup_measurements/workloads.py",
+      "sha256": "c850ba9071c2c202c291ef0f56a092342b2963d1c60d7f3d347a58cefa237b87"
+    }
+  ],
+  "pre_cleanup_static_evidence": {
+    "revision": "af1d4288",
+    "path": "../native_baseline_recovery_af1d4288/analysis.json",
+    "workloads": [
+      {
+        "id": "u64-while",
+        "source": "tests/benchmarks/range_loop/u64_while.ska",
+        "legacy": {
+          "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+          "assembly_bytes": 3029,
+          "instructions": 85,
+          "moves": 60,
+          "frame_address_lea": 0,
+          "exact_direct_object_accesses": 0,
+          "callee_saves": 0,
+          "callee_restores": 0,
+          "callable_entry_jumps": 0,
+          "prologue_exit_jumps": 0,
+          "private_data_definitions": 0,
+          "unreferenced_private_data_definitions": 0
+        },
+        "current": {
+          "assembly_sha256": "6b2ac170d12181bd58542878658cf4f7a6d792cdedb3ea2077d014cf96537a22",
+          "assembly_bytes": 6882,
+          "instructions": 157,
+          "moves": 114,
+          "frame_address_lea": 13,
+          "exact_direct_object_accesses": 13,
+          "callee_saves": 10,
+          "callee_restores": 15,
+          "callable_entry_jumps": 2,
+          "prologue_exit_jumps": 2,
+          "private_data_definitions": 13,
+          "unreferenced_private_data_definitions": 13,
+          "unreferenced_private_data_payload_bytes": 354
+        }
+      },
+      {
+        "id": "scalar-calls",
+        "source": "tests/benchmarks/low_level_compiler/scalar_calls.ska",
+        "legacy": {
+          "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+          "assembly_bytes": 262538,
+          "instructions": 6213,
+          "moves": 3813,
+          "frame_address_lea": 88,
+          "exact_direct_object_accesses": 0,
+          "callee_saves": 0,
+          "callee_restores": 0,
+          "callable_entry_jumps": 0,
+          "prologue_exit_jumps": 2,
+          "private_data_definitions": 0,
+          "unreferenced_private_data_definitions": 0
+        },
+        "current": {
+          "assembly_sha256": "308edc85279f2e99d7ecd0a511cdcc78f6b730fe35fcc1777cc2ebd87a02f7b1",
+          "assembly_bytes": 551739,
+          "instructions": 14637,
+          "moves": 10811,
+          "frame_address_lea": 1011,
+          "exact_direct_object_accesses": 841,
+          "callee_saves": 250,
+          "callee_restores": 300,
+          "callable_entry_jumps": 50,
+          "prologue_exit_jumps": 50,
+          "private_data_definitions": 31,
+          "unreferenced_private_data_definitions": 8,
+          "unreferenced_private_data_payload_bytes": 152
+        }
+      }
+    ]
+  },
+  "workloads": [
+    {
+      "id": "native/range-u64-while",
+      "roles": {
+        "baseline": {
+          "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+          "assembly_bytes": 3029,
+          "executable_sha256": "f2c68f03793953ef87c5a6208dfde023e63e200e2a9d8ba077f38ab1fc0131db",
+          "native_text_bytes": 1383,
+          "maximum_frame_bytes": 184,
+          "maximum_stack_bytes": 184,
+          "total_static_frame_accesses": 49,
+          "emission": {
+            "status": "supported",
+            "instructions": 85,
+            "moves": 60,
+            "frame_address_lea": 0,
+            "preserved_gpr_references": 0,
+            "callee_saves": 0,
+            "callee_restores": 0,
+            "preservation_slots": 0,
+            "callable_entry_jumps": 0,
+            "prologue_exit_jumps": 0,
+            "private_data_definitions": 0,
+            "unreferenced_private_data_definitions": 0
+          },
+          "semantics": {
+            "status": 0,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "candidate": {
+          "assembly_sha256": "1d942d958f6fa04c2dec899173c5e99a164a3a858547caa8d37ebf767a085a97",
+          "assembly_bytes": 3996,
+          "executable_sha256": "dac54a7a3a80b618aabdd921c89f9343c99c732fb39f1efeff9c2516fc483639",
+          "native_text_bytes": 1607,
+          "maximum_frame_bytes": 296,
+          "maximum_stack_bytes": 296,
+          "total_static_frame_accesses": 64,
+          "emission": {
+            "status": "supported",
+            "instructions": 127,
+            "moves": 89,
+            "frame_address_lea": 13,
+            "preserved_gpr_references": 0,
+            "callee_saves": 0,
+            "callee_restores": 0,
+            "preservation_slots": 0,
+            "callable_entry_jumps": 0,
+            "prologue_exit_jumps": 0,
+            "private_data_definitions": 0,
+            "unreferenced_private_data_definitions": 0
+          },
+          "semantics": {
+            "status": 0,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "pair_medians": [
+        {
+          "baseline": {
+            "compile_wall_ms": 2.634967,
+            "compile_peak_rss_kib": 9188,
+            "native_wall_ms": 100.243956
+          },
+          "candidate": {
+            "compile_wall_ms": 4.195109,
+            "compile_peak_rss_kib": 11256,
+            "native_wall_ms": 102.724693
+          }
+        },
+        {
+          "baseline": {
+            "compile_wall_ms": 2.510984,
+            "compile_peak_rss_kib": 9132,
+            "native_wall_ms": 97.334886
+          },
+          "candidate": {
+            "compile_wall_ms": 4.183297,
+            "compile_peak_rss_kib": 11380,
+            "native_wall_ms": 101.045015
+          }
+        }
+      ],
+      "structural_targets": {
+        "zero_preservation_storage_and_transfers": true,
+        "zero_entry_trampolines": true,
+        "zero_unreferenced_private_data": true
+      }
+    },
+    {
+      "id": "native/scalar-calls-omitted",
+      "roles": {
+        "baseline": {
+          "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+          "assembly_bytes": 262538,
+          "executable_sha256": "d8f4b3da78b5620a35a18af604369c4e16e0faf0f5bbf39529a6a9a16937166a",
+          "native_text_bytes": 30664,
+          "maximum_frame_bytes": 952,
+          "maximum_stack_bytes": 984,
+          "total_static_frame_accesses": 2346,
+          "emission": {
+            "status": "supported",
+            "instructions": 6213,
+            "moves": 3813,
+            "frame_address_lea": 88,
+            "preserved_gpr_references": 0,
+            "callee_saves": 0,
+            "callee_restores": 0,
+            "preservation_slots": 0,
+            "callable_entry_jumps": 0,
+            "prologue_exit_jumps": 0,
+            "private_data_definitions": 0,
+            "unreferenced_private_data_definitions": 0
+          },
+          "semantics": {
+            "status": 0,
+            "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "candidate": {
+          "assembly_sha256": "e226865016874020dcc38b3c8bb43559c679a9d8621b9a24c09815ae83911035",
+          "assembly_bytes": 513608,
+          "executable_sha256": "d79138f91849d692568c88f234cb4ef40fcd429709afa26ab2e1754663f38ba8",
+          "native_text_bytes": 78680,
+          "maximum_frame_bytes": 5816,
+          "maximum_stack_bytes": 5816,
+          "total_static_frame_accesses": 7931,
+          "emission": {
+            "status": "supported",
+            "instructions": 13921,
+            "moves": 10261,
+            "frame_address_lea": 1011,
+            "preserved_gpr_references": 0,
+            "callee_saves": 0,
+            "callee_restores": 0,
+            "preservation_slots": 0,
+            "callable_entry_jumps": 0,
+            "prologue_exit_jumps": 0,
+            "private_data_definitions": 23,
+            "unreferenced_private_data_definitions": 0
+          },
+          "semantics": {
+            "status": 0,
+            "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "pair_medians": [
+        {
+          "baseline": {
+            "compile_wall_ms": 439.765442,
+            "compile_peak_rss_kib": 28668,
+            "native_wall_ms": 32.404467
+          },
+          "candidate": {
+            "compile_wall_ms": 540.265544,
+            "compile_peak_rss_kib": 30660,
+            "native_wall_ms": 60.061493
+          }
+        },
+        {
+          "baseline": {
+            "compile_wall_ms": 454.235947,
+            "compile_peak_rss_kib": 28672,
+            "native_wall_ms": 32.120147
+          },
+          "candidate": {
+            "compile_wall_ms": 563.975656,
+            "compile_peak_rss_kib": 30912,
+            "native_wall_ms": 59.625364
+          }
+        }
+      ],
+      "structural_targets": {
+        "zero_preservation_storage_and_transfers": true,
+        "zero_entry_trampolines": true,
+        "zero_unreferenced_private_data": true
+      }
+    }
+  ],
+  "assembly_deterministic_across_captures": true,
+  "executables_deterministic_across_captures": true,
+  "semantic_outputs_match_manifest_and_legacy": true,
+  "physical_inspection_determinism_gate": "covered by focused physical realization tests and make check",
+  "structural_checkpoint": "pass",
+  "residual_owner": "x86 address-mode formation, followed by LA06 allocation for general value-home traffic",
+  "scope": "subset checkpoint; not a complete foundation adoption comparison or LA05R go/no-go decision"
+}

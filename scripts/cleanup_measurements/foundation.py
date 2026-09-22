@@ -12,7 +12,7 @@ from measurement_support import (
     sha256_bytes, timed_process, timing_summary, unique_run_directory,
 )
 from .manifest import DEFAULT_MANIFEST, POLICY, input_identity, load_manifest
-from .metrics import assembly_metrics, native_text_size
+from .metrics import assembly_metrics, emission_metrics, native_text_size
 from .observations import parse_analysis_usage, parse_pass_occurrences, resolved_schedule
 from .provenance import compiler_identity, host_identity
 
@@ -62,6 +62,7 @@ def collect_compiles(compilers: dict[str, Path], workload, directory: Path, env:
             "assembly_sha256": sha256_bytes(assemblies[role]),
             "assembly_bytes": len(assemblies[role]), "reporting_equivalent": True,
             "frames": assembly_metrics(assemblies[role].decode()),
+            "emission": emission_metrics(assemblies[role].decode()),
             "observations": {"passes": parse_pass_occurrences(observation.stderr),
                              "analysis": parse_analysis_usage(observation.stderr)},
             "compiler_wall": timing_summary([s["wall_ms"] for s in samples]),

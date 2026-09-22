@@ -15,5 +15,10 @@ retains the adoption candidate's semantic failures, corrected smoke, exact build
 patch and bounded large-CFG preflight. It records a diagnostic no-go and cannot
 be replayed as a qualifying paired comparison.
 
+[`low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/`](low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md)
+retains the two-workload BE04 structural checkpoint against the preserved
+legacy compiler. It includes two compressed paired reports, replayed comparison,
+exact provenance, emission counts, and the residual ownership decision.
+
 These are durable records, not benchmark runs in the ordinary test gate.
 Their integrity and protocol replay are checked by `make measurement-support-test`.

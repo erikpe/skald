@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cleanup_measurements.metrics import assembly_metrics, parse_text_size
+from cleanup_measurements.metrics import assembly_metrics, emission_metrics, parse_text_size
 
 
 ASSEMBLY = """.type example, @function
@@ -27,6 +27,61 @@ example:
 
 
 class FoundationMetricTests(unittest.TestCase):
+    def test_emission_shapes_are_counted_without_treating_labels_as_instructions(self):
+        assembly = """.type probe,@function
+probe:
+jmp .Lnative_probe_0
+.Lnative_probe_1:
+ret
+.Lnative_probe_0:
+push rbp
+mov rbp, rsp
+mov QWORD PTR [rbp-8], rbx
+mov rbx, QWORD PTR [rbp-8]
+xor r12d, r12d
+lea rax, [rbp-16]
+jmp .Lnative_probe_1
+.size probe, .-probe
+.Lska_native_data_0:
+.byte 1
+.Lska_native_data_1:
+.quad .Lska_native_data_0
+"""
+        self.assertEqual(emission_metrics(assembly), {
+            "status": "supported",
+            "instructions": 9,
+            "moves": 3,
+            "frame_address_lea": 1,
+            "preserved_gpr_references": 3,
+            "callee_saves": 1,
+            "callee_restores": 1,
+            "preservation_slots": 1,
+            "callable_entry_jumps": 1,
+            "prologue_exit_jumps": 1,
+            "private_data_definitions": 2,
+            "unreferenced_private_data_definitions": 1,
+        })
+
+    def test_entry_alias_and_fallthrough_have_no_layout_trampolines(self):
+        assembly = """.type probe, @function
+probe:
+.Lnative_probe_0:
+push rbp
+mov rbp, rsp
+.Lnative_probe_1:
+leave
+ret
+.size probe, .-probe
+"""
+        metrics = emission_metrics(assembly)
+        self.assertEqual(metrics["callable_entry_jumps"], 0)
+        self.assertEqual(metrics["prologue_exit_jumps"], 0)
+        self.assertEqual(metrics["preserved_gpr_references"], 0)
+        self.assertEqual(metrics["private_data_definitions"], 0)
+
+    def test_emission_metrics_require_a_function_inventory(self):
+        self.assertEqual(emission_metrics(".text\n")["status"], "unsupported")
+
     def test_known_frame_and_explicit_memory_operands(self):
         self.assertEqual(assembly_metrics(ASSEMBLY), {"status": "supported", "functions": {
             "example": {"status": "supported", "frame_bytes": 40, "max_stack_bytes": 56,

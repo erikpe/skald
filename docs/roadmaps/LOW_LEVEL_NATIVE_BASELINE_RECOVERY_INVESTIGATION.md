@@ -1,9 +1,11 @@
 # Low-Level Native Baseline Recovery Investigation
 
-Status: measured investigation at `af1d4288`. The bounded recovery tranche is
+Status: measured investigation at `af1d4288`, with the baseline-emission
+structural checkpoint completed at `3c3484e8`. The bounded recovery tranche is
 active through the accepted, frozen
 [baseline emission cleanup design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
-and its [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
+and its [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md),
+followed by a separate x86 address-mode design.
 It does not change the accepted placement contract or claim that local cleanup
 can replace an allocator.
 
@@ -87,6 +89,24 @@ The AD06R measurements support the distinction:
   3.84–3.92x native text and roughly 16x the maximum frame, showing that static
   bloat and hot-path cost do not always move together.
 
+### Baseline-emission structural checkpoint
+
+The retained
+[BE04 evidence](../../tests/measurements/low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md)
+repeats the u64-while and scalar/call comparison twice with reversed starting
+order. At `3c3484e8`, both witnesses have zero untouched-preserved-GPR
+references, saves, restores, or slots; zero callable-entry/prologue
+trampolines; and zero unreferenced private data definitions. Assembly,
+executables, and semantic outputs are deterministic across captures.
+
+The cleanup reduces u64 from 157 to 127 instructions and scalar/calls from
+14,637 to 13,921. U64 is now 1.025–1.038x legacy native time with 1.16x native
+text. Scalar/calls is still 1.853–1.856x native time with 2.57x text, a 5,816-byte
+maximum frame, and 3.38x direct static frame accesses. These residuals are
+explained by the already identified 13 and 1,011 frame-address materializations
+plus general whole-callable value homes. The checkpoint therefore promotes x86
+address-mode formation and does not reopen BE01–BE03 or advance LA06 early.
+
 The largest frames follow directly from whole-callable homes. The many-module
 witness has a maximum 167,160-byte candidate frame versus 10,472 bytes and
 4.60x total static frame accesses. Direct addressing removes address
@@ -127,8 +147,9 @@ two focused designs rather than one large optimization roadmap:
 
 1. **[Baseline emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md):**
    selective callee preservation, referenced data closure, and
-   entry/fallthrough physical layout. The focused design is accepted and its
-   [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md) is planned.
+   entry/fallthrough physical layout. Its focused implementation and structural
+   checkpoint are complete; cumulative closure remains in the
+   [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 2. **x86 address-mode formation:** a separate selected-LIR design and roadmap,
    because it changes the target instruction vocabulary, constraints,
    verification, placement interaction, physical recipes, and dumps.

@@ -1,0 +1,15 @@
+{
+  "candidate_revision": "3c3484e829fa65b44baf3507970ea04651419b96",
+  "files": {
+    "README.md": "9bae8248ada654a1827bf67ea9d19de3eaad66369f9256edc05fcf5e5517f1f9",
+    "build-record.json": "2a3c8e9354249b0b93e431dbab8e8d70dab8398b6af2712c44729e19b0199fdd",
+    "checkpoint.json": "d5b69f1c67bcac7fb3a668f12581deded60f7af7c31e71c3eacb2eeae828b8d1",
+    "comparison.json": "d8066592eb6b81c7704884054e2822c1c2f11a9b309e1f4b6f29ef9f9c18fca8",
+    "manifest.json": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+    "pair-1.json.gz": "862e296c275c046fbdb850117be2624292a34b2c98f042cb3e230d8b3bd8391a",
+    "pair-2.json.gz": "9c01d0719557b6c772512b9c58bd0def43de1dcded4e16d3d0b803fb68b11e97"
+  },
+  "kind": "baseline-native-emission-cleanup-be04-evidence",
+  "schema": 1,
+  "structural_checkpoint": "pass"
+}

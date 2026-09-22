@@ -85,6 +85,90 @@ def assembly_metrics(assembly: str) -> dict[str, object]:
             for f in functions.values()) else "unsupported", "functions": functions}
 
 
+def emission_metrics(assembly: str) -> dict[str, object]:
+    """Count explicit x86 emission shapes used by native-recovery checkpoints."""
+    lines = [line.strip() for line in assembly.splitlines()]
+    instructions = [line for line in lines
+                    if line and not line.startswith(".") and not line.endswith(":" )]
+    functions = re.findall(
+        r"^\.type ([^,\s]+),\s*@function\n(.*?)^\.size \1,[^\n]*$",
+        assembly,
+        re.MULTILINE | re.DOTALL,
+    )
+    if not functions:
+        return unsupported("no recognized function declarations")
+
+    preserved = r"(?:rbx|ebx|bx|bl|bh|r1[2-5](?:d|w|b)?)"
+    preserved_full = r"(?:rbx|r12|r13|r14|r15)"
+    preserved_references = [line for line in instructions
+                            if re.search(rf"\b{preserved}\b", line, re.IGNORECASE)]
+    saves = [line for line in preserved_references if re.fullmatch(
+        rf"mov\s+(?:\w+\s+ptr\s+)?\[rbp\s*[-+]\s*\d+\],\s*{preserved_full}",
+        line,
+        re.IGNORECASE,
+    )]
+    restores = [line for line in preserved_references if re.fullmatch(
+        rf"mov\s+{preserved_full},\s*(?:\w+\s+ptr\s+)?\[rbp\s*[-+]\s*\d+\]",
+        line,
+        re.IGNORECASE,
+    )]
+    preservation_slots = set()
+    for line in [*saves, *restores]:
+        match = re.search(r"\[rbp\s*([-+]\s*\d+)\]", line, re.IGNORECASE)
+        if match:
+            preservation_slots.add(re.sub(r"\s+", "", match[1]))
+
+    symbol_entry_jumps = 0
+    entry_block_exit_jumps = 0
+    for name, body in functions:
+        body_lines = [line.strip() for line in body.splitlines()]
+        try:
+            symbol = body_lines.index(f"{name}:")
+        except ValueError:
+            continue
+        leading = []
+        for line in body_lines[symbol + 1:]:
+            if line.endswith(":"):
+                break
+            if line and not line.startswith("."):
+                leading.append(line)
+        symbol_entry_jumps += int(bool(leading) and leading[0].startswith("jmp "))
+
+        for index, line in enumerate(body_lines):
+            if not re.fullmatch(r"\.Lnative_[^:]+_0:", line):
+                continue
+            block = []
+            for candidate in body_lines[index + 1:]:
+                if candidate.endswith(":"):
+                    break
+                if candidate and not candidate.startswith("."):
+                    block.append(candidate)
+            if ("push rbp" in block and block and block[-1].startswith("jmp ")):
+                entry_block_exit_jumps += 1
+
+    private_symbols = re.findall(r"^(\.Lska_native_data_[^:]+):$", assembly, re.MULTILINE)
+    unreferenced = [symbol for symbol in private_symbols
+                    if len(re.findall(rf"(?<![\w.]){re.escape(symbol)}(?![\w.])", assembly)) == 1]
+    return {
+        "status": "supported",
+        "instructions": len(instructions),
+        "moves": sum(line.lower().startswith("mov") for line in instructions),
+        "frame_address_lea": sum(
+            bool(re.match(r"lea\b", line, re.IGNORECASE)
+                 and re.search(r"\[rbp\b", line, re.IGNORECASE))
+            for line in instructions
+        ),
+        "preserved_gpr_references": len(preserved_references),
+        "callee_saves": len(saves),
+        "callee_restores": len(restores),
+        "preservation_slots": len(preservation_slots),
+        "callable_entry_jumps": symbol_entry_jumps,
+        "prologue_exit_jumps": entry_block_exit_jumps,
+        "private_data_definitions": len(private_symbols),
+        "unreferenced_private_data_definitions": len(unreferenced),
+    }
+
+
 def parse_text_size(output: str) -> dict[str, object]:
     sizes = []
     for line in output.splitlines():

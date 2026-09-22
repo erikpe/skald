@@ -1,6 +1,6 @@
 # Baseline Native Emission Cleanup Roadmap
 
-Status: active; BE01-BE03 are complete and BE04 is next. Accepted design:
+Status: active; BE01-BE04 are complete and BE05 is next. Accepted design:
 [Baseline Native Emission Cleanup Design Proposal](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md).
 Parent workstream:
 [LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
@@ -48,7 +48,7 @@ address-mode design begins.
 - [x] BE01 — Finalize exact callee preservation from placement writes
 - [x] BE02 — Close physical data according to artifact policy
 - [x] BE03 — Publish entry-first physical order and fallthrough encoding
-- [ ] BE04 — Record the structural recovery checkpoint
+- [x] BE04 — Record the structural recovery checkpoint
 - [ ] BE05 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
@@ -231,24 +231,24 @@ documentation validation, formatting, and diff hygiene passed.
 not displace them into another representation before promoting address-mode
 formation.
 
-- [ ] Extend the maintained native-baseline recovery procedure only as needed
+- [x] Extend the maintained native-baseline recovery procedure only as needed
   to reproduce the exact u64-while and scalar/call sources against the preserved
   legacy compiler and the current compiler.
-- [ ] Record repository commit, compiler/runtime hashes, target/profile/trace
+- [x] Record repository commit, compiler/runtime hashes, target/profile/trace
   configuration, source hashes, toolchain, commands, host context, and raw
   artifacts following existing measurement conventions.
-- [ ] Count preservation storage/transfers, entry/prologue jumps, emitted private
+- [x] Count preservation storage/transfers, entry/prologue jumps, emitted private
   data, instructions, frame traffic, native text, maximum frame, compile cost,
   and repeated native time without adding timing assertions to normal tests.
-- [ ] Require the structural targets from BE01-BE03: zero untouched preserved
+- [x] Require the structural targets from BE01-BE03: zero untouched preserved
   GPR saves/restores, zero measured entry trampolines, and zero unreferenced
   private data definitions in the named witnesses.
-- [ ] Compare semantic outputs, assembly determinism, and physical inspection
+- [x] Compare semantic outputs, assembly determinism, and physical inspection
   determinism; investigate any regression in runtime, text, frame traffic,
   maximum frame, or compile cost before accepting the checkpoint.
-- [ ] Update the parent investigation and architecture status with measured
+- [x] Update the parent investigation and architecture status with measured
   results and make the separate x86 address-mode design the next LA05R step.
-- [ ] Add every retained or temporary measurement seam, script, report, and raw
+- [x] Add every retained or temporary measurement seam, script, report, and raw
   artifact to the ledger with a BE05 disposition.
 
 **Tests:** focused measurement-support tests; two repeated current captures and
@@ -263,6 +263,28 @@ combined LA05R go/no-go decision.
 If a structural target is missed, stop and reopen its owning BE task. If an
 unexplained regression is material, document and resolve its owner before BE05.
 Do not compensate with allocation, broad forwarding, or a weaker witness.
+
+**Completed:** the maintained foundation collector now records focused emission
+metrics alongside frames, text, compile cost, and native timing. Two independent
+CPU-14 paired captures with reversed starting order compare committed BE03
+`3c3484e8` to preserved legacy `2e7e3a42` on the exact omitted-trace u64-while
+and scalar/call witnesses. Their assembly, linked executables, and semantic
+outputs are deterministic. The indexed
+[evidence bundle](../../tests/measurements/low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md)
+retains compressed reports, raw samples/events, comparison, manifest, complete
+input/build/runtime/tool/host provenance, structural decision, and replay
+instructions.
+
+Both current witnesses have zero untouched-preserved-GPR references, transfers,
+or slots; zero callable-entry/prologue trampolines; and zero unreferenced private
+data. U64 fell from 157 pre-cleanup instructions to 127 and is now 1.025–1.038x
+legacy native time with 1.16x native text. Scalar/calls fell from 14,637 to
+13,921 instructions and is 1.853–1.856x native time with 2.57x text. Remaining frame,
+traffic, text, and runtime differences match the previously identified 13/1,011
+frame-address materializations and general whole-callable value homes. X86
+address-mode formation is therefore the next LA05R design; LA06 retains the
+general residual. `make check`, measurement replay/integrity checks,
+documentation validation, and diff hygiene pass.
 
 ### BE05 — Review the cumulative change, clean artifacts, and close
 
@@ -311,8 +333,9 @@ deferring reconstruction to BE05.
 | --- | --- | --- | --- |
 | `placement::preservation::finalize_preservation` and focused preservation regressions | BE01, `19f5f11d` | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
 | `physical::program::data::close` and policy-aware publication regressions | BE02, `df1db240` | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
-| Entry-first realization, `physical::program::render::is_fallthrough`, and focused layout regressions | BE03, pending task commit | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
-| Measurement support, reports, profilers, parsers, and generated artifacts | Planned BE04 | Decide and record in BE04; reconcile in BE05 | Retain only reproducible support/evidence needed by the later combined LA05R checkpoint; remove one-off observation seams and ignored raw output |
+| Entry-first realization, `physical::program::render::is_fallthrough`, and focused layout regressions | BE03, `3c3484e8` | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
+| `cleanup_measurements.metrics::emission_metrics` and focused parser regressions | BE04, pending task commit | Retain | Maintained structural counter used by the foundation collector and later LA05R checkpoints |
+| `baseline_emission_cleanup_be04_3c3484e8` compressed reports, comparison, checkpoint, provenance, manifest, README, and index | BE04, pending task commit | Retain through combined LA05R decision; reconcile in BE05 | Reproducible indexed proof for BE01-BE03 targets and residual ownership; raw repeated assemblies/executables remain ignored and reproducible |
 
 ## Ordering and dependencies
 

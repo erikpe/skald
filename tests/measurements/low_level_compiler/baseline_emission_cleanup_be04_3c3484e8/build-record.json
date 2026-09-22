@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "baseline-native-emission-cleanup-be04-builds",
+  "candidate": {
+    "revision": "3c3484e829fa65b44baf3507970ea04651419b96",
+    "dirty": false,
+    "profile": "golden",
+    "build_toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "build_flags": "",
+    "executable_sha256": "ca170374c638af1a1540d6556b516d7c598a75f5f1593ae74b743cc36bc50d0e"
+  },
+  "legacy": {
+    "revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+    "dirty": false,
+    "profile": "golden",
+    "build_toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "build_flags": "",
+    "executable_sha256": "28d4557eb172936d294ecfca8e5045f61479cdc8e7c259fc1e80f9f21533a0f4"
+  },
+  "runtime": {
+    "archive": "build/runtime/libskald_runtime.a",
+    "archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_file": "build/runtime/build-config.txt",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "manifest_sha256": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+  "commands": [
+    "make golden-tools runtime",
+    "taskset -c 14 python3 scripts/measure_cleanup_baseline.py foundation --compiler build/preserved/low-level-adoption/legacy-skac-2e7e3a42 --compiler-revision 2e7e3a42 --candidate-compiler target/golden/skac --candidate-revision 3c3484e8 --build-toolchain 'rustc 1.97.1 (8bab26f4f 2026-07-14)' --host-notes 'BE04 subset checkpoint; CPU 14 affinity; otherwise idle WSL2 host; unchanged governor/turbo policy' --workload native/range-u64-while --workload native/scalar-calls-omitted --compile-repeats 5 --native-repeats 9 --compile-warmups 1 --native-warmups 1 --order-start 0 --timeout 60 --output-root build/measurements/low-level-compiler/be04-final",
+    "taskset -c 14 python3 scripts/measure_cleanup_baseline.py foundation --compiler build/preserved/low-level-adoption/legacy-skac-2e7e3a42 --compiler-revision 2e7e3a42 --candidate-compiler target/golden/skac --candidate-revision 3c3484e8 --build-toolchain 'rustc 1.97.1 (8bab26f4f 2026-07-14)' --host-notes 'BE04 subset checkpoint; CPU 14 affinity; otherwise idle WSL2 host; unchanged governor/turbo policy' --workload native/range-u64-while --workload native/scalar-calls-omitted --compile-repeats 5 --native-repeats 9 --compile-warmups 1 --native-warmups 1 --order-start 1 --timeout 60 --output-root build/measurements/low-level-compiler/be04-final",
+    "python3 scripts/measure_cleanup_baseline.py compare-foundation build/measurements/low-level-compiler/be04-final/pair-976rouzz/report.json build/measurements/low-level-compiler/be04-final/pair-fpkw3u4c/report.json --output build/measurements/low-level-compiler/be04-final/comparison.json"
+  ]
+}

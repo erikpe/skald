@@ -192,6 +192,14 @@ they qualify; unknown shapes/missing sections produce **unsupported** metrics,
 and comparison stays inconclusive rather than guessing zero. The target-specific
 metric owner is separate from compiler semantic/artifact-retention logic.
 
+Each foundation entry also records target-specific `emission` counts for
+explicit instructions and moves, frame-address `lea`, preserved-GPR
+references/saves/restores/slots, physical entry/prologue trampolines, and
+private-data definitions/reachability. These are structural observations over
+assembly, not correctness or timing gates. Their maintained parser tests must
+grow with any new save, label, or private-data recipe rather than silently
+classifying an unfamiliar representation as recovered.
+
 Each directory retains manifest, full report with raw samples/events, repeated
 assemblies, untimed observation stderr, executable hashes and native output.
 Failures after collection starts preserve `failure.json` and available artifacts and cannot
