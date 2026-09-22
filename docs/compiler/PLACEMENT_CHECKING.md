@@ -103,7 +103,14 @@ scratch, obeys fixed views and destructive ties, and captures definitions into
 homes. Calls marshal arguments and the secured target before caller clobbers,
 then capture results. Edge occurrences transfer argument homes into successor
 parameter homes before simultaneous rebinding. Original preserved bits have
-separate save storage and explicit entry/return transfers.
+separate save storage and explicit entry/return transfers. After ordinary
+assignments and transfers are complete, shared preservation finalization scans
+resource destinations, transfer and bundle scratch, definition operands, and
+descriptor clobbers. It allocates a callee-save slot only for a canonical
+preserved view overlapping one of those writes. Reads alone require no save.
+Saves precede ordinary entry movement, and restores follow ordinary return
+movement at every return site. The result remains an untrusted draft until the
+independent checker proves the original bits are restored.
 
 Descriptor-local resource search orders candidates by resource ID and prioritizes
 restricted operand groups. Tied groups intersect their constraints. Early/late

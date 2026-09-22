@@ -1,13 +1,12 @@
 # Baseline Native Emission Cleanup Roadmap
 
-Status: planned. Accepted design:
+Status: active; BE01 is complete and BE02 is next. Accepted design:
 [Baseline Native Emission Cleanup Design Proposal](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md).
 Parent workstream:
 [LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 Planning baseline: `69b70a02`, the committed accepted design immediately before
-this roadmap. Implementation baseline: record `HEAD` immediately before BE01
-changes code, after the user commits this roadmap; all cumulative reviews use
-that recorded pre-implementation commit.
+this roadmap. Implementation baseline: `e012fd5b`, the committed roadmap
+immediately before BE01 changed code; all cumulative reviews use this commit.
 
 Remove three measured fixed costs from the adopted checked backend: preserve
 only callee-saved resources that a placement overwrites, emit only the data
@@ -46,7 +45,7 @@ address-mode design begins.
 
 ## Progress
 
-- [ ] BE01 — Finalize exact callee preservation from placement writes
+- [x] BE01 — Finalize exact callee preservation from placement writes
 - [ ] BE02 — Close physical data according to artifact policy
 - [ ] BE03 — Publish entry-first physical order and fallthrough encoding
 - [ ] BE04 — Record the structural recovery checkpoint
@@ -64,26 +63,26 @@ source and committed history for bridges or instrumentation introduced earlier.
 target-neutral finalizer that derives the exact conservative preservation set
 from a completed ordinary placement.
 
-- [ ] Record the final implementation baseline and current working-tree state
+- [x] Record the final implementation baseline and current working-tree state
   before the first code change. Do not include unrelated user files in the task.
-- [ ] Separate ordinary baseline transfers, operand assignments, scratches, and
+- [x] Separate ordinary baseline transfers, operand assignments, scratches, and
   clobbers from callee-preservation insertion.
-- [ ] Add a cohesive shared finalizer that derives canonical preserved views
+- [x] Add a cohesive shared finalizer that derives canonical preserved views
   from all overlapping transfer destinations/scratch, definition/scratch
   operands, and instruction clobbers.
-- [ ] Allocate exactly one whole-callable `CalleeSave` storage per derived view
+- [x] Allocate exactly one whole-callable `CalleeSave` storage per derived view
   in deterministic target-view order.
-- [ ] Prepend saves before ordinary entry transfers and append restores after
+- [x] Prepend saves before ordinary entry transfers and append restores after
   ordinary return transfers at every return site, while retaining verifier and
   frame-planner authority.
-- [ ] Route baseline placement through ordinary production, finalization, and
+- [x] Route baseline placement through ordinary production, finalization, and
   the unchanged independent checker. Keep the finalizer reusable by LA06.
-- [ ] Remove unconditional preservation construction and any API or test helper
+- [x] Remove unconditional preservation construction and any API or test helper
   that exists only for it.
-- [ ] Add focused accepted and rejected cases for no use, reads only, narrow
+- [x] Add focused accepted and rejected cases for no use, reads only, narrow
   overlap, definitions, scratches, transfer destinations, clobbers, aliases,
   multiple returns, ordering, missing restores, and cross-bank preservation.
-- [ ] Confirm the u64-while and scalar/call witnesses no longer contain saves,
+- [x] Confirm the u64-while and scalar/call witnesses no longer contain saves,
   restores, or `CalleeSave` slots for untouched preserved GPRs.
 
 **Tests:** focused placement producer/finalizer/checker and frame-planning tests;
@@ -94,6 +93,25 @@ native ABI and assembler witnesses; `make compiler-test`, `make static-check`,
 they may overwrite, independent checking still catches malformed preservation,
 the current baseline witnesses preserve no untouched GPR, and no target-specific
 bypass or dormant unconditional path remains.
+
+**Completed:** baseline production now constructs only ordinary homes,
+assignments and transfers, then calls the shared target-neutral preservation
+finalizer before independent checking. The finalizer derives canonical views
+from overlapping definitions, bundle and transfer scratch, transfer
+destinations, and clobber units; rejects pre-populated preservation; inserts
+deterministically ordered saves before entry movement; and restores after
+ordinary movement at every return. New regressions cover read-only use, narrow
+and cross-width overlap, every write source, double finalization, ordering,
+multiple returns, and the no-use path. Existing checker cases retain missing,
+malformed, cross-bank, and partial-width rejection authority.
+
+Both retained omitted-trace witnesses compiled, assembled, and executed with
+the production x86 backend. Their generated assembly contains no RBX or
+R12–R15 references: u64-while fell from 6,882 to 6,167 assembly bytes and
+scalar/calls from 551,739 to 535,774 bytes at this nonqualifying task check.
+Focused placement and physical tests, all 3,111 compiler unit tests plus
+integration/doc tests, `make static-check`, native execution, documentation
+validation, formatting, and diff hygiene passed.
 
 ### BE02 — Close physical data according to artifact policy
 
@@ -247,7 +265,7 @@ deferring reconstruction to BE05.
 
 | Artifact | Introduced | Intended disposition | Retention criterion |
 | --- | --- | --- | --- |
-| Shared exact-preservation finalizer and focused regressions | Planned BE01 | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
+| `placement::preservation::finalize_preservation` and focused preservation regressions | BE01, pending task commit | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
 | Policy-aware physical data closure and regressions | Planned BE02 | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
 | Entry-first realization and verified fallthrough renderer rule | Planned BE03 | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
 | Measurement support, reports, profilers, parsers, and generated artifacts | Planned BE04 | Decide and record in BE04; reconcile in BE05 | Retain only reproducible support/evidence needed by the later combined LA05R checkpoint; remove one-off observation seams and ignored raw output |

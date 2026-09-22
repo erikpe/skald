@@ -3,6 +3,7 @@
 use super::super::transfers::{copy, resolve, storage};
 use super::super::{
     check::{check_placement, CheckedPlacement},
+    finalize_preservation,
     model::*,
     requirements::*,
     target::PlacementTarget,
@@ -11,8 +12,8 @@ use super::operands;
 use crate::backend::{
     graph::SelectedValueId,
     selected::{
-        AbiArea, AbiLocation, BankKind, Flow, OperandRole, Payload, Representation,
-        RepresentationKind, SelectedFact, VerifiedSelectedCallable,
+        AbiArea, AbiLocation, OperandRole, Payload, Representation, SelectedFact,
+        VerifiedSelectedCallable,
     },
 };
 use std::collections::BTreeMap;
@@ -38,6 +39,13 @@ pub(in crate::backend) fn place_baseline_profiled<'s, 'p, P: Payload>(
 }
 
 pub(in crate::backend) fn produce_baseline<'s, 'p, P: Payload>(
+    selected: &'s VerifiedSelectedCallable<'p, P>,
+    target: &impl PlacementTarget,
+) -> Result<PlacementDraft<'s, 'p, P>, CheckFailure> {
+    finalize_preservation(produce_ordinary(selected, target)?, target)
+}
+
+fn produce_ordinary<'s, 'p, P: Payload>(
     selected: &'s VerifiedSelectedCallable<'p, P>,
     target: &impl PlacementTarget,
 ) -> Result<PlacementDraft<'s, 'p, P>, CheckFailure> {
@@ -100,45 +108,6 @@ pub(in crate::backend) fn produce_baseline<'s, 'p, P: Payload>(
             Ok(())
         })
         .expect("infallible visitor");
-    let mut saved = vec![];
-    let mut preserved = target.preserved_views();
-    preserved.sort_unstable();
-    for view in preserved {
-        let resource = context
-            .resources
-            .views()
-            .find(|(id, _)| *id == view)
-            .expect("target preserved view")
-            .1;
-        let bank = context
-            .resources
-            .banks()
-            .find(|(id, _)| *id == resource.bank)
-            .expect("target bank")
-            .1;
-        let rep = Representation::new(
-            if bank == BankKind::Float {
-                RepresentationKind::Float
-            } else {
-                RepresentationKind::Bits
-            },
-            resource.bits,
-        )
-        .expect("nonzero target width");
-        let home = Location::Storage(draft.storage(storage(
-            rep,
-            StoragePurpose::CalleeSave(view),
-            StorageLifetime::WholeCallable,
-        )));
-        let save = copy(
-            TransferValue::Preserved(view),
-            Location::Resource(view),
-            home,
-            rep,
-        );
-        resolve(&mut draft, target, TransferPoint::Entry, vec![save.clone()])?;
-        saved.push(copy(save.value, home, save.source, rep));
-    }
     selected.visit(|fact| {
         match fact {
             SelectedFact::Entry { inputs, abi, .. } => {
@@ -187,7 +156,6 @@ pub(in crate::backend) fn produce_baseline<'s, 'p, P: Payload>(
                 &mut draft,
                 target,
                 &homes,
-                &saved,
                 Site::Instruction { block, ordinal },
                 payload,
                 signature,
@@ -201,7 +169,6 @@ pub(in crate::backend) fn produce_baseline<'s, 'p, P: Payload>(
                     &mut draft,
                     target,
                     &homes,
-                    &saved,
                     Site::Terminal(block),
                     payload.expect("verified terminal"),
                     signature,
@@ -242,7 +209,6 @@ fn node<P: Payload>(
     draft: &mut PlacementDraft<'_, '_, P>,
     target: &impl PlacementTarget,
     homes: &BTreeMap<SelectedValueId, (Location, Representation)>,
-    saved: &[Transfer],
     site: Site,
     payload: &P,
     signature: crate::backend::plan::SignatureId,
@@ -284,9 +250,6 @@ fn node<P: Payload>(
         } else {
             after.push(transfer);
         }
-    }
-    if d.flow == Flow::Return {
-        before.extend_from_slice(saved);
     }
     // Multiple uses of the identical value at one view are one physical load.
     before.sort_by_key(|t| (t.destination, t.source, t.value));

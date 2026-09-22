@@ -256,6 +256,27 @@ fn portable_abi_objects_overlay_fixed_areas_and_partial_width_saves_stay_separat
                 None,
             )
             .unwrap();
+        let floating = b.value(float(), None).unwrap();
+        b.append(
+            entry,
+            Node::new(Op::Constant(val(floating, float())), target),
+        )
+        .unwrap();
+        let call_signature = context
+            .binding(crate::backend::plan::test_fixtures::source(1))
+            .unwrap()
+            .signature_id();
+        b.append(
+            entry,
+            Node::new(
+                Op::Call {
+                    target: None,
+                    signature: call_signature,
+                },
+                target,
+            ),
+        )
+        .unwrap();
         b.terminate(entry, Node::new(Op::Return, target), &[])
             .unwrap();
         let selected = verify_selected(b.finish(), target).unwrap();
@@ -283,8 +304,9 @@ fn portable_abi_objects_overlay_fixed_areas_and_partial_width_saves_stay_separat
         assert_eq!(frame.outgoing_bytes(), 32);
         assert_eq!(frame.object(outgoing.id()).unwrap().base, Base::Stack);
         assert_eq!(frame.object(result.id()).unwrap().offset, 32);
-        assert_eq!(frame.bytes(), 64); // Two 64-bit preservation promises, including a partial SIMD view.
-        assert_eq!(checked.storage().len(), 2);
+        // One value home plus two exact 64-bit saves, including a partial SIMD view.
+        assert_eq!(frame.bytes(), 80);
+        assert_eq!(checked.storage().len(), 3);
         for storage in checked.storage() {
             assert_eq!(storage.bytes, 8);
         }

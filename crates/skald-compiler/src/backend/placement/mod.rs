@@ -7,6 +7,7 @@ mod inspect;
 mod legality;
 mod measurement;
 mod model;
+mod preservation;
 mod requirements;
 mod state;
 mod structure;
@@ -22,6 +23,7 @@ pub(in crate::backend) use baseline::produce_baseline;
 pub(in crate::backend) use check::check_placement_profiled;
 pub(in crate::backend) use check::{check_placement, CheckedPlacement};
 pub(in crate::backend) use measurement::PlacementCheckMetrics;
+pub(super) use preservation::finalize_preservation;
 pub(in crate::backend) use requirements::{CheckFailure, CheckLocation, CheckReason};
 pub(in crate::backend) use target::{PlacementTarget, SlotFootprint};
 

@@ -210,6 +210,7 @@ pub(super) struct Machine {
     pub reserved: ViewId,
     pub link: ViewId,
     pub secured: ViewId,
+    pub secured_narrow: ViewId,
     pub floats: Vec<ViewId>,
     pub bytes: Vec<ViewId>,
     pub wides: Vec<ViewId>,
@@ -237,12 +238,16 @@ impl Machine {
         let mut ints = vec![];
         let mut call_kills = vec![];
         let mut byte = None;
+        let mut secured_narrow = None;
         for i in 0..4 {
             let unit = resources.unit().unwrap();
             ints.push(resources.view(int_bank, 64, &[unit], false).unwrap());
             call_kills.push((Timing::Late, unit));
             if i == 0 {
                 byte = Some(resources.view(int_bank, 8, &[unit], false).unwrap());
+            }
+            if i == 3 {
+                secured_narrow = Some(resources.view(int_bank, 8, &[unit], false).unwrap());
             }
         }
         let low_unit = resources.unit().unwrap();
@@ -278,6 +283,7 @@ impl Machine {
             reserved,
             link,
             secured,
+            secured_narrow: secured_narrow.unwrap(),
             floats,
             bytes,
             wides,
