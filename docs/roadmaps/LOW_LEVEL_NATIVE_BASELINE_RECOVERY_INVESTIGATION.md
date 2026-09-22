@@ -1,9 +1,11 @@
 # Low-Level Native Baseline Recovery Investigation
 
-Status: measured investigation at `af1d4288`. This document recommends a
-bounded recovery tranche before LA06 register allocation. It does not change
-the accepted placement contract or claim that local cleanup can replace an
-allocator.
+Status: measured investigation at `af1d4288`. The bounded recovery tranche is
+active through the accepted, frozen
+[baseline emission cleanup design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
+and its [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
+It does not change the accepted placement contract or claim that local cleanup
+can replace an allocator.
 
 The checked low-level compiler is semantically complete and is now the sole
 production backend. Its generated code is nevertheless materially worse than
@@ -125,7 +127,8 @@ two focused designs rather than one large optimization roadmap:
 
 1. **[Baseline emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md):**
    selective callee preservation, referenced data closure, and
-   entry/fallthrough physical layout. The focused design is proposed for review.
+   entry/fallthrough physical layout. The focused design is accepted and its
+   [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md) is planned.
 2. **x86 address-mode formation:** a separate selected-LIR design and roadmap,
    because it changes the target instruction vocabulary, constraints,
    verification, placement interaction, physical recipes, and dumps.
