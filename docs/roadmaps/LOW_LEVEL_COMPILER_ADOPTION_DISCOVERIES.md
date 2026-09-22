@@ -3,6 +3,9 @@
 Status: two measured optimization obligations retained from AD06R and one
 target-neutral diagnostic follow-up. The checked deep-array compile blocker
 and full-suite cutover gaps are corrected; the LA05 foundation is complete.
+The focused [native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
+now separates bounded pre-allocation corrections from the general allocation
+cost.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 
@@ -51,7 +54,7 @@ preserve independent checking, exact closure and observable phase boundaries.
 
 ## D02 — Baseline placement code, frame and runtime cost
 
-**Status:** accepted transition cost; primary owner LA06.
+**Status:** measured and split between LA05R recovery and LA06 allocation.
 
 Baseline placement assigns every selected value a stack home and realizes
 explicit transfers. AD06R therefore measures larger native text, slower native
@@ -59,12 +62,21 @@ execution, larger frames and more direct frame traffic. The independent frame
 review found no frame-limit failure, but its maximum candidate frame is 167,160
 bytes versus 10,472 bytes for the legacy compiler.
 
-LA06 register allocation and copy coalescing should replace this policy through
-the existing checked placement boundary. Preserve baseline placement as the
-comparison and recovery implementation until allocator adoption has its own
-correctness and cost evidence. Target-local cleanup may follow measured
-allocation work; it should not bypass selection, placement checking, symbolic
-frames or physical verification.
+Static inspection found four narrower costs that should be corrected before
+allocation: unconditional preservation of all allocatable callee-saved GPRs,
+frame-object addresses spilled and reloaded before direct loads/stores,
+prologue-last block layout with two jumps per callable, and unreferenced private
+data emission. Together the three instruction-shape costs explain 68 of the 72
+extra static instructions in the measured u64 loop, but only about 38% of the
+scalar/call excess. This justifies a bounded LA05R recovery checkpoint, not an
+open-ended sequence of local peepholes.
+
+LA06 register allocation and copy coalescing must still replace the general
+whole-callable-home policy through the existing checked placement boundary.
+Preserve baseline placement as the comparison and recovery implementation until
+allocator adoption has its own correctness and cost evidence. Neither LA05R
+nor LA06 may bypass selection, placement checking, symbolic frames, physical
+verification, or exact artifact closure.
 
 ## D03 — AD07 cutover coverage gaps
 

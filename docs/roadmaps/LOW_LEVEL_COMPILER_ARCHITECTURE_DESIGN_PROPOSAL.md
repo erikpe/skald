@@ -1,8 +1,11 @@
 # Low-Level Compiler Architecture Design Proposal
 
-Status: accepted architectural direction. LA01–LA05 and the blocking D01/D02
-placement scalability correction are complete. The checked pipeline is the
-sole production backend; LA06 allocation design is the next workstream. The
+Status: accepted architectural direction. LA01–LA05 and the blocking
+placement-checking scalability correction are complete. The checked pipeline is the
+sole production backend. A measured
+[LA05R baseline-recovery tranche](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
+now precedes LA06 allocation; LA06 remains the final architectural workstream.
+The
 [archived design](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md), and
 [retained measurements](../development/PLACEMENT_CHECKING_PERFORMANCE.md)
@@ -325,17 +328,20 @@ inherited invariants, detailed decisions, scope, tests, and transition artifacts
 | LA02 | **[LIR model, construction, and verification](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md):** identities, values, memory, CFG/edges, effects, calls, mutation and dumps | Complete; [archived roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md). Executable checked models and current [handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness) delivered | Common/selected readiness passed; concrete native counterparts remain LA03 |
 | LA03 | **[Target selection and physical realization](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** x86 instruction/ABI selection, stack-based placement, symbolic frames, transfer resolution, legalization, and emission | Complete; [archived roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md) delivers an executable checked scalar/control-flow/call pilot through every new phase | LA01–LA02; complete, with migration/adoption/allocation transferred to LA04–LA06 |
 | LA04 | **[Complete lowering migration](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** all remaining operations, ownership, objects, optionals, arrays, helpers, static lifecycle, traces, entry, and artifact retention | Complete; the [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) delivers complete supported x86 behavior through LIR and stack placement, explicit operation/helper coverage and native parity | LA03 and durable migration ownership complete |
-| LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (complete):** production default, phase observations, living contracts, fallback removal, and cumulative review | [Archived roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement, foundation costs and cumulative audit accepted | LA04 and D01/D02 placement-cost closure complete |
-| LA06 | **Register allocation:** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Proper allocation implemented through the existing placement contract; separate acceptance evidence and explicit disposition of baseline placement | LA05; own design and implementation roadmap |
+| LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (complete):** production default, phase observations, living contracts, fallback removal, and cumulative review | [Archived roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement, foundation costs and cumulative audit accepted | LA04 and the adoption corrections complete |
+| LA05R | **[Native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md):** selective callee preservation, referenced data closure, physical fallthrough layout, and x86 address-mode formation | Bounded cleanup designs, implementation roadmaps, and a repeated foundation checkpoint that attributes the residual general value-home cost | LA05 complete; must stop when the residual requires general residency, liveness, or spilling |
+| LA06 | **Register allocation:** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Proper allocation implemented through the existing placement contract; separate acceptance evidence and explicit disposition of baseline placement | LA05R checkpoint; own design and implementation roadmap |
 
 LA01 preparation is complete; its [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 records contract, regression and baseline qualification. The maintained
 [coverage/handoff inventory](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 carries pending delivery and joint LA02/LA03 questions.
-The foundation is LA01–LA05; LA06 is the final
-planned consumer. Early contract exercises can reason about allocation without
-building its algorithm. If a contract problem appears later, amend the owning
-design explicitly rather than adding hidden exceptions across phases.
+The foundation is LA01–LA05. LA05R corrects measured baseline-emission costs
+before LA06 becomes the final planned consumer. LA05R must not grow a partial
+allocator or make broad value residency decisions. Early contract exercises
+can reason about allocation without building its algorithm. If a contract
+problem appears later, amend the owning design explicitly rather than adding
+hidden exceptions across phases.
 
 The full AArch64 backend, scalar promotion, and semantic SSA can each proceed
 under their own proposals after their specific prerequisites are ready. They
@@ -347,7 +353,7 @@ do not block LA05, and scalar promotion is not an implicit part of LA06.
 | --- | --- | --- | --- |
 | Phase and representation readiness | Clear products/owners, x86/AArch64 mappings, effect and placement contracts, tests and coverage plan | Freeze the relevant child contracts and implement the LIR/pilot | Revise contracts; remove rejected experimental adapters and retain useful findings |
 | Executable architectural pilot | Scalar operations, CFG, calls, traces, symbolic frames, verification and emission work with baseline stack placement | Migrate the remaining language surface | Fix the phase boundary or realization; do not require an allocator to repair an incomplete pipeline |
-| Foundation adoption and closure | Full parity, maintained observations, cost evidence, no legacy fallback, cumulative review and repository gates pass | Mark the foundation complete and proceed to the allocation proposal | Add explicit corrective tasks; do not claim completion based only on a scalar pilot |
+| Foundation adoption and closure | Full parity, maintained observations, cost evidence, no legacy fallback, cumulative review and repository gates pass | Mark the foundation complete and execute bounded LA05R recovery before the allocation proposal | Add explicit corrective tasks; do not claim completion based only on a scalar pilot |
 | Allocation adoption | Independent allocation checking, forced spills, ABI/trace parity, deterministic output, and agreed performance evidence | Adopt allocation and close its roadmap with baseline-placement disposition | Fix or reject the allocator approach; keep the accepted LIR architecture and working baseline placement |
 
 Foundation acceptance is architectural completeness and semantic equivalence,

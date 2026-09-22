@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "kind": "native-baseline-recovery-static-investigation",
+  "revision": "af1d4288",
+  "trace_policy": "omitted",
+  "workloads": [
+    {
+      "id": "u64-while",
+      "source": "tests/benchmarks/range_loop/u64_while.ska",
+      "legacy": {
+        "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+        "assembly_bytes": 3029,
+        "instructions": 85,
+        "moves": 60,
+        "frame_address_lea": 0,
+        "exact_direct_object_accesses": 0,
+        "callee_saves": 0,
+        "callee_restores": 0,
+        "callable_entry_jumps": 0,
+        "prologue_exit_jumps": 0,
+        "private_data_definitions": 0,
+        "unreferenced_private_data_definitions": 0
+      },
+      "current": {
+        "assembly_sha256": "6b2ac170d12181bd58542878658cf4f7a6d792cdedb3ea2077d014cf96537a22",
+        "assembly_bytes": 6882,
+        "instructions": 157,
+        "moves": 114,
+        "frame_address_lea": 13,
+        "exact_direct_object_accesses": 13,
+        "callee_saves": 10,
+        "callee_restores": 15,
+        "callable_entry_jumps": 2,
+        "prologue_exit_jumps": 2,
+        "private_data_definitions": 13,
+        "unreferenced_private_data_definitions": 13,
+        "unreferenced_private_data_payload_bytes": 354
+      }
+    },
+    {
+      "id": "scalar-calls",
+      "source": "tests/benchmarks/low_level_compiler/scalar_calls.ska",
+      "legacy": {
+        "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+        "assembly_bytes": 262538,
+        "instructions": 6213,
+        "moves": 3813,
+        "frame_address_lea": 88,
+        "exact_direct_object_accesses": 0,
+        "callee_saves": 0,
+        "callee_restores": 0,
+        "callable_entry_jumps": 0,
+        "prologue_exit_jumps": 2,
+        "private_data_definitions": 0,
+        "unreferenced_private_data_definitions": 0
+      },
+      "current": {
+        "assembly_sha256": "308edc85279f2e99d7ecd0a511cdcc78f6b730fe35fcc1777cc2ebd87a02f7b1",
+        "assembly_bytes": 551739,
+        "instructions": 14637,
+        "moves": 10811,
+        "frame_address_lea": 1011,
+        "exact_direct_object_accesses": 841,
+        "callee_saves": 250,
+        "callee_restores": 300,
+        "callable_entry_jumps": 50,
+        "prologue_exit_jumps": 50,
+        "private_data_definitions": 31,
+        "unreferenced_private_data_definitions": 8,
+        "unreferenced_private_data_payload_bytes": 152
+      }
+    }
+  ]
+}
