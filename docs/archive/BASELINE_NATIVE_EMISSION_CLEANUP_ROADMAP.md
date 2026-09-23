@@ -1,9 +1,9 @@
 # Baseline Native Emission Cleanup Roadmap
 
-Status: active; BE01-BE04 are complete and BE05 is next. Accepted design:
+Status: complete and archived on 2026-09-22. Accepted design:
 [Baseline Native Emission Cleanup Design Proposal](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md).
 Parent workstream:
-[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 Planning baseline: `69b70a02`, the committed accepted design immediately before
 this roadmap. Implementation baseline: `e012fd5b`, the committed roadmap
 immediately before BE01 changed code; all cumulative reviews use this commit.
@@ -39,9 +39,9 @@ address-mode design begins.
   gate acceptance.
 - Address-mode formation and the combined LA05R legacy comparison follow this
   roadmap. General value-home traffic belongs to LA06 allocation.
-- Discoveries outside this accepted scope go in
-  `BASELINE_NATIVE_EMISSION_CLEANUP_DISCOVERIES.md` if needed. Small fixes
-  required to preserve an existing contract may land in their owning task.
+- Discoveries outside this accepted scope remain in the active indexed
+  architecture and optimization records. Small fixes required to preserve an
+  existing contract may land in their owning task.
 
 ## Progress
 
@@ -49,7 +49,7 @@ address-mode design begins.
 - [x] BE02 — Close physical data according to artifact policy
 - [x] BE03 — Publish entry-first physical order and fallthrough encoding
 - [x] BE04 — Record the structural recovery checkpoint
-- [ ] BE05 — Review the cumulative change, clean artifacts, and close
+- [x] BE05 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
 
@@ -279,9 +279,9 @@ Both current witnesses have zero untouched-preserved-GPR references, transfers,
 or slots; zero callable-entry/prologue trampolines; and zero unreferenced private
 data. U64 fell from 157 pre-cleanup instructions to 127 and is now 1.025–1.038x
 legacy native time with 1.16x native text. Scalar/calls fell from 14,637 to
-13,921 instructions and is 1.853–1.856x native time with 2.57x text. Remaining frame,
-traffic, text, and runtime differences match the previously identified 13/1,011
-frame-address materializations and general whole-callable value homes. X86
+13,921 instructions and is 1.853–1.856x native time with 2.57x text. Remaining
+frame, traffic, text, and runtime differences match the previously identified
+13/1,011 frame-address materializations and general whole-callable value homes. X86
 address-mode formation is therefore the next LA05R design; LA06 retains the
 general residual. `make check`, measurement replay/integrity checks,
 documentation validation, and diff hygiene pass.
@@ -292,24 +292,24 @@ documentation validation, and diff hygiene pass.
 scaffolding, run full validation, and hand a clean backend to the address-mode
 design.
 
-- [ ] Review `git diff --stat`, `git diff --name-status`, and the full cumulative
+- [x] Review `git diff --stat`, `git diff --name-status`, and the full cumulative
   diff from the recorded implementation baseline through the committed BE04
   endpoint, followed by the BE05 residual diff.
-- [ ] Inspect task commits and history for unconditional preservation remnants,
+- [x] Inspect task commits and history for unconditional preservation remnants,
   duplicate data catalogs, transition adapters, alternate layout paths, stale
   allowances, ordinal-only tests, profilers, parsers, temporary fixtures, and
   generated artifacts that a clean working-tree diff could hide.
-- [ ] Reconcile the artifact ledger. Remove temporary observation code and raw
+- [x] Reconcile the artifact ledger. Remove temporary observation code and raw
   build outputs; retain only production machinery, durable regressions, and
   reproducible indexed evidence with explicit owners.
-- [ ] Re-run the structural checkpoint from an artifact-free source snapshot
+- [x] Re-run the structural checkpoint from an artifact-free source snapshot
   and confirm its hashes/counts or explain any intentional deterministic change.
-- [ ] Run all focused suites plus `make check`, `make check-long`, documentation
+- [x] Run all focused suites plus `make check`, `make check-long`, documentation
   validation, whitespace checks, and working-tree hygiene.
-- [ ] Update the architecture proposal, parent investigation, discovery records,
+- [x] Update the architecture proposal, parent investigation, discovery records,
   and indexes. Leave the overall LA05R checkpoint open for address-mode
   formation and do not mark LA06 ready yet.
-- [ ] Mark this roadmap complete, archive it with the frozen design, repair all
+- [x] Mark this roadmap complete, archive it with the frozen design, repair all
   relative links, and record the baseline, endpoint, validation, retained
   evidence, and next owner.
 
@@ -321,6 +321,34 @@ design.
 contains no residual bridge or hidden alternate behavior, full repository gates
 pass, evidence is reproducible, and x86 address-mode formation receives one
 maintained checked backend with the three fixed emission costs removed.
+
+**Completed:** cumulative review covered implementation baseline `e012fd5b`
+through committed endpoint `a46d1869`, then the BE05 closing diff. Commit and
+symbol history found one production preservation finalizer, one policy-aware
+physical data closure, and one explicit-CFG realization/rendering path. No
+unconditional preservation path, parallel data catalog, layout adapter, stale
+allowance, ordinal-only fixture, or temporary profiler remains. All ledger
+artifacts have a continuing owner; compressed indexed evidence is retained,
+while raw assemblies, executables, and measurement runs remain ignored and
+reproducible.
+
+A fresh compiler build under `/tmp` emitted each named witness twice. Both
+assemblies reproduced the retained SHA-256 exactly (`1d942d95…` for u64-while
+and `e2268650…` for scalar/calls), retained 127 and 13,921 instructions, and
+again reported zero preservation artifacts, zero entry trampolines, and zero
+unreferenced private data. Native outputs matched the retained semantic hashes.
+The evidence index and comparison replay also reproduced exactly apart from the
+documented temporary capture paths.
+
+Focused compiler, golden, and measurement-support suites passed. `make check`
+and `make check-long` passed, including 3,120 compiler tests, 650 ordinary and
+650 fully deterministic golden cases, release golden execution, runtime tests,
+Rust 1.82 checking, 10,000-case generative robustness, native benchmark gates,
+documentation validation, formatting, Clippy, and diff hygiene. The residual
+BE05 change archives the roadmap and frozen design, repairs status and links,
+and makes one formatting-only cleanup in the retained metric parser; it awaits
+the user's closing commit. X86 address-mode formation is the next LA05R owner.
+The combined recovery checkpoint remains open, so LA06 is not yet ready.
 
 ## Artifact ledger
 
@@ -334,8 +362,8 @@ deferring reconstruction to BE05.
 | `placement::preservation::finalize_preservation` and focused preservation regressions | BE01, `19f5f11d` | Retain | Sole shared producer rule used by baseline placement and future allocation; independent checking remains authoritative |
 | `physical::program::data::close` and policy-aware publication regressions | BE02, `df1db240` | Retain | Sole physical publication rule for complete/reachable data with deterministic structured validation |
 | Entry-first realization, `physical::program::render::is_fallthrough`, and focused layout regressions | BE03, `3c3484e8` | Retain | Sole physical ordering and equivalent assembly encoding path with explicit checked CFG |
-| `cleanup_measurements.metrics::emission_metrics` and focused parser regressions | BE04, pending task commit | Retain | Maintained structural counter used by the foundation collector and later LA05R checkpoints |
-| `baseline_emission_cleanup_be04_3c3484e8` compressed reports, comparison, checkpoint, provenance, manifest, README, and index | BE04, pending task commit | Retain through combined LA05R decision; reconcile in BE05 | Reproducible indexed proof for BE01-BE03 targets and residual ownership; raw repeated assemblies/executables remain ignored and reproducible |
+| `cleanup_measurements.metrics::emission_metrics` and focused parser regressions | BE04, `a46d1869` | Retain | Maintained structural counter used by the foundation collector and later LA05R checkpoints |
+| `baseline_emission_cleanup_be04_3c3484e8` compressed reports, comparison, checkpoint, provenance, manifest, README, and index | BE04, `a46d1869` | Retain through combined LA05R decision | Reproducible indexed proof for BE01-BE03 targets and residual ownership; raw repeated assemblies/executables remain ignored and reproducible |
 
 ## Ordering and dependencies
 

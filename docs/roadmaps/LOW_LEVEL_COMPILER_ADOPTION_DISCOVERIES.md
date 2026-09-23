@@ -62,14 +62,14 @@ execution, larger frames and more direct frame traffic. The independent frame
 review found no frame-limit failure, but its maximum candidate frame is 167,160
 bytes versus 10,472 bytes for the legacy compiler.
 
-Static inspection found four narrower costs that should be corrected before
-allocation: unconditional preservation of all allocatable callee-saved GPRs,
-frame-object addresses spilled and reloaded before direct loads/stores,
-prologue-last block layout with two jumps per callable, and unreferenced private
-data emission. Together the three instruction-shape costs explain 68 of the 72
-extra static instructions in the measured u64 loop, but only about 38% of the
-scalar/call excess. This justifies a bounded LA05R recovery checkpoint, not an
-open-ended sequence of local peepholes.
+Static inspection found four narrower costs before allocation. The archived
+baseline-emission cleanup now corrects unconditional callee preservation,
+prologue-last trampolines, and unreferenced private data emission. Its retained
+checkpoint proves those three costs are absent. Frame-object addresses are
+still spilled and reloaded before direct loads/stores; checked x86 address-mode
+formation is the final bounded LA05R transform. The large scalar/call residual
+still justifies a combined recovery checkpoint rather than an open-ended
+sequence of local peepholes.
 
 LA06 register allocation and copy coalescing must still replace the general
 whole-callable-home policy through the existing checked placement boundary.

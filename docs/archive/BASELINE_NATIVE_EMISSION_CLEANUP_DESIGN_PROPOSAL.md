@@ -1,9 +1,9 @@
 # Baseline Native Emission Cleanup Design Proposal
 
-Status: accepted, frozen, and promoted on 2026-09-22. Implementation is planned
-by the [baseline native emission cleanup roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
+Status: accepted, frozen, implemented, and archived on 2026-09-22. Delivery is
+recorded by the [baseline native emission cleanup roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 Source assessment: `af1d4288`. Parent workstream:
-[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 Retained evidence:
 [native baseline recovery static investigation](../../tests/measurements/low_level_compiler/native_baseline_recovery_af1d4288/README.md).
 

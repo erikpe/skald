@@ -89,7 +89,7 @@ def emission_metrics(assembly: str) -> dict[str, object]:
     """Count explicit x86 emission shapes used by native-recovery checkpoints."""
     lines = [line.strip() for line in assembly.splitlines()]
     instructions = [line for line in lines
-                    if line and not line.startswith(".") and not line.endswith(":" )]
+                    if line and not line.startswith(".") and not line.endswith(":")]
     functions = re.findall(
         r"^\.type ([^,\s]+),\s*@function\n(.*?)^\.size \1,[^\n]*$",
         assembly,

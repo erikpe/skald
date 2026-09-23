@@ -143,7 +143,7 @@ roadmap:
 | Dense index-coupled MIR identities | Resolved: private sparse transactions support coordinated deletion, replacement, CFG rewriting, import, and deterministic dense commit | Implemented editing and verification infrastructure | Very high architectural unlock delivered | Completed (large) | Foundation available |
 | Block-local non-SSA values | Limits global scalar propagation, value numbering, code motion, and loop optimization | Deliberate initial representation with an eventual optimization ceiling | High for advanced portable optimization | Extra large | Defer until simpler MIR passes demonstrate the need |
 | Proof provenance mixed with executable MIR | Resolved: mandatory normalization consumes path/logical proof and seals backend-ready final MIR | Implemented two-stage verifier, pass, inspection, reachability, and backend contract | High architectural unlock delivered | Completed (large) | Foundation available |
-| Baseline low-level placement and emission | Checked placement gives every selected value a whole-callable stack home; unconditional preserved-register saves, indirect frame-object accesses, physical trampolines, and broad data emission add independently removable cost | Deliberate bootstrap placement plus measured local emission defects | High immediate recovery, with a very high remaining allocation ceiling | Medium recovery tranche, then extra-large allocation | Correct bounded costs first, measure, then implement allocation |
+| Baseline low-level placement and emission | Checked placement gives every selected value a whole-callable stack home; direct frame-object accesses still need x86 address-mode formation | Deliberate bootstrap placement plus one remaining measured target transform; preservation, trampolines, and broad data emission are corrected | High immediate recovery, with a very high remaining allocation ceiling | One focused target transform, then extra-large allocation | Form checked x86 addresses, measure, then implement allocation |
 | Reachability after machine lowering | Resolved: default final MIR removes unreachable executable bodies before target legality, frame planning, and instruction selection | Implemented target-independent whole-world analysis, sparse verification, retention, and selectable pass | High architectural and code-size unlock delivered | Completed (large) | Foundation available |
 | Conservative alias, effect, and ownership knowledge | Prevents memory and ownership optimizations unless each pass proves safety independently | Analysis-infrastructure gap under intentionally permissive language semantics | High, with precision improving incrementally | Large to extra large | Build a conservative shared analysis after the first MIR passes |
 
@@ -154,9 +154,11 @@ provides a typed static registry, profiles, deterministic schedule resolution,
 a verified atomic multi-pass runner, scalar/checked simplification,
 proof-aware and post-proof CFG cleanup, dead-pure elimination, and semantic
 definition pruning. The adopted virtual-register backend provides the required
-optimization boundary. Its baseline placement is now the largest generated-code ceiling.
-Correct the bounded LA05R costs first; the retained scalar/call evidence shows
-that register allocation remains necessary after that checkpoint.
+optimization boundary. Exact preservation, reachable data closure, and
+entry/fallthrough encoding are implemented and archived. X86 address-mode
+formation is the last bounded LA05R transform; baseline placement remains the
+largest generated-code ceiling, and retained scalar/call evidence shows that
+register allocation is still necessary after the combined checkpoint.
 
 ## 1. Implemented static-lifecycle optimization boundary
 

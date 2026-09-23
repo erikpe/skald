@@ -25,6 +25,8 @@ For current information, use:
 
 Archived plans:
 
+- [Baseline native emission cleanup frozen design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
+- [Baseline native emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md)
 - [Low-level compiler cutover correction frozen design](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_DESIGN_PROPOSAL.md)
 - [Low-level compiler cutover correction](LOW_LEVEL_COMPILER_CUTOVER_CORRECTION_ROADMAP.md)
 - [Low-level compiler consolidation and adoption frozen design](LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md)

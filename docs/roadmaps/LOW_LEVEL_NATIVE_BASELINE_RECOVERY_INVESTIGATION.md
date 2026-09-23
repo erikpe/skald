@@ -1,11 +1,11 @@
 # Low-Level Native Baseline Recovery Investigation
 
 Status: measured investigation at `af1d4288`, with the baseline-emission
-structural checkpoint completed at `3c3484e8`. The bounded recovery tranche is
-active through the accepted, frozen
-[baseline emission cleanup design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
-and its [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md),
-followed by a separate x86 address-mode design.
+structural checkpoint completed at `3c3484e8` and the cleanup closed at the
+reviewed `a46d1869` endpoint. The bounded recovery tranche continues with a
+separate x86 address-mode design after the archived
+[baseline emission cleanup design](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
+and [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 It does not change the accepted placement contract or claim that local cleanup
 can replace an allocator.
 
@@ -145,11 +145,11 @@ closure ownership into planning and would miss other dormant private data.
 Add a focused **LA05R baseline recovery** workstream before LA06. It should use
 two focused designs rather than one large optimization roadmap:
 
-1. **[Baseline emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md):**
+1. **[Baseline emission cleanup](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md):**
    selective callee preservation, referenced data closure, and
    entry/fallthrough physical layout. Its focused implementation and structural
-   checkpoint are complete; cumulative closure remains in the
-   [implementation roadmap](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
+   checkpoint and cumulative closure are complete in the archived
+   [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 2. **x86 address-mode formation:** a separate selected-LIR design and roadmap,
    because it changes the target instruction vocabulary, constraints,
    verification, placement interaction, physical recipes, and dumps.
