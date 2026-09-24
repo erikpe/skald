@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01–AM02 are complete and AM03 is next.
+Status: active; AM01–AM03 are complete and AM04 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -50,7 +50,7 @@ intermediate commits.
 
 - [x] AM01 — Establish ordered symbolic frame-access descriptors
 - [x] AM02 — Add and independently verify selected x86 address modes
-- [ ] AM03 — Integrate object modes with placement and checked frame planning
+- [x] AM03 — Integrate object modes with placement and checked frame planning
 - [ ] AM04 — Realize and independently verify direct x86 memory operands
 - [ ] AM05 — Activate selection formation and prune dead address chains
 - [ ] AM06 — Harden complete native coverage and maintained observations
@@ -165,22 +165,22 @@ diff hygiene pass.
 without assignments or homes and receive an exact checked symbolic frame
 recipe.
 
-- [ ] Exercise baseline placement over verified object-mode fixtures and prove
+- [x] Exercise baseline placement over verified object-mode fixtures and prove
   it assigns only load definitions or store values, never a removed address
   slot.
-- [ ] Confirm independent placement checking rejects invented/unknown operand
+- [x] Confirm independent placement checking rejects invented/unknown operand
   assignments and still proves all real operand transfers and availability.
-- [ ] Resolve object-mode displacement plus object region using checked
+- [x] Resolve object-mode displacement plus object region using checked
   arithmetic and record the exact access interval and target-approved recipe.
-- [ ] Validate frame/stack bases, extent bounds, alignment, signed displacement
+- [x] Validate frame/stack bases, extent bounds, alignment, signed displacement
   limits, and stale selected/placement identities at frame publication.
-- [ ] Keep large-displacement materialization dependent on predeclared bundle
+- [x] Keep large-displacement materialization dependent on predeclared bundle
   scratch. Do not add hidden x86 scratch or a late fallback.
-- [ ] Demonstrate that removing a selected address value removes its baseline
+- [x] Demonstrate that removing a selected address value removes its baseline
   home naturally without object/storage aliasing or special placement policy.
-- [ ] Add deterministic placement and frame dumps for object mode and retain
+- [x] Add deterministic placement and frame dumps for object mode and retain
   value-mode dump compatibility.
-- [ ] Update placement and frame-planning living documentation.
+- [x] Update placement and frame-planning living documentation.
 
 **Tests:** focused baseline-placement, assignment rejection, transfer,
 frame-access slot, object offset, frame/stack base, bounds/alignment, direct
@@ -192,6 +192,16 @@ checker and frame suites; `make compiler-test`, `make static-check`,
 placement with no address assignment/home and a checked exact frame recipe;
 value mode behaves unchanged; common placement contains no object or x86
 location kind.
+
+**Implementation record:** completed on 2026-09-24. Focused native fixtures now
+prove baseline placement assigns and transfers only the object-mode load/store
+value operands, allocates homes exactly for selected values, and rejects an
+invented address operand through the independent checker. Checked frame planning
+retains displaced object extents and direct recipes exactly, rejects stale
+products and out-of-range direct access, and requires predeclared selected
+scratch before materialization. Object- and value-mode placement/frame dumps are
+deterministic, while existing shared frame tests retain stack-base, bounds,
+alignment, and checked-arithmetic coverage.
 
 ### AM04 — Realize and independently verify direct x86 memory operands
 

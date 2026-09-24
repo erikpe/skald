@@ -14,6 +14,7 @@ struct FixtureSpec {
     region: RegionChoice,
     cache: CacheCorruption,
     address_object: Option<crate::backend::graph::SelectedObjectId>,
+    object_layout: Option<crate::backend::plan::LayoutFact>,
 }
 
 #[derive(Clone, Copy)]
@@ -39,6 +40,7 @@ impl FixtureSpec {
         region: RegionChoice::Exact,
         cache: CacheCorruption::None,
         address_object: None,
+        object_layout: None,
     };
 }
 
@@ -70,10 +72,15 @@ fn object_mode_draft<'p>(
         .draft()
         .objects()
         .filter(|(_, object)| object.layout.disposition == LayoutDisposition::Addressable)
-        .map(|(lower_object, lower_object_fact)| {
+        .enumerate()
+        .map(|(index, (lower_object, lower_object_fact))| {
             let object = builder
                 .object(
-                    lower_object_fact.layout,
+                    if index == 0 {
+                        spec.object_layout.unwrap_or(lower_object_fact.layout)
+                    } else {
+                        lower_object_fact.layout
+                    },
                     ObjectRole::Semantic,
                     lower_object_fact.origin,
                 )
@@ -433,3 +440,5 @@ fn foreign_object_modes_are_rejected() {
     });
     assert!(rejected, "fixture did not compare two callable owners");
 }
+
+mod placement_frame;

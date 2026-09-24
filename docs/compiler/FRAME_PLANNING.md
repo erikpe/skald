@@ -55,9 +55,13 @@ frame accesses before returning a plan. Each selected access has a stable
 `(site, access slot)` coordinate independent of object identity. Planning resolves
 its object plus checked byte displacement, validates the address point or complete
 memory extent and alignment, and records the original symbolic access, resolved
-base/region and chosen recipe at that coordinate. Two accesses to the same object
-at one site therefore remain distinct. Plain object references used only for
-effects or lifetimes create no address recipe.
+base/region and chosen recipe at that coordinate. Object-mode x86 loads and
+stores use this path directly: the semantic object remains a frame-owned region,
+the address does not acquire a placement home, and the load destination or store
+source retains its ordinary placement assignment. Locals resolve from the frame
+base; ABI areas retain their independently checked frame- or stack-base policy.
+Two accesses to the same object at one site therefore remain distinct. Plain
+object references used only for effects or lifetimes create no address recipe.
 
 Direct recipes require the complete resolved access extent to fit the target
 displacement range. Native supported frames use direct recipes; an unsupported

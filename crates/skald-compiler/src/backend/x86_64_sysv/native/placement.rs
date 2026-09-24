@@ -41,6 +41,16 @@ pub(in crate::backend) fn place_native_baseline<'s, 'p>(
     placement::place_baseline(selected, &NativeTarget::new(profile)?)
 }
 
+/// Exposes the untrusted baseline draft only to tests which exercise the
+/// independent native checker with deliberate producer corruption.
+#[cfg(test)]
+pub(in crate::backend) fn produce_native_baseline<'s, 'p>(
+    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
+) -> Result<PlacementDraft<'s, 'p, Instruction>, CheckFailure> {
+    let profile = selected.draft().context().catalog().plan().profile();
+    placement::produce_baseline(selected, &NativeTarget::new(profile)?)
+}
+
 pub(in crate::backend) fn place_native_baseline_with_metrics<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
 ) -> Result<

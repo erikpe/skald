@@ -11,6 +11,8 @@ mod selected;
 #[cfg(test)]
 pub(in crate::backend) use abi::ComponentAbi;
 pub(in crate::backend) use abi::{classify, AbiError, CallArity};
+#[cfg(test)]
+pub(in crate::backend) use frame::native_frame_policy;
 pub(in crate::backend) use frame::plan_native_frame;
 pub(in crate::backend) use physical::{
     check_native_physical, realize_native, PhysicalProgramBuilder,
@@ -20,12 +22,12 @@ pub(in crate::backend) use physical::{
     PhysicalFact, PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
 };
 pub(in crate::backend) use pipeline::{compile_native_pipeline, compile_native_pipeline_observed};
-#[cfg(test)]
-pub(in crate::backend) use placement::check_native_placement;
 pub(in crate::backend) use placement::place_native_baseline;
 #[cfg(test)]
 pub(in crate::backend) use placement::place_native_baseline_profiled;
 pub(in crate::backend) use placement::place_native_baseline_with_metrics;
+#[cfg(test)]
+pub(in crate::backend) use placement::{check_native_placement, produce_native_baseline};
 pub(in crate::backend) use resources::{Gpr, NativeResources};
 
 #[cfg(test)]

@@ -97,7 +97,12 @@ promised original bits, or transfer scratch used outside its declared point.
 
 The shared baseline producer assigns one distinct whole-callable home to every
 selected value, including inputs and block parameters. It does not reuse slots,
-rematerialize values or keep a value in a register between instructions. Entry
+rematerialize values or keep a value in a register between instructions. A
+target-selected symbolic object access is not a selected value: it contributes
+no address assignment, home or transfer. Its remaining load/store value
+operands follow the ordinary descriptor rules, while the selected object and
+access slot pass independently to checked frame planning. Placement locations
+therefore never encode semantic objects or target address modes. Entry
 transfers capture incoming ABI values; each node loads its uses, reserves bundle
 scratch, obeys fixed views and destructive ties, and captures definitions into
 homes. Calls marshal arguments and the secured target before caller clobbers,
