@@ -84,12 +84,23 @@ impl BackendObserver for Unobserved {
 #[cfg(test)]
 pub(crate) struct RecordingBackendObserver {
     events: Vec<BackendReportEvent>,
+    details: bool,
 }
 
 #[cfg(test)]
 impl RecordingBackendObserver {
     pub(crate) fn phases() -> Self {
-        Self { events: Vec::new() }
+        Self {
+            events: Vec::new(),
+            details: false,
+        }
+    }
+
+    pub(crate) fn details() -> Self {
+        Self {
+            events: Vec::new(),
+            details: true,
+        }
     }
 
     pub(crate) fn events(&self) -> &[BackendReportEvent] {
@@ -104,7 +115,7 @@ impl BackendObserver for RecordingBackendObserver {
     }
 
     fn details_enabled(&self) -> bool {
-        false
+        self.details
     }
 
     fn observe(&mut self, event: BackendReportEvent) {

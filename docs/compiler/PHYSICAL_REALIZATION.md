@@ -150,6 +150,9 @@ bank pressure. Hardening probes cover unordered floating predicates, upper-half
 unsigned conversions, signed minimum/floor division, complete-width shift checks,
 destructive live ties and values surviving caller clobbers. Requested checkpoints
 are deterministic across processes and observation failure cannot publish an
-artifact. Target-level receiver, hidden-result and alias-origin fixtures
+artifact. Detailed native observation also counts typed physical `lea`
+instructions. The current physical vocabulary emits `lea` only for selected
+`ObjectAddress`, so this is the maintained object-address materialization count;
+direct formed object-mode loads and stores contribute none. Target-level receiver, hidden-result and alias-origin fixtures
 supplement complete source-to-native evidence with direct ABI corruption probes.
 The ordinary backend remains unchanged until the separate adoption workstream.

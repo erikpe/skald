@@ -31,6 +31,19 @@ pub(super) enum AddressDecision {
 pub(super) struct FormationPlan {
     addresses: BTreeMap<(crate::backend::graph::LoweredBlockId, usize), AddressDecision>,
     omitted_values: BTreeSet<LoweredValueId>,
+    eligible_accesses: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(in crate::backend::x86_64_sysv::native) struct FormationMetrics {
+    pub eligible_accesses: usize,
+    pub formed_accesses: usize,
+    pub retained_accesses: usize,
+    pub retained_static: usize,
+    pub retained_unknown: usize,
+    pub retained_trace_object: usize,
+    pub retained_unsupported_graph: usize,
+    pub retained_unrepresentable: usize,
 }
 
 impl FormationPlan {
@@ -49,10 +62,41 @@ impl FormationPlan {
         self.omitted_values.contains(&value)
     }
 
+    pub(super) fn metrics(&self) -> FormationMetrics {
+        let mut metrics = FormationMetrics {
+            eligible_accesses: self.eligible_accesses,
+            ..FormationMetrics::default()
+        };
+        for decision in self.addresses.values() {
+            match decision {
+                AddressDecision::Object { .. } => metrics.formed_accesses += 1,
+                AddressDecision::Value(reason) => {
+                    metrics.retained_accesses += 1;
+                    match reason {
+                        RetainedReason::Static => metrics.retained_static += 1,
+                        RetainedReason::Unknown => metrics.retained_unknown += 1,
+                        RetainedReason::TraceObject => metrics.retained_trace_object += 1,
+                        RetainedReason::UnsupportedGraph => metrics.retained_unsupported_graph += 1,
+                        RetainedReason::UnrepresentableAccess => {
+                            metrics.retained_unrepresentable += 1
+                        }
+                    }
+                }
+            }
+        }
+        metrics
+    }
+
     #[cfg(test)]
     pub(super) fn omitted_values(&self) -> &BTreeSet<LoweredValueId> {
         &self.omitted_values
     }
+}
+
+pub(in crate::backend::x86_64_sysv::native) fn measure(
+    body: &VerifiedCallable<'_>,
+) -> FormationMetrics {
+    FormationPlan::analyze(body).metrics()
 }
 
 #[derive(Clone, Copy)]
@@ -67,6 +111,7 @@ struct Analysis<'a, 'p> {
     objects: BTreeMap<LoweredObjectId, &'a crate::backend::lir::Object>,
     addresses: BTreeMap<(crate::backend::graph::LoweredBlockId, usize), AddressDecision>,
     candidates: BTreeSet<LoweredValueId>,
+    eligible_accesses: usize,
 }
 
 impl<'a, 'p> Analysis<'a, 'p> {
@@ -95,6 +140,7 @@ impl<'a, 'p> Analysis<'a, 'p> {
             objects: lower.objects().collect(),
             addresses: BTreeMap::new(),
             candidates: BTreeSet::new(),
+            eligible_accesses: 0,
         }
     }
 
@@ -169,6 +215,7 @@ impl<'a, 'p> Analysis<'a, 'p> {
         FormationPlan {
             addresses: self.addresses,
             omitted_values: omitted,
+            eligible_accesses: self.eligible_accesses,
         }
     }
 
@@ -201,6 +248,7 @@ impl<'a, 'p> Analysis<'a, 'p> {
         {
             return AddressDecision::Value(RetainedReason::UnrepresentableAccess);
         }
+        self.eligible_accesses += 1;
 
         let mut slice = BTreeSet::new();
         let Some((chain_object, chain_displacement)) =
@@ -502,6 +550,14 @@ mod tests {
                 .collect()
         );
         assert!(!plan.omits(stored.id()));
+        assert_eq!(
+            plan.metrics(),
+            FormationMetrics {
+                eligible_accesses: 2,
+                formed_accesses: 2,
+                ..FormationMetrics::default()
+            }
+        );
     }
 
     #[test]
@@ -677,6 +733,16 @@ mod tests {
         assert!(!formation.omits(root.id()));
         assert!(!formation.omits(offset.id()));
         assert!(formation.omits(displaced.id()));
+        assert_eq!(
+            formation.metrics(),
+            FormationMetrics {
+                eligible_accesses: 2,
+                formed_accesses: 1,
+                retained_accesses: 1,
+                retained_unsupported_graph: 1,
+                ..FormationMetrics::default()
+            }
+        );
     }
 
     #[test]
@@ -764,6 +830,15 @@ mod tests {
                 ordinal: 8,
             }),
             AddressDecision::Value(RetainedReason::UnrepresentableAccess)
+        );
+        assert_eq!(
+            formation.metrics(),
+            FormationMetrics {
+                retained_accesses: 2,
+                retained_unknown: 1,
+                retained_unrepresentable: 1,
+                ..FormationMetrics::default()
+            }
         );
     }
 }

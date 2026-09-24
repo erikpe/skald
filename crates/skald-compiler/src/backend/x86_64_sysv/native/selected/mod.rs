@@ -12,6 +12,7 @@ mod select;
 mod verify;
 
 pub(in crate::backend) use context::selection_context;
+pub(super) use formation::measure as measure_formation;
 pub(in crate::backend) use model::{AddressMode, Instruction, Opcode, Origin, Site, ValueRef};
 pub(in crate::backend) use model::{FloatCondition, IntegerCondition};
 pub(in crate::backend) use numeric::{Cell, Numeric};

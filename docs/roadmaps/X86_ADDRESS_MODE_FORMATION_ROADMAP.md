@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01–AM05 are complete and AM06 is next.
+Status: active; AM01–AM06 are complete and AM07 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -53,7 +53,7 @@ intermediate commits.
 - [x] AM03 — Integrate object modes with placement and checked frame planning
 - [x] AM04 — Realize and independently verify direct x86 memory operands
 - [x] AM05 — Activate selection formation and prune dead address chains
-- [ ] AM06 — Harden complete native coverage and maintained observations
+- [x] AM06 — Harden complete native coverage and maintained observations
 - [ ] AM07 — Measure recovery and make the LA05R decision
 - [ ] AM08 — Review the cumulative change, clean artifacts, and close
 
@@ -325,24 +325,24 @@ gates pass.
 **Purpose:** exercise the production transformation across the complete language
 and make its structural behavior reproducible without timing assertions.
 
-- [ ] Extend maintained native metrics to count selected object/value address
+- [x] Extend maintained native metrics to count selected object/value address
   modes, eligible/formed/retained reason categories, address-only homes, and
   object-address `lea` instructions without parsing unstable debug output.
-- [ ] Add complete source-to-native coverage for scalar locals, fields,
+- [x] Add complete source-to-native coverage for scalar locals, fields,
   aggregates, arrays, aliases, generated helpers, ownership/lifecycle paths,
   internal/external calls, failure paths, and entry/static lifecycle.
-- [ ] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
+- [x] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
   and minimal/default MIR schedules; verify trace cells retain value mode.
-- [ ] Exercise shared/escaping addresses and fallback shapes under native
+- [x] Exercise shared/escaping addresses and fallback shapes under native
   execution, not only selected fixtures.
-- [ ] Check selected, placement, frame, physical, and assembly observations for
+- [x] Check selected, placement, frame, physical, and assembly observations for
   determinism across repeated processes and requested checkpoint combinations.
-- [ ] Confirm compiler errors retain stable callable/source attribution when
+- [x] Confirm compiler errors retain stable callable/source attribution when
   malformed target facts are injected in focused tests.
-- [ ] Update living x86, placement, frame, physical, backend, observation, and
+- [x] Update living x86, placement, frame, physical, backend, observation, and
   measurement documentation to describe the production behavior without task
   codes.
-- [ ] Record every new durable counter, corpus fixture, or temporary capture
+- [x] Record every new durable counter, corpus fixture, or temporary capture
   seam in the artifact ledger with its AM08 disposition.
 
 **Tests:** focused maintained-metric parser tests, compiler/golden/native/ABI
@@ -353,6 +353,18 @@ witnesses, `make check`, `make docs-check`, and `git diff --check`.
 fallbacks remain exercised, maintained structural counters are stable and
 tested, observations are deterministic, and no wall-clock threshold or
 temporary debug parser has entered ordinary tests.
+
+**Implementation record:** completed on 2026-09-24. Detail-level native
+reporting now derives typed address-formation, address-home, checked-frame, and
+physical `lea` counters from verified phase products. The maintained native
+matrices cover arrays and static lifecycle alongside the existing scalar,
+aggregate, alias, helper, ownership, call, failure, trace, artifact, and MIR
+schedule surfaces. Formation reasons have exact unit accounting; trace memory
+cells remain value-addressed; checkpoint, metric, and assembly evidence is
+stable across repeated processes; and selection failures retain source-callable
+attribution. No debug-output parser, wall-clock assertion, or temporary capture
+seam was added. Focused suites, `make check`, `make docs-check`, and
+`git diff --check` pass.
 
 ### AM07 — Measure recovery and make the LA05R decision
 
@@ -454,7 +466,8 @@ an artifact; include the introducing commit after the user commits that task.
 | Object-mode placement/frame fixtures | AM03 | Retain as focused regressions | Prove absence of address assignments/homes and exact checked resolution independently of production selection |
 | Object-mode physical fixtures | AM04 | Retain as focused regressions | Prove exact realization and independent corruption rejection |
 | Selection formation plan and retained-reason classification | AM05 | Retain only while used by production selection and maintained structural observation | One cohesive deterministic producer rule; no parallel generic use analysis |
-| Maintained address-formation metrics and parser tests | AM06 | Retain if AM07/AM08 confirm a continuing baseline/allocation comparison owner | Stable structural observation without compiler debug hooks or timing assertions |
+| Maintained address-formation metrics and typed metric-schema tests | AM06 | Retain if AM07/AM08 confirm a continuing baseline/allocation comparison owner | Stable structural observation without compiler debug hooks or timing assertions |
+| Expanded native policy matrix and repeated-process observation witness | AM06 | Retain through AM08 and afterwards while it guards the production checked pipeline | Complete arrays/statics plus existing language families; deterministic checkpoints, typed metrics, assembly, and native behavior |
 | AM07 compressed evidence bundle and index entry | AM07 | Retain through LA06 adoption decision; archive/index per evidence policy | Reproducible combined LA05R decision with complete provenance and integrity checks |
 | Raw assemblies, executables, reports, profiler output, and temporary capture directories | Any task | Remove or keep ignored/reproducible by AM08 | Never retained as unexplained working-tree artifacts |
 

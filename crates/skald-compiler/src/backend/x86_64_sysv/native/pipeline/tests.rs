@@ -1,7 +1,8 @@
 use crate::{
     backend::{
-        BackendReportEvent, BackendReportOutcome, BackendReportPhase, LowLevelInspectionRequest,
-        LowLevelInspectionSelection, RecordingBackendObserver, RuntimeTracePolicy, Unobserved,
+        BackendMetricValue, BackendReportEvent, BackendReportOutcome, BackendReportPhase,
+        LowLevelInspectionRequest, LowLevelInspectionSelection, RecordingBackendObserver,
+        RuntimeTracePolicy, Unobserved,
     },
     test_support::{
         lower_source_to_final_mir_with_sources, lower_source_to_minimal_final_mir_with_sources,
@@ -80,6 +81,70 @@ fn inspect_with_policy(
     Ok((assembly, inspection))
 }
 
+fn inspect_with_details(
+    fixture: &FinalMirWithSources,
+    trace: RuntimeTracePolicy,
+    reachable: bool,
+    selection: LowLevelInspectionSelection,
+) -> Result<(String, String, RecordingBackendObserver), super::NativePipelineError> {
+    let mut input = fixture.backend_input(trace);
+    if reachable {
+        input = input.with_reachable_artifacts_only();
+    }
+    let mut inspection = String::new();
+    let mut inspector =
+        |checkpoint: crate::backend::LowLevelCheckpoint<'_>| checkpoint.write_to(&mut inspection);
+    let request = LowLevelInspectionRequest::new(selection, &mut inspector);
+    let mut observer = RecordingBackendObserver::details();
+    let assembly = super::compile_native_pipeline_observed(input, &mut observer, Some(request))?;
+    Ok((assembly, inspection, observer))
+}
+
+fn count_metric(observer: &RecordingBackendObserver, phase: BackendReportPhase, name: &str) -> u64 {
+    observer
+        .events()
+        .iter()
+        .filter_map(|event| match event {
+            BackendReportEvent::PhaseFinished {
+                phase: event_phase,
+                metrics,
+                ..
+            } if *event_phase == phase => Some(metrics),
+            _ => None,
+        })
+        .flatten()
+        .filter(|metric| metric.name == name)
+        .map(|metric| match metric.value {
+            BackendMetricValue::Count(value) => value,
+            BackendMetricValue::Bytes(_) => panic!("{name} is not a count metric"),
+        })
+        .sum()
+}
+
+fn stable_observation(observer: &RecordingBackendObserver) -> String {
+    let mut stable = String::new();
+    for event in observer.events() {
+        match event {
+            BackendReportEvent::PhaseStarted { phase } => {
+                stable.push_str(&format!("start {phase:?}\n"));
+            }
+            BackendReportEvent::PhaseFinished {
+                phase,
+                outcome,
+                metrics,
+                ..
+            } => {
+                stable.push_str(&format!("finish {phase:?} {outcome:?}"));
+                for metric in metrics {
+                    stable.push_str(&format!(" {}={:?}", metric.name, metric.value));
+                }
+                stable.push('\n');
+            }
+        }
+    }
+    stable
+}
+
 fn assert_exit(assembly: &str, trace: RuntimeTracePolicy, expected: i32) {
     let output = match trace {
         RuntimeTracePolicy::Enabled => run_native_assembly_with_runtime_trace_probe(assembly),
@@ -150,13 +215,15 @@ fn aggregate_lifecycle_checkpoint_source() -> &'static str {
 #[test]
 fn source_execution_matrix_covers_mir_trace_and_artifact_policies() {
     let source = concat!(
+        "class State { static bias:i64=2; init(){} }",
         "fn increment(value:i64)->i64{return value+1;}",
         "fn invoke(callback:fn(i64)->i64,value:i64)->i64{return callback(value);}",
         "fn main()->i64{",
         "var n:i64=0;var sum:i64=0;",
         "while(n<4){n=n+1;sum=sum+n;}",
         "var adjusted:f64=(f64)sum+2.0;",
-        "return invoke(increment,(i64)adjusted)/1;}",
+        "var values:i64[]=i64[]{invoke(increment,(i64)adjusted),State.bias};",
+        "values[0]=values[0]/1;return values[0]+values[1];}",
     );
     for mode in [MirMode::Default, MirMode::Minimal] {
         let fixture = fixture(mode, source);
@@ -195,7 +262,7 @@ fn source_execution_matrix_covers_mir_trace_and_artifact_policies() {
                         trace == RuntimeTracePolicy::Enabled
                     );
                 }
-                assert_exit(&assembly, trace, 13);
+                assert_runtime_exit(&assembly, trace, 15);
             }
         }
     }
@@ -207,7 +274,7 @@ fn aggregate_lifecycle_checkpoint_crosses_every_policy_and_schedule() {
         let fixture = fixture(mode, aggregate_lifecycle_checkpoint_source());
         for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
             for reachable in [false, true] {
-                let (assembly, inspection) = inspect_with_policy(
+                let (assembly, inspection, observer) = inspect_with_details(
                     &fixture,
                     trace,
                     reachable,
@@ -245,6 +312,67 @@ fn aggregate_lifecycle_checkpoint_crosses_every_policy_and_schedule() {
                     assembly.contains("ska_rt_trace_top@tpoff"),
                     trace == RuntimeTracePolicy::Enabled
                 );
+                let formed = count_metric(
+                    &observer,
+                    BackendReportPhase::InstructionSelection,
+                    "formed object accesses",
+                );
+                let retained = count_metric(
+                    &observer,
+                    BackendReportPhase::InstructionSelection,
+                    "retained value accesses",
+                );
+                let retained_reasons = [
+                    "retained static addresses",
+                    "retained unknown addresses",
+                    "retained trace-object addresses",
+                    "retained unsupported address graphs",
+                    "retained unrepresentable accesses",
+                ]
+                .into_iter()
+                .map(|name| count_metric(&observer, BackendReportPhase::InstructionSelection, name))
+                .sum::<u64>();
+                assert!(formed > 0);
+                assert_eq!(retained, retained_reasons);
+                assert!(
+                    count_metric(
+                        &observer,
+                        BackendReportPhase::InstructionSelection,
+                        "eligible object accesses",
+                    ) >= formed
+                );
+                assert_eq!(
+                    count_metric(
+                        &observer,
+                        BackendReportPhase::InstructionSelection,
+                        "object address modes",
+                    ),
+                    formed
+                );
+                assert!(
+                    count_metric(
+                        &observer,
+                        BackendReportPhase::InstructionSelection,
+                        "value address modes",
+                    ) >= retained
+                );
+                assert!(
+                    count_metric(
+                        &observer,
+                        BackendReportPhase::PhysicalRealization,
+                        "object address lea instructions",
+                    ) > 0
+                );
+                if trace == RuntimeTracePolicy::Enabled {
+                    assert!(
+                        count_metric(
+                            &observer,
+                            BackendReportPhase::InstructionSelection,
+                            "value address modes",
+                        ) > retained,
+                        "trace memory cells must remain value-addressed"
+                    );
+                }
                 assert_runtime_exit(&assembly, trace, 51);
             }
         }
@@ -743,8 +871,17 @@ fn production_pipeline_artifact_and_checkpoints_are_deterministic_across_process
             MirMode::Default,
             "fn calculate(a:i64,b:u64)->i64{return (a<<b)+a;} fn main()->i64{return calculate(3,2u);}",
         );
-        let (assembly, inspection) = inspect(&fixture, LowLevelInspectionSelection::all()).unwrap();
-        print!("{BEGIN}{inspection}{assembly}{END}");
+        let (assembly, inspection, observer) = inspect_with_details(
+            &fixture,
+            RuntimeTracePolicy::Omitted,
+            false,
+            LowLevelInspectionSelection::all(),
+        )
+        .unwrap();
+        print!(
+            "{BEGIN}{}{inspection}{assembly}{END}",
+            stable_observation(&observer)
+        );
         return;
     }
 

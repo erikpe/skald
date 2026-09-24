@@ -729,6 +729,14 @@ rounded to the nearest microsecond. Metrics retain owner order and bytes use
 singular or plural units. Paths use Rust's native lossy display, and every
 rendered record owns exactly one trailing newline. Off detail renders no text.
 
+Native detail metrics include selected `object address modes` and `value address
+modes`; `eligible object accesses`, `formed object accesses`, and the complete
+`retained *` reason partition; placement `object address homes`; frame size and
+outgoing area; and physical `object address lea instructions`. Tests consume
+the typed metric events directly and omit elapsed durations when comparing
+repeated processes. Debug dumps remain an inspection interface, not a metric
+parser input.
+
 The renderer accepts an arbitrary writer and does not itself select a process
 stream. CLI operational text goes to stderr. Help and version stay on stdout.
 Source diagnostics stay on stderr with their existing `error[CODE]` and

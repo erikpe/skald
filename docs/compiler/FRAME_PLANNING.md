@@ -67,6 +67,9 @@ Direct recipes require the complete resolved access extent to fit the target
 displacement range. Native supported frames use direct recipes; an unsupported
 extent produces a structured frame error. Frame inspection prints site, access
 slot, symbolic access, resolved region and recipe in deterministic order.
+Detailed native observation reports checked `frame size` and `outgoing argument
+area` bytes directly from each frame plan. These stable counters complement
+deterministic frame inspection; neither is reconstructed from assembly text.
 
 A target may opt into a bounded frame-access materialization recipe. Its policy
 identifies the dedicated declared address-scratch group, supported range and

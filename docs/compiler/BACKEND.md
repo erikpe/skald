@@ -17,7 +17,12 @@ observer in compiler or target state, and quiet compilation performs no
 report-only structural traversal. The same request-local driver service may
 select borrowed lowered, selected, placement, frame, and physical checkpoints.
 Those checkpoints expose only stable labels and streaming text rendering;
-fallible sinks stop compilation before assembly publication.
+fallible sinks stop compilation before assembly publication. At detail level,
+the native observer traverses verified products to report address formation,
+address homes, frame bytes, typed physical object-address materialization, and
+assembly bytes. Formation reasons are recomputed from the verified lowered
+callable rather than stored as product metadata. Quiet and phase-only
+compilation avoid this work.
 Source-visible language semantics remain owned by the
 [language documentation](../language/README.md); the runtime C interface is a
 separate contract. The shared-handle/header layout, generated

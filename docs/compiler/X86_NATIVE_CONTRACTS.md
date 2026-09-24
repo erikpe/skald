@@ -127,6 +127,13 @@ pure chain. An escaping or otherwise shared use keeps the selected value and
 its origin mapping. Static, unknown, dynamic, scaled, trace, TLS, incoming, and
 other unsupported shapes retain `Value` and its existing behavior.
 
+Detailed native observation reports the selected object/value address-mode
+counts and independently recomputes eligible, formed, and retained lower
+accesses. Retained accesses are partitioned into static, unknown, trace-object,
+unsupported-graph, and unrepresentable categories. Trace loads and stores count
+as value-addressed selected memory cells. These counters are deterministic
+structural facts; they do not parse dumps or impose timing thresholds.
+
 Physical realization consumes the exact object-mode frame receipt and emits one
 typed move through `[rbp+disp32]` or `[rsp+disp32]`, with the load destination
 or store source kept in its assigned register. It emits no address `lea`,

@@ -7,6 +7,7 @@ mod realize;
 mod recipes;
 mod transfers;
 mod verify;
+pub(super) use model::Instruction as PhysicalInstruction;
 pub(in crate::backend) use model::RealizeError;
 pub(in crate::backend) use program::{PhysicalProgramBuilder, ProgramError};
 pub(in crate::backend) use realize::realize_native;

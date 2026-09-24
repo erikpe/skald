@@ -335,6 +335,23 @@ mod tests {
     }
 
     #[test]
+    fn selection_failure_retains_source_callable_attribution() {
+        let callable = CallableId::Function(FunctionId::new(11));
+        let error = NativePipelineError::selection_for(
+            SelectionError::Unsupported("malformed target fact fixture"),
+            LirCallableId::Source(callable),
+        )
+        .backend_error();
+
+        assert_eq!(error.kind(), BackendFailureKind::Compilation);
+        assert_eq!(error.phase(), Some(BackendPhase::Selection));
+        assert_eq!(error.callable(), Some(callable));
+        assert!(error.context().unwrap().contains("Source(Function"));
+        assert_eq!(error.source_span(), None);
+        assert!(error.message().contains("malformed target fact fixture"));
+    }
+
+    #[test]
     fn observation_failure_has_a_distinct_facade_kind() {
         let error = NativePipelineError::observation(std::fmt::Error).backend_error();
 

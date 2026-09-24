@@ -38,6 +38,17 @@ impl<'s, 'p, P> CheckedPlacement<'s, 'p, P> {
     pub(in crate::backend) fn storage(&self) -> &[Storage] {
         &self.draft.storage
     }
+    pub(in crate::backend) fn home_values(
+        &self,
+    ) -> impl Iterator<Item = crate::backend::graph::SelectedValueId> + '_ {
+        self.draft
+            .storage
+            .iter()
+            .filter_map(|storage| match storage.purpose {
+                StoragePurpose::Home(value) => Some(value),
+                _ => None,
+            })
+    }
     pub(in crate::backend) fn transfers(&self, point: TransferPoint) -> &[Transfer] {
         self.draft.transfers.get(&point).map_or(&[], Vec::as_slice)
     }

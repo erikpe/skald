@@ -214,7 +214,7 @@ fn compile_planned_impl<'plan, 'inspection>(
                             })?;
                         Ok::<_, NativePipelineError>(selected)
                     },
-                    super::reporting::selected,
+                    |selected| super::reporting::selected(selected, &lower),
                 )?;
 
                 let placement_details = observer.details_enabled();

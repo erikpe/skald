@@ -195,7 +195,23 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
                 ),
                 (
                     ReportPhase::InstructionSelection,
-                    &["values", "objects", "blocks", "instructions"][..],
+                    &[
+                        "values",
+                        "objects",
+                        "blocks",
+                        "instructions",
+                        "object address modes",
+                        "value address modes",
+                        "eligible object accesses",
+                        "formed object accesses",
+                        "retained value accesses",
+                        "retained static addresses",
+                        "retained unknown addresses",
+                        "retained trace-object addresses",
+                        "retained unsupported address graphs",
+                        "retained unrepresentable accesses",
+                        "object address values",
+                    ][..],
                 ),
                 (
                     ReportPhase::PlacementChecking,
@@ -203,6 +219,7 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
                         "assignments",
                         "storage locations",
                         "transfers",
+                        "object address homes",
                         "check reachable blocks",
                         "check block visits",
                         "check edge visits",
@@ -215,7 +232,7 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
                 ),
                 (
                     ReportPhase::PhysicalRealization,
-                    &["blocks", "instructions"][..],
+                    &["blocks", "instructions", "object address lea instructions"][..],
                 ),
                 (ReportPhase::ProgramEmission, &["assembly"][..]),
             ] {

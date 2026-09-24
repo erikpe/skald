@@ -6,13 +6,13 @@ use crate::backend::{
     frame::FramePlan,
     lir::{VerifiedCallable, VerifiedProgram},
     placement::{CheckedPlacement, PlacementCheckMetrics},
-    selected::{Payload, SelectedFact, VerifiedSelectedCallable},
+    selected::{SelectedFact, VerifiedSelectedCallable},
     BackendMetric, BackendObserver, BackendReportEvent, BackendReportOutcome, BackendReportPhase,
 };
 
 use super::super::{
-    physical::{PhysicalFact, VerifiedPhysicalCallable},
-    selected::Instruction,
+    physical::{PhysicalFact, PhysicalInstruction, VerifiedPhysicalCallable},
+    selected::{measure_formation, AddressMode, Instruction, Opcode},
 };
 
 /// Observe one real operation. A started event is always paired, including on
@@ -97,27 +97,68 @@ impl LoweredMetrics {
     }
 }
 
-pub(super) fn selected<P: Payload>(body: &VerifiedSelectedCallable<'_, P>) -> Vec<BackendMetric> {
+pub(super) fn selected(
+    body: &VerifiedSelectedCallable<'_, Instruction>,
+    lower: &VerifiedCallable<'_>,
+) -> Vec<BackendMetric> {
     let mut values = 0;
     let mut objects = 0;
     let mut blocks = 0;
     let mut instructions = 0;
+    let mut object_address_modes = 0;
+    let mut value_address_modes = 0;
+    let mut object_address_values = 0;
     body.visit::<()>(|fact| {
         match fact {
             SelectedFact::Value { .. } => values += 1,
             SelectedFact::Object { .. } => objects += 1,
             SelectedFact::Block { .. } => blocks += 1,
-            SelectedFact::Instruction { .. } | SelectedFact::Terminal { .. } => instructions += 1,
+            SelectedFact::Instruction { payload, .. } => {
+                instructions += 1;
+                match payload.opcode() {
+                    Opcode::Load { address, .. } | Opcode::Store { address, .. } => match address {
+                        AddressMode::Object { .. } => object_address_modes += 1,
+                        AddressMode::Value(_) => value_address_modes += 1,
+                    },
+                    Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } => {
+                        value_address_modes += 1
+                    }
+                    Opcode::ObjectAddress { .. } => object_address_values += 1,
+                    _ => {}
+                }
+            }
+            SelectedFact::Terminal { .. } => instructions += 1,
             _ => {}
         }
         Ok(())
     })
     .expect("infallible selected metrics visitor");
+    let formation = measure_formation(lower);
     vec![
         count("values", values),
         count("objects", objects),
         count("blocks", blocks),
         count("instructions", instructions),
+        count("object address modes", object_address_modes),
+        count("value address modes", value_address_modes),
+        count("eligible object accesses", formation.eligible_accesses),
+        count("formed object accesses", formation.formed_accesses),
+        count("retained value accesses", formation.retained_accesses),
+        count("retained static addresses", formation.retained_static),
+        count("retained unknown addresses", formation.retained_unknown),
+        count(
+            "retained trace-object addresses",
+            formation.retained_trace_object,
+        ),
+        count(
+            "retained unsupported address graphs",
+            formation.retained_unsupported_graph,
+        ),
+        count(
+            "retained unrepresentable accesses",
+            formation.retained_unrepresentable,
+        ),
+        count("object address values", object_address_values),
     ]
 }
 
@@ -125,6 +166,22 @@ pub(super) fn placement(
     placement: &CheckedPlacement<'_, '_, Instruction>,
     check: Option<&PlacementCheckMetrics>,
 ) -> Vec<BackendMetric> {
+    let mut object_address_values = std::collections::BTreeSet::new();
+    placement
+        .selected()
+        .visit::<()>(|fact| {
+            if let SelectedFact::Instruction { payload, .. } = fact {
+                if let Opcode::ObjectAddress { out, .. } = payload.opcode() {
+                    object_address_values.insert(out.value);
+                }
+            }
+            Ok(())
+        })
+        .expect("infallible selected address-home visitor");
+    let object_address_homes = placement
+        .home_values()
+        .filter(|value| object_address_values.contains(value))
+        .count();
     let mut metrics = vec![
         count("assignments", placement.assignments().count()),
         count("storage locations", placement.storages().count()),
@@ -135,6 +192,7 @@ pub(super) fn placement(
                 .map(|point| placement.transfers(point).len())
                 .sum(),
         ),
+        count("object address homes", object_address_homes),
     ];
     if let Some(check) = check {
         metrics.extend([
@@ -157,12 +215,22 @@ pub(super) fn frame<P>(frame: &FramePlan<'_, '_, '_, P>) -> Vec<BackendMetric> {
 pub(super) fn physical(body: &VerifiedPhysicalCallable<'_, '_, '_, '_>) -> Vec<BackendMetric> {
     let mut blocks = 0;
     let mut instructions = 0;
+    let mut object_address_leas = 0;
     body.visit(|fact| match fact {
         PhysicalFact::Block(_) => blocks += 1,
-        PhysicalFact::Instruction(_) => instructions += 1,
+        PhysicalFact::Instruction(instruction) => {
+            instructions += 1;
+            if matches!(instruction, PhysicalInstruction::Lea { .. }) {
+                object_address_leas += 1;
+            }
+        }
         PhysicalFact::Entry(_) => {}
     });
-    vec![count("blocks", blocks), count("instructions", instructions)]
+    vec![
+        count("blocks", blocks),
+        count("instructions", instructions),
+        count("object address lea instructions", object_address_leas),
+    ]
 }
 
 pub(super) fn program(program: &VerifiedProgram<'_>) -> Vec<BackendMetric> {

@@ -102,8 +102,14 @@ target-selected symbolic object access is not a selected value: it contributes
 no address assignment, home or transfer. Its remaining load/store value
 operands follow the ordinary descriptor rules, while the selected object and
 access slot pass independently to checked frame planning. Placement locations
-therefore never encode semantic objects or target address modes. Entry
-transfers capture incoming ABI values; each node loads its uses, reserves bundle
+therefore never encode semantic objects or target address modes.
+
+Detailed native observation counts homes whose selected definition is an
+`ObjectAddress`; formed object-mode accesses contribute no such home. This is an
+observation over checked placement and does not alter placement authority.
+
+Entry transfers capture incoming ABI values; each node loads its uses,
+reserves bundle
 scratch, obeys fixed views and destructive ties, and captures definitions into
 homes. Calls marshal arguments and the secured target before caller clobbers,
 then capture results. Edge occurrences transfer argument homes into successor

@@ -286,6 +286,17 @@ noise rule in both pairs, including the shortest workloads; no native-duration
 repair was needed. This readiness permits downstream architecture design and
 implementation, while cost clearance remains an adoption obligation.
 
+### Address-formation structural evidence
+
+Native detail reports provide maintained structural counters for selected
+object/value address modes, eligible/formed accesses, every retained-reason
+category, object-address homes, checked frame bytes, and typed object-address
+`lea` instructions. Capture these events without timing when comparing address
+formation: repeated runs must agree on the ordered metrics, requested
+checkpoints, assembly, and executable behavior. The counters replace ad hoc dump
+or assembly parsing for formation decisions; assembly analysis remains the
+separate authority for text size and broader instruction/frame traffic.
+
 ### Full private-parity handoff
 
 The complete private low-level pipeline now has structural and native parity
