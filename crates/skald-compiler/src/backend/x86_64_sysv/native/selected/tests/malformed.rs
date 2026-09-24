@@ -31,6 +31,9 @@ fn independent_native_verification_rejects_corrupt_fields_effects_flags_and_refe
                             let mut malformed = payload.clone();
                             malformed.objects.clear();
                             assert!(verifier.verify_payload(&malformed, false).is_err());
+                            let mut malformed = payload.clone();
+                            malformed.frame_accesses.clear();
+                            assert!(verifier.verify_payload(&malformed, false).is_err());
                             if let Opcode::ObjectAddress { out, .. } = &mut malformed.opcode {
                                 out.representation = selected::Representation::new(
                                     selected::RepresentationKind::DataAddress,

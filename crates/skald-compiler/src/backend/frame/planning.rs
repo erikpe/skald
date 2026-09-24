@@ -171,7 +171,7 @@ pub(in crate::backend) fn plan_frame<'f, 's, 'p, P: Payload>(
         bytes,
         outgoing_bytes,
         regions,
-        object_accesses: BTreeMap::new(),
+        frame_accesses: BTreeMap::new(),
     };
     // Actual transfers cannot borrow an instruction's bundle scratch.
     for point in placement.transfer_points() {
@@ -191,12 +191,12 @@ pub(in crate::backend) fn plan_frame<'f, 's, 'p, P: Payload>(
                 block,
                 ordinal,
                 payload,
-            } => plan.objects(Site::Instruction { block, ordinal }, payload)?,
+            } => plan.accesses(Site::Instruction { block, ordinal }, payload)?,
             SelectedFact::Terminal {
                 block,
                 payload: Some(payload),
                 ..
-            } => plan.objects(Site::Terminal(block), payload)?,
+            } => plan.accesses(Site::Terminal(block), payload)?,
             _ => {}
         }
         Ok(())

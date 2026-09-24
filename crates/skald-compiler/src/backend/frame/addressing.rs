@@ -2,7 +2,7 @@
 use super::{layout, model::*};
 use crate::backend::{
     placement::{Assignment, Location, Site},
-    selected::{Bundle, Payload},
+    selected::{Bundle, FrameAccess, FrameAccessKind, Payload},
 };
 
 impl<P: Payload> FramePlan<'_, '_, '_, P> {
@@ -57,11 +57,55 @@ impl<P: Payload> FramePlan<'_, '_, '_, P> {
         };
         Ok(Some(region))
     }
-    pub(super) fn objects(&mut self, site: Site, payload: &P) -> Result<(), FrameError> {
+    fn resolve_access(
+        &self,
+        site: Site,
+        slot: usize,
+        symbolic: FrameAccess,
+    ) -> Result<Region, FrameError> {
+        let object = *self
+            .regions
+            .get(&Key::Object(symbolic.object))
+            .ok_or(FrameError::InvalidFrameAccess(site, slot))?;
+        let displacement =
+            i64::try_from(symbolic.displacement).map_err(|_| FrameError::Overflow)?;
+        let offset = object
+            .offset
+            .checked_add(displacement)
+            .ok_or(FrameError::Overflow)?;
+        let (bytes, alignment, in_bounds) = match symbolic.kind {
+            FrameAccessKind::Address => (1, 1, symbolic.displacement <= object.bytes),
+            FrameAccessKind::Memory { bytes, alignment } => (
+                bytes,
+                alignment,
+                bytes != 0
+                    && alignment.is_power_of_two()
+                    && alignment <= object.alignment
+                    && symbolic.displacement % alignment == 0
+                    && symbolic
+                        .displacement
+                        .checked_add(bytes)
+                        .is_some_and(|end| end <= object.bytes),
+            ),
+        };
+        let aligned = i64::try_from(alignment)
+            .ok()
+            .is_some_and(|alignment| offset.rem_euclid(alignment) == 0);
+        if !in_bounds || !aligned {
+            return Err(FrameError::InvalidFrameAccess(site, slot));
+        }
+        Ok(Region {
+            base: object.base,
+            offset,
+            bytes,
+            alignment,
+        })
+    }
+    pub(super) fn accesses(&mut self, site: Site, payload: &P) -> Result<(), FrameError> {
         let d = payload.describe();
         let mut materialized_steps = 0usize;
-        for &object in d.objects.iter() {
-            let region = self.regions[&Key::Object(object)];
+        for (slot, &symbolic) in d.frame_accesses.iter().enumerate() {
+            let region = self.resolve_access(site, slot, symbolic)?;
             let recipe = if layout::direct(region, self.policy)? {
                 AddressRecipe::Direct
             } else {
@@ -121,7 +165,14 @@ impl<P: Payload> FramePlan<'_, '_, '_, P> {
                     steps,
                 }
             };
-            self.object_accesses.insert((site, object), recipe);
+            self.frame_accesses.insert(
+                (site, slot),
+                ResolvedFrameAccess {
+                    symbolic,
+                    region,
+                    recipe,
+                },
+            );
         }
         Ok(())
     }

@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: planned; AM01 is next.
+Status: active; AM01 is complete and AM02 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -48,7 +48,7 @@ intermediate commits.
 
 ## Progress
 
-- [ ] AM01 — Establish ordered symbolic frame-access descriptors
+- [x] AM01 — Establish ordered symbolic frame-access descriptors
 - [ ] AM02 — Add and independently verify selected x86 address modes
 - [ ] AM03 — Integrate object modes with placement and checked frame planning
 - [ ] AM04 — Realize and independently verify direct x86 memory operands
@@ -65,24 +65,24 @@ intermediate commits.
 with a precise shared symbolic-access contract before the selected x86
 vocabulary depends on it.
 
-- [ ] Add a small shared selected descriptor for an ordered symbolic frame
+- [x] Add a small shared selected descriptor for an ordered symbolic frame
   access: selected object, nonnegative byte displacement, address-only or
   memory-extent kind, and required alignment where applicable.
-- [ ] Extend `Description` with borrowed ordered frame accesses while retaining
+- [x] Extend `Description` with borrowed ordered frame accesses while retaining
   ordinary object references as the effect/lifetime/reference authority.
-- [ ] Validate object ownership, coordinate uniqueness, checked arithmetic,
+- [x] Validate object ownership, coordinate uniqueness, checked arithmetic,
   extent bounds, alignment, and consistency with object references without
   adding target encoding rules to shared selected verification.
-- [ ] Change frame-plan recipe coordinates from `(Site, SelectedObjectId)` to
+- [x] Change frame-plan recipe coordinates from `(Site, SelectedObjectId)` to
   `(Site, frame-access slot)` and retain the exact symbolic and resolved access
   in the checked plan.
-- [ ] Migrate existing `ObjectAddress` descriptions and realization queries to
+- [x] Migrate existing `ObjectAddress` descriptions and realization queries to
   one address-only access at displacement zero with no generated-code change.
-- [ ] Update frame inspection to print each site/slot, symbolic access,
+- [x] Update frame inspection to print each site/slot, symbolic access,
   resolved region, and recipe deterministically.
-- [ ] Keep lifecycle and effect-only object references free of frame accesses;
+- [x] Keep lifecycle and effect-only object references free of frame accesses;
   prove multiple accesses to the same object at one site remain unambiguous.
-- [ ] Update selected/frame living documentation for the new neutral contract.
+- [x] Update selected/frame living documentation for the new neutral contract.
 
 **Tests:** focused shared selected descriptor, malformed-object, frame-policy,
 address-recipe, access-coordinate, multi-access, inspection, and stale-product
@@ -97,6 +97,14 @@ shared descriptor or placement model.
 **Checkpoint:** if a precise access cannot be expressed without making shared
 placement understand x86 address modes, stop and revise the accepted design
 before AM02.
+
+**Implementation record:** completed on 2026-09-24. Shared selected
+verification now owns the target-neutral frame-access descriptor, exact bounds,
+alignment, effect, reference, and duplicate checks. Frame planning resolves each
+access by `(site, slot)` and retains its symbolic access, resolved region, and
+recipe. Production `ObjectAddress` publishes one address-only slot-zero access;
+its assembly recipe is unchanged. Focused shared/frame/x86/physical tests and
+the full compiler test gate pass.
 
 ### AM02 — Add and independently verify selected x86 address modes
 

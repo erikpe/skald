@@ -504,11 +504,16 @@ record block provenance without copying lower definition sites.
 
 Targets implement `Payload::describe` over their concrete opcodes. The immutable
 view derives ordered operands and results from opcode fields and borrows ties,
-clobbers, mandatory effects, typed artifact references, objects and ABI component
-bindings. Transient owned operand descriptions are permitted; independent
-editable use/def lists are absent. Shared structural analysis consumes this view
-without matching target enums. Terminal payloads expose their flow kind and successor count,
-and graph storage contains every ordered edge and argument list.
+clobbers, mandatory effects, typed artifact references, objects, symbolic frame
+accesses and ABI component bindings. A symbolic frame access names an object,
+nonnegative byte displacement, and either an address point or a byte extent with
+required alignment. Its ordered descriptor position is the stable access slot at
+that instruction site. Object references remain the authority for existence,
+effects and lifetimes; lifecycle and effect-only references declare no frame
+access. Transient owned operand descriptions are permitted; independent editable
+use/def lists are absent. Shared structural analysis consumes this view without
+matching target enums. Terminal payloads expose their flow kind and successor
+count, and graph storage contains every ordered edge and argument list.
 
 Target payload immutability and descriptor totality are private implementation
 contracts: shared borrows cannot mutate opcode/descriptor facts, mutable aliases
@@ -543,11 +548,14 @@ results, early clobbers, flag branches and hidden ABI components. They establish
 structural contracts, not native instruction completeness or ABI preservation.
 Selected drafts grant no seal or placement authority. `verify_selected` composes
 shared context, graph, representation, resource, tie/timing, effect/reference,
-ABI and bounded-recipe checks with a required target verifier. Calls retain their
-logical signature and attribution; a secured indirect target is a separate early
-use. Entry/call/return bindings preserve exact component order. Trace effects
-require enabled policy and an explicit TLS dependency. Symbolic objects are
-checked for layout, role and signature-qualified ABI-area extent.
+ABI and bounded-recipe checks with a required target verifier. Symbolic frame
+access checking rejects unknown or unreferenced objects, duplicate descriptors,
+overflowing or out-of-bounds extents, unsupported alignment and memory accesses
+without a matching object effect. Calls retain their logical signature and
+attribution; a secured indirect target is a separate early use. Entry/call/return
+bindings preserve exact component order. Trace effects require enabled policy
+and an explicit TLS dependency. Symbolic objects are checked for layout, role
+and signature-qualified ABI-area extent.
 
 The x86 target privately selects ordinary scalar lower graphs into native virtual
 instructions. Its immutable opcode fields derive operands, legal register views,

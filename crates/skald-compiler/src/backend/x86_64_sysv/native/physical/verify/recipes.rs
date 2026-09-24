@@ -268,11 +268,12 @@ pub(super) fn check(
                 variable: false,
             })?,
         },
-        Opcode::ObjectAddress { object, .. } => {
-            if a.frame.object_access(site, *object) != Some(AddressRecipe::Direct) {
+        Opcode::ObjectAddress { .. } => {
+            let access = a.frame.frame_access(site, 0).ok_or(Reason::Recipe)?;
+            if access.recipe != AddressRecipe::Direct {
                 return Err(Reason::Recipe);
             }
-            let region = a.frame.object(*object).ok_or(Reason::Recipe)?;
+            let region = access.region;
             c.expect(Instruction::Lea {
                 source: Operand::Memory {
                     base: match region.base {

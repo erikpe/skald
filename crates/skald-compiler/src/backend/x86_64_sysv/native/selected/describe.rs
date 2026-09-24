@@ -218,6 +218,7 @@ impl Payload for Instruction {
             effects: &self.effects,
             artifacts: &self.artifacts,
             objects: &self.objects,
+            frame_accesses: &self.frame_accesses,
             abi_inputs: if let Opcode::Failure { bindings, .. } = &self.opcode {
                 bindings
             } else if let Opcode::Call(call) = &self.opcode {

@@ -257,6 +257,7 @@ impl Payload for Node {
             effects: &self.effects,
             artifacts: &self.refs,
             objects: &[],
+            frame_accesses: &[],
             abi_inputs,
             abi_results,
             indirect_target,

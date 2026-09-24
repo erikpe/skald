@@ -59,7 +59,8 @@ pub(super) struct Node {
     pub op: Op,
     pub target: Machine,
     pub objects: Vec<crate::backend::graph::SelectedObjectId>,
-    effects: Effects<crate::backend::graph::SelectedObjectId>,
+    pub frame_accesses: Vec<FrameAccess>,
+    pub effects: Effects<crate::backend::graph::SelectedObjectId>,
     artifacts: Vec<(plan::ArtifactId, plan::ArtifactCategory)>,
 }
 impl Node {
@@ -81,6 +82,7 @@ impl Node {
             op,
             target: target.clone(),
             objects: vec![],
+            frame_accesses: vec![],
             effects,
             artifacts,
         }
@@ -148,6 +150,7 @@ impl Payload for Node {
             effects: &self.effects,
             artifacts: &self.artifacts,
             objects: &self.objects,
+            frame_accesses: &self.frame_accesses,
             abi_inputs: &[],
             abi_results: &[],
             indirect_target: if matches!(

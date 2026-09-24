@@ -2,7 +2,7 @@
 use super::SelectedReason as Reason;
 use crate::backend::selected::{
     AbiArea, AbiBinding, AbiBindings, AbiLocation, Bundle, Constraint, Description, Flow,
-    OperandRole, Payload, SelectedDraft, Timing,
+    FrameAccessKind, OperandRole, Payload, SelectedDraft, Timing,
 };
 use crate::backend::{
     effects::{Effect, MemoryRegion},
@@ -172,6 +172,37 @@ pub(super) fn check<P: Payload>(
     for object in desc.objects {
         if draft.objects.get_id(*object).is_err() {
             errors.push(Reason::Reference);
+        }
+    }
+    let mut frame_accesses = BTreeSet::new();
+    for access in desc.frame_accesses {
+        let Ok(object) = draft.objects.get_id(access.object) else {
+            errors.push(Reason::FrameAccess);
+            continue;
+        };
+        let valid = desc.objects.contains(&access.object)
+            && frame_accesses.insert(*access)
+            && match access.kind {
+                FrameAccessKind::Address => access.displacement <= object.layout.size,
+                FrameAccessKind::Memory { bytes, alignment } => {
+                    bytes != 0
+                        && alignment.is_power_of_two()
+                        && alignment <= object.layout.alignment
+                        && access.displacement % alignment == 0
+                        && access
+                            .displacement
+                            .checked_add(bytes)
+                            .is_some_and(|end| end <= object.layout.size)
+                        && (desc
+                            .effects
+                            .contains(Effect::Read(MemoryRegion::Object(access.object)))
+                            || desc
+                                .effects
+                                .contains(Effect::Write(MemoryRegion::Object(access.object))))
+                }
+            };
+        if !valid {
+            errors.push(Reason::FrameAccess);
         }
     }
     for (artifact, category) in desc.artifacts {

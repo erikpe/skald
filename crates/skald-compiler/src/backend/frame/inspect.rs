@@ -47,6 +47,13 @@ impl<P> FramePlan<'_, '_, '_, P> {
                 self.storage(id)
             )?;
         }
+        for ((site, slot), access) in &self.frame_accesses {
+            writeln!(
+                out,
+                "access {site:?} slot={slot} symbolic={:?} region={:?} recipe={:?}",
+                access.symbolic, access.region, access.recipe
+            )?;
+        }
         Ok(())
     }
 }

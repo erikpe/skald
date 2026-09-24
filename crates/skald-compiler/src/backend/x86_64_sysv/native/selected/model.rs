@@ -5,7 +5,9 @@ use crate::{
         graph::{LoweredBlockId, SelectedObjectId, SelectedValueId},
         lir::{BinaryOperation, Constant, LifetimeMarker, UnaryOperation},
         plan::{ArtifactCategory, ArtifactId},
-        selected::{AbiBinding, BankKind, Representation, UnitId, ViewId},
+        selected::{
+            AbiBinding, BankKind, FrameAccess, FrameAccessKind, Representation, UnitId, ViewId,
+        },
     },
     primitive_comparison::PrimitiveComparisonPredicate,
     source::Span,
@@ -172,6 +174,7 @@ pub(in crate::backend) struct Instruction {
     pub(super) effects: Effects<SelectedObjectId>,
     pub(super) artifacts: Vec<(ArtifactId, ArtifactCategory)>,
     pub(super) objects: Vec<SelectedObjectId>,
+    pub(super) frame_accesses: Vec<FrameAccess>,
     pub(super) clobbers: Vec<(crate::backend::selected::Timing, UnitId)>,
 }
 impl Instruction {
@@ -187,6 +190,7 @@ impl Instruction {
             effects: Effects::default(),
             artifacts: vec![],
             objects: vec![],
+            frame_accesses: vec![],
             clobbers: vec![],
         };
         instruction.refresh();
@@ -268,6 +272,14 @@ impl Instruction {
                 region: MemoryRegion::Object(object),
                 ..
             } => vec![object],
+            _ => vec![],
+        };
+        self.frame_accesses = match self.opcode {
+            Opcode::ObjectAddress { object, .. } => vec![FrameAccess {
+                object,
+                displacement: 0,
+                kind: FrameAccessKind::Address,
+            }],
             _ => vec![],
         };
         self.clobbers = if matches!(self.opcode, Opcode::Failure { .. } | Opcode::Call(_)) {

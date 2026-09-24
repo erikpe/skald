@@ -50,21 +50,30 @@ displacement bound.
 
 ## Address recipes
 
-Planning checks actual placement transfers, memory operands and selected object
-references before returning a plan. Direct recipes require the complete access
-extent to fit the target displacement range. Native supported frames use direct
-recipes; an unsupported extent produces a structured frame error.
+Planning checks actual placement transfers, memory operands and ordered symbolic
+frame accesses before returning a plan. Each selected access has a stable
+`(site, access slot)` coordinate independent of object identity. Planning resolves
+its object plus checked byte displacement, validates the address point or complete
+memory extent and alignment, and records the original symbolic access, resolved
+base/region and chosen recipe at that coordinate. Two accesses to the same object
+at one site therefore remain distinct. Plain object references used only for
+effects or lifetimes create no address recipe.
 
-A target may opt into a bounded object-address materialization recipe. Its
-policy identifies the dedicated declared address-scratch group, supported range
-and total address-plus-access step count. The selected bounded bundle must
-already declare pointer-width integer scratch in that group, and checked
-placement must assign it. The plan records the exact assigned view and recipe
-bound. Multiple object materializations count against the bundle's total bound.
-The target must reserve that group for this recipe; planning cannot repurpose
-arbitrary bundle temporaries. Transfers and memory operands currently require
-direct addressing and cannot borrow a nearby bundle's scratch. A new target
-requiring far transfers needs a reviewed explicit transfer recipe before adoption.
+Direct recipes require the complete resolved access extent to fit the target
+displacement range. Native supported frames use direct recipes; an unsupported
+extent produces a structured frame error. Frame inspection prints site, access
+slot, symbolic access, resolved region and recipe in deterministic order.
+
+A target may opt into a bounded frame-access materialization recipe. Its policy
+identifies the dedicated declared address-scratch group, supported range and
+total address-plus-access step count. The selected bounded bundle must already
+declare pointer-width integer scratch in that group, and checked placement must
+assign it. The plan records the exact assigned view and recipe bound. Multiple
+materialized accesses count against the bundle's total bound. The target must
+reserve that group for this recipe; planning cannot repurpose arbitrary bundle
+temporaries. Transfers and memory operands currently require direct addressing
+and cannot borrow a nearby bundle's scratch. A new target requiring far transfers
+needs a reviewed explicit transfer recipe before adoption.
 
 Synthetic tests use narrower displacement bounds, a sixteen-byte header with a
 saved link-register role, separate memory-result slots, and partial-width saves.

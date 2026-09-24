@@ -54,6 +54,11 @@ fn narrow_displacements_materialize_only_with_existing_bounded_address_scratch()
         let v = b.value(bits(), None).unwrap();
         let mut node = Node::new(Op::Scratch(val(v, bits())), target);
         node.objects.push(object.id());
+        node.frame_accesses.push(FrameAccess {
+            object: object.id(),
+            displacement: 0,
+            kind: FrameAccessKind::Address,
+        });
         b.append(entry, node).unwrap();
         b.terminate(entry, Node::new(Op::Return, target), &[])
             .unwrap();
@@ -102,12 +107,17 @@ fn narrow_displacements_materialize_only_with_existing_bounded_address_scratch()
         assert_eq!(frame.object(object.id()).unwrap().base, Base::Frame);
         let region: Region = frame.object(object.id()).unwrap();
         assert_eq!(region.alignment, 16);
+        let access = frame.frame_access(site, 0).unwrap();
+        assert_eq!(access.symbolic.object, object.id());
+        assert_eq!(access.region.base, region.base);
+        assert_eq!(access.region.offset, region.offset);
+        assert_eq!(access.region.bytes, 1);
         assert_eq!(
-            frame.object_access(site, object.id()),
-            Some(AddressRecipe::Materialized {
+            access.recipe,
+            AddressRecipe::Materialized {
                 scratch: target.ints[1],
                 steps: 2
-            })
+            }
         );
         assert_eq!(frame.require_placement(&checked), Ok(()));
         let other = place_baseline(&selected, target).unwrap();
@@ -319,5 +329,217 @@ fn portable_abi_objects_overlay_fixed_areas_and_partial_width_saves_stay_separat
                 }
             }
         }
+    });
+}
+
+#[test]
+fn symbolic_frame_accesses_validate_object_bounds_alignment_effects_and_uniqueness() {
+    use crate::backend::effects::{Effect, Effects, MemoryRegion};
+
+    #[derive(Clone, Copy)]
+    enum Corruption {
+        MissingReference,
+        Duplicate,
+        AddressOutOfBounds,
+        ExtentOutOfBounds,
+        ExtentOverflow,
+        InvalidAlignment,
+        MissingEffect,
+    }
+
+    fixture(true, |context, lower, target| {
+        for corruption in [
+            Corruption::MissingReference,
+            Corruption::Duplicate,
+            Corruption::AddressOutOfBounds,
+            Corruption::ExtentOutOfBounds,
+            Corruption::ExtentOverflow,
+            Corruption::InvalidAlignment,
+            Corruption::MissingEffect,
+        ] {
+            let (mut b, entry) = begin(context, lower);
+            let object = b
+                .object(
+                    LayoutFact {
+                        size: 16,
+                        alignment: 8,
+                        disposition: LayoutDisposition::Addressable,
+                    },
+                    ObjectRole::Semantic,
+                    None,
+                )
+                .unwrap();
+            let out = b.value(bits(), None).unwrap();
+            let mut node = Node::new(Op::Constant(val(out, bits())), target);
+            if !matches!(corruption, Corruption::MissingReference) {
+                node.objects.push(object.id());
+            }
+            node.frame_accesses.push(match corruption {
+                Corruption::AddressOutOfBounds => FrameAccess {
+                    object: object.id(),
+                    displacement: 17,
+                    kind: FrameAccessKind::Address,
+                },
+                Corruption::ExtentOutOfBounds => FrameAccess {
+                    object: object.id(),
+                    displacement: 12,
+                    kind: FrameAccessKind::Memory {
+                        bytes: 8,
+                        alignment: 4,
+                    },
+                },
+                Corruption::ExtentOverflow => FrameAccess {
+                    object: object.id(),
+                    displacement: usize::MAX,
+                    kind: FrameAccessKind::Memory {
+                        bytes: 8,
+                        alignment: 1,
+                    },
+                },
+                Corruption::InvalidAlignment => FrameAccess {
+                    object: object.id(),
+                    displacement: 0,
+                    kind: FrameAccessKind::Memory {
+                        bytes: 8,
+                        alignment: 3,
+                    },
+                },
+                Corruption::MissingEffect => FrameAccess {
+                    object: object.id(),
+                    displacement: 0,
+                    kind: FrameAccessKind::Memory {
+                        bytes: 8,
+                        alignment: 8,
+                    },
+                },
+                _ => FrameAccess {
+                    object: object.id(),
+                    displacement: 0,
+                    kind: FrameAccessKind::Address,
+                },
+            });
+            if matches!(corruption, Corruption::Duplicate) {
+                node.frame_accesses.push(node.frame_accesses[0]);
+            }
+            if matches!(
+                corruption,
+                Corruption::ExtentOutOfBounds
+                    | Corruption::ExtentOverflow
+                    | Corruption::InvalidAlignment
+            ) {
+                node.effects = Effects::new([Effect::Read(MemoryRegion::Object(object.id()))]);
+            }
+            b.append(entry, node).unwrap();
+            b.terminate(entry, Node::new(Op::Return, target), &[])
+                .unwrap();
+            let failures = verify_selected(b.finish(), target)
+                .err()
+                .expect("must reject");
+            assert!(failures
+                .iter()
+                .any(|failure| failure.reason == SelectedReason::FrameAccess));
+        }
+    });
+}
+
+#[test]
+fn frame_access_slots_distinguish_same_object_accesses_and_skip_plain_references() {
+    use crate::backend::effects::{Effect, Effects, MemoryRegion};
+
+    fixture(true, |context, lower, target| {
+        let (mut b, entry) = begin(context, lower);
+        let object = b
+            .object(
+                LayoutFact {
+                    size: 24,
+                    alignment: 8,
+                    disposition: LayoutDisposition::Addressable,
+                },
+                ObjectRole::Semantic,
+                None,
+            )
+            .unwrap();
+        let first = b.value(bits(), None).unwrap();
+        let mut accesses = Node::new(Op::Constant(val(first, bits())), target);
+        accesses.objects.push(object.id());
+        accesses.effects = Effects::new([Effect::Read(MemoryRegion::Object(object.id()))]);
+        accesses.frame_accesses.extend([
+            FrameAccess {
+                object: object.id(),
+                displacement: 0,
+                kind: FrameAccessKind::Memory {
+                    bytes: 8,
+                    alignment: 8,
+                },
+            },
+            FrameAccess {
+                object: object.id(),
+                displacement: 8,
+                kind: FrameAccessKind::Memory {
+                    bytes: 8,
+                    alignment: 8,
+                },
+            },
+        ]);
+        b.append(entry, accesses).unwrap();
+
+        let second = b.value(bits(), None).unwrap();
+        let mut reference_only = Node::new(Op::Constant(val(second, bits())), target);
+        reference_only.objects.push(object.id());
+        reference_only.effects = Effects::new([Effect::Read(MemoryRegion::Object(object.id()))]);
+        b.append(entry, reference_only).unwrap();
+        b.terminate(entry, Node::new(Op::Return, target), &[])
+            .unwrap();
+
+        let selected = verify_selected(b.finish(), target).unwrap();
+        let placement = place_baseline(&selected, target).unwrap();
+        let frame = plan_frame(
+            &placement,
+            FramePolicy {
+                alignment: 16,
+                entry_remainder: 0,
+                header_bytes: 16,
+                incoming_base: 16,
+                return_address: ReturnAddress::Link {
+                    view: target.link,
+                    offset: 8,
+                    bytes: 8,
+                },
+                max_frame: 4096,
+                direct_min: -4096,
+                direct_max: 4095,
+                materialization: None,
+                address_scratch_group: 0,
+            },
+        )
+        .unwrap();
+        let site = Site::Instruction {
+            block: entry.id(),
+            ordinal: 0,
+        };
+        let first = frame.frame_access(site, 0).unwrap();
+        let second = frame.frame_access(site, 1).unwrap();
+        assert_eq!(first.symbolic.displacement, 0);
+        assert_eq!(second.symbolic.displacement, 8);
+        assert_eq!(second.region.offset, first.region.offset + 8);
+        assert_eq!(first.region.bytes, 8);
+        assert_eq!(second.region.bytes, 8);
+        assert_eq!(first.recipe, AddressRecipe::Direct);
+        assert_eq!(second.recipe, AddressRecipe::Direct);
+        assert!(frame
+            .frame_access(
+                Site::Instruction {
+                    block: entry.id(),
+                    ordinal: 1,
+                },
+                0,
+            )
+            .is_none());
+
+        let mut dump = String::new();
+        frame.dump_presentation(&mut dump, false).unwrap();
+        assert!(dump.contains(&format!("access {site:?} slot=0")));
+        assert!(dump.contains(&format!("access {site:?} slot=1")));
+        assert!(dump.contains("Memory { bytes: 8, alignment: 8 }"));
     });
 }

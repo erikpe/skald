@@ -14,8 +14,9 @@ pub(in crate::backend) use abi::{AbiAreas, AbiBindings};
 pub(in crate::backend) use builder::{SelectedBuildError, SelectedBuilder};
 pub(in crate::backend) use context::SelectionContext;
 pub(in crate::backend) use description::{
-    AbiArea, AbiBinding, AbiLocation, Bundle, Constraint, Description, Event, Flow, Operand,
-    OperandRole, Payload, Phase, Representation, RepresentationKind, Scratch, Tie, Timing,
+    AbiArea, AbiBinding, AbiLocation, Bundle, Constraint, Description, Event, Flow, FrameAccess,
+    FrameAccessKind, Operand, OperandRole, Payload, Phase, Representation, RepresentationKind,
+    Scratch, Tie, Timing,
 };
 pub(in crate::backend) use resources::{
     BankId, BankKind, ResourceCatalog, ResourceError, ResourceView, UnitId, ViewId,

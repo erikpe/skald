@@ -234,14 +234,15 @@ impl Inputs<'_, '_, '_, '_> {
                 artifact: *symbol,
                 destination: r(0)?,
             }),
-            Opcode::ObjectAddress { object, .. } => {
-                if self.frame.object_access(site, *object) != Some(AddressRecipe::Direct) {
+            Opcode::ObjectAddress { .. } => {
+                let access = self
+                    .frame
+                    .frame_access(site, 0)
+                    .ok_or(RealizeError::UnsupportedRecipe(site))?;
+                if access.recipe != AddressRecipe::Direct {
                     return Err(RealizeError::UnsupportedRecipe(site));
                 }
-                let region = self
-                    .frame
-                    .object(*object)
-                    .ok_or(RealizeError::UnsupportedRecipe(site))?;
+                let region = access.region;
                 code.push(Instruction::Lea {
                     source: Operand::Memory {
                         base: match region.base {

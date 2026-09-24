@@ -19,6 +19,7 @@ pub(in crate::backend) enum SelectedReason {
     Abi,
     Effect,
     Reference,
+    FrameAccess,
     Bundle,
     Target(&'static str),
 }

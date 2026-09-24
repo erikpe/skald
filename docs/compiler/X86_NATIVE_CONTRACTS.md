@@ -106,9 +106,13 @@ Mandatory native verification checks actual fields and cached effects/references
 not agreement between two descriptions. It requires the canonical x86 catalog,
 eight-byte little-endian pointer layout, exact entry/return classification,
 signature-qualified code addresses and aligned, bounded object accesses proven
-from concrete address definitions and incoming edges. Lifetime markers retain a
-finite site count. Invalid representations, slots and recipe metadata yield
-errors; describing malformed opcodes remains total. Static memory provenance,
+from concrete address definitions and incoming edges. `ObjectAddress` also
+publishes exactly one address-only symbolic frame access at slot zero and byte
+displacement zero; realization and independent physical verification consume
+the corresponding checked frame receipt. Lifetime markers and effect-only object
+references publish no frame access. Lifetime markers retain a finite site count.
+Invalid representations, slots and recipe metadata yield errors; describing
+malformed opcodes remains total. Static memory provenance,
 pointer conversion/scaled-address recipes not requested by checked source
 lowering, and ABI thunks reject explicitly. Production continues through the
 existing backend.

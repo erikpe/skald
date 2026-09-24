@@ -4,7 +4,9 @@ use crate::backend::{
     effects::{Effect, Effects, MemoryRegion},
     lir::{BinaryOperation, Constant, UnaryOperation},
     plan::{ArtifactId, ScalarType},
-    selected::{BankKind, Representation, RepresentationKind, Timing},
+    selected::{
+        BankKind, FrameAccess, FrameAccessKind, Representation, RepresentationKind, Timing,
+    },
 };
 impl Verifier {
     pub(super) fn check_payload(
@@ -338,6 +340,17 @@ impl Verifier {
         };
         if node.objects != objects {
             return Err("incorrect x86 object reference");
+        }
+        let frame_accesses = match node.opcode {
+            Opcode::ObjectAddress { object, .. } => vec![FrameAccess {
+                object,
+                displacement: 0,
+                kind: FrameAccessKind::Address,
+            }],
+            _ => vec![],
+        };
+        if node.frame_accesses != frame_accesses {
+            return Err("incorrect x86 frame access");
         }
         Ok(())
     }

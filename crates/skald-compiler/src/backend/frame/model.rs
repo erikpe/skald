@@ -2,7 +2,7 @@ use crate::backend::{
     graph::SelectedObjectId,
     placement::{CheckedPlacement, Site},
     plan::SignatureId,
-    selected::{AbiArea, ViewId},
+    selected::{AbiArea, FrameAccess, ViewId},
 };
 use std::collections::BTreeMap;
 
@@ -57,6 +57,12 @@ pub(in crate::backend) enum AddressRecipe {
     Direct,
     Materialized { scratch: ViewId, steps: u16 },
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::backend) struct ResolvedFrameAccess {
+    pub symbolic: FrameAccess,
+    pub region: Region,
+    pub recipe: AddressRecipe,
+}
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum FrameError {
     InvalidPolicy,
@@ -66,6 +72,7 @@ pub(in crate::backend) enum FrameError {
     MissingAbiLayout(SignatureId, AbiArea),
     UnsupportedDisplacement(i64),
     UndeclaredAddressScratch(Site),
+    InvalidFrameAccess(Site, usize),
     WrongPlacement,
     UnknownLocation(crate::backend::placement::Location),
 }
@@ -76,7 +83,7 @@ pub(in crate::backend) struct FramePlan<'f, 's, 'p, P> {
     pub(super) bytes: usize,
     pub(super) outgoing_bytes: usize,
     pub(super) regions: BTreeMap<Key, Region>,
-    pub(super) object_accesses: BTreeMap<(Site, SelectedObjectId), AddressRecipe>,
+    pub(super) frame_accesses: BTreeMap<(Site, usize), ResolvedFrameAccess>,
 }
 impl<'f, 's, 'p, P> FramePlan<'f, 's, 'p, P> {
     pub(in crate::backend) fn checked_placement(&self) -> &'f CheckedPlacement<'s, 'p, P> {
@@ -95,12 +102,12 @@ impl<'f, 's, 'p, P> FramePlan<'f, 's, 'p, P> {
     ) -> Option<Region> {
         self.regions.get(&Key::Storage(storage.index())).copied()
     }
-    pub(in crate::backend) fn object_access(
+    pub(in crate::backend) fn frame_access(
         &self,
         site: Site,
-        object: SelectedObjectId,
-    ) -> Option<AddressRecipe> {
-        self.object_accesses.get(&(site, object)).copied()
+        slot: usize,
+    ) -> Option<ResolvedFrameAccess> {
+        self.frame_accesses.get(&(site, slot)).copied()
     }
     pub(in crate::backend) fn bytes(&self) -> usize {
         self.bytes

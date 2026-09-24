@@ -103,6 +103,7 @@ impl Payload for Synthetic {
             effects: &self.effects,
             artifacts: &self.refs,
             objects: &self.objects,
+            frame_accesses: &[],
             abi_inputs: &self.abi,
             abi_results: &[],
             indirect_target: None,

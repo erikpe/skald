@@ -95,6 +95,23 @@ pub(in crate::backend) struct Tie {
     pub input: usize,
     pub output: usize,
 }
+/// A target-neutral symbolic access that frame planning must resolve.
+///
+/// The entry's position in `Description::frame_accesses` is its stable slot at
+/// the instruction site. Object references remain the authority for effects,
+/// lifetimes, and object existence.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub(in crate::backend) struct FrameAccess {
+    pub object: SelectedObjectId,
+    pub displacement: usize,
+    pub kind: FrameAccessKind,
+}
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::backend) enum FrameAccessKind {
+    Address,
+    Memory { bytes: usize, alignment: usize },
+}
 #[derive(Clone, Copy, Debug)]
 pub(in crate::backend) struct Scratch<'a> {
     pub representation: Representation,
@@ -123,6 +140,7 @@ pub(in crate::backend) struct Description<'a> {
     pub effects: &'a Effects<SelectedObjectId>,
     pub artifacts: &'a [(ArtifactId, ArtifactCategory)],
     pub objects: &'a [SelectedObjectId],
+    pub frame_accesses: &'a [FrameAccess],
     pub abi_inputs: &'a [AbiBinding],
     pub abi_results: &'a [AbiBinding],
     /// An indirect call's secured target is separate from logical arguments.
