@@ -8,7 +8,6 @@ use super::{
     operands::{mov, Inputs},
 };
 use crate::backend::{
-    frame::{AddressRecipe, Base},
     lir::{BinaryOperation, CallTarget as SelectedCallTarget, Constant, UnaryOperation},
     placement::Site,
     selected::{Bundle, Payload},
@@ -235,27 +234,10 @@ impl Inputs<'_, '_, '_, '_> {
                 artifact: *symbol,
                 destination: r(0)?,
             }),
-            Opcode::ObjectAddress { .. } => {
-                let access = self
-                    .frame
-                    .frame_access(site, 0)
-                    .ok_or(RealizeError::UnsupportedRecipe(site))?;
-                if access.recipe != AddressRecipe::Direct {
-                    return Err(RealizeError::UnsupportedRecipe(site));
-                }
-                let region = access.region;
-                code.push(Instruction::Lea {
-                    source: Operand::Memory {
-                        base: match region.base {
-                            Base::Frame => super::super::Gpr::Rbp,
-                            Base::Stack => super::super::Gpr::Rsp,
-                        },
-                        displacement: i32::try_from(region.offset)
-                            .map_err(|_| RealizeError::Overflow)?,
-                    },
-                    destination: r(0)?,
-                });
-            }
+            Opcode::ObjectAddress { .. } => code.push(Instruction::Lea {
+                source: self.direct_frame_memory(site, 0)?,
+                destination: r(0)?,
+            }),
             Opcode::ByteOffset { .. } => code.push(Instruction::Alu {
                 op: Alu::Add,
                 float: false,
@@ -265,12 +247,22 @@ impl Inputs<'_, '_, '_, '_> {
             }),
             Opcode::Load {
                 address: AddressMode::Object { .. },
+                bytes,
                 ..
-            }
-            | Opcode::Store {
+            } => code.push(mov(
+                (*bytes * 8) as u16,
+                self.direct_frame_memory(site, 0)?,
+                Operand::Register(r(0)?),
+            )),
+            Opcode::Store {
                 address: AddressMode::Object { .. },
+                bytes,
                 ..
-            } => return Err(RealizeError::UnsupportedRecipe(site)),
+            } => code.push(mov(
+                (*bytes * 8) as u16,
+                Operand::Register(r(0)?),
+                self.direct_frame_memory(site, 0)?,
+            )),
             Opcode::Load {
                 address: AddressMode::Value(_),
                 ..

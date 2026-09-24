@@ -7,25 +7,68 @@ use crate::backend::{
 };
 
 #[derive(Clone, Copy)]
-struct FixtureSpec {
-    displacement: usize,
-    bytes: usize,
-    alignment: usize,
-    region: RegionChoice,
-    cache: CacheCorruption,
-    address_object: Option<crate::backend::graph::SelectedObjectId>,
-    object_layout: Option<crate::backend::plan::LayoutFact>,
+pub(in crate::backend::x86_64_sysv::native) struct FixtureSpec {
+    pub displacement: usize,
+    pub bytes: usize,
+    pub alignment: usize,
+    pub region: RegionChoice,
+    pub cache: CacheCorruption,
+    pub address_object: Option<crate::backend::graph::SelectedObjectId>,
+    pub object_layout: Option<crate::backend::plan::LayoutFact>,
+    pub value: FixtureValue,
+    pub object: FixtureObject,
 }
 
 #[derive(Clone, Copy)]
-enum RegionChoice {
+pub(in crate::backend::x86_64_sysv::native) enum FixtureObject {
+    Semantic,
+    Outgoing,
+}
+
+#[derive(Clone, Copy)]
+pub(in crate::backend::x86_64_sysv::native) enum FixtureValue {
+    I64,
+    U8,
+    Bool,
+    F64,
+}
+
+impl FixtureValue {
+    fn scalar(self) -> ScalarType {
+        match self {
+            Self::I64 => ScalarType::I64,
+            Self::U8 => ScalarType::U8,
+            Self::Bool => ScalarType::Bool,
+            Self::F64 => ScalarType::F64,
+        }
+    }
+
+    fn constant(self) -> Constant {
+        match self {
+            Self::I64 => Constant::I64(7),
+            Self::U8 => Constant::U8(7),
+            Self::Bool => Constant::Bool(true),
+            Self::F64 => Constant::F64(7.0f64.to_bits()),
+        }
+    }
+
+    pub fn access(self) -> (usize, usize) {
+        match self {
+            Self::I64 | Self::F64 => (8, 8),
+            Self::U8 | Self::Bool => (1, 1),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(in crate::backend::x86_64_sysv::native) enum RegionChoice {
     Exact,
     Unknown,
     OtherObject,
 }
 
 #[derive(Clone, Copy)]
-enum CacheCorruption {
+pub(in crate::backend::x86_64_sysv::native) enum CacheCorruption {
     None,
     Effects,
     Objects,
@@ -33,7 +76,7 @@ enum CacheCorruption {
 }
 
 impl FixtureSpec {
-    const VALID: Self = Self {
+    pub const VALID: Self = Self {
         displacement: 0,
         bytes: 8,
         alignment: 8,
@@ -41,10 +84,22 @@ impl FixtureSpec {
         cache: CacheCorruption::None,
         address_object: None,
         object_layout: None,
+        value: FixtureValue::I64,
+        object: FixtureObject::Semantic,
     };
+
+    pub fn value(value: FixtureValue) -> Self {
+        let (bytes, alignment) = value.access();
+        Self {
+            bytes,
+            alignment,
+            value,
+            ..Self::VALID
+        }
+    }
 }
 
-fn object_mode_draft<'p>(
+pub(in crate::backend::x86_64_sysv::native) fn object_mode_draft<'p>(
     context: &'p selected::SelectionContext<'p>,
     lower: &lir::VerifiedCallable<'p>,
     spec: FixtureSpec,
@@ -91,7 +146,40 @@ fn object_mode_draft<'p>(
             object
         })
         .collect::<Vec<_>>();
-    let object = objects[0];
+    let object = match spec.object {
+        FixtureObject::Semantic => objects[0],
+        FixtureObject::Outgoing => {
+            let required = spec
+                .displacement
+                .checked_add(spec.bytes)
+                .expect("fixture access extent");
+            let (signature, layout) = context
+                .catalog()
+                .plan()
+                .signatures_with_ids()
+                .find_map(|(signature, _)| {
+                    context
+                        .abi_layout(signature, selected::AbiArea::Outgoing)
+                        .filter(|layout| layout.bytes >= required)
+                        .map(|layout| (signature, layout))
+                })
+                .expect("fixture requires an outgoing stack area");
+            builder
+                .object(
+                    crate::backend::plan::LayoutFact {
+                        size: layout.bytes,
+                        alignment: layout.alignment,
+                        disposition: LayoutDisposition::Addressable,
+                    },
+                    ObjectRole::Abi {
+                        area: selected::AbiArea::Outgoing,
+                        signature,
+                    },
+                    None,
+                )
+                .unwrap()
+        }
+    };
     let region_object = match spec.region {
         RegionChoice::Exact => object,
         RegionChoice::OtherObject => objects[1],
@@ -108,7 +196,7 @@ fn object_mode_draft<'p>(
         .unwrap();
     builder.entry(block, &[], bindings).unwrap();
 
-    let representation = Representation::from_scalar(ScalarType::I64, 64).unwrap();
+    let representation = Representation::from_scalar(spec.value.scalar(), 64).unwrap();
     let stored = builder.value(representation, None).unwrap();
     let loaded = builder.value(representation, None).unwrap();
     let value = |value| ValueRef {
@@ -127,7 +215,7 @@ fn object_mode_draft<'p>(
             block,
             Instruction::new(
                 Opcode::Constant {
-                    constant: Constant::I64(7),
+                    constant: spec.value.constant(),
                     out: value(stored.id()),
                 },
                 origin(0),
@@ -195,7 +283,7 @@ fn object_mode_draft<'p>(
     builder.finish()
 }
 
-fn object_mode_body<'p>(
+pub(in crate::backend::x86_64_sysv::native) fn object_mode_body<'p>(
     context: &'p selected::SelectionContext<'p>,
     lower: &lir::VerifiedCallable<'p>,
 ) -> selected::VerifiedSelectedCallable<'p, Instruction> {
@@ -258,10 +346,9 @@ fn object_modes_are_closed_verified_descriptors_without_address_operands() {
 
             let placement = super::super::super::place_native_baseline(&body).unwrap();
             let frame = super::super::super::plan_native_frame(&placement).unwrap();
-            assert!(matches!(
-                super::super::super::realize_native(&body, &placement, &frame),
-                Err(super::super::super::physical::RealizeError::UnsupportedRecipe(_))
-            ));
+            let physical = super::super::super::realize_native(&body, &placement, &frame).unwrap();
+            super::super::super::check_native_physical(physical, &body, &placement, &frame)
+                .unwrap();
             tested = true;
         },
     );

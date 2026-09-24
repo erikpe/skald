@@ -14,7 +14,6 @@ use super::{
     Reason,
 };
 use crate::backend::{
-    frame::{AddressRecipe, Base},
     lir::{
         BinaryOperation, CallTarget as LogicalCallTarget, Constant, ShiftDirection, UnaryOperation,
     },
@@ -268,23 +267,10 @@ pub(super) fn check(
                 variable: false,
             })?,
         },
-        Opcode::ObjectAddress { .. } => {
-            let access = a.frame.frame_access(site, 0).ok_or(Reason::Recipe)?;
-            if access.recipe != AddressRecipe::Direct {
-                return Err(Reason::Recipe);
-            }
-            let region = access.region;
-            c.expect(Instruction::Lea {
-                source: Operand::Memory {
-                    base: match region.base {
-                        Base::Frame => Gpr::Rbp,
-                        Base::Stack => Gpr::Rsp,
-                    },
-                    displacement: i32::try_from(region.offset).map_err(|_| Reason::Recipe)?,
-                },
-                destination: reg(0)?,
-            })?;
-        }
+        Opcode::ObjectAddress { .. } => c.expect(Instruction::Lea {
+            source: a.direct_frame_memory(site, 0)?,
+            destination: reg(0)?,
+        })?,
         Opcode::SymbolAddress { symbol, .. } => c.expect(Instruction::RipAddress {
             artifact: *symbol,
             destination: reg(0)?,
@@ -298,12 +284,22 @@ pub(super) fn check(
         })?,
         Opcode::Load {
             address: AddressMode::Object { .. },
+            bytes,
             ..
-        }
-        | Opcode::Store {
+        } => c.movement(
+            (*bytes * 8) as u16,
+            a.direct_frame_memory(site, 0)?,
+            Operand::Register(reg(0)?),
+        )?,
+        Opcode::Store {
             address: AddressMode::Object { .. },
+            bytes,
             ..
-        } => return Err(Reason::Recipe),
+        } => c.movement(
+            (*bytes * 8) as u16,
+            Operand::Register(reg(0)?),
+            a.direct_frame_memory(site, 0)?,
+        )?,
         Opcode::Load {
             address: AddressMode::Value(_),
             ..

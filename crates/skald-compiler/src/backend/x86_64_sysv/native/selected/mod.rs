@@ -19,3 +19,7 @@ pub(in crate::backend) use select::{select, SelectionError};
 pub(in crate::backend) use verify::Verifier;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(in crate::backend::x86_64_sysv::native) use tests::{
+    for_sources as for_test_sources, object_mode_draft, FixtureObject, FixtureSpec, FixtureValue,
+};

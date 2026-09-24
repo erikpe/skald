@@ -12,7 +12,7 @@ use crate::{
     test_support::lower_source_to_complete_final_mir_with_sources,
 };
 
-fn for_sources(
+pub(in crate::backend::x86_64_sysv::native) fn for_sources(
     source: &str,
     mut check: impl for<'p> FnMut(&'p selected::SelectionContext<'p>, &lir::VerifiedCallable<'p>),
 ) {
@@ -43,3 +43,7 @@ mod selection;
 
 mod frame;
 mod placement;
+
+pub(in crate::backend::x86_64_sysv::native) use address_modes::{
+    object_mode_draft, FixtureObject, FixtureSpec, FixtureValue,
+};

@@ -659,3 +659,5 @@ fn primitive_cast_and_unsigned_arithmetic_recipes_assemble_from_checked_inputs()
     });
     assert!(signed_to_float > 0);
 }
+
+mod address_modes;

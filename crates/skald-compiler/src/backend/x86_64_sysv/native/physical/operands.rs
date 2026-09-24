@@ -1,7 +1,7 @@
 use super::super::selected::Instruction as SelectedInstruction;
 use super::{super::NativeResources, model::*};
 use crate::backend::{
-    frame::{Base, FramePlan},
+    frame::{AddressRecipe, Base, FramePlan},
     placement::{Assignment, CheckedPlacement, Location, Site},
     selected::ViewId,
 };
@@ -51,6 +51,27 @@ impl Inputs<'_, '_, '_, '_> {
                 .assignment(Assignment::Operand { site, slot })
                 .ok_or(RealizeError::MissingOperand(site, slot))?,
         )
+    }
+    pub(super) fn direct_frame_memory(
+        &self,
+        site: Site,
+        slot: usize,
+    ) -> Result<Operand, RealizeError> {
+        let access = self
+            .frame
+            .frame_access(site, slot)
+            .ok_or(RealizeError::UnsupportedRecipe(site))?;
+        if access.recipe != AddressRecipe::Direct {
+            return Err(RealizeError::UnsupportedRecipe(site));
+        }
+        Ok(Operand::Memory {
+            base: match access.region.base {
+                Base::Frame => super::super::Gpr::Rbp,
+                Base::Stack => super::super::Gpr::Rsp,
+            },
+            displacement: i32::try_from(access.region.offset)
+                .map_err(|_| RealizeError::Overflow)?,
+        })
     }
     pub(super) fn reg(&self, site: Site, slot: usize) -> Result<Register, RealizeError> {
         match self.operand(site, slot)? {

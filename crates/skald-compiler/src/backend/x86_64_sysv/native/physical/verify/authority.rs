@@ -3,7 +3,7 @@ use super::super::super::{selected::Instruction as SelectedInstruction, Gpr, Nat
 use super::super::model::*;
 use super::Reason;
 use crate::backend::{
-    frame::{Base, FramePlan},
+    frame::{AddressRecipe, Base, FramePlan},
     placement::{Assignment, CheckedPlacement, Location, Site},
     selected::ViewId,
 };
@@ -59,6 +59,19 @@ impl Authority<'_, '_, '_, '_> {
                 .assignment(Assignment::Operand { site, slot })
                 .ok_or(Reason::Recipe)?,
         )
+    }
+    pub fn direct_frame_memory(&self, site: Site, slot: usize) -> Result<Operand, Reason> {
+        let access = self.frame.frame_access(site, slot).ok_or(Reason::Recipe)?;
+        if access.recipe != AddressRecipe::Direct {
+            return Err(Reason::Recipe);
+        }
+        Ok(Operand::Memory {
+            base: match access.region.base {
+                Base::Frame => Gpr::Rbp,
+                Base::Stack => Gpr::Rsp,
+            },
+            displacement: i32::try_from(access.region.offset).map_err(|_| Reason::Recipe)?,
+        })
     }
     pub fn reg(&self, site: Site, slot: usize) -> Result<Register, Reason> {
         match self.operand(site, slot)? {

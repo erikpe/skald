@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01–AM03 are complete and AM04 is next.
+Status: active; AM01–AM04 are complete and AM05 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -51,7 +51,7 @@ intermediate commits.
 - [x] AM01 — Establish ordered symbolic frame-access descriptors
 - [x] AM02 — Add and independently verify selected x86 address modes
 - [x] AM03 — Integrate object modes with placement and checked frame planning
-- [ ] AM04 — Realize and independently verify direct x86 memory operands
+- [x] AM04 — Realize and independently verify direct x86 memory operands
 - [ ] AM05 — Activate selection formation and prune dead address chains
 - [ ] AM06 — Harden complete native coverage and maintained observations
 - [ ] AM07 — Measure recovery and make the LA05R decision
@@ -208,37 +208,49 @@ alignment, and checked-arithmetic coverage.
 **Purpose:** make the new selected form executable and independently checked
 before production selection can emit it.
 
-- [ ] Teach physical realization to emit value mode through the existing
+- [x] Teach physical realization to emit value mode through the existing
   checked address-register recipe and object mode through the exact frame-access
   receipt.
-- [ ] Emit a typed direct memory operand with resolved RBP/RSP base and signed
+- [x] Emit a typed direct memory operand with resolved RBP/RSP base and signed
   displacement; do not emit `lea`, an address spill/reload, or undeclared
   scratch for object mode.
-- [ ] Preserve register-only load destinations and store sources so baseline
+- [x] Preserve register-only load destinations and store sources so baseline
   realization never creates memory-to-memory instructions.
-- [ ] Extend independent physical derivation and recipe verification to require
+- [x] Extend independent physical derivation and recipe verification to require
   the exact mode-specific instruction sequence, width, base, displacement,
   move kind, origin, and frame receipt.
-- [ ] Reject wrong bases/displacements, stale or missing access slots,
+- [x] Reject wrong bases/displacements, stale or missing access slots,
   unsupported materialization, extra/missing instructions, and attempts to
   substitute the value and object recipes.
-- [ ] Cover integer, floating, byte/boolean, frame-based, stack-based, positive,
+- [x] Cover integer, floating, byte/boolean, frame-based, stack-based, positive,
   negative, zero, and boundary displacements accepted by the target policy.
-- [ ] Update physical inspection/formatting and living realization
+- [x] Update physical inspection/formatting and living realization
   documentation.
-- [ ] Remove the temporary explicit unsupported-object realization path from
+- [x] Remove the temporary explicit unsupported-object realization path from
   AM02.
 
 **Tests:** focused physical realization, independent verification, formatting,
 assembler, and native fixture tests; corruption cases for every concrete field
 and receipt; existing physical and x86 ABI tests; `make compiler-test`,
-`make native-test`, `make static-check`, `make docs-check`, and
+`make golden-test`, `make static-check`, `make docs-check`, and
 `git diff --check`.
 
 **Exit criteria:** hand-built object modes execute through the complete checked
 pipeline with one direct memory operand, all malformed concrete forms reject,
 value mode remains behaviorally compatible, and no production selector emits
 object mode yet.
+
+**Implementation record:** completed on 2026-09-24. Physical realization now
+consumes each object-mode access's exact checked frame receipt and emits one
+typed register-to-memory or memory-to-register move through its resolved RBP/RSP
+base and signed displacement. The independent physical checker derives the
+mode-specific sequence, width, move kind, operands, origin, and receipt without
+calling realization. Focused fixtures cover integer, floating, byte/boolean,
+frame and outgoing-stack objects, zero/positive/negative and near-boundary
+displacements, assembly formatting, stale products, recipe substitution, and
+all concrete-field corruptions. Existing policy tests retain unsupported
+materialization rejection. Production selection remains value-only for AM05.
+The focused address-mode suite and required repository gates pass.
 
 ### AM05 — Activate selection formation and prune dead address chains
 
@@ -273,7 +285,7 @@ identity chain, shared constant, mixed formed/unformed use, escaping use,
 parameter/edge/join, dynamic byte offset, scaled index, static, trace, TLS,
 unknown provenance, out-of-range, deterministic ID/dump, stale input, and
 effect/lifetime regressions; native selection/oracle tests; `make compiler-test`,
-`make native-test`, `make static-check`, `make docs-check`, and
+`make golden-test`, `make static-check`, `make docs-check`, and
 `git diff --check`.
 
 **Exit criteria:** the 13 exact u64 witness candidates form in a local
@@ -416,7 +428,7 @@ an artifact; include the introducing commit after the user commits that task.
 | --- | --- | --- | --- |
 | Ordered shared frame-access descriptor and slot-keyed frame receipt | AM01 | Retain | Sole neutral symbolic-access contract consumed by checked frame planning |
 | Dual x86 `AddressMode` vocabulary and value fallback | AM02 | Retain | Sole selected load/store address representation; fallback remains required for ineligible/escaping addresses |
-| Explicit unsupported object-realization branch | AM02 | Remove in AM04 | Temporary exhaustive behavior while hand-built object mode is verified but not yet executable |
+| Explicit unsupported object-realization branch | AM02 | Removed in AM04 | Replaced by the exact direct-memory recipe and independent verifier |
 | Object-mode placement/frame fixtures | AM03 | Retain as focused regressions | Prove absence of address assignments/homes and exact checked resolution independently of production selection |
 | Object-mode physical fixtures | AM04 | Retain as focused regressions | Prove exact realization and independent corruption rejection |
 | Selection formation plan and retained-reason classification | AM05 | Retain only while used by production selection and maintained structural observation | One cohesive deterministic producer rule; no parallel generic use analysis |

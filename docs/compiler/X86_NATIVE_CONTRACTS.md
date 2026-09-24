@@ -117,9 +117,14 @@ one selected object plus a nonnegative byte displacement, contributes no address
 operand, and publishes one matching memory-extent frame access. Its region must
 name the same object, and independent selected verification checks its width,
 alignment, checked extent and object layout directly. Production selection still
-constructs only `Value`; hand-built `Object` fixtures establish the selected
-contract while physical realization rejects that mode explicitly until the
-direct-memory recipe is implemented. Lifetime markers retain a finite site count.
+constructs only `Value`; hand-built `Object` fixtures establish the complete
+checked downstream contract. Physical realization consumes the exact slot-zero
+frame receipt and emits one typed move through `[rbp+disp32]` or
+`[rsp+disp32]`, with the load destination or store source kept in its assigned
+register. It emits no address `lea`, address home, reload, or hidden scratch for
+that mode. Independent physical verification reconstructs the same concrete
+shape from selected, placement, and frame authority. Lifetime markers retain a
+finite site count.
 Invalid representations, slots and recipe metadata yield errors; describing
 malformed opcodes remains total. Static memory provenance,
 pointer conversion/scaled-address recipes not requested by checked source

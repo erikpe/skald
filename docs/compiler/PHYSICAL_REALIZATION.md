@@ -35,7 +35,12 @@ recipes reject expansion beyond their declared step counts.
 
 Byte multiplication uses its declared widened integer scratch. Native scalar
 memory accesses retain the selected scalar width; wider narrow-scalar carriers
-are outside the current native selection contract. Floating constants and sign
+are outside the current native selection contract. A selected value address
+continues to use its assigned GPR and `[gpr+0]`. A selected object address instead
+consumes its exact checked frame-access slot and becomes one typed move through a
+signed-32-bit `[rbp+disp]` or `[rsp+disp]` operand. Object loads keep their
+destination in a register, object stores keep their source in a register, and
+neither recipe materializes or spills an address. Floating constants and sign
 changes use declared integer scratch and bit transfers. Integer and floating predicates preserve their
 selected signedness and parity rules; division and shifts use their fixed
 register contracts. TLS expands to the explicit local-exec address sequence.
