@@ -155,9 +155,10 @@ a verified atomic multi-pass runner, scalar/checked simplification,
 proof-aware and post-proof CFG cleanup, dead-pure elimination, and semantic
 definition pruning. The adopted virtual-register backend provides the required
 optimization boundary. Exact preservation, reachable data closure, and
-entry/fallthrough encoding are implemented and archived. The proposed
-[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is
-the last bounded LA05R transform; baseline placement remains the
+entry/fallthrough encoding are implemented and archived. The accepted
+[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) and
+its planned [roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md) form the last
+bounded LA05R transform; baseline placement remains the
 largest generated-code ceiling, and retained scalar/call evidence shows that
 register allocation is still necessary after the combined checkpoint.
 

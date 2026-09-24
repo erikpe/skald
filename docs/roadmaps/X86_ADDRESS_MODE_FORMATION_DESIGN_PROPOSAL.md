@@ -1,7 +1,9 @@
 # x86 Address-Mode Formation Design Proposal
 
-Status: proposed for review; not frozen or promoted. Source assessment:
-`85ba9157`. Parent workstream:
+Status: accepted, frozen, and promoted on 2026-09-24. Source assessment:
+`85ba9157`. Delivery is planned by the
+[x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md),
+with implementation baseline `cffc9697`. Parent workstream:
 [LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 This is the bounded first delivery of
 [TLI-04 target instruction combining](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
@@ -375,12 +377,13 @@ correctness contract may be weakened to meet a count.
 
 ## Stop condition and handoff
 
-After review and acceptance, freeze this proposal before creating its
-implementation roadmap. The roadmap should separate representation and
-verification, selection formation, placement/frame integration, physical
-realization, measurement, and cumulative closure into reviewable tasks. It
-must record its implementation baseline and any temporary dual-form helpers or
-instrumentation in an artifact ledger.
+The accepted
+[implementation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md) separates
+representation and verification, selection formation, placement/frame
+integration, physical realization, measurement, and cumulative closure into
+reviewable tasks. It records implementation baseline `cffc9697` and requires
+temporary dual-form helpers or instrumentation to be tracked in its artifact
+ledger.
 
 At the checkpoint:
 

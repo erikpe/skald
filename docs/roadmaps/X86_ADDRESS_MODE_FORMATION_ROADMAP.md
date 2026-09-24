@@ -1,0 +1,412 @@
+# x86 Address-Mode Formation Roadmap
+
+Status: planned; AM01 is next.
+Implementation baseline: `cffc9697` (`X86 address mode formation design
+proposal`), the last commit before roadmap creation.
+Accepted design:
+[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md).
+Parent workstream:
+[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+
+This roadmap removes the measured x86 frame-object address materialization
+chain while preserving the checked low-level phase architecture. It introduces
+the representation and verification contracts before activating production
+formation, retains ordinary address values as the complete fallback, and ends
+with the combined LA05R measurement decision that determines whether LA06
+register allocation begins.
+
+The user normally commits locally between these PR-sized tasks. Before each
+task, inspect history as well as the working tree. AM08 reviews the cumulative
+diff and task commits from `cffc9697`, including scaffolding already hidden by
+intermediate commits.
+
+## Scope and invariants
+
+- Form ordinary x86 object-region loads/stores as symbolic selected object
+  addresses with checked constant displacement.
+- Keep common LIR target-independent. The shared selected descriptor and frame
+  contracts may describe symbolic object accesses but must contain no x86
+  register, scale, encoding, or displacement-class rules.
+- Keep placement operand-based. A formed object address is neither a selected
+  value operand nor a placement location.
+- Retain value-address selection and realization for escaping, dynamic, static,
+  TLS, trace, incoming, heap, unknown, and otherwise ineligible addresses.
+- Remove only pure address-building cells whose selected uses have all
+  disappeared. Preserve CFG, effects, lifetime markers, evaluation order,
+  failure attribution, ABI behavior, and trace behavior.
+- Preserve independent selected, placement, frame, and physical verification.
+  No producer receipt or cached descriptor substitutes for a consumer check.
+- Preserve deterministic selected, placement, frame, physical, and assembly
+  inspection.
+- Keep baseline placement as the production and recovery strategy. General
+  residency, coalescing, liveness, spilling, stack-slot reuse, and broad
+  forwarding remain LA06 work.
+- Do not add general base/index/scale combining, RIP-relative static folding,
+  arbitrary memory operands, or a generic selected peephole framework.
+- Keep normal tests structural and deterministic. Native timing remains
+  repeated retained measurement rather than a test assertion.
+
+## Progress
+
+- [ ] AM01 — Establish ordered symbolic frame-access descriptors
+- [ ] AM02 — Add and independently verify selected x86 address modes
+- [ ] AM03 — Integrate object modes with placement and checked frame planning
+- [ ] AM04 — Realize and independently verify direct x86 memory operands
+- [ ] AM05 — Activate selection formation and prune dead address chains
+- [ ] AM06 — Harden complete native coverage and maintained observations
+- [ ] AM07 — Measure recovery and make the LA05R decision
+- [ ] AM08 — Review the cumulative change, clean artifacts, and close
+
+## PR-sized implementation sequence
+
+### AM01 — Establish ordered symbolic frame-access descriptors
+
+**Purpose:** replace the current object-identity-only frame recipe coordinate
+with a precise shared symbolic-access contract before the selected x86
+vocabulary depends on it.
+
+- [ ] Add a small shared selected descriptor for an ordered symbolic frame
+  access: selected object, nonnegative byte displacement, address-only or
+  memory-extent kind, and required alignment where applicable.
+- [ ] Extend `Description` with borrowed ordered frame accesses while retaining
+  ordinary object references as the effect/lifetime/reference authority.
+- [ ] Validate object ownership, coordinate uniqueness, checked arithmetic,
+  extent bounds, alignment, and consistency with object references without
+  adding target encoding rules to shared selected verification.
+- [ ] Change frame-plan recipe coordinates from `(Site, SelectedObjectId)` to
+  `(Site, frame-access slot)` and retain the exact symbolic and resolved access
+  in the checked plan.
+- [ ] Migrate existing `ObjectAddress` descriptions and realization queries to
+  one address-only access at displacement zero with no generated-code change.
+- [ ] Update frame inspection to print each site/slot, symbolic access,
+  resolved region, and recipe deterministically.
+- [ ] Keep lifecycle and effect-only object references free of frame accesses;
+  prove multiple accesses to the same object at one site remain unambiguous.
+- [ ] Update selected/frame living documentation for the new neutral contract.
+
+**Tests:** focused shared selected descriptor, malformed-object, frame-policy,
+address-recipe, access-coordinate, multi-access, inspection, and stale-product
+tests; existing x86 selected/frame/physical suites; `make compiler-test`,
+`make docs-check`, and `git diff --check`.
+
+**Exit criteria:** existing value-address code produces byte-for-byte compatible
+assembly, frame recipes are keyed by stable access slots, malformed symbolic
+accesses reject before frame consumption, and no x86 fact has entered the
+shared descriptor or placement model.
+
+**Checkpoint:** if a precise access cannot be expressed without making shared
+placement understand x86 address modes, stop and revise the accepted design
+before AM02.
+
+### AM02 — Add and independently verify selected x86 address modes
+
+**Purpose:** establish the final target-owned memory vocabulary and selected
+legality rules while production selection still emits only the existing value
+form.
+
+- [ ] Add the closed x86 `AddressMode::Value(ValueRef)` and
+  `AddressMode::Object { object, displacement }` representation and make
+  ordinary selected `Load`/`Store` carry it.
+- [ ] Migrate every production load/store to `Value` with unchanged operand
+  ordering, constraints, effects, object references, recipes, and dumps.
+- [ ] Derive value operands, object references, and frame accesses exhaustively
+  from the concrete mode. Keep `Object` absent from `Description::operands`.
+- [ ] Extend target payload verification to check pointer representation,
+  object identity, displacement/extent overflow, bounds, alignment, width,
+  memory region, effects, and exact descriptor correspondence.
+- [ ] Update callable address-flow verification so `Value` retains existing
+  provenance checks and `Object` is validated directly against the selected
+  object layout.
+- [ ] Make editing/remapping exhaustive: value mode remaps its selected value;
+  object mode remaps its selected object; malformed payload description stays
+  total.
+- [ ] Give selected inspection stable explicit spellings for both modes.
+- [ ] Add hand-built accepted object-mode selected fixtures without making
+  production selection construct them.
+- [ ] Document the dual form and fallback boundary in the x86 native contract.
+
+**Tests:** focused selected construction, graph, descriptor, editing,
+inspection, accepted object-mode, and malformed payload/callable tests covering
+foreign objects, wrong effects/regions, overflow, bounds, alignment, width,
+hidden operands, and stale remaps; existing selection/native tests;
+`make compiler-test`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** all production output still uses value mode and remains
+unchanged; independently verified hand-built object modes carry no address
+operand; invalid modes fail structurally; downstream phases reject unsupported
+object realization explicitly rather than panicking or silently using the
+value recipe.
+
+### AM03 — Integrate object modes with placement and checked frame planning
+
+**Purpose:** prove that formed addresses cross the generic placement boundary
+without assignments or homes and receive an exact checked symbolic frame
+recipe.
+
+- [ ] Exercise baseline placement over verified object-mode fixtures and prove
+  it assigns only load definitions or store values, never a removed address
+  slot.
+- [ ] Confirm independent placement checking rejects invented/unknown operand
+  assignments and still proves all real operand transfers and availability.
+- [ ] Resolve object-mode displacement plus object region using checked
+  arithmetic and record the exact access interval and target-approved recipe.
+- [ ] Validate frame/stack bases, extent bounds, alignment, signed displacement
+  limits, and stale selected/placement identities at frame publication.
+- [ ] Keep large-displacement materialization dependent on predeclared bundle
+  scratch. Do not add hidden x86 scratch or a late fallback.
+- [ ] Demonstrate that removing a selected address value removes its baseline
+  home naturally without object/storage aliasing or special placement policy.
+- [ ] Add deterministic placement and frame dumps for object mode and retain
+  value-mode dump compatibility.
+- [ ] Update placement and frame-planning living documentation.
+
+**Tests:** focused baseline-placement, assignment rejection, transfer,
+frame-access slot, object offset, frame/stack base, bounds/alignment, direct
+limit, undeclared scratch, stale receipt, and dump tests; existing placement
+checker and frame suites; `make compiler-test`, `make static-check`,
+`make docs-check`, and `git diff --check`.
+
+**Exit criteria:** a hand-built verified object-mode access produces a checked
+placement with no address assignment/home and a checked exact frame recipe;
+value mode behaves unchanged; common placement contains no object or x86
+location kind.
+
+### AM04 — Realize and independently verify direct x86 memory operands
+
+**Purpose:** make the new selected form executable and independently checked
+before production selection can emit it.
+
+- [ ] Teach physical realization to emit value mode through the existing
+  checked address-register recipe and object mode through the exact frame-access
+  receipt.
+- [ ] Emit a typed direct memory operand with resolved RBP/RSP base and signed
+  displacement; do not emit `lea`, an address spill/reload, or undeclared
+  scratch for object mode.
+- [ ] Preserve register-only load destinations and store sources so baseline
+  realization never creates memory-to-memory instructions.
+- [ ] Extend independent physical derivation and recipe verification to require
+  the exact mode-specific instruction sequence, width, base, displacement,
+  move kind, origin, and frame receipt.
+- [ ] Reject wrong bases/displacements, stale or missing access slots,
+  unsupported materialization, extra/missing instructions, and attempts to
+  substitute the value and object recipes.
+- [ ] Cover integer, floating, byte/boolean, frame-based, stack-based, positive,
+  negative, zero, and boundary displacements accepted by the target policy.
+- [ ] Update physical inspection/formatting and living realization
+  documentation.
+- [ ] Remove the temporary explicit unsupported-object realization path from
+  AM02.
+
+**Tests:** focused physical realization, independent verification, formatting,
+assembler, and native fixture tests; corruption cases for every concrete field
+and receipt; existing physical and x86 ABI tests; `make compiler-test`,
+`make native-test`, `make static-check`, `make docs-check`, and
+`git diff --check`.
+
+**Exit criteria:** hand-built object modes execute through the complete checked
+pipeline with one direct memory operand, all malformed concrete forms reject,
+value mode remains behaviorally compatible, and no production selector emits
+object mode yet.
+
+### AM05 — Activate selection formation and prune dead address chains
+
+**Purpose:** make verified LIR provenance select the executable object mode and
+remove only address-building values made dead by that formation.
+
+- [ ] Add a cohesive x86 selection analysis that classifies each ordinary
+  load/store address from verified `AddressProvenance`, memory representation,
+  and target form limits.
+- [ ] Form object mode for exact object provenance with a checked constant
+  displacement. Retain value mode for static, unknown, dynamic, unsupported
+  graph, trace, TLS, incoming, heap, or otherwise ineligible addresses.
+- [ ] Count all remaining uses across instructions, terminals, block
+  parameters, edge arguments, inputs, evidence, and metadata after formed
+  address uses are removed.
+- [ ] Iteratively omit only unused pure cells in the eligible address slice:
+  object addresses, exact integer constants, identity conversions, and constant
+  byte offsets.
+- [ ] Retain an address definition when any escaping or unformed use remains;
+  allow formed and retained uses of the same lower address without duplicating
+  semantics.
+- [ ] Construct only retained selected values and origin mappings. Avoid
+  temporary selected publication or a general-purpose selected DCE/peephole.
+- [ ] Preserve deterministic IDs, recipe origins, source spans, block/edge
+  structure, object identity, and dump order.
+- [ ] Add retained-reason classification suitable for tests and later
+  measurement without coupling correctness to diagnostics.
+- [ ] Activate object-mode production only after AM01–AM04 exit criteria pass.
+
+**Tests:** focused direct root, shared root, zero/nonzero constant offset,
+identity chain, shared constant, mixed formed/unformed use, escaping use,
+parameter/edge/join, dynamic byte offset, scaled index, static, trace, TLS,
+unknown provenance, out-of-range, deterministic ID/dump, stale input, and
+effect/lifetime regressions; native selection/oracle tests; `make compiler-test`,
+`make native-test`, `make static-check`, `make docs-check`, and
+`git diff --check`.
+
+**Exit criteria:** the 13 exact u64 witness candidates form in a local
+structural run; each eliminated address slice has no selected value, origin
+mapping, home, transfer, or physical address instruction; every excluded shape
+uses the unchanged fallback; all checked phase boundaries remain mandatory.
+
+**Checkpoint:** if the exact u64 candidates do not all form, or formation
+requires CFG surgery, general liveness, or a verifier bypass, stop before AM06.
+Fix the bounded implementation or revise the design; do not compensate with a
+broader combiner.
+
+### AM06 — Harden complete native coverage and maintained observations
+
+**Purpose:** exercise the production transformation across the complete language
+and make its structural behavior reproducible without timing assertions.
+
+- [ ] Extend maintained native metrics to count selected object/value address
+  modes, eligible/formed/retained reason categories, address-only homes, and
+  object-address `lea` instructions without parsing unstable debug output.
+- [ ] Add complete source-to-native coverage for scalar locals, fields,
+  aggregates, arrays, aliases, generated helpers, ownership/lifecycle paths,
+  internal/external calls, failure paths, and entry/static lifecycle.
+- [ ] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
+  and minimal/default MIR schedules; verify trace cells retain value mode.
+- [ ] Exercise shared/escaping addresses and fallback shapes under native
+  execution, not only selected fixtures.
+- [ ] Check selected, placement, frame, physical, and assembly observations for
+  determinism across repeated processes and requested checkpoint combinations.
+- [ ] Confirm compiler errors retain stable callable/source attribution when
+  malformed target facts are injected in focused tests.
+- [ ] Update living x86, placement, frame, physical, backend, observation, and
+  measurement documentation to describe the production behavior without task
+  codes.
+- [ ] Record every new durable counter, corpus fixture, or temporary capture
+  seam in the artifact ledger with its AM08 disposition.
+
+**Tests:** focused maintained-metric parser tests, compiler/golden/native/ABI
+suites, both trace/artifact/schedule matrices, deterministic observation
+witnesses, `make check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** production formation covers the complete native matrix,
+fallbacks remain exercised, maintained structural counters are stable and
+tested, observations are deterministic, and no wall-clock threshold or
+temporary debug parser has entered ordinary tests.
+
+### AM07 — Measure recovery and make the LA05R decision
+
+**Purpose:** quantify the complete baseline-recovery tranche against the frozen
+legacy compiler and decide the next owner using the accepted stop condition.
+
+- [ ] Reproduce the exact u64-while and scalar/call witnesses from the retained
+  BE04 procedure using the current committed AM06 endpoint and preserved legacy
+  compiler.
+- [ ] Run two independent current captures with reversed starting order and
+  record repository/tool/runtime/host provenance, commands, input hashes, raw
+  samples, compressed reports, and deterministic artifact hashes.
+- [ ] Record eligible, formed, and retained reason counts; selected values and
+  homes; object-address `lea`; instructions/moves; direct frame traffic;
+  maximum frame; native text; compile time/memory; and repeated native time.
+- [ ] Require all 13 exact u64 candidates to form and account for all 841
+  previously exact scalar/call candidates with either formation or a named,
+  reviewed legality reason.
+- [ ] Compare semantic output, assembly, executable, and requested phase
+  observations across captures; investigate every correctness mismatch or
+  unexplained material metric regression.
+- [ ] Attribute remaining frame-address materialization and general frame
+  traffic. Do not infer allocation value solely from aggregate timing.
+- [ ] Apply the design decision:
+  - proceed to LA06 when the material residual is general value-home traffic;
+  - allow one further bounded proposal only for a dominant, independently legal
+    target shape that needs no residency/liveness/spilling decision; or
+  - revise address formation if its structural targets or correctness boundary
+    fail.
+- [ ] Update the parent investigation, overarching architecture, discoveries,
+  optimization catalog, evidence index, and roadmap status with the decision.
+- [ ] Add all retained and temporary measurement artifacts to the ledger for
+  AM08 review.
+
+**Tests:** maintained measurement-support tests; two current captures and the
+preserved-legacy comparison; replay/integrity/hash checks; native semantic
+checks; `make check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** indexed reproducible evidence proves or rejects the bounded
+formation target, every retained candidate and material regression has an
+owner, and the next workstream is selected without growing local forwarding
+into a partial allocator.
+
+### AM08 — Review the cumulative change, clean artifacts, and close
+
+**Purpose:** assess the implementation as one architectural change, remove
+residual scaffolding, and hand a clean measured backend to the decision selected
+by AM07.
+
+- [ ] Review `git diff --stat`, `git diff --name-status`, and the complete diff
+  from baseline `cffc9697` through the committed AM07 endpoint, then review
+  staged, unstaged, and untracked residual work.
+- [ ] Inspect each task commit and use symbol/history searches for dormant
+  address variants, old object-keyed recipes, duplicate use analysis,
+  provisional unsupported branches, stale descriptor fields, dead helpers,
+  allowances, task-coded production names, temporary parsers, and generated
+  artifacts.
+- [ ] Reconcile every artifact-ledger entry. Remove temporary bridges and raw
+  outputs; retain only production contracts, durable regressions, maintained
+  counters, and reproducible indexed evidence with continuing owners.
+- [ ] Read selected, placement, frame, and physical code as one change and
+  confirm that ordinary fallback, verification authority, object lifetime,
+  effects, trace behavior, ABI behavior, and deterministic inspection match the
+  accepted design.
+- [ ] Re-run the AM07 structural checkpoint from an artifact-free source
+  snapshot and confirm hashes/counts or explain any intentional deterministic
+  change.
+- [ ] Run all focused suites plus `make check`, `make check-long`,
+  `make docs-check`, supported-toolchain gates included by them, and final diff
+  hygiene.
+- [ ] Reconcile the design, parent LA05R investigation, architecture proposal,
+  discovery records, optimization catalog, living compiler documentation, and
+  active/archive indexes.
+- [ ] Mark all satisfied checkboxes, record baseline/endpoint/validation and
+  residual user-owned files, freeze the decision, and archive the accepted
+  design and completed roadmap.
+
+**Tests:** every focused suite above; repeated AM07 evidence reproduction;
+`make check`; `make check-long`; `make docs-check`; cumulative and residual
+`git diff --check`; final link/status review from an artifact-free snapshot.
+
+**Exit criteria:** the accepted design is fully implemented; cumulative history
+contains no residual bridge, duplicate path, or hidden temporary code; full
+repository gates and retained evidence pass; LA05R is closed with an explicit
+next owner; and the final change is ready for the user's closing commit.
+
+## Artifact ledger
+
+No roadmap-specific implementation artifact exists at creation. The four
+untracked `test_solver*.s` files predate the roadmap and remain user-owned,
+outside this ledger and untouched. Update this table in the task that introduces
+an artifact; include the introducing commit after the user commits that task.
+
+| Artifact | Introduced | Intended removal or final disposition | Retention criterion |
+| --- | --- | --- | --- |
+| Ordered shared frame-access descriptor and slot-keyed frame receipt | AM01 | Retain | Sole neutral symbolic-access contract consumed by checked frame planning |
+| Dual x86 `AddressMode` vocabulary and value fallback | AM02 | Retain | Sole selected load/store address representation; fallback remains required for ineligible/escaping addresses |
+| Explicit unsupported object-realization branch | AM02 | Remove in AM04 | Temporary exhaustive behavior while hand-built object mode is verified but not yet executable |
+| Object-mode placement/frame fixtures | AM03 | Retain as focused regressions | Prove absence of address assignments/homes and exact checked resolution independently of production selection |
+| Object-mode physical fixtures | AM04 | Retain as focused regressions | Prove exact realization and independent corruption rejection |
+| Selection formation plan and retained-reason classification | AM05 | Retain only while used by production selection and maintained structural observation | One cohesive deterministic producer rule; no parallel generic use analysis |
+| Maintained address-formation metrics and parser tests | AM06 | Retain if AM07/AM08 confirm a continuing baseline/allocation comparison owner | Stable structural observation without compiler debug hooks or timing assertions |
+| AM07 compressed evidence bundle and index entry | AM07 | Retain through LA06 adoption decision; archive/index per evidence policy | Reproducible combined LA05R decision with complete provenance and integrity checks |
+| Raw assemblies, executables, reports, profiler output, and temporary capture directories | Any task | Remove or keep ignored/reproducible by AM08 | Never retained as unexplained working-tree artifacts |
+
+## Ordering and dependencies
+
+AM01 settles the shared symbolic-access coordinate without changing emitted
+code. AM02 introduces the target vocabulary and verifies it while production
+still selects value mode. AM03 proves the unchanged placement boundary and
+exact frame resolution. AM04 makes hand-built object mode executable and
+independently verified. Only then may AM05 activate production formation.
+
+AM06 broadens coverage after the producer is live. AM07 measures the committed,
+hardened implementation and makes the bounded LA05R decision. AM08 reviews the
+whole history from `cffc9697`, including temporary code no longer visible in a
+clean working tree, before archiving or handing off to LA06.
+
+Do not reorder AM05 ahead of AM03/AM04. Do not begin allocation, general
+forwarding, base/index/scale combining, or static-address folding inside this
+roadmap. A failure at either checkpoint changes the plan explicitly; it is not
+papered over by weakening selected, frame, placement, physical, or measurement
+verification.
