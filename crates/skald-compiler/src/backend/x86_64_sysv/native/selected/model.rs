@@ -18,6 +18,15 @@ pub(in crate::backend) struct ValueRef {
     pub value: SelectedValueId,
     pub representation: Representation,
 }
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::backend) enum AddressMode {
+    Value(ValueRef),
+    Object {
+        object: SelectedObjectId,
+        displacement: usize,
+    },
+}
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum Site {
     Instruction {
@@ -137,14 +146,14 @@ pub(in crate::backend) enum Opcode {
         out: ValueRef,
     },
     Load {
-        address: ValueRef,
+        address: AddressMode,
         out: ValueRef,
         bytes: usize,
         alignment: usize,
         region: MemoryRegion<SelectedObjectId>,
     },
     Store {
-        address: ValueRef,
+        address: AddressMode,
         value: ValueRef,
         bytes: usize,
         alignment: usize,
@@ -265,13 +274,22 @@ impl Instruction {
             } => vec![object],
             Opcode::ObjectAddress { object, .. } | Opcode::Lifetime { object, .. } => vec![object],
             Opcode::Load {
-                region: MemoryRegion::Object(object),
-                ..
+                address, region, ..
             }
             | Opcode::Store {
-                region: MemoryRegion::Object(object),
-                ..
-            } => vec![object],
+                address, region, ..
+            } => {
+                let mut objects = vec![];
+                if let AddressMode::Object { object, .. } = address {
+                    objects.push(object);
+                }
+                if let MemoryRegion::Object(object) = region {
+                    if !objects.contains(&object) {
+                        objects.push(object);
+                    }
+                }
+                objects
+            }
             _ => vec![],
         };
         self.frame_accesses = match self.opcode {
@@ -279,6 +297,30 @@ impl Instruction {
                 object,
                 displacement: 0,
                 kind: FrameAccessKind::Address,
+            }],
+            Opcode::Load {
+                address:
+                    AddressMode::Object {
+                        object,
+                        displacement,
+                    },
+                bytes,
+                alignment,
+                ..
+            }
+            | Opcode::Store {
+                address:
+                    AddressMode::Object {
+                        object,
+                        displacement,
+                    },
+                bytes,
+                alignment,
+                ..
+            } => vec![FrameAccess {
+                object,
+                displacement,
+                kind: FrameAccessKind::Memory { bytes, alignment },
             }],
             _ => vec![],
         };
@@ -354,8 +396,14 @@ impl Instruction {
             Opcode::ByteOffset { base, offset, out } => {
                 vec![(*base, false), (*offset, false), (*out, true)]
             }
-            Opcode::Load { address, out, .. } => vec![(*address, false), (*out, true)],
-            Opcode::Store { address, value, .. } => vec![(*address, false), (*value, false)],
+            Opcode::Load { address, out, .. } => match address {
+                AddressMode::Value(address) => vec![(*address, false), (*out, true)],
+                AddressMode::Object { .. } => vec![(*out, true)],
+            },
+            Opcode::Store { address, value, .. } => match address {
+                AddressMode::Value(address) => vec![(*address, false), (*value, false)],
+                AddressMode::Object { .. } => vec![(*value, false)],
+            },
             Opcode::Branch { condition } => vec![(*condition, false)],
             Opcode::Return { values, .. } => values.iter().map(|v| (*v, false)).collect(),
             Opcode::Lifetime { .. } | Opcode::Jump => vec![],

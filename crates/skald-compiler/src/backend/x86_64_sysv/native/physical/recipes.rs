@@ -1,6 +1,7 @@
 //! Finite target recipes. Semantic correction graphs have already been selected.
 use super::super::selected::{
-    Cell, FloatCondition, Instruction as SelectedInstruction, IntegerCondition, Numeric, Opcode,
+    AddressMode, Cell, FloatCondition, Instruction as SelectedInstruction, IntegerCondition,
+    Numeric, Opcode,
 };
 use super::{
     model::*,
@@ -262,7 +263,19 @@ impl Inputs<'_, '_, '_, '_> {
                 source: o(1)?,
                 destination: r(2)?,
             }),
-            Opcode::Load { .. } | Opcode::TraceLoad { .. } => {
+            Opcode::Load {
+                address: AddressMode::Object { .. },
+                ..
+            }
+            | Opcode::Store {
+                address: AddressMode::Object { .. },
+                ..
+            } => return Err(RealizeError::UnsupportedRecipe(site)),
+            Opcode::Load {
+                address: AddressMode::Value(_),
+                ..
+            }
+            | Opcode::TraceLoad { .. } => {
                 let bytes = if let Opcode::Load { bytes, .. } = selected.opcode() {
                     *bytes
                 } else {
@@ -280,7 +293,11 @@ impl Inputs<'_, '_, '_, '_> {
                     o(1)?,
                 ));
             }
-            Opcode::Store { .. } | Opcode::TraceStore { .. } => {
+            Opcode::Store {
+                address: AddressMode::Value(_),
+                ..
+            }
+            | Opcode::TraceStore { .. } => {
                 let bytes = if let Opcode::Store { bytes, .. } = selected.opcode() {
                     *bytes
                 } else {

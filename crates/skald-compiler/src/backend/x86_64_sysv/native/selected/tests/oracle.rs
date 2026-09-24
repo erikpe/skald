@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 pub(super) enum Value {
     Bits(u64),
     Float(u64),
-    Address(SelectedObjectId),
+    Address(SelectedObjectId, usize),
 }
 impl Value {
     fn bits(self) -> u64 {
@@ -105,13 +105,27 @@ pub(super) fn run(
                     results.push((out.value, v));
                 }
                 Opcode::ObjectAddress { object, out } => {
-                    results.push((out.value, Value::Address(*object)))
+                    results.push((out.value, Value::Address(*object, 0)))
                 }
                 Opcode::Store { address, value, .. } => {
-                    memory.insert(get(*address), get(*value));
+                    let address = match address {
+                        AddressMode::Value(address) => get(*address),
+                        AddressMode::Object {
+                            object,
+                            displacement,
+                        } => Value::Address(*object, *displacement),
+                    };
+                    memory.insert(address, get(*value));
                 }
                 Opcode::Load { address, out, .. } => {
-                    results.push((out.value, memory[&get(*address)]))
+                    let address = match address {
+                        AddressMode::Value(address) => get(*address),
+                        AddressMode::Object {
+                            object,
+                            displacement,
+                        } => Value::Address(*object, *displacement),
+                    };
+                    results.push((out.value, memory[&address]))
                 }
                 Opcode::Lifetime { .. } => {}
                 Opcode::Alu {

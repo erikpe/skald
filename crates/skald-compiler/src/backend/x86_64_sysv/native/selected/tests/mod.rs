@@ -32,6 +32,7 @@ fn for_sources(
     }
 }
 
+mod address_modes;
 mod calls;
 mod editing;
 mod malformed;

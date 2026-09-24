@@ -2,8 +2,8 @@
 use super::super::{
     super::{
         selected::{
-            Cell, FloatCondition, Instruction as SelectedInstruction, IntegerCondition, Numeric,
-            Opcode,
+            AddressMode, Cell, FloatCondition, Instruction as SelectedInstruction,
+            IntegerCondition, Numeric, Opcode,
         },
         Gpr,
     },
@@ -296,9 +296,23 @@ pub(super) fn check(
             source: operand(1)?,
             destination: reg(2)?,
         })?,
-        Opcode::Load { .. }
+        Opcode::Load {
+            address: AddressMode::Object { .. },
+            ..
+        }
+        | Opcode::Store {
+            address: AddressMode::Object { .. },
+            ..
+        } => return Err(Reason::Recipe),
+        Opcode::Load {
+            address: AddressMode::Value(_),
+            ..
+        }
         | Opcode::TraceLoad { .. }
-        | Opcode::Store { .. }
+        | Opcode::Store {
+            address: AddressMode::Value(_),
+            ..
+        }
         | Opcode::TraceStore { .. } => {
             let Register::Gpr(base) = reg(0)? else {
                 return Err(Reason::Recipe);

@@ -1,4 +1,4 @@
-use super::{Instruction, Opcode};
+use super::{AddressMode, Instruction, Opcode};
 use crate::backend::{
     graph::{EditError, SelectedBlockId, SelectedValueId},
     selected::{EditablePayload, SelectedRemap},
@@ -32,8 +32,14 @@ impl Instruction {
             Opcode::ByteOffset { base, offset, out } => {
                 vec![(base, false), (offset, false), (out, true)]
             }
-            Opcode::Load { address, out, .. } => vec![(address, false), (out, true)],
-            Opcode::Store { address, value, .. } => vec![(address, false), (value, false)],
+            Opcode::Load { address, out, .. } => match address {
+                AddressMode::Value(address) => vec![(address, false), (out, true)],
+                AddressMode::Object { .. } => vec![(out, true)],
+            },
+            Opcode::Store { address, value, .. } => match address {
+                AddressMode::Value(address) => vec![(address, false), (value, false)],
+                AddressMode::Object { .. } => vec![(value, false)],
+            },
             Opcode::Branch { condition } => vec![(condition, false)],
             Opcode::Return { values, .. } => values.iter_mut().map(|v| (v, false)).collect(),
             Opcode::Lifetime { .. } | Opcode::Jump => vec![],
@@ -53,6 +59,17 @@ impl EditablePayload for Instruction {
     fn remap(&mut self, remap: &SelectedRemap<'_>) -> Result<(), EditError> {
         for (value, _) in self.values_mut() {
             value.value = remap.values.get(value.value)?;
+        }
+        if let Opcode::Load {
+            address: AddressMode::Object { object, .. },
+            ..
+        }
+        | Opcode::Store {
+            address: AddressMode::Object { object, .. },
+            ..
+        } = &mut self.opcode
+        {
+            *object = remap.objects.get(*object)?;
         }
         match &mut self.opcode {
             Opcode::TraceLoad {

@@ -1,6 +1,6 @@
 use super::super::Gpr;
 use super::numeric::Numeric;
-use super::{Instruction, Opcode};
+use super::{AddressMode, Instruction, Opcode};
 use crate::backend::{
     lir::{BinaryOperation, UnaryOperation},
     selected::{
@@ -261,12 +261,31 @@ impl Payload for Instruction {
 }
 impl InspectPayload for Instruction {
     fn fmt_opcode(&self, out: &mut dyn std::fmt::Write) -> std::fmt::Result {
-        write!(
-            out,
-            "x86 {:?} span={:?} ",
-            self.opcode(),
-            self.origin().span
-        )?;
+        write!(out, "x86 ")?;
+        match self.opcode() {
+            Opcode::Load {
+                address: AddressMode::Value(address),
+                out: value,
+                bytes,
+                alignment,
+                region,
+            } => write!(
+                out,
+                "Load {{ address: {address:?}, out: {value:?}, bytes: {bytes}, alignment: {alignment}, region: {region:?} }}",
+            )?,
+            Opcode::Store {
+                address: AddressMode::Value(address),
+                value,
+                bytes,
+                alignment,
+                region,
+            } => write!(
+                out,
+                "Store {{ address: {address:?}, value: {value:?}, bytes: {bytes}, alignment: {alignment}, region: {region:?} }}",
+            )?,
+            opcode => write!(out, "{opcode:?}")?,
+        }
+        write!(out, " span={:?} ", self.origin().span)?;
         match self.origin().site {
             super::Site::Instruction { block, ordinal } => {
                 write!(out, "origin=instruction {block:?}/{ordinal}")

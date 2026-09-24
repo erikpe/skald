@@ -11,8 +11,8 @@ mod select;
 mod verify;
 
 pub(in crate::backend) use context::selection_context;
+pub(in crate::backend) use model::{AddressMode, Instruction, Opcode, Origin, Site, ValueRef};
 pub(in crate::backend) use model::{FloatCondition, IntegerCondition};
-pub(in crate::backend) use model::{Instruction, Opcode, Origin, Site, ValueRef};
 pub(in crate::backend) use numeric::{Cell, Numeric};
 pub(in crate::backend) use requests::requests as discover_requests;
 pub(in crate::backend) use select::{select, SelectionError};

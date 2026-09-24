@@ -366,7 +366,7 @@ pub(in crate::backend) fn select<'p>(
                     address,
                     representation,
                 } => Opcode::Load {
-                    address: value(address),
+                    address: super::AddressMode::Value(value(address)),
                     out: out.expect("load result"),
                     bytes: representation.bytes,
                     alignment: representation.alignment,
@@ -377,7 +377,7 @@ pub(in crate::backend) fn select<'p>(
                     value: input,
                     representation,
                 } => Opcode::Store {
-                    address: value(address),
+                    address: super::AddressMode::Value(value(address)),
                     value: value(input),
                     bytes: representation.bytes,
                     alignment: representation.alignment,

@@ -110,7 +110,16 @@ from concrete address definitions and incoming edges. `ObjectAddress` also
 publishes exactly one address-only symbolic frame access at slot zero and byte
 displacement zero; realization and independent physical verification consume
 the corresponding checked frame receipt. Lifetime markers and effect-only object
-references publish no frame access. Lifetime markers retain a finite site count.
+references publish no frame access. Ordinary selected loads and stores carry a
+closed x86 address mode. `Value` retains the existing 64-bit data-address
+operand, provenance proof, operand ordering and register recipe. `Object` names
+one selected object plus a nonnegative byte displacement, contributes no address
+operand, and publishes one matching memory-extent frame access. Its region must
+name the same object, and independent selected verification checks its width,
+alignment, checked extent and object layout directly. Production selection still
+constructs only `Value`; hand-built `Object` fixtures establish the selected
+contract while physical realization rejects that mode explicitly until the
+direct-memory recipe is implemented. Lifetime markers retain a finite site count.
 Invalid representations, slots and recipe metadata yield errors; describing
 malformed opcodes remains total. Static memory provenance,
 pointer conversion/scaled-address recipes not requested by checked source

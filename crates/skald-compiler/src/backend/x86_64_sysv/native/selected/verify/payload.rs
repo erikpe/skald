@@ -1,4 +1,4 @@
-use super::super::{Instruction, Opcode, ValueRef};
+use super::super::{AddressMode, Instruction, Opcode, ValueRef};
 use super::{float_condition, integer_condition, Verifier};
 use crate::backend::{
     effects::{Effect, Effects, MemoryRegion},
@@ -169,9 +169,9 @@ impl Verifier {
                 out,
                 bytes,
                 alignment,
-                ..
+                region,
             } => (
-                pointer(address.representation)
+                valid_address_mode(*address, *region)
                     && valid_memory(out.representation, *bytes, *alignment),
                 false,
             ),
@@ -180,9 +180,9 @@ impl Verifier {
                 value,
                 bytes,
                 alignment,
-                ..
+                region,
             } => (
-                pointer(address.representation)
+                valid_address_mode(*address, *region)
                     && valid_memory(value.representation, *bytes, *alignment),
                 false,
             ),
@@ -329,13 +329,22 @@ impl Verifier {
             } => vec![object],
             Opcode::ObjectAddress { object, .. } | Opcode::Lifetime { object, .. } => vec![object],
             Opcode::Load {
-                region: MemoryRegion::Object(object),
-                ..
+                address, region, ..
             }
             | Opcode::Store {
-                region: MemoryRegion::Object(object),
-                ..
-            } => vec![object],
+                address, region, ..
+            } => {
+                let mut objects = vec![];
+                if let AddressMode::Object { object, .. } = address {
+                    objects.push(object);
+                }
+                if let MemoryRegion::Object(object) = region {
+                    if !objects.contains(&object) {
+                        objects.push(object);
+                    }
+                }
+                objects
+            }
             _ => vec![],
         };
         if node.objects != objects {
@@ -347,12 +356,48 @@ impl Verifier {
                 displacement: 0,
                 kind: FrameAccessKind::Address,
             }],
+            Opcode::Load {
+                address:
+                    AddressMode::Object {
+                        object,
+                        displacement,
+                    },
+                bytes,
+                alignment,
+                ..
+            }
+            | Opcode::Store {
+                address:
+                    AddressMode::Object {
+                        object,
+                        displacement,
+                    },
+                bytes,
+                alignment,
+                ..
+            } => vec![FrameAccess {
+                object,
+                displacement,
+                kind: FrameAccessKind::Memory { bytes, alignment },
+            }],
             _ => vec![],
         };
         if node.frame_accesses != frame_accesses {
             return Err("incorrect x86 frame access");
         }
         Ok(())
+    }
+}
+fn valid_address_mode(
+    mode: AddressMode,
+    region: MemoryRegion<crate::backend::graph::SelectedObjectId>,
+) -> bool {
+    match mode {
+        AddressMode::Value(address) => {
+            address.representation.kind == RepresentationKind::DataAddress
+                && address.representation.bits() == 64
+        }
+        AddressMode::Object { object, .. } => region == MemoryRegion::Object(object),
     }
 }
 fn valid_memory(r: Representation, bytes: usize, alignment: usize) -> bool {

@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01 is complete and AM02 is next.
+Status: active; AM01–AM02 are complete and AM03 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -49,7 +49,7 @@ intermediate commits.
 ## Progress
 
 - [x] AM01 — Establish ordered symbolic frame-access descriptors
-- [ ] AM02 — Add and independently verify selected x86 address modes
+- [x] AM02 — Add and independently verify selected x86 address modes
 - [ ] AM03 — Integrate object modes with placement and checked frame planning
 - [ ] AM04 — Realize and independently verify direct x86 memory operands
 - [ ] AM05 — Activate selection formation and prune dead address chains
@@ -112,26 +112,26 @@ the full compiler test gate pass.
 legality rules while production selection still emits only the existing value
 form.
 
-- [ ] Add the closed x86 `AddressMode::Value(ValueRef)` and
+- [x] Add the closed x86 `AddressMode::Value(ValueRef)` and
   `AddressMode::Object { object, displacement }` representation and make
   ordinary selected `Load`/`Store` carry it.
-- [ ] Migrate every production load/store to `Value` with unchanged operand
+- [x] Migrate every production load/store to `Value` with unchanged operand
   ordering, constraints, effects, object references, recipes, and dumps.
-- [ ] Derive value operands, object references, and frame accesses exhaustively
+- [x] Derive value operands, object references, and frame accesses exhaustively
   from the concrete mode. Keep `Object` absent from `Description::operands`.
-- [ ] Extend target payload verification to check pointer representation,
+- [x] Extend target payload verification to check pointer representation,
   object identity, displacement/extent overflow, bounds, alignment, width,
   memory region, effects, and exact descriptor correspondence.
-- [ ] Update callable address-flow verification so `Value` retains existing
+- [x] Update callable address-flow verification so `Value` retains existing
   provenance checks and `Object` is validated directly against the selected
   object layout.
-- [ ] Make editing/remapping exhaustive: value mode remaps its selected value;
+- [x] Make editing/remapping exhaustive: value mode remaps its selected value;
   object mode remaps its selected object; malformed payload description stays
   total.
-- [ ] Give selected inspection stable explicit spellings for both modes.
-- [ ] Add hand-built accepted object-mode selected fixtures without making
+- [x] Give selected inspection stable explicit spellings for both modes.
+- [x] Add hand-built accepted object-mode selected fixtures without making
   production selection construct them.
-- [ ] Document the dual form and fallback boundary in the x86 native contract.
+- [x] Document the dual form and fallback boundary in the x86 native contract.
 
 **Tests:** focused selected construction, graph, descriptor, editing,
 inspection, accepted object-mode, and malformed payload/callable tests covering
@@ -144,6 +144,20 @@ unchanged; independently verified hand-built object modes carry no address
 operand; invalid modes fail structurally; downstream phases reject unsupported
 object realization explicitly rather than panicking or silently using the
 value recipe.
+
+**Implementation record:** completed on 2026-09-24. Ordinary x86 loads and
+stores now carry a closed target-owned address mode. Production selection emits
+only the compatibility-preserving value form; the object form removes its
+address operand and derives exact object and memory-extent frame descriptors.
+Independent payload/callable checks cover representation, identity, effects,
+region, width, alignment, checked extent and layout bounds. Consuming edits
+remap either the selected value or selected object exhaustively. Stable dumps
+retain the prior value spelling and expose object/displacement explicitly.
+Hand-built object-mode fixtures cover acceptance, oracle behavior, descriptors,
+foreign and mismatched objects, malformed caches and accesses, object remapping,
+and structured rejection by physical realization. The focused selected and
+physical suites, `make compiler-test`, `make static-check`, `make docs-check`, and
+diff hygiene pass.
 
 ### AM03 — Integrate object modes with placement and checked frame planning
 

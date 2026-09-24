@@ -1,4 +1,4 @@
-use super::super::{Instruction, Opcode, Site};
+use super::super::{AddressMode, Instruction, Opcode, Site};
 use super::Verifier;
 use crate::backend::{
     effects::MemoryRegion,
@@ -182,12 +182,12 @@ impl Verifier {
                         | Opcode::TraceStore {
                             address, record, ..
                         } => {
-                            accesses.push((
-                                address.value,
-                                8,
-                                8,
-                                record.map_or(MemoryRegion::Unknown, MemoryRegion::Object),
-                            ));
+                            accesses.push(MemoryAccess::Value {
+                                address: address.value,
+                                bytes: 8,
+                                alignment: 8,
+                                region: record.map_or(MemoryRegion::Unknown, MemoryRegion::Object),
+                            });
                         }
 
                         Opcode::Return { bindings, .. }
@@ -263,7 +263,24 @@ impl Verifier {
                             alignment,
                             region,
                             ..
-                        } => accesses.push((address.value, *bytes, *alignment, *region)),
+                        } => accesses.push(match address {
+                            AddressMode::Value(address) => MemoryAccess::Value {
+                                address: address.value,
+                                bytes: *bytes,
+                                alignment: *alignment,
+                                region: *region,
+                            },
+                            AddressMode::Object {
+                                object,
+                                displacement,
+                            } => MemoryAccess::Object {
+                                object: *object,
+                                displacement: *displacement,
+                                bytes: *bytes,
+                                alignment: *alignment,
+                                region: *region,
+                            },
+                        }),
                         _ => {}
                     }
                 }
@@ -353,7 +370,35 @@ impl Verifier {
                 break;
             }
         }
-        for (value, bytes, alignment, region) in accesses {
+        for access in accesses {
+            let (value, bytes, alignment, region) = match access {
+                MemoryAccess::Value {
+                    address,
+                    bytes,
+                    alignment,
+                    region,
+                } => (address, bytes, alignment, region),
+                MemoryAccess::Object {
+                    object,
+                    displacement,
+                    bytes,
+                    alignment,
+                    region,
+                } => {
+                    let layout = objects.get(&object).ok_or("unknown native memory object")?;
+                    if region != MemoryRegion::Object(object)
+                        || alignment == 0
+                        || layout.alignment < alignment
+                        || displacement % alignment != 0
+                        || displacement
+                            .checked_add(bytes)
+                            .is_none_or(|end| end > layout.size)
+                    {
+                        return Err("native object memory access is out of bounds or misaligned");
+                    }
+                    continue;
+                }
+            };
             if let MemoryRegion::Object(object) = region {
                 let (actual, offset) = addresses
                     .get(&value)
@@ -430,6 +475,23 @@ enum AddressDefinition {
     Object(SelectedObjectId),
     Static(crate::identity::StaticFieldId),
     Offset(SelectedValueId, SelectedValueId),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum MemoryAccess {
+    Value {
+        address: SelectedValueId,
+        bytes: usize,
+        alignment: usize,
+        region: MemoryRegion<SelectedObjectId>,
+    },
+    Object {
+        object: SelectedObjectId,
+        displacement: usize,
+        bytes: usize,
+        alignment: usize,
+        region: MemoryRegion<SelectedObjectId>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
