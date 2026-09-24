@@ -116,15 +116,23 @@ operand, provenance proof, operand ordering and register recipe. `Object` names
 one selected object plus a nonnegative byte displacement, contributes no address
 operand, and publishes one matching memory-extent frame access. Its region must
 name the same object, and independent selected verification checks its width,
-alignment, checked extent and object layout directly. Production selection still
-constructs only `Value`; hand-built `Object` fixtures establish the complete
-checked downstream contract. Physical realization consumes the exact slot-zero
-frame receipt and emits one typed move through `[rbp+disp32]` or
-`[rsp+disp32]`, with the load destination or store source kept in its assigned
-register. It emits no address `lea`, address home, reload, or hidden scratch for
-that mode. Independent physical verification reconstructs the same concrete
-shape from selected, placement, and frame authority. Lifetime markers retain a
-finite site count.
+alignment, checked extent and object layout directly. Production selection
+forms `Object` only for an ordinary load or store whose
+verified provenance and recognized producer chain prove an addressable object
+plus an aligned, in-bounds constant byte displacement accepted by the x86
+policy. The recognized pure chain is deliberately bounded to `ObjectAddress`,
+identity conversion, an exact integer constant, and constant `ByteOffset`.
+Formation removes that memory use and then omits only unused cells in the same
+pure chain. An escaping or otherwise shared use keeps the selected value and
+its origin mapping. Static, unknown, dynamic, scaled, trace, TLS, incoming, and
+other unsupported shapes retain `Value` and its existing behavior.
+
+Physical realization consumes the exact object-mode frame receipt and emits one
+typed move through `[rbp+disp32]` or `[rsp+disp32]`, with the load destination
+or store source kept in its assigned register. It emits no address `lea`,
+address home, reload, or hidden scratch for that mode. Independent physical
+verification reconstructs the same concrete shape from selected, placement,
+and frame authority. Lifetime markers retain a finite site count.
 Invalid representations, slots and recipe metadata yield errors; describing
 malformed opcodes remains total. Static memory provenance,
 pointer conversion/scaled-address recipes not requested by checked source

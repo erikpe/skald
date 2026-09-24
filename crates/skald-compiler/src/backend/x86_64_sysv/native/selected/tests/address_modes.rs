@@ -356,29 +356,128 @@ fn object_modes_are_closed_verified_descriptors_without_address_operands() {
 }
 
 #[test]
-fn production_selection_retains_value_address_modes() {
+fn production_selection_forms_object_modes_and_prunes_dead_address_values() {
+    let mut accesses = 0;
     for_sources(
         "fn main() -> i64 { var value: i64 = 0; value = 7; return value; }",
         |context, lower| {
             let body = select(context, lower).unwrap();
+            let mut object_addresses = 0;
             body.visit(|fact| {
                 if let SelectedFact::Instruction { payload, .. } = fact {
                     match payload.opcode() {
-                        Opcode::Load { address, .. } | Opcode::Store { address, .. } => {
-                            assert!(matches!(address, AddressMode::Value(_)))
+                        Opcode::Load {
+                            address: AddressMode::Object { .. },
+                            ..
                         }
+                        | Opcode::Store {
+                            address: AddressMode::Object { .. },
+                            ..
+                        } => accesses += 1,
+                        Opcode::ObjectAddress { .. } => object_addresses += 1,
                         _ => {}
                     }
                 }
                 Ok::<_, std::convert::Infallible>(())
             })
             .unwrap();
+            assert_eq!(object_addresses, 0);
             let mut dump = String::new();
             body.dump(&mut dump).unwrap();
-            assert!(dump.contains("address: ValueRef {"), "{dump}");
-            assert!(!dump.contains("address: Value("), "{dump}");
+            assert!(dump.contains("address: Object {"), "{dump}");
         },
     );
+    assert!(accesses > 0);
+}
+
+#[test]
+fn measured_u64_while_witness_forms_all_thirteen_exact_accesses() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/benchmarks/range_loop/u64_while.ska"
+    ));
+    let mut object_accesses = 0;
+    let mut object_addresses = 0;
+    let mut physical_address_leas = 0;
+    super::calls::complete(source, false, |context, lower| {
+        let body = select(context, lower).unwrap();
+        body.visit(|fact| {
+            if let SelectedFact::Instruction { payload, .. } = fact {
+                match payload.opcode() {
+                    Opcode::Load {
+                        address: AddressMode::Object { .. },
+                        ..
+                    }
+                    | Opcode::Store {
+                        address: AddressMode::Object { .. },
+                        ..
+                    } => object_accesses += 1,
+                    Opcode::ObjectAddress { .. } => object_addresses += 1,
+                    _ => {}
+                }
+            }
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .unwrap();
+        let placement = super::super::super::place_native_baseline(&body).unwrap();
+        let frame = super::super::super::plan_native_frame(&placement).unwrap();
+        let draft = super::super::super::realize_native(&body, &placement, &frame).unwrap();
+        let physical =
+            super::super::super::check_native_physical(draft, &body, &placement, &frame).unwrap();
+        let mut dump = String::new();
+        physical.inspect(&mut dump).unwrap();
+        physical_address_leas += dump
+            .lines()
+            .filter(|line| line.trim_start().starts_with("lea "))
+            .count();
+    });
+    assert_eq!(object_accesses, 13);
+    assert_eq!(object_addresses, 0);
+    assert_eq!(physical_address_leas, 0);
+}
+
+#[test]
+fn static_memory_keeps_the_value_address_fallback() {
+    let mut value_accesses = 0;
+    let mut object_accesses = 0;
+    for_sources(
+        concat!(
+            "class State { static value: i64 = 0; init() {} }",
+            "fn main() -> i64 { State.value = 7; return State.value; }",
+        ),
+        |context, lower| {
+            let body = select(context, lower).unwrap();
+            body.visit(|fact| {
+                if let SelectedFact::Instruction { payload, .. } = fact {
+                    match payload.opcode() {
+                        Opcode::Load {
+                            address: AddressMode::Value(_),
+                            region: MemoryRegion::Static(_),
+                            ..
+                        }
+                        | Opcode::Store {
+                            address: AddressMode::Value(_),
+                            region: MemoryRegion::Static(_),
+                            ..
+                        } => value_accesses += 1,
+                        Opcode::Load {
+                            address: AddressMode::Object { .. },
+                            ..
+                        }
+                        | Opcode::Store {
+                            address: AddressMode::Object { .. },
+                            ..
+                        } => object_accesses += 1,
+                        _ => {}
+                    }
+                }
+                Ok::<_, std::convert::Infallible>(())
+            })
+            .unwrap();
+        },
+    );
+    assert!(value_accesses > 0);
+    assert_eq!(object_accesses, 0);
 }
 
 #[test]

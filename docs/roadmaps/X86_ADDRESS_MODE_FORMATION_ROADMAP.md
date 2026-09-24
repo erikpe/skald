@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01–AM04 are complete and AM05 is next.
+Status: active; AM01–AM05 are complete and AM06 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -52,7 +52,7 @@ intermediate commits.
 - [x] AM02 — Add and independently verify selected x86 address modes
 - [x] AM03 — Integrate object modes with placement and checked frame planning
 - [x] AM04 — Realize and independently verify direct x86 memory operands
-- [ ] AM05 — Activate selection formation and prune dead address chains
+- [x] AM05 — Activate selection formation and prune dead address chains
 - [ ] AM06 — Harden complete native coverage and maintained observations
 - [ ] AM07 — Measure recovery and make the LA05R decision
 - [ ] AM08 — Review the cumulative change, clean artifacts, and close
@@ -257,28 +257,28 @@ The focused address-mode suite and required repository gates pass.
 **Purpose:** make verified LIR provenance select the executable object mode and
 remove only address-building values made dead by that formation.
 
-- [ ] Add a cohesive x86 selection analysis that classifies each ordinary
+- [x] Add a cohesive x86 selection analysis that classifies each ordinary
   load/store address from verified `AddressProvenance`, memory representation,
   and target form limits.
-- [ ] Form object mode for exact object provenance with a checked constant
+- [x] Form object mode for exact object provenance with a checked constant
   displacement. Retain value mode for static, unknown, dynamic, unsupported
   graph, trace, TLS, incoming, heap, or otherwise ineligible addresses.
-- [ ] Count all remaining uses across instructions, terminals, block
+- [x] Count all remaining uses across instructions, terminals, block
   parameters, edge arguments, inputs, evidence, and metadata after formed
   address uses are removed.
-- [ ] Iteratively omit only unused pure cells in the eligible address slice:
+- [x] Iteratively omit only unused pure cells in the eligible address slice:
   object addresses, exact integer constants, identity conversions, and constant
   byte offsets.
-- [ ] Retain an address definition when any escaping or unformed use remains;
+- [x] Retain an address definition when any escaping or unformed use remains;
   allow formed and retained uses of the same lower address without duplicating
   semantics.
-- [ ] Construct only retained selected values and origin mappings. Avoid
+- [x] Construct only retained selected values and origin mappings. Avoid
   temporary selected publication or a general-purpose selected DCE/peephole.
-- [ ] Preserve deterministic IDs, recipe origins, source spans, block/edge
+- [x] Preserve deterministic IDs, recipe origins, source spans, block/edge
   structure, object identity, and dump order.
-- [ ] Add retained-reason classification suitable for tests and later
+- [x] Add retained-reason classification suitable for tests and later
   measurement without coupling correctness to diagnostics.
-- [ ] Activate object-mode production only after AM01–AM04 exit criteria pass.
+- [x] Activate object-mode production only after AM01–AM04 exit criteria pass.
 
 **Tests:** focused direct root, shared root, zero/nonzero constant offset,
 identity chain, shared constant, mixed formed/unformed use, escaping use,
@@ -297,6 +297,28 @@ uses the unchanged fallback; all checked phase boundaries remain mandatory.
 requires CFG surgery, general liveness, or a verifier bypass, stop before AM06.
 Fix the bounded implementation or revise the design; do not compensate with a
 broader combiner.
+
+**Implementation record:** completed on 2026-09-24. A private x86
+formation analysis now classifies every ordinary LIR load/store from verified
+provenance, object layout, representation, target displacement limits, and one
+bounded producer grammar. It removes formed address uses before exhaustively
+counting instruction, call, evidence, terminal, edge, and input uses, then
+prunes unused `ObjectAddress`, exact integer constant, identity conversion, and
+constant `ByteOffset` results to a fixed point. Shared, escaping, static,
+unknown, dynamic, scaled, trace, TLS, and unrepresentable paths retain the
+existing value form. Selection publishes no values or origin mappings for
+omitted cells and otherwise preserves lower IDs, CFG, spans, objects, effects,
+and ordering. The retained-reason vocabulary is kept beside the producer and
+covered directly.
+
+The measured u64-while witness forms all 13 exact accesses and reaches checked
+physical realization with no selected `ObjectAddress` or address `lea`.
+Focused formation, fallback, editing, malformed-cache, selection, placement,
+frame, physical, trace, and pipeline regressions pass, including shared and
+escaping roots, identity and constant-offset chains, edge arguments, evidence
+uses, static memory, unknown/dynamic/scaled shapes, and target-range rejection.
+The full compiler, golden, static, documentation, formatting, and diff-hygiene
+gates pass.
 
 ### AM06 — Harden complete native coverage and maintained observations
 

@@ -13,6 +13,8 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
     let mut comparisons = 0;
     let mut finite_bundles = 0;
     for_sources(&source, |context, lower| {
+        let formation = super::super::formation::FormationPlan::analyze(lower);
+        let retained_values = lower.draft().values().len() - formation.omitted_values().len();
         let body = select(context, lower).unwrap();
         assert_eq!(
             body.draft().identity().callable,
@@ -26,7 +28,7 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
                     blocks,
                     objects,
                 } => {
-                    assert_eq!(values.len(), lower.draft().values().len());
+                    assert_eq!(values.len(), retained_values);
                     assert_eq!(blocks.len(), lower.draft().blocks().len());
                     assert_eq!(objects.len(), lower.draft().objects().len());
                 }
@@ -58,7 +60,7 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
     });
     assert_eq!(comparisons, 25);
     assert!(finite_bundles >= 7); // Four parity bundles, sign flip, byte multiply, float constant.
-    assert!(counts.len() >= 10);
+    assert!(counts.len() >= 9); // Dead object-address cells no longer contribute a distinct opcode.
 }
 
 #[test]

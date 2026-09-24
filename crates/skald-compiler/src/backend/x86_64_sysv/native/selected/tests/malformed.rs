@@ -16,7 +16,7 @@ fn independent_native_verification_rejects_corrupt_fields_effects_flags_and_refe
                             assert!(verifier.verify_payload(&malformed, false).is_err());
                             tested[0] = true;
                         }
-                        Opcode::Load { .. } => {
+                        Opcode::Load { address, .. } => {
                             let mut malformed = payload.clone();
                             malformed.effects = Effects::default();
                             assert!(verifier.verify_payload(&malformed, false).is_err());
@@ -26,6 +26,15 @@ fn independent_native_verification_rejects_corrupt_fields_effects_flags_and_refe
                             malformed.refresh();
                             assert!(verifier.verify_payload(&malformed, false).is_err());
                             tested[1] = true;
+                            if matches!(address, AddressMode::Object { .. }) {
+                                let mut malformed = payload.clone();
+                                malformed.objects.clear();
+                                assert!(verifier.verify_payload(&malformed, false).is_err());
+                                let mut malformed = payload.clone();
+                                malformed.frame_accesses.clear();
+                                assert!(verifier.verify_payload(&malformed, false).is_err());
+                                tested[2] = true;
+                            }
                         }
                         Opcode::ObjectAddress { .. } => {
                             let mut malformed = payload.clone();

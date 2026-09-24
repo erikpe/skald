@@ -36,13 +36,13 @@ fn consuming_native_edits_rebuild_every_operand_and_reject_stale_witnesses() {
 }
 
 #[test]
-fn changed_address_cannot_retain_another_objects_memory_effect() {
+fn formed_object_address_is_not_an_editable_value_operand() {
     for_sources(
-        "fn main() -> i64 { var a: i64 = 2; var b: i64 = 3; return a + b; }",
+        "fn main() -> i64 { var value: i64 = 2; return value; }",
         |context, lower| {
             let body = select(context, lower).unwrap();
-            let mut addresses = vec![];
             let mut load = None;
+            let mut replacement = None;
             body.visit(|fact| {
                 if let SelectedFact::Instruction {
                     block,
@@ -51,42 +51,30 @@ fn changed_address_cannot_retain_another_objects_memory_effect() {
                 } = fact
                 {
                     match payload.opcode {
-                        Opcode::ObjectAddress { object, out } => {
-                            addresses.push((object, out.value))
-                        }
                         Opcode::Load {
-                            region: crate::backend::effects::MemoryRegion::Object(object),
+                            address: AddressMode::Object { .. },
+                            out,
                             ..
-                        } if load.is_none() => load = Some((block, ordinal, object)),
+                        } if load.is_none() => {
+                            load = Some((block, ordinal));
+                            replacement = Some(out.value);
+                        }
                         _ => {}
                     }
                 }
                 Ok::<_, std::convert::Infallible>(())
             })
             .unwrap();
-            let (block, ordinal, object) = load.unwrap();
-            let other = addresses.iter().find(|(id, _)| *id != object).unwrap().1;
-            let verifier = Verifier::new(lower.receipt().owner().context().profile()).unwrap();
+            let (block, ordinal) = load.expect("fixture must form its object address");
             let mut editor = body.into_editor();
-            editor
+            assert!(editor
                 .replace_operand(
                     editor.block(block).unwrap(),
                     ordinal,
                     0,
-                    editor.value(other).unwrap(),
+                    editor.value(replacement.unwrap()).unwrap(),
                 )
-                .unwrap();
-            match editor.finish(&verifier) {
-                Err(selected::SelectedEditFailure::Verify(failures)) => {
-                    assert!(failures.iter().any(|failure| matches!(
-                        failure.reason,
-                        selected::SelectedReason::Target(
-                            "native object memory access is out of bounds or misaligned"
-                        )
-                    )))
-                }
-                _ => panic!("changed concrete address must fail independent native checking"),
-            }
+                .is_err());
         },
     );
 }

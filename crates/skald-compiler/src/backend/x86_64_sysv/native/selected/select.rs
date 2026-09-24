@@ -67,6 +67,7 @@ pub(in crate::backend) fn select<'p>(
             }
         }
     }
+    let formation = super::formation::FormationPlan::analyze(body);
     let owner = body.receipt().owner();
     let verifier = Verifier::new(owner.context().profile()).map_err(SelectionError::Unsupported)?;
     let abi = classify(
@@ -85,15 +86,18 @@ pub(in crate::backend) fn select<'p>(
     let mut types = BTreeMap::new();
     let mut spans = BTreeMap::new();
     let mut provenance = BTreeMap::new();
-    for (id, value) in lower.values() {
+    for (id, lower_value) in lower.values() {
         let representation =
-            Representation::from_scalar(value.ty, 64).ok_or(PlanError::InvalidSignature)?;
-        let selected = builder.value(representation, value.origin)?;
+            Representation::from_scalar(lower_value.ty, 64).ok_or(PlanError::InvalidSignature)?;
+        types.insert(id, lower_value.ty);
+        spans.insert(id, lower_value.origin);
+        provenance.insert(id, lower_value.provenance);
+        if formation.omits(id) {
+            continue;
+        }
+        let selected = builder.value(representation, lower_value.origin)?;
         builder.map_origin(body, id, selected)?;
         values.insert(id, (selected, representation));
-        types.insert(id, value.ty);
-        spans.insert(id, value.origin);
-        provenance.insert(id, value.provenance);
     }
     let mut objects = BTreeMap::new();
     let mut lifetimes = BTreeMap::new();
@@ -152,6 +156,14 @@ pub(in crate::backend) fn select<'p>(
     for (id, block) in lower.blocks() {
         let mut selected = blocks[&id];
         for (ordinal, instruction) in block.instructions.iter().enumerate() {
+            if instruction
+                .results
+                .iter()
+                .any(|result| formation.omits(*result))
+            {
+                debug_assert_eq!(instruction.results.len(), 1);
+                continue;
+            }
             let out = instruction.results.first().map(value);
             let origin = Origin {
                 site: Site::Instruction { block: id, ordinal },
@@ -366,7 +378,18 @@ pub(in crate::backend) fn select<'p>(
                     address,
                     representation,
                 } => Opcode::Load {
-                    address: super::AddressMode::Value(value(address)),
+                    address: match formation.address(origin.site) {
+                        super::formation::AddressDecision::Object {
+                            object,
+                            displacement,
+                        } => super::AddressMode::Object {
+                            object: objects[&object].id(),
+                            displacement,
+                        },
+                        super::formation::AddressDecision::Value(_) => {
+                            super::AddressMode::Value(value(address))
+                        }
+                    },
                     out: out.expect("load result"),
                     bytes: representation.bytes,
                     alignment: representation.alignment,
@@ -377,7 +400,18 @@ pub(in crate::backend) fn select<'p>(
                     value: input,
                     representation,
                 } => Opcode::Store {
-                    address: super::AddressMode::Value(value(address)),
+                    address: match formation.address(origin.site) {
+                        super::formation::AddressDecision::Object {
+                            object,
+                            displacement,
+                        } => super::AddressMode::Object {
+                            object: objects[&object].id(),
+                            displacement,
+                        },
+                        super::formation::AddressDecision::Value(_) => {
+                            super::AddressMode::Value(value(address))
+                        }
+                    },
                     value: value(input),
                     bytes: representation.bytes,
                     alignment: representation.alignment,
