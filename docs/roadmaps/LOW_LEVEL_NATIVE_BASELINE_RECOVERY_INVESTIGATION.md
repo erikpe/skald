@@ -2,8 +2,9 @@
 
 Status: measured investigation at `af1d4288`, with the baseline-emission
 structural checkpoint completed at `3c3484e8` and the cleanup closed at the
-reviewed `a46d1869` endpoint. The bounded recovery tranche continues with a
-separate x86 address-mode design after the archived
+reviewed `a46d1869` endpoint. The bounded recovery tranche continues with the
+proposed [x86 address-mode formation design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
+after the archived
 [baseline emission cleanup design](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
 and [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 It does not change the accepted placement contract or claim that local cleanup
@@ -150,9 +151,10 @@ two focused designs rather than one large optimization roadmap:
    entry/fallthrough physical layout. Its focused implementation and structural
    checkpoint and cumulative closure are complete in the archived
    [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
-2. **x86 address-mode formation:** a separate selected-LIR design and roadmap,
-   because it changes the target instruction vocabulary, constraints,
-   verification, placement interaction, physical recipes, and dumps.
+2. **[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md):**
+   a separate selected-LIR design and later roadmap, because it changes the
+   target instruction vocabulary, constraints, verification, placement
+   interaction, physical recipes, and dumps.
 3. **Recovery checkpoint:** rerun the frozen foundation corpus against the same
    preserved legacy compiler. Retain instruction-shape counts, native text,
    runtime, maximum frame, and frame-access distributions.

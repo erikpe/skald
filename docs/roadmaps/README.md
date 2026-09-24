@@ -8,16 +8,19 @@ not by roadmap history.
 
 ## Implementation roadmaps
 
-No implementation roadmap is currently active. LA05R next needs a focused x86
-address-mode design and roadmap; the preceding baseline-emission cleanup is
+No implementation roadmap is currently active. The proposed
+[x86 address-mode formation design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
+is ready for review; freeze it before creating its roadmap. The preceding
+baseline-emission cleanup is
 [archived](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 
 ## Pending discovery and planning records
 
 | Record | Status | Purpose | Next step | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md) | Accepted direction; checked foundation and baseline-emission cleanup complete | Maintain explicit LIR phases and shared/target ownership; bounded native recovery now precedes allocation | Design x86 address-mode formation | [Archived cleanup roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md); [baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) |
-| [Low-level native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) | Baseline-emission cleanup complete; bounded LA05R tranche active | Attribute generated-code regressions and distinguish local backend costs from general allocation costs | Design x86 address-mode formation and measure before LA06 | Reviewed cleanup endpoint `a46d1869`; [BE04 evidence](../../tests/measurements/low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md); preserved legacy compiler |
+| [Low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md) | Accepted direction; checked foundation and baseline-emission cleanup complete | Maintain explicit LIR phases and shared/target ownership; bounded native recovery now precedes allocation | Review and freeze the [x86 address-mode design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) | [Archived cleanup roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md); [baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) |
+| [Low-level native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) | Baseline-emission cleanup complete; address-mode design proposed | Attribute generated-code regressions and distinguish local backend costs from general allocation costs | Review the [address-mode proposal](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md), implement it, then measure before LA06 | Reviewed cleanup endpoint `a46d1869`; [BE04 evidence](../../tests/measurements/low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md); preserved legacy compiler |
+| [x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) | Proposed for review; not frozen or promoted | Form checked symbolic object memory operands without turning placement into an x86 address owner | Review representation, verification, and stop conditions; then freeze and create a roadmap | Verified LIR provenance; checked selected/placement/frame/physical boundaries; retained LA05R evidence |
 | [Low-level compiler adoption discoveries](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md) | Deep-array compile pathology and cutover gaps corrected; LA05R/LA06 and target-neutral diagnostic follow-ups remain | Retain measured costs and deferred error-boundary ownership with concrete evidence | Complete address-mode recovery and its checkpoint, then address general placement in LA06 | Indexed [AD06R go evidence](../../tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e/README.md) and [complete cutover proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md) |
 | [Auric port feasibility](AURIC_PORT_FEASIBILITY.md) | Actionable investigation | Assess a silent Oric emulator in Skald, including CPU/VIA/AY keyboard behavior, video, tape loading, and comparison with Doom | Select firmware/game images and validate CPU/bus throughput plus the shared framebuffer bridge | Existing byte arithmetic, arrays and aliases; proposed shared-array native bridge; external firmware and game images |
 | [Doom port feasibility](DOOM_PORT_FEASIBILITY.md) | Actionable investigation | Assess a Skald engine port with a small native platform library, including scope, language gaps, and division-helper evidence | Settle a minimal shared-array handle bridge and numerical helpers, then build the host/framebuffer spike | Existing arrays, I/O, primitive interop; optional 32-bit integer support |

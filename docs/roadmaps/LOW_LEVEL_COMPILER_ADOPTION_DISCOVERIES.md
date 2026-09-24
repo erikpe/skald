@@ -66,8 +66,9 @@ Static inspection found four narrower costs before allocation. The archived
 baseline-emission cleanup now corrects unconditional callee preservation,
 prologue-last trampolines, and unreferenced private data emission. Its retained
 checkpoint proves those three costs are absent. Frame-object addresses are
-still spilled and reloaded before direct loads/stores; checked x86 address-mode
-formation is the final bounded LA05R transform. The large scalar/call residual
+still spilled and reloaded before direct loads/stores; the proposed checked
+[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is
+the final bounded LA05R transform. The large scalar/call residual
 still justifies a combined recovery checkpoint rather than an open-ended
 sequence of local peepholes.
 
