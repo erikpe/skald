@@ -8,7 +8,11 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 
-from cleanup_measurements.observations import parse_analysis_usage, parse_pass_occurrences  # noqa: E402
+from cleanup_measurements.observations import (  # noqa: E402
+    parse_analysis_usage,
+    parse_pass_occurrences,
+    parse_phase_metrics,
+)
 from measurement_support import MeasurementFailure  # noqa: E402
 
 
@@ -61,6 +65,42 @@ class CleanupBaselineTests(unittest.TestCase):
             parse_analysis_usage(
                 b"skac: trace analysis: local-constants: requests 1, computations 1, hits 0, repeated snapshot requests 0, results before 0, inserted 0, discarded 0"
             )
+
+    def test_phase_metrics_preserve_repeated_phase_occurrences_without_timings(self) -> None:
+        stderr = b"\n".join(
+            [
+                b"skac: phase: instruction selection and closure completed in 0.100 ms",
+                b"skac: stats: values: 8",
+                b"skac: stats: frame bytes: 16 bytes",
+                b"skac: phase: placement and checking started",
+                b"skac: phase: instruction selection and closure completed in 2.500 ms",
+                b"skac: stats: values: 3",
+            ]
+        )
+        self.assertEqual(
+            parse_phase_metrics(stderr),
+            [
+                {
+                    "phase": "instruction selection and closure",
+                    "occurrence": 0,
+                    "outcome": "completed",
+                    "metrics": [
+                        {"name": "values", "value": 8},
+                        {"name": "frame bytes", "value": 16},
+                    ],
+                },
+                {
+                    "phase": "instruction selection and closure",
+                    "occurrence": 1,
+                    "outcome": "completed",
+                    "metrics": [{"name": "values", "value": 3}],
+                },
+            ],
+        )
+
+    def test_orphaned_phase_metric_is_rejected(self) -> None:
+        with self.assertRaisesRegex(MeasurementFailure, "preceded"):
+            parse_phase_metrics(b"skac: stats: values: 1")
 
 
 if __name__ == "__main__":

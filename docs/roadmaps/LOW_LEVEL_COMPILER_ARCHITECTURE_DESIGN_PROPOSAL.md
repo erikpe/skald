@@ -2,9 +2,10 @@
 
 Status: accepted architectural direction. LA01–LA05 and the blocking
 placement-checking scalability correction are complete. The checked pipeline is the
-sole production backend. A measured
+sole production backend. The measured
 [LA05R baseline-recovery tranche](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
-now precedes LA06 allocation; LA06 remains the final architectural workstream.
+has passed its bounded AM07 checkpoint and selected LA06 allocation; AM08 owns
+LA05R closure, after which LA06 remains the final architectural workstream.
 The
 [archived design](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md), and
@@ -329,16 +330,16 @@ inherited invariants, detailed decisions, scope, tests, and transition artifacts
 | LA03 | **[Target selection and physical realization](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** x86 instruction/ABI selection, stack-based placement, symbolic frames, transfer resolution, legalization, and emission | Complete; [archived roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md) delivers an executable checked scalar/control-flow/call pilot through every new phase | LA01–LA02; complete, with migration/adoption/allocation transferred to LA04–LA06 |
 | LA04 | **[Complete lowering migration](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** all remaining operations, ownership, objects, optionals, arrays, helpers, static lifecycle, traces, entry, and artifact retention | Complete; the [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) delivers complete supported x86 behavior through LIR and stack placement, explicit operation/helper coverage and native parity | LA03 and durable migration ownership complete |
 | LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (complete):** production default, phase observations, living contracts, fallback removal, and cumulative review | [Archived roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement, foundation costs and cumulative audit accepted | LA04 and the adoption corrections complete |
-| LA05R | **[Native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md):** [baseline emission cleanup](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md) is complete and archived; the [x86 address-mode design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is accepted and its [roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md) is planned | Implement the focused address-mode roadmap, then repeat the foundation checkpoint and attribute the residual general value-home cost | LA05 complete; must stop when the residual requires general residency, liveness, or spilling |
+| LA05R | **[Native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md):** baseline-emission cleanup is archived; [x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is implemented and its [AM07 checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) passes | Close the address-mode roadmap in AM08; the measured residual transfers to LA06 | LA05 complete; stop condition reached because general residency, liveness, coalescing, spilling, and stack-slot reuse own the residual |
 | LA06 | **Register allocation:** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Proper allocation implemented through the existing placement contract; separate acceptance evidence and explicit disposition of baseline placement | LA05R checkpoint; own design and implementation roadmap |
 
 LA01 preparation is complete; its [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 records contract, regression and baseline qualification. The maintained
 [coverage/handoff inventory](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
 carries pending delivery and joint LA02/LA03 questions.
-The foundation is LA01–LA05. LA05R corrects measured baseline-emission costs
-before LA06 becomes the final planned consumer. LA05R must not grow a partial
-allocator or make broad value residency decisions. Early contract exercises
+The foundation is LA01–LA05. LA05R corrected bounded baseline-emission costs
+and its AM07 checkpoint selected LA06 as the final planned consumer. LA05R must
+not grow a partial allocator or make broad value residency decisions. Early contract exercises
 can reason about allocation without building its algorithm. If a contract
 problem appears later, amend the owning design explicitly rather than adding
 hidden exceptions across phases.

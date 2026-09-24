@@ -1,11 +1,11 @@
 # Low-Level Compiler Adoption Discoveries
 
-Status: two measured optimization obligations retained from AD06R and one
-target-neutral diagnostic follow-up. The checked deep-array compile blocker
-and full-suite cutover gaps are corrected; the LA05 foundation is complete.
-The focused [native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
-now separates bounded pre-allocation corrections from the general allocation
-cost.
+Status: the checked deep-array compile blocker, full-suite cutover gaps, and
+bounded LA05R recovery are resolved. One measured general allocation obligation
+and one target-neutral diagnostic follow-up remain. The focused
+[native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
+and [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
+assign the remaining material generated-code cost to LA06.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 
@@ -65,15 +65,18 @@ bytes versus 10,472 bytes for the legacy compiler.
 Static inspection found four narrower costs before allocation. The archived
 baseline-emission cleanup now corrects unconditional callee preservation,
 prologue-last trampolines, and unreferenced private data emission. Its retained
-checkpoint proves those three costs are absent. Frame-object addresses are
-still spilled and reloaded before direct loads/stores; the accepted checked
-[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) and
-its [roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md) are the final bounded
-LA05R transform. The large scalar/call residual
-still justifies a combined recovery checkpoint rather than an open-ended
-sequence of local peepholes.
+checkpoint proves those three costs are absent. Checked [x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
+now removes eligible frame-object address values. Its AM07 checkpoint forms all
+13 u64 and 1,072 scalar/call eligible accesses, reducing scalar address `lea`
+from 1,011 at BE04 to 44. The remaining 44 are named static/unknown fallback
+paths with corresponding address homes.
 
-LA06 register allocation and copy coalescing must still replace the general
+The scalar witness still has 2,406 selected values and 2,406 whole-callable
+homes, 7,397 moves, 6,304 direct frame accesses, a 3,752-byte maximum frame,
+1.808x text, and 1.819–1.821x runtime. The bounded LA05R stop condition is
+therefore met: no additional local target shape is promoted.
+
+LA06 register allocation and copy coalescing must replace the general
 whole-callable-home policy through the existing checked placement boundary.
 Preserve baseline placement as the comparison and recovery implementation until
 allocator adoption has its own correctness and cost evidence. Neither LA05R

@@ -1,9 +1,10 @@
 # x86 Address-Mode Formation Design Proposal
 
-Status: accepted, frozen, and promoted on 2026-09-24. Source assessment:
-`85ba9157`. Delivery is planned by the
+Status: accepted and frozen on 2026-09-24. Source assessment `85ba9157`;
+implementation baseline `cffc9697`. Delivery is implemented and measured
+through AM07 by the
 [x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md),
-with implementation baseline `cffc9697`. Parent workstream:
+which now awaits cumulative AM08 closure. Parent workstream:
 [LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 This is the bounded first delivery of
 [TLI-04 target instruction combining](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
@@ -11,8 +12,10 @@ Preceding delivery:
 [archived baseline native emission cleanup](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 Retained evidence:
 [native baseline recovery](../../tests/measurements/low_level_compiler/native_baseline_recovery_af1d4288/README.md)
-and the
-[baseline-emission checkpoint](../../tests/measurements/low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md).
+the
+[baseline-emission checkpoint](../../tests/measurements/low_level_compiler/baseline_emission_cleanup_be04_3c3484e8/README.md),
+and the passing
+[AM07 formation checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md).
 
 ## Purpose and completion boundary
 

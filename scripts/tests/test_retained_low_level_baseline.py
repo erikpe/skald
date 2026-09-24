@@ -13,11 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cleanup_measurements.comparison import compare_runs
 from measurement_support import MeasurementFailure, sha256_bytes
 from verify_low_level_baseline import read_json, verify_bundle
+from verify_address_mode_formation import verify_bundle as verify_address_mode_bundle
 
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/pre_migration_9e3cebb1"
 ADOPTION_NO_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41"
 ADOPTION_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e"
+ADDRESS_MODE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6"
 
 
 class RetainedBaselineTests(unittest.TestCase):
@@ -200,6 +202,33 @@ class RetainedAdoptionGoTests(unittest.TestCase):
             for workload in capture["workloads"]:
                 for role in workload["roles"].values():
                     self.assertTrue(role["all_functions_supported"])
+
+
+class RetainedAddressModeFormationTests(unittest.TestCase):
+    def test_bundle_replays_and_selects_allocation(self):
+        result = verify_address_mode_bundle(ADDRESS_MODE)
+        self.assertEqual(result["outcome"], "review-required")
+        self.assertEqual(
+            result["issues"],
+            ["smoke/subset captures cannot qualify foundation adoption"],
+        )
+        checkpoint = read_json(ADDRESS_MODE / "checkpoint.json")
+        self.assertEqual(checkpoint["decision"], "proceed-to-la06")
+        self.assertEqual(
+            checkpoint["candidate_accounting"]["native/range-u64-while"]["formed"], 13
+        )
+        self.assertEqual(
+            checkpoint["candidate_accounting"]["native/scalar-calls-omitted"]["formed"], 1072
+        )
+
+    def test_bundle_hashes_reject_corruption(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = Path(temporary) / "evidence"
+            shutil.copytree(ADDRESS_MODE, bundle)
+            with (bundle / "checkpoint.json").open("a") as output:
+                output.write("corrupted")
+            with self.assertRaisesRegex(MeasurementFailure, "hash mismatch: checkpoint.json"):
+                verify_address_mode_bundle(bundle)
 
 
 if __name__ == "__main__":

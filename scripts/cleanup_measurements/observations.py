@@ -17,6 +17,45 @@ ANALYSIS_PATTERN = re.compile(
     rb"^skac: trace analysis: ([^:]+): requests (\d+), computations (\d+), hits (\d+), "
     rb"repeated snapshot requests (\d+), results before (\d+), inserted (\d+), discarded (\d+)$"
 )
+PHASE_COMPLETION_PATTERN = re.compile(
+    rb"^skac: phase: (.+) (completed|failed) in [0-9]+(?:\.[0-9]+)? (?:ns|us|ms|s)$"
+)
+METRIC_PATTERN = re.compile(rb"^skac: stats: (.+): ([0-9]+)(?: bytes?)?$")
+
+
+def parse_phase_metrics(stderr: bytes) -> list[dict[str, object]]:
+    """Parse deterministic metrics attached to each completed compiler phase.
+
+    Elapsed durations are intentionally excluded. Repeated backend phases belong
+    to distinct callables, so the occurrence index is part of the observation.
+    """
+    occurrences: dict[str, int] = {}
+    phases: list[dict[str, object]] = []
+    current: dict[str, object] | None = None
+    for line in stderr.splitlines():
+        if match := PHASE_COMPLETION_PATTERN.match(line):
+            phase, outcome = match.groups()
+            name = phase.decode("utf-8")
+            occurrence = occurrences.get(name, 0)
+            occurrences[name] = occurrence + 1
+            current = {
+                "phase": name,
+                "occurrence": occurrence,
+                "outcome": outcome.decode("ascii"),
+                "metrics": [],
+            }
+            phases.append(current)
+            continue
+        if match := METRIC_PATTERN.match(line):
+            if current is None:
+                raise MeasurementFailure("phase metric preceded its phase completion")
+            name, value = match.groups()
+            metrics = current["metrics"]
+            assert isinstance(metrics, list)
+            metrics.append({"name": name.decode("utf-8"), "value": int(value)})
+            continue
+        current = None
+    return phases
 
 
 def resolved_schedule(

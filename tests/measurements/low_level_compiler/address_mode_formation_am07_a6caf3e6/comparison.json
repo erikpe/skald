@@ -1,0 +1,2054 @@
+{
+  "schema": 1,
+  "kind": "foundation-comparison",
+  "outcome": "review-required",
+  "issues": [
+    "smoke/subset captures cannot qualify foundation adoption"
+  ],
+  "workloads": [
+    {
+      "id": "native/range-u64-while",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 2.183235,
+                "median_absolute_deviation": 0.025061,
+                "min": 2.158174,
+                "max": 2.614431
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 3.418416,
+                "median_absolute_deviation": 0.16472700000000007,
+                "min": 3.224757,
+                "max": 3.762194
+              },
+              "increase_fraction": 0.5657572363946164,
+              "twice_larger_mad": 0.32945400000000014
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 2.336336,
+                "median_absolute_deviation": 0.19862500000000027,
+                "min": 2.114018,
+                "max": 2.862652
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 3.36821,
+                "median_absolute_deviation": 0.10668299999999986,
+                "min": 3.261527,
+                "max": 3.712901
+              },
+              "increase_fraction": 0.44166335664048306,
+              "twice_larger_mad": 0.39725000000000055
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 9232,
+                "median_absolute_deviation": 56,
+                "min": 9044,
+                "max": 9288
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 11404,
+                "median_absolute_deviation": 84,
+                "min": 11320,
+                "max": 11508
+              },
+              "increase_fraction": 0.23526863084922012,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 9312,
+                "median_absolute_deviation": 72,
+                "min": 9032,
+                "max": 9384
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 11424,
+                "median_absolute_deviation": 60,
+                "min": 11308,
+                "max": 11536
+              },
+              "increase_fraction": 0.2268041237113402,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 56.852261,
+                "median_absolute_deviation": 0.3954379999999986,
+                "min": 55.875421,
+                "max": 57.537872
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 56.389558,
+                "median_absolute_deviation": 0.36273200000000116,
+                "min": 55.97049,
+                "max": 57.809633
+              },
+              "increase_fraction": -0.008138691265066797,
+              "twice_larger_mad": 0.7908759999999972
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 57.049211,
+                "median_absolute_deviation": 0.12453699999999657,
+                "min": 56.063611,
+                "max": 58.550964
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 56.872136,
+                "median_absolute_deviation": 0.11622000000000554,
+                "min": 55.821359,
+                "max": 57.137458
+              },
+              "increase_fraction": -0.0031038991932772235,
+              "twice_larger_mad": 0.24907399999999313
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "increase_fraction": 0.0,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "increase_fraction": 0.0,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska.fn.u64_while.main.f0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 49
+              },
+              "candidate": null
+            },
+            ".Lska_native_callable_0": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 49
+              }
+            },
+            "main": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            }
+          }
+        },
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska.fn.u64_while.main.f0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 49
+              },
+              "candidate": null
+            },
+            ".Lska_native_callable_0": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 49
+              }
+            },
+            "main": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            }
+          }
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3029,
+          "candidate": 3021
+        },
+        {
+          "baseline": 3029,
+          "candidate": 3021
+        }
+      ],
+      "outcome": "review-required"
+    },
+    {
+      "id": "native/scalar-calls-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 403.377657,
+                "median_absolute_deviation": 4.735186999999996,
+                "min": 397.912974,
+                "max": 413.638138
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 486.106959,
+                "median_absolute_deviation": 4.908682999999996,
+                "min": 473.051333,
+                "max": 491.015642
+              },
+              "increase_fraction": 0.20509143370823837,
+              "twice_larger_mad": 9.817365999999993
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 399.776011,
+                "median_absolute_deviation": 2.6677799999999934,
+                "min": 397.108231,
+                "max": 430.380937
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 477.378964,
+                "median_absolute_deviation": 4.171161999999981,
+                "min": 473.154479,
+                "max": 486.527395
+              },
+              "increase_fraction": 0.19411608216782175,
+              "twice_larger_mad": 8.342323999999962
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 28796,
+                "median_absolute_deviation": 36,
+                "min": 28760,
+                "max": 28972
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 30856,
+                "median_absolute_deviation": 48,
+                "min": 30808,
+                "max": 31204
+              },
+              "increase_fraction": 0.07153771357132935,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 28752,
+                "median_absolute_deviation": 12,
+                "min": 28740,
+                "max": 28968
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 30824,
+                "median_absolute_deviation": 44,
+                "min": 30780,
+                "max": 31084
+              },
+              "increase_fraction": 0.07206455203116305,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 9,
+                "median": 18.714225,
+                "median_absolute_deviation": 0.08005400000000051,
+                "min": 18.629383,
+                "max": 19.134648
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 34.070481,
+                "median_absolute_deviation": 0.07148500000000269,
+                "min": 33.864284,
+                "max": 35.079235
+              },
+              "increase_fraction": 0.8205659598513966,
+              "twice_larger_mad": 0.16010800000000103
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 9,
+                "median": 18.781668,
+                "median_absolute_deviation": 0.05073300000000103,
+                "min": 18.252839,
+                "max": 18.856568
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 34.168457,
+                "median_absolute_deviation": 0.17288500000000084,
+                "min": 33.584727,
+                "max": 34.390663
+              },
+              "increase_fraction": 0.8192450745056294,
+              "twice_larger_mad": 0.3457700000000017
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "review-required",
+          "pairs": [
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 30664,
+                "median_absolute_deviation": 0,
+                "min": 30664,
+                "max": 30664
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 55448,
+                "median_absolute_deviation": 0,
+                "min": 55448,
+                "max": 55448
+              },
+              "increase_fraction": 0.8082441951474041,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 1,
+                "median": 30664,
+                "median_absolute_deviation": 0,
+                "min": 30664,
+                "max": 30664
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 55448,
+                "median_absolute_deviation": 0,
+                "min": 55448,
+                "max": 55448
+              },
+              "increase_fraction": 0.8082441951474041,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska.class.std.str.Str.c1.finalize_complete": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 4
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.init.i0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 15
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.init.i1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 24
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.from_bytes.m10": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 45
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.from_i64.m12": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 31
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.index_get.m1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 392,
+                "max_stack_bytes": 408,
+                "static_frame_accesses": 98
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.len.m0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.slice_get.m2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 616,
+                "max_stack_bytes": 632,
+                "static_frame_accesses": 173
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.to_bytes.m16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 59
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.to_i64.m18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 23
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.static.s0.initialize": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 19
+              },
+              "candidate": null
+            },
+            ".Lska.fn.scalar_calls.main.f2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 408,
+                "max_stack_bytes": 408,
+                "static_frame_accesses": 92
+              },
+              "candidate": null
+            },
+            ".Lska.fn.scalar_calls.mix.f1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 472,
+                "max_stack_bytes": 472,
+                "static_frame_accesses": 125
+              },
+              "candidate": null
+            },
+            ".Lska.fn.scalar_calls.triple.f0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 8
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._next_read_capacity.f14": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 54
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._read_all.f15": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 952,
+                "max_stack_bytes": 984,
+                "static_frame_accesses": 303
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._write_all.f16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 696,
+                "max_stack_bytes": 712,
+                "static_frame_accesses": 160
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._write_stdout_line.f21": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 11
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io.println_i64.f23": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 7
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io.read_file.f18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 424,
+                "max_stack_bytes": 440,
+                "static_frame_accesses": 96
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io.write_stdout.f19": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 29
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.process.args.f27": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 728,
+                "max_stack_bytes": 760,
+                "static_frame_accesses": 246
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.format_integer._decimal_digit_count.f51": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 47
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.format_integer._format_decimal_magnitude.f52": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 584,
+                "max_stack_bytes": 600,
+                "static_frame_accesses": 182
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.format_integer.format_i64.f48": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 136,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 34
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.parse_integer._is_valid_range.f72": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 48
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.parse_integer._parse_decimal_magnitude.f73": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 840,
+                "max_stack_bytes": 840,
+                "static_frame_accesses": 239
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.parse_integer.parse_i64.f69": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 488,
+                "max_stack_bytes": 488,
+                "static_frame_accesses": 146
+              },
+              "candidate": null
+            },
+            ".Lska.static.finalize": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska.static.initialize": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_0_destroy_element": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_0_release": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_copy_element": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 0,
+                "max_stack_bytes": 0,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_destroy_element": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 0,
+                "max_stack_bytes": 0,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_finalize_shared": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_release": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska_native_callable_0": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              }
+            },
+            ".Lska_native_callable_1": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1000,
+                "max_stack_bytes": 1000,
+                "static_frame_accesses": 321
+              }
+            },
+            ".Lska_native_callable_104": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 568,
+                "max_stack_bytes": 568,
+                "static_frame_accesses": 163
+              }
+            },
+            ".Lska_native_callable_106": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 71
+              }
+            },
+            ".Lska_native_callable_110": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 696,
+                "max_stack_bytes": 696,
+                "static_frame_accesses": 198
+              }
+            },
+            ".Lska_native_callable_112": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 61
+              }
+            },
+            ".Lska_native_callable_14": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 344,
+                "max_stack_bytes": 344,
+                "static_frame_accesses": 104
+              }
+            },
+            ".Lska_native_callable_15": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 3752,
+                "max_stack_bytes": 3752,
+                "static_frame_accesses": 1079
+              }
+            },
+            ".Lska_native_callable_150": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_151": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 12
+              }
+            },
+            ".Lska_native_callable_154": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 20
+              }
+            },
+            ".Lska_native_callable_155": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_16": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1512,
+                "max_stack_bytes": 1512,
+                "static_frame_accesses": 428
+              }
+            },
+            ".Lska_native_callable_163": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 60
+              }
+            },
+            ".Lska_native_callable_166": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 30
+              }
+            },
+            ".Lska_native_callable_168": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              }
+            },
+            ".Lska_native_callable_169": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              }
+            },
+            ".Lska_native_callable_170": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 25
+              }
+            },
+            ".Lska_native_callable_171": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              }
+            },
+            ".Lska_native_callable_172": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              }
+            },
+            ".Lska_native_callable_173": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              }
+            },
+            ".Lska_native_callable_176": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_177": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_178": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_179": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_18": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1128,
+                "max_stack_bytes": 1128,
+                "static_frame_accesses": 299
+              }
+            },
+            ".Lska_native_callable_180": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 312,
+                "max_stack_bytes": 312,
+                "static_frame_accesses": 84
+              }
+            },
+            ".Lska_native_callable_181": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              }
+            },
+            ".Lska_native_callable_182": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 54
+              }
+            },
+            ".Lska_native_callable_183": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              }
+            },
+            ".Lska_native_callable_184": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 1
+              }
+            },
+            ".Lska_native_callable_185": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              }
+            },
+            ".Lska_native_callable_19": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 280,
+                "max_stack_bytes": 280,
+                "static_frame_accesses": 79
+              }
+            },
+            ".Lska_native_callable_2": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1064,
+                "max_stack_bytes": 1064,
+                "static_frame_accesses": 296
+              }
+            },
+            ".Lska_native_callable_21": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 32
+              }
+            },
+            ".Lska_native_callable_23": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 136,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 18
+              }
+            },
+            ".Lska_native_callable_27": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 2280,
+                "max_stack_bytes": 2280,
+                "static_frame_accesses": 623
+              }
+            },
+            ".Lska_native_callable_48": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 40
+              }
+            },
+            ".Lska_native_callable_51": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 63
+              }
+            },
+            ".Lska_native_callable_52": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1576,
+                "max_stack_bytes": 1576,
+                "static_frame_accesses": 447
+              }
+            },
+            ".Lska_native_callable_69": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 936,
+                "max_stack_bytes": 936,
+                "static_frame_accesses": 290
+              }
+            },
+            ".Lska_native_callable_72": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 74
+              }
+            },
+            ".Lska_native_callable_73": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1048,
+                "max_stack_bytes": 1048,
+                "static_frame_accesses": 367
+              }
+            },
+            ".Lska_native_callable_74": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 73
+              }
+            },
+            ".Lska_native_callable_76": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 38
+              }
+            },
+            ".Lska_native_callable_77": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 51
+              }
+            },
+            ".Lska_native_callable_94": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              }
+            },
+            ".Lska_native_callable_95": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 824,
+                "max_stack_bytes": 824,
+                "static_frame_accesses": 241
+              }
+            },
+            ".Lska_native_callable_96": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 920,
+                "max_stack_bytes": 920,
+                "static_frame_accesses": 282
+              }
+            },
+            ".Lska_shared_handle_release": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              },
+              "candidate": null
+            },
+            "main": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            }
+          }
+        },
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska.class.std.str.Str.c1.finalize_complete": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 4
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.init.i0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 15
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.init.i1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 24
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.from_bytes.m10": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 45
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.from_i64.m12": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 31
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.index_get.m1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 392,
+                "max_stack_bytes": 408,
+                "static_frame_accesses": 98
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.len.m0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.slice_get.m2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 616,
+                "max_stack_bytes": 632,
+                "static_frame_accesses": 173
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.to_bytes.m16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 59
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.method.to_i64.m18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 23
+              },
+              "candidate": null
+            },
+            ".Lska.class.std.str.Str.c1.static.s0.initialize": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 19
+              },
+              "candidate": null
+            },
+            ".Lska.fn.scalar_calls.main.f2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 408,
+                "max_stack_bytes": 408,
+                "static_frame_accesses": 92
+              },
+              "candidate": null
+            },
+            ".Lska.fn.scalar_calls.mix.f1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 472,
+                "max_stack_bytes": 472,
+                "static_frame_accesses": 125
+              },
+              "candidate": null
+            },
+            ".Lska.fn.scalar_calls.triple.f0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 8
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._next_read_capacity.f14": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 54
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._read_all.f15": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 952,
+                "max_stack_bytes": 984,
+                "static_frame_accesses": 303
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._write_all.f16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 696,
+                "max_stack_bytes": 712,
+                "static_frame_accesses": 160
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io._write_stdout_line.f21": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 11
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io.println_i64.f23": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 7
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io.read_file.f18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 424,
+                "max_stack_bytes": 440,
+                "static_frame_accesses": 96
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.io.write_stdout.f19": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 29
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.process.args.f27": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 728,
+                "max_stack_bytes": 760,
+                "static_frame_accesses": 246
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.format_integer._decimal_digit_count.f51": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 47
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.format_integer._format_decimal_magnitude.f52": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 584,
+                "max_stack_bytes": 600,
+                "static_frame_accesses": 182
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.format_integer.format_i64.f48": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 136,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 34
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.parse_integer._is_valid_range.f72": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 48
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.parse_integer._parse_decimal_magnitude.f73": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 840,
+                "max_stack_bytes": 840,
+                "static_frame_accesses": 239
+              },
+              "candidate": null
+            },
+            ".Lska.fn.std.str.parse_integer.parse_i64.f69": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 488,
+                "max_stack_bytes": 488,
+                "static_frame_accesses": 146
+              },
+              "candidate": null
+            },
+            ".Lska.static.finalize": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska.static.initialize": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_0_destroy_element": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_0_release": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_copy_element": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 0,
+                "max_stack_bytes": 0,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_destroy_element": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 0,
+                "max_stack_bytes": 0,
+                "static_frame_accesses": 0
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_finalize_shared": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska_array_1_release": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 6
+              },
+              "candidate": null
+            },
+            ".Lska_native_callable_0": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              }
+            },
+            ".Lska_native_callable_1": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1000,
+                "max_stack_bytes": 1000,
+                "static_frame_accesses": 321
+              }
+            },
+            ".Lska_native_callable_104": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 568,
+                "max_stack_bytes": 568,
+                "static_frame_accesses": 163
+              }
+            },
+            ".Lska_native_callable_106": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 71
+              }
+            },
+            ".Lska_native_callable_110": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 696,
+                "max_stack_bytes": 696,
+                "static_frame_accesses": 198
+              }
+            },
+            ".Lska_native_callable_112": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 61
+              }
+            },
+            ".Lska_native_callable_14": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 344,
+                "max_stack_bytes": 344,
+                "static_frame_accesses": 104
+              }
+            },
+            ".Lska_native_callable_15": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 3752,
+                "max_stack_bytes": 3752,
+                "static_frame_accesses": 1079
+              }
+            },
+            ".Lska_native_callable_150": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_151": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 12
+              }
+            },
+            ".Lska_native_callable_154": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 20
+              }
+            },
+            ".Lska_native_callable_155": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_16": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1512,
+                "max_stack_bytes": 1512,
+                "static_frame_accesses": 428
+              }
+            },
+            ".Lska_native_callable_163": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 60
+              }
+            },
+            ".Lska_native_callable_166": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 30
+              }
+            },
+            ".Lska_native_callable_168": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              }
+            },
+            ".Lska_native_callable_169": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              }
+            },
+            ".Lska_native_callable_170": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 25
+              }
+            },
+            ".Lska_native_callable_171": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              }
+            },
+            ".Lska_native_callable_172": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              }
+            },
+            ".Lska_native_callable_173": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              }
+            },
+            ".Lska_native_callable_176": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_177": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_178": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_179": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              }
+            },
+            ".Lska_native_callable_18": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1128,
+                "max_stack_bytes": 1128,
+                "static_frame_accesses": 299
+              }
+            },
+            ".Lska_native_callable_180": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 312,
+                "max_stack_bytes": 312,
+                "static_frame_accesses": 84
+              }
+            },
+            ".Lska_native_callable_181": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              }
+            },
+            ".Lska_native_callable_182": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 54
+              }
+            },
+            ".Lska_native_callable_183": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              }
+            },
+            ".Lska_native_callable_184": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 1
+              }
+            },
+            ".Lska_native_callable_185": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              }
+            },
+            ".Lska_native_callable_19": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 280,
+                "max_stack_bytes": 280,
+                "static_frame_accesses": 79
+              }
+            },
+            ".Lska_native_callable_2": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1064,
+                "max_stack_bytes": 1064,
+                "static_frame_accesses": 296
+              }
+            },
+            ".Lska_native_callable_21": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 32
+              }
+            },
+            ".Lska_native_callable_23": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 136,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 18
+              }
+            },
+            ".Lska_native_callable_27": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 2280,
+                "max_stack_bytes": 2280,
+                "static_frame_accesses": 623
+              }
+            },
+            ".Lska_native_callable_48": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 40
+              }
+            },
+            ".Lska_native_callable_51": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 63
+              }
+            },
+            ".Lska_native_callable_52": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1576,
+                "max_stack_bytes": 1576,
+                "static_frame_accesses": 447
+              }
+            },
+            ".Lska_native_callable_69": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 936,
+                "max_stack_bytes": 936,
+                "static_frame_accesses": 290
+              }
+            },
+            ".Lska_native_callable_72": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 74
+              }
+            },
+            ".Lska_native_callable_73": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 1048,
+                "max_stack_bytes": 1048,
+                "static_frame_accesses": 367
+              }
+            },
+            ".Lska_native_callable_74": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 73
+              }
+            },
+            ".Lska_native_callable_76": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 38
+              }
+            },
+            ".Lska_native_callable_77": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 51
+              }
+            },
+            ".Lska_native_callable_94": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              }
+            },
+            ".Lska_native_callable_95": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 824,
+                "max_stack_bytes": 824,
+                "static_frame_accesses": 241
+              }
+            },
+            ".Lska_native_callable_96": {
+              "baseline": null,
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 920,
+                "max_stack_bytes": 920,
+                "static_frame_accesses": 282
+              }
+            },
+            ".Lska_shared_handle_release": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              },
+              "candidate": null
+            },
+            "main": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            }
+          }
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 262538,
+          "candidate": 412808
+        },
+        {
+          "baseline": 262538,
+          "candidate": 412808
+        }
+      ],
+      "outcome": "review-required"
+    }
+  ],
+  "captures": [
+    "pair-1.json.gz",
+    "pair-2.json.gz"
+  ]
+}

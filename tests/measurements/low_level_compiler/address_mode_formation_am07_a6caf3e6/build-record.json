@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "kind": "x86-address-mode-formation-am07-builds",
+  "candidate": {
+    "revision": "a6caf3e62e0a11adba70722f372aac8a0dd3677c",
+    "dirty": false,
+    "profile": "golden",
+    "build_toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "build_flags": "",
+    "executable_sha256": "2cb9773c86ad9ef6ea21e3e96e73a92a903d70419adfa24327858d123515c4f8"
+  },
+  "legacy": {
+    "revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+    "dirty": false,
+    "profile": "golden",
+    "build_toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "build_flags": "",
+    "executable_sha256": "28d4557eb172936d294ecfca8e5045f61479cdc8e7c259fc1e80f9f21533a0f4"
+  },
+  "runtime": {
+    "archive": "build/runtime/libskald_runtime.a",
+    "archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_file": "build/runtime/build-config.txt",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "manifest_sha256": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+  "harness": [
+    {
+      "path": "scripts/measure_cleanup_baseline.py",
+      "sha256": "5d969fe30b94c5dcdcbf4466cedc6350685eff755f6a826fd121520952e09a7b"
+    },
+    {
+      "path": "scripts/measurement_support.py",
+      "sha256": "258072fd98948933854221e90b75e5090a0b08fd11189593835bc6f9dd563389"
+    },
+    {
+      "path": "scripts/cleanup_measurements/__init__.py",
+      "sha256": "2996568b5d3ef18788c16b3baf0e95969418ec57dfc4062fbc78d9baba78db91"
+    },
+    {
+      "path": "scripts/cleanup_measurements/comparison.py",
+      "sha256": "46d0540fcd3e56857b6ab452cedc07ef7ce2cc085cdaf1077f18334ba7a35166"
+    },
+    {
+      "path": "scripts/cleanup_measurements/foundation.py",
+      "sha256": "d816d4b3d90649caeacffb8ad06f337ddebe1bbec5da01e46f3650aa1e360d9d"
+    },
+    {
+      "path": "scripts/cleanup_measurements/manifest.py",
+      "sha256": "640e5420497b8c0cc012484b80aa120616da92a8960e524a410ecfbabf1207ee"
+    },
+    {
+      "path": "scripts/cleanup_measurements/metrics.py",
+      "sha256": "e85f17f4448fae38c0fbcef8927085063829fa7c0e66df3151088e5d8a9397d7"
+    },
+    {
+      "path": "scripts/cleanup_measurements/observations.py",
+      "sha256": "96fb9ce544196090827355cab60830ff657ced7bded442a92c6f8129dab1857b"
+    },
+    {
+      "path": "scripts/cleanup_measurements/provenance.py",
+      "sha256": "c9313f956b30f677d8b0d17d5abd14ee65a1ca75119138ac7f72b639f41a45bd"
+    },
+    {
+      "path": "scripts/cleanup_measurements/stack.py",
+      "sha256": "49dc5c1d599c666324493d1d9246946f77ea51a312ffb4097e994143d284c385"
+    },
+    {
+      "path": "scripts/cleanup_measurements/workloads.py",
+      "sha256": "c850ba9071c2c202c291ef0f56a092342b2963d1c60d7f3d347a58cefa237b87"
+    }
+  ],
+  "commands": [
+    "taskset -c 14 python3 scripts/measure_cleanup_baseline.py foundation --compiler build/preserved/low-level-adoption/legacy-skac-2e7e3a42 --compiler-revision 2e7e3a42 --candidate-compiler target/golden/skac --candidate-revision a6caf3e6 --build-toolchain 'rustc 1.97.1 (8bab26f4f 2026-07-14)' --host-notes 'AM07 subset checkpoint; CPU 14 affinity; otherwise idle WSL2 host; unchanged governor/turbo policy' --workload native/range-u64-while --workload native/scalar-calls-omitted --compile-repeats 5 --native-repeats 9 --compile-warmups 1 --native-warmups 1 --order-start 0 --timeout 60 --output-root build/measurements/low-level-compiler/am07-final",
+    "same command with --order-start 1",
+    "python3 scripts/measure_cleanup_baseline.py compare-foundation build/measurements/low-level-compiler/am07-final/pair-q1hbwa8p/report.json build/measurements/low-level-compiler/am07-final/pair-2hg6ft8j/report.json --output build/measurements/low-level-compiler/am07-final/comparison.json",
+    "python3 scripts/verify_address_mode_formation.py tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6"
+  ]
+}

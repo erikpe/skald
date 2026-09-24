@@ -10,7 +10,11 @@ from pathlib import Path
 
 from cleanup_measurements.comparison import compare_runs
 from cleanup_measurements.manifest import POLICY
-from cleanup_measurements.observations import parse_analysis_usage, parse_pass_occurrences
+from cleanup_measurements.observations import (
+    parse_analysis_usage,
+    parse_pass_occurrences,
+    parse_phase_metrics,
+)
 from measurement_support import MeasurementFailure, alternating_order, sha256_bytes
 
 
@@ -127,6 +131,9 @@ def verify_bundle(directory: Path) -> dict:
                 stderr = observation["trace_stderr"].encode()
                 require(entry["observations"] == {"passes": parse_pass_occurrences(stderr),
                     "analysis": parse_analysis_usage(stderr)}, "untimed observations differ from report")
+                if "backend_observations" in entry:
+                    require(entry["backend_observations"] == parse_phase_metrics(stderr),
+                            "untimed backend observations differ from report")
                 if entry["native_semantics"] is not None:
                     require(all(sha256_bytes(observation[f"native_{stream}"].encode())
                         == entry["native_semantics"][f"{stream}_sha256"] for stream in ("stdout", "stderr")),

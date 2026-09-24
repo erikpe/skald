@@ -63,7 +63,17 @@ class FoundationCollectionTests(unittest.TestCase):
 
     def observed(self, command, **kwargs):
         Path(command[command.index("-o") + 1]).write_text(ASSEMBLY)
-        return subprocess.CompletedProcess(command, 0, b"", b"trace observation")
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            b"",
+            b"\n".join(
+                [
+                    b"skac: phase: instruction selection and closure completed in 0.100 ms",
+                    b"skac: stats: values: 7",
+                ]
+            ),
+        )
 
     def test_compiles_alternate_builds_exclude_warmups_and_keep_raw_events(self):
         with tempfile.TemporaryDirectory() as temporary, patch(
@@ -79,6 +89,10 @@ class FoundationCollectionTests(unittest.TestCase):
             self.assertEqual(measured.call_args.kwargs["env"], {"CC": "selected"})
             self.assertEqual(entries["candidate"]["compiler_rss"]["median"], 200)
             self.assertTrue(entries["baseline"]["reporting_equivalent"])
+            self.assertEqual(
+                entries["candidate"]["backend_observations"][0]["metrics"],
+                [{"name": "values", "value": 7}],
+            )
 
     def test_nondeterministic_or_reporting_changed_assembly_is_rejected(self):
         for reporting in (False, True):

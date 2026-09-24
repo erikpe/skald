@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "kind": "x86-address-mode-formation-am07-checkpoint",
+  "legacy_revision": "2e7e3a42f83fd2dad3f8f4cb562d1127d4d73f8c",
+  "candidate_revision": "a6caf3e62e0a11adba70722f372aac8a0dd3677c",
+  "structural_checkpoint": "pass",
+  "decision": "proceed-to-la06",
+  "decision_reason": "All previously exact candidates are formed; the remaining material cost is general selected-value home traffic requiring liveness, residency, coalescing, spilling, and stack-slot reuse.",
+  "candidate_accounting": {
+    "native/range-u64-while": {
+      "previous_exact_candidates": 13,
+      "eligible": 13,
+      "formed": 13,
+      "named_retained_reasons": {},
+      "accounted": 13
+    },
+    "native/scalar-calls-omitted": {
+      "previous_exact_candidates": 841,
+      "eligible": 1072,
+      "formed": 1072,
+      "named_retained_reasons": {
+        "static": 3,
+        "unknown": 176,
+        "trace_object": 0,
+        "unsupported_graph": 0,
+        "unrepresentable": 0
+      },
+      "accounted": 841
+    }
+  },
+  "be04_candidate_reference": {
+    "revision": "3c3484e829fa65b44baf3507970ea04651419b96",
+    "native/range-u64-while": {
+      "instructions": 127,
+      "moves": 89,
+      "frame_address_lea": 13,
+      "direct_frame_accesses": 64,
+      "maximum_frame_bytes": 296,
+      "native_text_bytes": 1607
+    },
+    "native/scalar-calls-omitted": {
+      "instructions": 13921,
+      "moves": 10261,
+      "frame_address_lea": 1011,
+      "direct_frame_accesses": 7931,
+      "maximum_frame_bytes": 5816,
+      "native_text_bytes": 78680
+    }
+  },
+  "captures": [
+    {
+      "run_id": "pair-q1hbwa8p",
+      "order_start": 0,
+      "utc": "2026-09-24T21:06:14.946131+00:00",
+      "workloads": [
+        {
+          "id": "native/range-u64-while",
+          "baseline": {
+            "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+            "executable_sha256": "f2c68f03793953ef87c5a6208dfde023e63e200e2a9d8ba077f38ab1fc0131db",
+            "assembly_bytes": 3029,
+            "instructions": 85,
+            "moves": 60,
+            "frame_address_lea": 0,
+            "direct_frame_accesses": 49,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_median_ms": 2.183235,
+            "compile_peak_rss_median_kib": 9232,
+            "native_wall_median_ms": 56.852261
+          },
+          "candidate": {
+            "assembly_sha256": "19a98391bc146599d44240db775e516752ea83ea90b8e0fb86d46ba0ea16c401",
+            "executable_sha256": "4e43aa210cb2ce4dbd5a5f2648982d713916e447964419181d308f1930feca4e",
+            "assembly_bytes": 3021,
+            "instructions": 88,
+            "moves": 63,
+            "frame_address_lea": 0,
+            "direct_frame_accesses": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_median_ms": 3.418416,
+            "compile_peak_rss_median_kib": 11404,
+            "native_wall_median_ms": 56.389558
+          },
+          "formation": {
+            "values": 19,
+            "object address modes": 13,
+            "value address modes": 0,
+            "eligible object accesses": 13,
+            "formed object accesses": 13,
+            "retained value accesses": 0,
+            "retained static addresses": 0,
+            "retained unknown addresses": 0,
+            "retained trace-object addresses": 0,
+            "retained unsupported address graphs": 0,
+            "retained unrepresentable accesses": 0,
+            "object address values": 0,
+            "selected homes": 19,
+            "object address homes": 0,
+            "object address lea instructions": 0
+          }
+        },
+        {
+          "id": "native/scalar-calls-omitted",
+          "baseline": {
+            "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+            "executable_sha256": "d8f4b3da78b5620a35a18af604369c4e16e0faf0f5bbf39529a6a9a16937166a",
+            "assembly_bytes": 262538,
+            "instructions": 6213,
+            "moves": 3813,
+            "frame_address_lea": 88,
+            "direct_frame_accesses": 2346,
+            "maximum_frame_bytes": 952,
+            "native_text_bytes": 30664,
+            "compile_wall_median_ms": 403.377657,
+            "compile_peak_rss_median_kib": 28796,
+            "native_wall_median_ms": 18.714225
+          },
+          "candidate": {
+            "assembly_sha256": "42026bc19e81d69f95067d3ddc3e6576d3a220b4c37d51d8117e851e27ce7010",
+            "executable_sha256": "8e52f9e4e6569c06e1f53f58217add2c464729169a5e6f6ce1ee1fa9237c6934",
+            "assembly_bytes": 412808,
+            "instructions": 9925,
+            "moves": 7397,
+            "frame_address_lea": 44,
+            "direct_frame_accesses": 6304,
+            "maximum_frame_bytes": 3752,
+            "native_text_bytes": 55448,
+            "compile_wall_median_ms": 486.106959,
+            "compile_peak_rss_median_kib": 30856,
+            "native_wall_median_ms": 34.070481
+          },
+          "formation": {
+            "values": 2406,
+            "object address modes": 1072,
+            "value address modes": 179,
+            "eligible object accesses": 1072,
+            "formed object accesses": 1072,
+            "retained value accesses": 179,
+            "retained static addresses": 3,
+            "retained unknown addresses": 176,
+            "retained trace-object addresses": 0,
+            "retained unsupported address graphs": 0,
+            "retained unrepresentable accesses": 0,
+            "object address values": 44,
+            "selected homes": 2406,
+            "object address homes": 44,
+            "object address lea instructions": 44
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "pair-2hg6ft8j",
+      "order_start": 1,
+      "utc": "2026-09-24T21:06:33.921854+00:00",
+      "workloads": [
+        {
+          "id": "native/range-u64-while",
+          "baseline": {
+            "assembly_sha256": "3054a2f3a6acf17211d47589aaf17e861f458c5d4f3e73a4f18da13c3d54067f",
+            "executable_sha256": "f2c68f03793953ef87c5a6208dfde023e63e200e2a9d8ba077f38ab1fc0131db",
+            "assembly_bytes": 3029,
+            "instructions": 85,
+            "moves": 60,
+            "frame_address_lea": 0,
+            "direct_frame_accesses": 49,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_median_ms": 2.336336,
+            "compile_peak_rss_median_kib": 9312,
+            "native_wall_median_ms": 57.049211
+          },
+          "candidate": {
+            "assembly_sha256": "19a98391bc146599d44240db775e516752ea83ea90b8e0fb86d46ba0ea16c401",
+            "executable_sha256": "4e43aa210cb2ce4dbd5a5f2648982d713916e447964419181d308f1930feca4e",
+            "assembly_bytes": 3021,
+            "instructions": 88,
+            "moves": 63,
+            "frame_address_lea": 0,
+            "direct_frame_accesses": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_median_ms": 3.36821,
+            "compile_peak_rss_median_kib": 11424,
+            "native_wall_median_ms": 56.872136
+          },
+          "formation": {
+            "values": 19,
+            "object address modes": 13,
+            "value address modes": 0,
+            "eligible object accesses": 13,
+            "formed object accesses": 13,
+            "retained value accesses": 0,
+            "retained static addresses": 0,
+            "retained unknown addresses": 0,
+            "retained trace-object addresses": 0,
+            "retained unsupported address graphs": 0,
+            "retained unrepresentable accesses": 0,
+            "object address values": 0,
+            "selected homes": 19,
+            "object address homes": 0,
+            "object address lea instructions": 0
+          }
+        },
+        {
+          "id": "native/scalar-calls-omitted",
+          "baseline": {
+            "assembly_sha256": "91af58ee97d94c14ee662626da45d2bfe005526eaef99649c5a05b6704886733",
+            "executable_sha256": "d8f4b3da78b5620a35a18af604369c4e16e0faf0f5bbf39529a6a9a16937166a",
+            "assembly_bytes": 262538,
+            "instructions": 6213,
+            "moves": 3813,
+            "frame_address_lea": 88,
+            "direct_frame_accesses": 2346,
+            "maximum_frame_bytes": 952,
+            "native_text_bytes": 30664,
+            "compile_wall_median_ms": 399.776011,
+            "compile_peak_rss_median_kib": 28752,
+            "native_wall_median_ms": 18.781668
+          },
+          "candidate": {
+            "assembly_sha256": "42026bc19e81d69f95067d3ddc3e6576d3a220b4c37d51d8117e851e27ce7010",
+            "executable_sha256": "8e52f9e4e6569c06e1f53f58217add2c464729169a5e6f6ce1ee1fa9237c6934",
+            "assembly_bytes": 412808,
+            "instructions": 9925,
+            "moves": 7397,
+            "frame_address_lea": 44,
+            "direct_frame_accesses": 6304,
+            "maximum_frame_bytes": 3752,
+            "native_text_bytes": 55448,
+            "compile_wall_median_ms": 477.378964,
+            "compile_peak_rss_median_kib": 30824,
+            "native_wall_median_ms": 34.168457
+          },
+          "formation": {
+            "values": 2406,
+            "object address modes": 1072,
+            "value address modes": 179,
+            "eligible object accesses": 1072,
+            "formed object accesses": 1072,
+            "retained value accesses": 179,
+            "retained static addresses": 3,
+            "retained unknown addresses": 176,
+            "retained trace-object addresses": 0,
+            "retained unsupported address graphs": 0,
+            "retained unrepresentable accesses": 0,
+            "object address values": 44,
+            "selected homes": 2406,
+            "object address homes": 44,
+            "object address lea instructions": 44
+          }
+        }
+      ]
+    }
+  ],
+  "review": {
+    "semantic_outputs_match_manifest": true,
+    "candidate_assembly_stable_across_captures": true,
+    "candidate_executable_stable_across_captures": true,
+    "candidate_backend_observations_stable_across_captures": true,
+    "residual_attribution": {
+      "scalar_call_retained_object_address_homes_and_lea": 44,
+      "scalar_call_selected_values_and_homes": 2406,
+      "scalar_call_maximum_frame_bytes": 3752,
+      "owner": "LA06 register allocation"
+    }
+  }
+}

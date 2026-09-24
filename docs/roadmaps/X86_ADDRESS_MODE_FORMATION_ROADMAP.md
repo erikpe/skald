@@ -1,6 +1,6 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01–AM06 are complete and AM07 is next.
+Status: active; AM01–AM07 are complete and AM08 is next.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
@@ -371,33 +371,47 @@ seam was added. Focused suites, `make check`, `make docs-check`, and
 **Purpose:** quantify the complete baseline-recovery tranche against the frozen
 legacy compiler and decide the next owner using the accepted stop condition.
 
-- [ ] Reproduce the exact u64-while and scalar/call witnesses from the retained
+- [x] Reproduce the exact u64-while and scalar/call witnesses from the retained
   BE04 procedure using the current committed AM06 endpoint and preserved legacy
   compiler.
-- [ ] Run two independent current captures with reversed starting order and
+- [x] Run two independent current captures with reversed starting order and
   record repository/tool/runtime/host provenance, commands, input hashes, raw
   samples, compressed reports, and deterministic artifact hashes.
-- [ ] Record eligible, formed, and retained reason counts; selected values and
+- [x] Record eligible, formed, and retained reason counts; selected values and
   homes; object-address `lea`; instructions/moves; direct frame traffic;
   maximum frame; native text; compile time/memory; and repeated native time.
-- [ ] Require all 13 exact u64 candidates to form and account for all 841
+- [x] Require all 13 exact u64 candidates to form and account for all 841
   previously exact scalar/call candidates with either formation or a named,
   reviewed legality reason.
-- [ ] Compare semantic output, assembly, executable, and requested phase
+- [x] Compare semantic output, assembly, executable, and requested phase
   observations across captures; investigate every correctness mismatch or
   unexplained material metric regression.
-- [ ] Attribute remaining frame-address materialization and general frame
+- [x] Attribute remaining frame-address materialization and general frame
   traffic. Do not infer allocation value solely from aggregate timing.
-- [ ] Apply the design decision:
+- [x] Apply the design decision:
   - proceed to LA06 when the material residual is general value-home traffic;
   - allow one further bounded proposal only for a dominant, independently legal
     target shape that needs no residency/liveness/spilling decision; or
   - revise address formation if its structural targets or correctness boundary
     fail.
-- [ ] Update the parent investigation, overarching architecture, discoveries,
+- [x] Update the parent investigation, overarching architecture, discoveries,
   optimization catalog, evidence index, and roadmap status with the decision.
-- [ ] Add all retained and temporary measurement artifacts to the ledger for
+- [x] Add all retained and temporary measurement artifacts to the ledger for
   AM08 review.
+
+**Implementation record:** completed on 2026-09-24 at committed AM06
+endpoint `a6caf3e6`. Two reversed-order captures reproduce the exact BE04
+u64-while and scalar/call witnesses against preserved legacy `2e7e3a42`. The
+[retained evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
+contains all samples, provenance, artifact hashes, raw observations, replay, and
+the decision. U64 forms 13/13 eligible accesses. Scalar/calls forms 1,072/1,072,
+covering every one of the previous 841 exact candidates; its 179 value fallbacks
+are named static/unknown categories. Scalar address `lea` falls from 1,011 at
+BE04 to 44, but 2,406 selected values still receive 2,406 baseline homes. The
+remaining frame traffic, 3,752-byte maximum frame, 1.808x text, and
+1.819–1.821x native time are consequently assigned to LA06 allocation. No
+further local address shape is promoted. Maintained measurement tests, replay,
+`make check`, documentation checks, and diff hygiene pass.
 
 **Tests:** maintained measurement-support tests; two current captures and the
 preserved-legacy comparison; replay/integrity/hash checks; native semantic
@@ -468,8 +482,8 @@ an artifact; include the introducing commit after the user commits that task.
 | Selection formation plan and retained-reason classification | AM05 | Retain only while used by production selection and maintained structural observation | One cohesive deterministic producer rule; no parallel generic use analysis |
 | Maintained address-formation metrics and typed metric-schema tests | AM06 | Retain if AM07/AM08 confirm a continuing baseline/allocation comparison owner | Stable structural observation without compiler debug hooks or timing assertions |
 | Expanded native policy matrix and repeated-process observation witness | AM06 | Retain through AM08 and afterwards while it guards the production checked pipeline | Complete arrays/statics plus existing language families; deterministic checkpoints, typed metrics, assembly, and native behavior |
-| AM07 compressed evidence bundle and index entry | AM07 | Retain through LA06 adoption decision; archive/index per evidence policy | Reproducible combined LA05R decision with complete provenance and integrity checks |
-| Raw assemblies, executables, reports, profiler output, and temporary capture directories | Any task | Remove or keep ignored/reproducible by AM08 | Never retained as unexplained working-tree artifacts |
+| [AM07 compressed evidence bundle and index entry](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) | AM07 | Retain through LA06 adoption decision; archive/index per evidence policy | Reproducible combined LA05R decision with complete provenance and integrity checks |
+| Raw assemblies, executables, reports, profiler output, and temporary capture directories | Any task | AM07 scratch remains ignored under `build/measurements/low-level-compiler/am07-final` and `am07-probe`; remove in AM08 after replay | Never retained as unexplained working-tree artifacts |
 
 ## Ordering and dependencies
 

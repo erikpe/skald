@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "kind": "x86-address-mode-formation-am07-evidence",
+  "candidate_revision": "a6caf3e62e0a11adba70722f372aac8a0dd3677c",
+  "decision": "proceed-to-la06",
+  "files": {
+    "README.md": "83193ff88d220faf45be4cce6ecfce14073c2a5b465cc8c82c77dc0b55e72c7f",
+    "build-record.json": "11c371a72a9697db248573e134cbe0ae270abb481a0caaab4139f3fd86ef047f",
+    "checkpoint.json": "e79e305804fa782b074857bf35affde86038d26fd0e740eb66592bcb8cea3f3f",
+    "comparison.json": "45a9ef5ca5324c984a41f288396c06cc3cd6e5b70ea97951158c3eb731a9f8c5",
+    "manifest.json": "b1e779bd317354f61450b65c874d78b8986727cf2e3fe3be32b1bb32c9634d57",
+    "observations.json.gz": "ad64f53d2be13e93b45fef57e78dda813a06ac1b905adf63321e88a01b3b0bec",
+    "pair-1.json.gz": "25581b61ef8d09f0627271ceb23642c017160224ea9ab3f9895958528cbd2a33",
+    "pair-2.json.gz": "d0adf24087343535913b2720f52d605a6ca62f9706b79ca26ca96fd86b01bddf"
+  }
+}

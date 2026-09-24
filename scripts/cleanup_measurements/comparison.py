@@ -149,6 +149,11 @@ def compare_runs(first: dict, second: dict) -> dict:
             if (not entries[0][role].get("assembly_sha256") or
                     entries[0][role]["assembly_sha256"] != entries[1][role].get("assembly_sha256")):
                 invalid.append(f"{identity}: compiler configuration emitted different assembly across captures")
+            if entries[0][role].get("backend_observations") != entries[1][role].get(
+                    "backend_observations"):
+                invalid.append(
+                    f"{identity}: compiler configuration emitted different backend observations"
+                )
         for metric, field, limit, timing in (
             ("compile_wall_ms", "wall_ms", POLICY["timing_increase"], True),
             ("compile_peak_rss_kib", "peak_rss_kib", POLICY["rss_text_increase"], False),

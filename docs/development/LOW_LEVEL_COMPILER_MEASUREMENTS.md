@@ -479,3 +479,23 @@ one compatible harness/input/host configuration. Recapture the preserved baselin
 as well when those compatibility inputs change, and record the reason.
 Retain this record through foundation acceptance; later archival must preserve
 its evidence and links.
+
+## AM07 address-mode recovery evidence
+
+The [retained AM07 bundle](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
+uses this collector on the exact BE04 u64-while and scalar/call subset. It adds
+phase-owned backend metrics to each untimed observation while keeping legacy
+reports compatible. The bundle retains both reversed-order reports, raw trace
+stderr and native output, commands, build/tool/input provenance, comparison,
+structural checkpoint, and file hashes. Verify hashes, event ordering, parsed
+MIR/backend observations, semantic outputs, candidate accounting, and comparison
+replay with:
+
+```text
+python3 scripts/verify_address_mode_formation.py \
+  tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6
+```
+
+AM07 is intentionally a two-workload decision subset, so it does not claim a
+full foundation adoption result. Its structural target passes and its remaining
+material scalar/call cost is assigned to LA06 register allocation.

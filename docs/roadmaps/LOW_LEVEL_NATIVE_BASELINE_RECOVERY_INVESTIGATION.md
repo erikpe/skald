@@ -1,11 +1,12 @@
 # Low-Level Native Baseline Recovery Investigation
 
-Status: measured investigation at `af1d4288`, with the baseline-emission
-structural checkpoint completed at `3c3484e8` and the cleanup closed at the
-reviewed `a46d1869` endpoint. The bounded recovery tranche continues through
-the planned [x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
-under its accepted
-[design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md), after the archived
+Status: measured investigation at `af1d4288`, with baseline-emission cleanup
+closed at `a46d1869` and address-mode formation measured at committed AM06
+endpoint `a6caf3e6`. The [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
+passes the bounded structural checkpoint and assigns the remaining material
+cost to LA06 register allocation. AM08 remains to close the
+[x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
+under its accepted [design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md), after the archived
 [baseline emission cleanup design](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
 and [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 It does not change the accepted placement contract or claim that local cleanup
@@ -115,6 +116,30 @@ witness has a maximum 167,160-byte candidate frame versus 10,472 bytes and
 temporaries, but broad frame recovery requires lifetime-aware reuse and spills
 and therefore belongs with allocation.
 
+### Address-mode formation checkpoint
+
+The retained
+[AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
+repeats the same two witnesses twice with reversed starting order at committed
+AM06 endpoint `a6caf3e6`. U64 forms every one of its 13 eligible accesses.
+Scalar/calls forms 1,072/1,072 eligible accesses, so every one of the 841 prior
+exact candidates is accounted for. Its 179 ordinary value-address fallbacks are
+3 static and 176 unknown addresses; no eligible access remains unformed.
+
+Formation returns u64 to the legacy 184-byte maximum frame and 1,383-byte text.
+It runs at 0.992–0.997x legacy time. Scalar/calls improves from BE04's 13,921
+instructions, 10,261 moves, 1,011 address `lea`, 5,816-byte maximum frame, and
+78,680-byte text to 9,925 instructions, 7,397 moves, 44 address `lea`, a
+3,752-byte maximum frame, and 55,448-byte text. The remaining 44 `lea` match 44
+retained object-address values and homes exactly.
+
+Scalar/calls still runs at 1.819–1.821x legacy time with 1.808x text, 6,304
+direct frame accesses, and 2,406 selected values backed by 2,406 homes. This is
+the stop condition: the dominant residual is general value-home traffic, not a
+missed independently legal address shape. LA05R therefore proceeds to LA06. A
+further local forwarding or address special case would duplicate allocation's
+liveness, residency, coalescing, spilling, or stack-slot-reuse responsibilities.
+
 ## Code-path attribution
 
 | Cause | Current owner | Consequence | Correct owner |
@@ -153,13 +178,10 @@ two focused designs rather than one large optimization roadmap:
    checkpoint and cumulative closure are complete in the archived
    [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 2. **[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md):**
-   an accepted selected-LIR design with a focused
-   [implementation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md), because it
-   changes the target instruction vocabulary, constraints, verification,
-   placement interaction, physical recipes, and dumps.
-3. **Recovery checkpoint:** rerun the frozen foundation corpus against the same
-   preserved legacy compiler. Retain instruction-shape counts, native text,
-   runtime, maximum frame, and frame-access distributions.
+   the accepted selected-LIR design is implemented and hardened through AM06.
+3. **Recovery checkpoint:** AM07 is complete with retained, replayable evidence.
+   It passes the formation target and selects LA06 because general value homes
+   dominate the material residual. AM08 now owns cumulative closure.
 
 Use the checkpoint to decide only the ordering of later work:
 
