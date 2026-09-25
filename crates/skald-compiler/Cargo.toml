@@ -6,6 +6,7 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
+regalloc2 = { version = "=0.15.2", features = ["checker"] }
 skald-binary64 = { path = "../skald-binary64" }
 
 [lints]

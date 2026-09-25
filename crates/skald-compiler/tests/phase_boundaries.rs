@@ -160,6 +160,17 @@ fn production_compiler_dependencies_follow_owned_boundaries() {
                     ));
                 }
             }
+            for reference in forbidden_identifier_references(&source, PRIVATE_BACKEND_DEPENDENCIES)
+            {
+                if !private_backend_dependency_allowed(relative, &reference.identifier) {
+                    violations.push(format!(
+                        "{}:{}: private backend dependency `{}` may only appear under backend/allocation",
+                        relative.display(),
+                        reference.line,
+                        reference.identifier
+                    ));
+                }
+            }
         });
     }
     for exception in TEMPORARY_EXCEPTIONS {
@@ -196,6 +207,8 @@ const LOWERING_FORBIDDEN: &[&str] = &[
     "BackendRequiredRuntimeEntity",
 ];
 
+const PRIVATE_BACKEND_DEPENDENCIES: &[&str] = &["regalloc2"];
+
 fn is_low_level_core(path: &Path) -> bool {
     path.starts_with("backend/plan")
         || path.starts_with("backend/graph")
@@ -209,8 +222,28 @@ fn is_shared_lowering(path: &Path) -> bool {
     path.starts_with("backend/lowering")
 }
 
+fn private_backend_dependency_allowed(path: &Path, dependency: &str) -> bool {
+    dependency == "regalloc2" && path.starts_with("backend/allocation")
+}
+
 fn low_level_dependency_allowed(dependency: &str) -> bool {
     !is_governed_root(dependency) || matches!(dependency, "backend" | "source")
+}
+
+#[test]
+fn allocator_dependency_is_confined_to_its_private_backend_owner() {
+    assert!(private_backend_dependency_allowed(
+        Path::new("backend/allocation/limits.rs"),
+        "regalloc2"
+    ));
+    assert!(!private_backend_dependency_allowed(
+        Path::new("backend/placement/model.rs"),
+        "regalloc2"
+    ));
+    assert!(!private_backend_dependency_allowed(
+        Path::new("backend/allocation/limits.rs"),
+        "another_dependency"
+    ));
 }
 
 #[test]

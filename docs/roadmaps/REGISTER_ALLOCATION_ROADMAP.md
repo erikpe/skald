@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: planned; RA01 is next.
+Status: active; RA01 is complete and RA02 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -66,7 +66,7 @@ code already hidden by intermediate commits.
 
 ## Progress
 
-- [ ] RA01 — Pin the allocator and raise the supported toolchain floor
+- [x] RA01 — Pin the allocator and raise the supported toolchain floor
 - [ ] RA02 — Build the deterministic private allocation view
 - [ ] RA03 — Map x86 resources, constraints, events, and clobbers
 - [ ] RA04 — Add checked typed physical spill-slot ownership
@@ -88,23 +88,23 @@ code already hidden by intermediate commits.
 **Purpose:** establish the exact dependency and supported compiler baseline
 without changing native placement behavior.
 
-- [ ] Raise workspace `rust-version` from 1.82.0 to 1.85.0 and update all
+- [x] Raise workspace `rust-version` from 1.82.0 to 1.85.0 and update all
   maintained setup, MSRV, and dependency guidance atomically. Preserve
   historical documents that intentionally record earlier toolchains.
-- [ ] Add exact `regalloc2 = "=0.15.2"` with `checker` only to
+- [x] Add exact `regalloc2 = "=0.15.2"` with `checker` only to
   `skald-compiler`, update the lockfile, and record its source, purpose, exact
   version, and `Apache-2.0 WITH LLVM-exception` license in a compiler-local
   third-party record.
-- [ ] Add a private facade-oriented allocation module with no production
+- [x] Add a private facade-oriented allocation module with no production
   caller. Keep dependency imports inside its adapter implementation rather than
   re-exporting them through backend or target facades.
-- [ ] Encode checked conversions for packed dependency limits: register class
+- [x] Encode checked conversions for packed dependency limits: register class
   and encoding, virtual register, block, instruction/program point, operand,
   reuse index, and spill slot. Return structured adapter errors before any
   truncating constructor is called.
-- [ ] Add a panic boundary suitable for dependency invocation without treating
+- [x] Add a panic boundary suitable for dependency invocation without treating
   allocator success as checked placement success.
-- [ ] Update phase-boundary/source-scan guards so dependency names and types
+- [x] Update phase-boundary/source-scan guards so dependency names and types
   cannot escape the private allocation owner.
 
 **Tests:** exact dependency/version/license assertions; every numeric boundary
@@ -117,6 +117,15 @@ at maximum, overflow, and synthetic-count expansion; facade/privacy guards;
 allocator builds with its checker, all adapter ID construction is checked, no
 production placement call changed, and no dependency type crosses a Skald
 phase boundary.
+
+**Implementation record (2026-09-25):** pinned `regalloc2` 0.15.2 with its
+checker, raised and validated the workspace Rust floor, and recorded the
+compiler-local license inventory. The private `backend::allocation` owner now
+contains checked constructors for every packed dependency coordinate plus a
+callable-local panic boundary; phase-source guards reject dependency use
+outside that owner. Focused boundary tests, the compiler suite, static checks,
+documentation checks, and the Rust 1.85 MSRV gate pass. Native placement has no
+new production caller, so generated-code behavior remains unchanged.
 
 ### RA02 — Build the deterministic private allocation view
 
@@ -576,6 +585,7 @@ roadmap and design are archived with accurate indexes.
 | --- | --- | --- | --- |
 | Exact `regalloc2` dependency, checker feature, Rust 1.85 floor, and compiler third-party record | RA01 | Retain only if the accepted final implementation uses the dependency; remove allocator-only entries on no-go | Pending |
 | Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Pending |
+| Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Pending removal in RA05 |
 | Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Pending |
 | Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Pending |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Pending |

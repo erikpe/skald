@@ -35,13 +35,14 @@ Skald development currently requires:
 The optional performance benchmarks additionally require Python 3; neither
 normal builds nor repository validation use Python.
 
-`skac`, `skald-compiler`, and the documentation checker have no direct
-third-party crate dependencies. The compiler depends on the internal
-`skald-binary64` support crate, which isolates one exactly pinned
-`rustc_apfloat` dependency behind a Skald-owned raw-bit facade. Its local
-`THIRD_PARTY.md` records the selected release and license, and the crate is
-never linked into generated programs or the runtime. Repository tools are the
-other narrow exception:
+`skac` and the documentation checker have no direct third-party crate
+dependencies. `skald-compiler` uses the exactly pinned `regalloc2` allocator
+behind a private low-level adapter and depends on the internal `skald-binary64`
+support crate, which isolates one exactly pinned `rustc_apfloat` dependency
+behind a Skald-owned raw-bit facade. Each owning crate has a local
+`THIRD_PARTY.md` recording the selected release and license. Neither dependency
+is linked into generated Skald programs or their runtime. Repository tools are
+the other narrow exception:
 `skald-golden` uses maintained TOML and Serde crates to decode the versioned
 golden-test schema and report precise field paths, Serde JSON for the machine
 report, plus the narrowly scoped `nix` process/signal API to terminate complete
@@ -157,11 +158,11 @@ finding A17.
 ## Minimum supported Rust version
 
 `Cargo.toml` is authoritative for `workspace.package.rust-version`, currently
-Rust 1.82.0. The repository toolchain file intentionally selects stable for
+Rust 1.85.0. The repository toolchain file intentionally selects stable for
 ordinary work; minimum-version compilation is a separate local target:
 
 ```text
-rustup toolchain install 1.82.0 --profile minimal
+rustup toolchain install 1.85.0 --profile minimal
 make msrv-check
 ```
 
@@ -170,8 +171,8 @@ checks every workspace target with the lockfile. It does not install a
 toolchain or mutate contributor configuration. Run it whenever manifests,
 the locked dependency graph, supported Rust syntax, or the toolchain contract
 changes; it is also part of release or roadmap closeout when requested. In
-particular, runner dependency updates must retain Rust-1.82-compatible
-transitive releases in `Cargo.lock`.
+particular, dependency updates must retain Rust-1.85-compatible transitive
+releases in `Cargo.lock`.
 
 ## Change validation
 

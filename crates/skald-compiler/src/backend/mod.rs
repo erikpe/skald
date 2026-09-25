@@ -10,6 +10,8 @@ use crate::{
     identity::CallableId, mir::MirProgram, passes::VerifiedFinalMirProgram, source::SourceDatabase,
 };
 
+#[cfg_attr(not(test), allow(dead_code))]
+mod allocation;
 mod effects;
 mod failure;
 mod frame;

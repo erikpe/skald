@@ -44,6 +44,10 @@ optimization.
   compilation behavior to the compiler library.
 - `crates/skald-compiler` owns sources, diagnostics, phases, target selection,
   backend dispatch, and driver orchestration.
+  Its pinned `regalloc2` dependency is confined to a private low-level
+  allocation adapter; Skald-owned selected, placement, frame, and physical
+  contracts remain the compiler phase interfaces. The compiler-local
+  `THIRD_PARTY.md` records that dependency and license.
 - The implemented
   [target-independent binary64 evaluation](PHASES_AND_IR.md#target-independent-binary64-evaluation)
   uses the unpublished `crates/skald-binary64` compiler-support
