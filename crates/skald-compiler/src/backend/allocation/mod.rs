@@ -6,6 +6,10 @@
 
 mod invoke;
 mod limits;
+mod view;
+
+#[cfg(test)]
+pub(in crate::backend) use view::testing::{checked_summary, view_matches, ViewSummary};
 
 #[cfg(test)]
 mod tests;

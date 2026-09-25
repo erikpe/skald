@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Outcome | Next task | Accepted design and dependencies |
 | --- | --- | --- | --- | --- |
-| [Checked register allocation](REGISTER_ALLOCATION_ROADMAP.md) | Active; RA01 complete, RA02 next | Replace whole-callable transient value homes with independently checked callable-local allocation and measured adoption | Build and validate the deterministic private allocation view without changing production placement | [Frozen design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md); [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md); [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) |
+| [Checked register allocation](REGISTER_ALLOCATION_ROADMAP.md) | Active; RA01–RA02 complete, RA03 next | Replace whole-callable transient value homes with independently checked callable-local allocation and measured adoption | Map x86 resources, constraints, events, and clobbers without exposing allocator conventions | [Frozen design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md); [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md); [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) |
 
 ## Pending discovery and planning records
 

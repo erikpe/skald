@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01 is complete and RA02 is next.
+Status: active; RA01–RA02 are complete and RA03 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -67,7 +67,7 @@ code already hidden by intermediate commits.
 ## Progress
 
 - [x] RA01 — Pin the allocator and raise the supported toolchain floor
-- [ ] RA02 — Build the deterministic private allocation view
+- [x] RA02 — Build the deterministic private allocation view
 - [ ] RA03 — Map x86 resources, constraints, events, and clobbers
 - [ ] RA04 — Add checked typed physical spill-slot ownership
 - [ ] RA05 — Publish a checked no-pressure allocation pilot
@@ -132,21 +132,21 @@ new production caller, so generated-code behavior remains unchanged.
 **Purpose:** qualify selected SSA and CFG structure against allocator
 preconditions before target constraints or allocation results enter placement.
 
-- [ ] Build immutable dense maps from one exact `VerifiedSelectedCallable` to
+- [x] Build immutable dense maps from one exact `VerifiedSelectedCallable` to
   adapter blocks, instructions, values, parameters, edges, and stable reverse
   maps. Retain the selected receipt and reject stale or foreign inputs.
-- [ ] Validate single definitions, parameter/edge arity, supported value class,
+- [x] Validate single definitions, parameter/edge arity, supported value class,
   complete terminators, and all dependency limits before exposing a dependency
   `Function` view.
-- [ ] Add a synthetic entry block and one ordered import instruction per
+- [x] Add a synthetic entry block and one ordered import instruction per
   callable input so no virtual value is live at allocator entry.
-- [ ] Order selected blocks by deterministic reverse postorder. Connect
+- [x] Order selected blocks by deterministic reverse postorder. Connect
   unreachable components through stable adapter-only routing without changing
   selected reachability, inspection, diagnostics, or edge identity.
-- [ ] Split ordinary and synthetic critical edges deterministically by selected
+- [x] Split ordinary and synthetic critical edges deterministically by selected
   source, successor slot, and target. Map every synthetic coordinate back to an
   original entry or edge transfer point.
-- [ ] Exercise the upstream checker on synthetic target-independent CFG
+- [x] Exercise the upstream checker on synthetic target-independent CFG
   fixtures while producing no `PlacementDraft` and making no production path
   selectable.
 
@@ -164,6 +164,20 @@ remain byte-for-byte unchanged.
 **Checkpoint:** if valid selected CFGs require semantic selected rewriting or
 cannot retain exact original edge coordinates, stop and revise the frozen
 design before RA03.
+
+**Implementation record (2026-09-25):** the private adapter now independently
+validates the selected graph and projects it into dense callable-local blocks,
+instructions, values, operands, parameters, and edges with stable reverse
+maps tied to the exact selected receipt. Ordered input imports, deterministic
+reverse postorder, private unreachable-component routing, and deterministic
+critical-edge blocks satisfy Ion's SSA validator and upstream checker across
+straight-line, diamond, loop, join, multiple-return, unreachable, and large
+signature fixtures. Malformed graphs, stale receipts, and dependency-limit
+overflow reject structurally; reordered construction and cross-process tests
+produce identical mappings. The checkpoint is a go: no selected product was
+rewritten, original edge coordinates remain exact, selected dumps are
+unchanged, and neither placement nor the production pipeline gained a caller.
+
 
 ### RA03 — Map x86 resources, constraints, events, and clobbers
 

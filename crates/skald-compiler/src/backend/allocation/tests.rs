@@ -1,9 +1,9 @@
 use super::{
     invoke::invoke_allocator,
     limits::{
-        block, expanded_block_count, expanded_instruction_count, instruction, operand_count,
-        physical_register, register_class, reuse_input, spill_slot, virtual_register,
-        DependencyLimit, LimitError,
+        block, expanded_block_count, expanded_instruction_count, expanded_virtual_register_count,
+        instruction, operand_count, physical_register, register_class, reuse_input, spill_slot,
+        virtual_register, DependencyLimit, LimitError,
     },
 };
 use regalloc2::{InstPosition, OperandConstraint, PReg, ProgPoint, RegClass, SpillSlot, VReg};
@@ -101,6 +101,18 @@ fn checked_dependency_ids_reject_truncation_and_reserved_sentinels() {
 
 #[test]
 fn synthetic_count_expansion_is_checked_before_dependency_ids_are_built() {
+    let maximum_virtual_register_count = VReg::MAX;
+    assert_eq!(
+        expanded_virtual_register_count(maximum_virtual_register_count - 1, 1),
+        Ok(maximum_virtual_register_count)
+    );
+    assert_limit(
+        expanded_virtual_register_count(maximum_virtual_register_count, 1),
+        DependencyLimit::VirtualRegisterCount,
+        maximum_virtual_register_count + 1,
+        maximum_virtual_register_count,
+    );
+
     let maximum_block_count = u32::MAX as usize;
     assert_eq!(
         expanded_block_count(maximum_block_count - 1, 1),

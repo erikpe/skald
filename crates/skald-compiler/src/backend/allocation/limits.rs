@@ -16,6 +16,7 @@ pub(super) enum DependencyLimit {
     RegisterClass,
     PhysicalRegister,
     VirtualRegister,
+    VirtualRegisterCount,
     Block,
     BlockCount,
     Instruction,
@@ -70,6 +71,18 @@ pub(super) fn virtual_register(index: usize, class: RegClass) -> Result<VReg, Li
         MAX_VIRTUAL_REGISTER,
     )?;
     Ok(VReg::new(index, class))
+}
+
+pub(super) fn expanded_virtual_register_count(
+    selected: usize,
+    synthetic: usize,
+) -> Result<usize, LimitError> {
+    expanded_count(
+        DependencyLimit::VirtualRegisterCount,
+        selected,
+        synthetic,
+        MAX_VIRTUAL_REGISTER + 1,
+    )
 }
 
 pub(super) fn block(index: usize) -> Result<Block, LimitError> {

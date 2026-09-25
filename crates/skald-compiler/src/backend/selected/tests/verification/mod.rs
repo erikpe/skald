@@ -6,6 +6,7 @@ use crate::backend::{
         SignatureId,
     },
 };
+mod allocation;
 mod boundaries;
 mod editing;
 mod inspection;
