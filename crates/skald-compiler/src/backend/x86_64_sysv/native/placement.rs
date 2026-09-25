@@ -1,6 +1,7 @@
 //! Native move/preservation/ABI footprints shared by independent placement checking.
 use super::{abi::STACK_SLOT_BYTES, selected::Instruction, Gpr, NativeResources};
 use crate::backend::{
+    allocation::{produce_x86_64_pilot, AllocationPilotError},
     placement::{
         self, CheckFailure, CheckLocation, CheckReason, CheckedPlacement, Location, PlacementDraft,
         PlacementTarget, SlotFootprint, Transfer, TransferKind,
@@ -20,6 +21,7 @@ struct NativeTarget {
     resources: NativeResources,
     profile: TargetProfile,
 }
+
 #[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) fn check_native_placement<'s, 'p>(
     draft: PlacementDraft<'s, 'p, Instruction>,
@@ -33,12 +35,44 @@ pub(in crate::backend) fn check_native_placement<'s, 'p>(
         .profile();
     placement::check_placement(draft, &NativeTarget::new(profile)?)
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum NativePlacementPolicy {
+    Baseline,
+    AllocationPilot,
+}
+
+pub(super) fn place_native_with_policy<'s, 'p>(
+    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
+    policy: NativePlacementPolicy,
+) -> Result<CheckedPlacement<'s, 'p, Instruction>, CheckFailure> {
+    let profile = selected.draft().context().catalog().plan().profile();
+    let target = NativeTarget::new(profile)?;
+    match policy {
+        NativePlacementPolicy::Baseline => placement::place_baseline(selected, &target),
+        NativePlacementPolicy::AllocationPilot => {
+            let draft = produce_x86_64_pilot(selected, &target)
+                .map_err(AllocationPilotError::into_check_failure)?;
+            placement::check_placement(draft, &target)
+        }
+    }
+}
+
 /// Conservative placement remains private until whole-program orchestration.
 pub(in crate::backend) fn place_native_baseline<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
 ) -> Result<CheckedPlacement<'s, 'p, Instruction>, CheckFailure> {
+    place_native_with_policy(selected, NativePlacementPolicy::Baseline)
+}
+
+/// Exposes the untrusted allocation draft only to focused pilot tests.
+#[cfg(test)]
+pub(in crate::backend) fn produce_native_allocation_pilot<'s, 'p>(
+    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
+) -> Result<PlacementDraft<'s, 'p, Instruction>, AllocationPilotError> {
     let profile = selected.draft().context().catalog().plan().profile();
-    placement::place_baseline(selected, &NativeTarget::new(profile)?)
+    let target = NativeTarget::new(profile).map_err(AllocationPilotError::Check)?;
+    produce_x86_64_pilot(selected, &target)
 }
 
 /// Exposes the untrusted baseline draft only to tests which exercise the

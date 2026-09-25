@@ -1,5 +1,11 @@
 use super::super::selected::{discover_requests, select, selection_context};
-use super::{super::*, NativePipelineError};
+use super::{
+    super::{
+        placement::{place_native_with_policy, NativePlacementPolicy},
+        *,
+    },
+    NativePipelineError,
+};
 use crate::backend::{
     lir::TargetDeclarations,
     lowering::lower_program_with,
@@ -23,7 +29,7 @@ pub(in crate::backend) fn compile_native_pipeline(
     input: BackendInput<'_>,
 ) -> Result<String, NativePipelineError> {
     let mut observer = Unobserved;
-    compile(input, &mut observer, None)
+    compile(input, &mut observer, None, NativePlacementPolicy::Baseline)
 }
 
 pub(in crate::backend) fn compile_native_pipeline_observed(
@@ -31,13 +37,14 @@ pub(in crate::backend) fn compile_native_pipeline_observed(
     observer: &mut dyn BackendObserver,
     inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, NativePipelineError> {
-    compile(input, observer, inspection)
+    compile(input, observer, inspection, NativePlacementPolicy::Baseline)
 }
 
 fn compile(
     input: BackendInput<'_>,
     observer: &mut dyn BackendObserver,
     inspection: Option<LowLevelInspectionRequest<'_>>,
+    placement_policy: NativePlacementPolicy,
 ) -> Result<String, NativePipelineError> {
     let planned = super::reporting::phase(
         observer,
@@ -46,7 +53,7 @@ fn compile(
         super::reporting::planning,
     )?;
     let mut inspection = inspection.map(LowLevelInspectionSession::new);
-    compile_planned_impl(&planned, &mut inspection, None, observer)
+    compile_planned_impl(&planned, &mut inspection, None, observer, placement_policy)
 }
 
 #[cfg(test)]
@@ -60,8 +67,13 @@ pub(super) fn compile_native_pipeline_profiled(
     let planned = plan_program(input).map_err(NativePipelineError::planning)?;
     profile.add(Phase::Planning, started.elapsed());
     let mut inspection = None;
-    let assembly =
-        compile_planned_impl(&planned, &mut inspection, Some(&mut profile), &mut observer)?;
+    let assembly = compile_planned_impl(
+        &planned,
+        &mut inspection,
+        Some(&mut profile),
+        &mut observer,
+        NativePlacementPolicy::Baseline,
+    )?;
     profile.total = total.elapsed();
     Ok((assembly, profile))
 }
@@ -73,7 +85,26 @@ pub(super) fn compile_planned_observed(
     observer: &mut dyn BackendObserver,
 ) -> Result<String, NativePipelineError> {
     let mut inspection = inspection.map(LowLevelInspectionSession::new);
-    compile_planned_impl(planned, &mut inspection, None, observer)
+    compile_planned_impl(
+        planned,
+        &mut inspection,
+        None,
+        observer,
+        NativePlacementPolicy::Baseline,
+    )
+}
+
+#[cfg(test)]
+pub(super) fn compile_native_pipeline_allocation_pilot(
+    input: BackendInput<'_>,
+) -> Result<String, NativePipelineError> {
+    let mut observer = Unobserved;
+    compile(
+        input,
+        &mut observer,
+        None,
+        NativePlacementPolicy::AllocationPilot,
+    )
 }
 
 fn compile_planned_impl<'plan, 'inspection>(
@@ -81,6 +112,7 @@ fn compile_planned_impl<'plan, 'inspection>(
     inspection: &mut Option<LowLevelInspectionSession<'inspection>>,
     #[allow(unused_variables, unused_mut)] mut profile: Option<&mut NativePipelineProfile>,
     observer: &mut dyn BackendObserver,
+    placement_policy: NativePlacementPolicy,
 ) -> Result<String, NativePipelineError> {
     // Discovery receipts never certify the executable pass. Selection repeats
     // the pure request rule after this catalog has been frozen.
@@ -223,7 +255,13 @@ fn compile_planned_impl<'plan, 'inspection>(
                     BackendReportPhase::PlacementChecking,
                     |_| {
                         #[cfg(test)]
-                        let result = if profile.is_some() {
+                        let result = if placement_policy == NativePlacementPolicy::AllocationPilot {
+                            place_native_with_policy(&selected, placement_policy)
+                                .map(|placement| (placement, None))
+                                .map_err(|error| {
+                                    NativePipelineError::placement_for(error, callable)
+                                })?
+                        } else if profile.is_some() {
                             let (placement, measurement) =
                                 place_native_baseline_profiled(&selected).map_err(|error| {
                                     NativePipelineError::placement_for(error, callable)
@@ -249,7 +287,13 @@ fn compile_planned_impl<'plan, 'inspection>(
                                 })?
                         };
                         #[cfg(not(test))]
-                        let result = if placement_details {
+                        let result = if placement_policy == NativePlacementPolicy::AllocationPilot {
+                            place_native_with_policy(&selected, placement_policy)
+                                .map(|placement| (placement, None))
+                                .map_err(|error| {
+                                    NativePipelineError::placement_for(error, callable)
+                                })?
+                        } else if placement_details {
                             let (placement, metrics) =
                                 place_native_baseline_with_metrics(&selected).map_err(|error| {
                                     NativePipelineError::placement_for(error, callable)

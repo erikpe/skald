@@ -28,7 +28,7 @@ pub(super) enum InstructionOrigin {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum OperandOrigin {
+pub(in crate::backend::allocation) enum OperandOrigin {
     EntryInput {
         input: usize,
         value: usize,
@@ -50,9 +50,9 @@ pub(super) enum OperandOrigin {
 }
 
 #[derive(Clone, Debug)]
-pub(super) struct InstructionData {
-    pub(super) operands: Vec<Operand>,
-    pub(super) operand_origins: Vec<OperandOrigin>,
+pub(in crate::backend::allocation) struct InstructionData {
+    pub(in crate::backend::allocation) operands: Vec<Operand>,
+    pub(in crate::backend::allocation) operand_origins: Vec<OperandOrigin>,
     pub(super) origin: InstructionOrigin,
     pub(super) clobbers: PRegSet,
     pub(super) family: Option<&'static str>,
@@ -74,7 +74,7 @@ pub(super) struct BlockData {
 pub(in crate::backend::allocation) struct AllocationView<'p> {
     pub(super) receipt: SelectedReceipt<'p>,
     pub(super) blocks: Vec<BlockData>,
-    pub(super) instructions: Vec<InstructionData>,
+    pub(in crate::backend::allocation) instructions: Vec<InstructionData>,
     pub(super) selected_values: Vec<VReg>,
     pub(super) selected_blocks: Vec<Block>,
     pub(super) selected_instructions: Vec<Vec<Inst>>,

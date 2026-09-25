@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA04 are complete and RA05 is next.
+Status: active; RA01–RA05 are complete and RA06 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -70,7 +70,7 @@ code already hidden by intermediate commits.
 - [x] RA02 — Build the deterministic private allocation view
 - [x] RA03 — Map x86 resources, constraints, events, and clobbers
 - [x] RA04 — Add checked typed physical spill-slot ownership
-- [ ] RA05 — Publish a checked no-pressure allocation pilot
+- [x] RA05 — Publish a checked no-pressure allocation pilot
 - [ ] RA06 — Reconstruct allocator edit identity and decide pilot viability
 - [ ] RA07 — Complete ABI, scratch, call, and preservation handling
 - [ ] RA08 — Integrate allocation errors, inspection, and observations
@@ -292,20 +292,20 @@ production producer.
 `PlacementDraft` and independent checking before edit reconstruction or broad
 coverage adds ambiguity.
 
-- [ ] Add a private whole-callable allocation producer that invokes Ion over the
+- [x] Add a private whole-callable allocation producer that invokes Ion over the
   qualified adapter and maps original operand allocations back to exact
   resource views.
-- [ ] Translate entry register imports, parameters, operands, and edge
+- [x] Translate entry register imports, parameters, operands, and edge
   assignments for fixtures that require no allocator moves or spills.
-- [ ] Finalize preservation through the existing shared owner, then pass the
+- [x] Finalize preservation through the existing shared owner, then pass the
   untrusted draft through `check_placement`; never construct checked placement
   directly from allocator output.
-- [ ] Enable the producer only through a narrow test policy. Unsupported
+- [x] Enable the producer only through a narrow test policy. Unsupported
   callables fail the request and never retry baseline placement.
-- [ ] Run the upstream checker as an additional oracle in focused tests and add
+- [x] Run the upstream checker as an additional oracle in focused tests and add
   post-allocation corruption cases that only Skald's checker is authoritative
   to reject.
-- [ ] Prove checked placement, frame planning, physical realization, and native
+- [x] Prove checked placement, frame planning, physical realization, and native
   execution for no-pressure straight-line, branch, loop, and simple-call
   fixtures.
 
@@ -319,6 +319,23 @@ focused placement and pipeline tests; `make compiler-test`, `make golden-test`,
 checked pipeline with register-resident selected values and no general homes;
 baseline remains the production producer; allocator output alone grants no
 checked authority.
+
+**Implementation record (2026-09-25):** the private x86 allocation producer
+now invokes Ion over the qualified immutable adapter, runs the upstream checker,
+rejects every edit, spill, non-register allocation, or split residence, and
+maps original operands and bounded scratch back to exact width-specific target
+views. It assigns ABI inputs, block parameters, and edge arguments in an
+ordinary untrusted `PlacementDraft`, adds explicit entry imports where ABI
+storage differs from the allocated residence, and delegates preservation and
+publication to the existing shared finalizer and independent placement checker.
+A native-internal whole-program policy exposes the pilot only to focused tests;
+ordinary compilation still selects baseline placement, and unsupported pilot
+requests fail without fallback. Focused tests cover checked register residency
+without general homes, fixed/view/tie/edge corruption, stale snapshots, frame
+planning, physical verification, straight-line/branch/loop/call execution,
+pressure rejection with baseline comparison, and deterministic output across
+independent processes. The temporary allocation-facade dead-code allowance was
+removed. The full compiler, golden, static, and documentation gates pass.
 
 ### RA06 — Reconstruct allocator edit identity and decide pilot viability
 
@@ -633,9 +650,9 @@ roadmap and design are archived with accurate indexes.
 | --- | --- | --- | --- |
 | Exact `regalloc2` dependency, checker feature, Rust 1.85 floor, and compiler third-party record | RA01 | Retain only if the accepted final implementation uses the dependency; remove allocator-only entries on no-go | Pending |
 | Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Pending |
-| Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Pending removal in RA05 |
+| Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Removed in RA05 when the native-internal pilot policy gained its caller |
 | Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
-| Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Pending |
+| Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Implemented inside native orchestration; ordinary compilation remains fixed to baseline |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Pending |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Pending |
 | Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |

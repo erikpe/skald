@@ -9,7 +9,8 @@ mod x86_64;
 
 use crate::backend::selected::{Payload, VerifiedSelectedCallable};
 
-pub(super) use model::{AllocationView, ViewBuildError};
+pub(super) use model::{AllocationView, OperandOrigin, ViewBuildError};
+pub(super) use target::TargetView;
 
 pub(super) fn build<'p, P: Payload>(
     selected: &VerifiedSelectedCallable<'p, P>,
@@ -17,7 +18,6 @@ pub(super) fn build<'p, P: Payload>(
     build::build(selected)
 }
 
-#[allow(dead_code)]
 pub(super) fn build_x86_64<'p>(
     selected: &VerifiedSelectedCallable<'p, crate::backend::x86_64_sysv::SelectedInstruction>,
 ) -> Result<target::TargetView<'p>, ViewBuildError> {

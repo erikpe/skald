@@ -27,7 +27,9 @@ pub(in crate::backend) use placement::place_native_baseline;
 pub(in crate::backend) use placement::place_native_baseline_profiled;
 pub(in crate::backend) use placement::place_native_baseline_with_metrics;
 #[cfg(test)]
-pub(in crate::backend) use placement::{check_native_placement, produce_native_baseline};
+pub(in crate::backend) use placement::{
+    check_native_placement, produce_native_allocation_pilot, produce_native_baseline,
+};
 pub(in crate::backend) use resources::{Gpr, NativeResources};
 pub(in crate::backend) use selected::{
     Instruction as SelectedInstruction, Numeric as SelectedNumeric, Opcode as SelectedOpcode,

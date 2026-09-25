@@ -1311,3 +1311,89 @@ fn static_lifecycle_failures_keep_source_frames_and_exclude_coordinators() {
         assert!(!stderr.contains("Coordinator"), "{stderr}");
     }
 }
+
+#[test]
+fn no_pressure_allocation_pilot_executes_representative_control_flow() {
+    let cases = [
+        ("straight", "fn main()->i64{return 7;}", 7),
+        ("branch", "fn main()->i64{if(true){return 7;}return 8;}", 7),
+        (
+            "loop",
+            "fn main()->i64{var value:i64=0;while(value<3){value=value+1;}return value;}",
+            3,
+        ),
+        (
+            "call",
+            "fn identity(value:i64)->i64{return value;}fn main()->i64{return identity(7);}",
+            7,
+        ),
+    ];
+    for (name, source, expected) in cases {
+        let fixture = fixture(MirMode::Minimal, source);
+        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+            fixture.backend_input(RuntimeTracePolicy::Omitted),
+        )
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+        assert_exit(&assembly, RuntimeTracePolicy::Omitted, expected);
+    }
+}
+
+#[test]
+fn allocation_pilot_rejects_pressure_without_baseline_fallback() {
+    let source = concat!(
+        "fn pressure(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,h:i64,",
+        "i:i64,j:i64,k:i64,l:i64,m:i64,n:i64,o:i64,p:i64)->i64{",
+        "return a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p;}",
+        "fn main()->i64{return pressure(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16);}"
+    );
+    let fixture = fixture(MirMode::Minimal, source);
+    assert!(
+        super::orchestrate::compile_native_pipeline_allocation_pilot(
+            fixture.backend_input(RuntimeTracePolicy::Omitted),
+        )
+        .is_err(),
+        "the pilot must reject unsupported pressure instead of retrying baseline"
+    );
+    let baseline =
+        super::super::compile_native_pipeline(fixture.backend_input(RuntimeTracePolicy::Omitted))
+            .unwrap();
+    assert_exit(&baseline, RuntimeTracePolicy::Omitted, 136);
+}
+
+#[test]
+fn allocation_pilot_is_deterministic_across_processes() {
+    const CHILD: &str = "SKALD_ALLOCATION_PILOT_DETERMINISM_CHILD";
+    const BEGIN: &str = "ALLOCATION-PILOT-BEGIN\n";
+    const END: &str = "ALLOCATION-PILOT-END\n";
+    if std::env::var_os(CHILD).is_some() {
+        let fixture = fixture(
+            MirMode::Minimal,
+            "fn identity(value:i64)->i64{return value;}fn main()->i64{return identity(7);}",
+        );
+        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+            fixture.backend_input(RuntimeTracePolicy::Omitted),
+        )
+        .unwrap();
+        print!("{BEGIN}{assembly}{END}");
+        return;
+    }
+    let run = || {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "backend::x86_64_sysv::native::pipeline::tests::allocation_pilot_is_deterministic_across_processes",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        stdout
+            .split_once(BEGIN)
+            .and_then(|(_, rest)| rest.split_once(END))
+            .map(|(payload, _)| payload.to_owned())
+            .expect("child emitted allocation-pilot evidence")
+    };
+    assert_eq!(run(), run());
+}

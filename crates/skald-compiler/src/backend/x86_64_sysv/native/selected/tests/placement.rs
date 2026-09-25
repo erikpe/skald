@@ -313,3 +313,236 @@ fn baseline_accepts_complete_native_pipeline_with_calls_pressure_tracing_and_ent
         }
     }
 }
+
+#[test]
+fn allocation_pilot_publishes_only_independently_checked_register_residences() {
+    use crate::backend::x86_64_sysv::native::{
+        check_native_physical, plan_native_frame, produce_native_allocation_pilot, realize_native,
+    };
+
+    for_sources(
+        "fn identity(value:i64)->i64{return value;}fn main()->i64{return identity(7);}",
+        |context, lower| {
+            let selected = select(context, lower).unwrap();
+            let draft = produce_native_allocation_pilot(&selected)
+                .unwrap_or_else(|error| panic!("{:?}: {error}", lower.receipt().owner().key()));
+            let checked = check_native_placement(draft).unwrap();
+            assert!(
+                checked
+                    .storage()
+                    .iter()
+                    .all(|storage| !matches!(storage.purpose, StoragePurpose::Home(_))),
+                "the pilot must not retain baseline general homes"
+            );
+            assert!(checked
+                .assignments()
+                .filter(|(assignment, _)| matches!(
+                    assignment,
+                    Assignment::Operand { .. } | Assignment::Parameter { .. }
+                ))
+                .all(|(_, location)| matches!(location, Location::Resource(_))));
+            let frame = plan_native_frame(&checked).unwrap();
+            let physical = realize_native(&selected, &checked, &frame).unwrap();
+            check_native_physical(physical, &selected, &checked, &frame).unwrap();
+
+            let replacement = select(context, lower).unwrap();
+            assert!(produce_native_allocation_pilot(&selected)
+                .unwrap()
+                .require_selected(&replacement)
+                .is_err());
+        },
+    );
+}
+
+#[test]
+fn allocation_pilot_output_has_no_authority_after_assignment_corruption() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+
+    let resources = NativeResources::new().unwrap();
+    let rbx = resources.gpr(Gpr::Rbx, 64).unwrap();
+    let eax = resources.gpr(Gpr::Rax, 32).unwrap();
+    for_sources("fn main()->i64{return 7;}", |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let mut terminal = None;
+        selected
+            .visit::<()>(|fact| {
+                if let SelectedFact::Terminal { block, .. } = fact {
+                    terminal = Some(Assignment::Operand {
+                        site: PlacementSite::Terminal(block),
+                        slot: 0,
+                    });
+                }
+                Ok(())
+            })
+            .unwrap();
+        let terminal = terminal.unwrap();
+
+        let mut wrong_fixed = produce_native_allocation_pilot(&selected).unwrap();
+        wrong_fixed
+            .replace_assignment(terminal, Location::Resource(rbx))
+            .unwrap();
+        assert!(check_native_placement(wrong_fixed).is_err());
+
+        let mut wrong_view = produce_native_allocation_pilot(&selected).unwrap();
+        wrong_view
+            .replace_assignment(terminal, Location::Resource(eax))
+            .unwrap();
+        assert!(check_native_placement(wrong_view).is_err());
+    });
+}
+
+#[test]
+fn allocation_pilot_ties_and_edges_remain_independently_checked() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+
+    let resources = NativeResources::new().unwrap();
+    let r10 = Location::Resource(resources.gpr(Gpr::R10, 64).unwrap());
+    let r11 = Location::Resource(resources.gpr(Gpr::R11, 64).unwrap());
+
+    let mut tied_corruptions = 0;
+    for_sources(
+        "fn double(value:i64)->i64{return value+value;}fn main()->i64{return double(7);}",
+        |context, lower| {
+            let selected = select(context, lower).unwrap();
+            let mut tie = None;
+            selected
+                .visit::<()>(|fact| {
+                    if let SelectedFact::Instruction {
+                        block,
+                        ordinal,
+                        payload,
+                    } = fact
+                    {
+                        if let Some(link) = payload.describe().ties.first() {
+                            tie = Some((
+                                Assignment::Operand {
+                                    site: PlacementSite::Instruction { block, ordinal },
+                                    slot: link.input,
+                                },
+                                Assignment::Operand {
+                                    site: PlacementSite::Instruction { block, ordinal },
+                                    slot: link.output,
+                                },
+                            ));
+                        }
+                    }
+                    Ok(())
+                })
+                .unwrap();
+            if let Some((input, output)) = tie {
+                let mut draft = produce_native_allocation_pilot(&selected).unwrap();
+                draft.replace_assignment(input, r10).unwrap();
+                draft.replace_assignment(output, r11).unwrap();
+                assert!(check_native_placement(draft).is_err());
+                tied_corruptions += 1;
+            }
+        },
+    );
+    assert!(tied_corruptions > 0);
+
+    let mut facts = plan::test_fixtures::facts();
+    facts.signatures[0].returns = plan::ReturnShape::Scalar(plan::ScalarType::I64);
+    facts.signatures[0].results = vec![plan::Component {
+        ty: plan::ScalarType::I64,
+        role: plan::ComponentRole::Result,
+    }];
+    let plan = plan::CheckedPlan::check(facts).unwrap();
+    let key = plan::test_fixtures::source(0);
+    let mut builder = lir::DraftBuilder::new(plan.view().callable(key).unwrap()).unwrap();
+    let entry = builder.reserve_block().unwrap();
+    let left = builder.reserve_block().unwrap();
+    let right = builder.reserve_block().unwrap();
+    let join = builder.reserve_block().unwrap();
+    let parameter = builder.reserve_value(plan::ScalarType::I64, None).unwrap();
+    for (block, parameters) in [
+        (entry, vec![]),
+        (left, vec![]),
+        (right, vec![]),
+        (join, vec![parameter]),
+    ] {
+        builder.define_block(block, &parameters).unwrap();
+    }
+    builder.set_entry(entry).unwrap();
+    let condition = builder
+        .append(entry, lir::Operation::Constant(lir::Constant::Bool(true)))
+        .unwrap()[0];
+    builder
+        .terminate(
+            entry,
+            lir::Terminator::Branch {
+                condition,
+                true_edge: lir::Edge {
+                    target: left,
+                    arguments: vec![],
+                },
+                false_edge: lir::Edge {
+                    target: right,
+                    arguments: vec![],
+                },
+            },
+        )
+        .unwrap();
+    let left_value = builder
+        .append(left, lir::Operation::Constant(lir::Constant::I64(11)))
+        .unwrap()[0];
+    builder
+        .terminate(
+            left,
+            lir::Terminator::Jump(lir::Edge {
+                target: join,
+                arguments: vec![left_value],
+            }),
+        )
+        .unwrap();
+    let right_value = builder
+        .append(right, lir::Operation::Constant(lir::Constant::I64(22)))
+        .unwrap()[0];
+    builder
+        .terminate(
+            right,
+            lir::Terminator::Jump(lir::Edge {
+                target: join,
+                arguments: vec![right_value],
+            }),
+        )
+        .unwrap();
+    builder
+        .terminate(join, lir::Terminator::Return(vec![parameter]))
+        .unwrap();
+    let lower = lir::verify_callable(builder.finish()).unwrap();
+    let catalog = TargetDeclarations::new(plan.view()).freeze().unwrap();
+    let context = selection_context(&catalog).unwrap();
+    let selected = select(&context, &lower).unwrap();
+    let mut parameter_assignment = None;
+    let mut edge_assignment = None;
+    selected
+        .visit::<()>(|fact| {
+            match fact {
+                SelectedFact::Block { id, parameters, .. } if !parameters.is_empty() => {
+                    parameter_assignment = Some(Assignment::Parameter { block: id, slot: 0 });
+                }
+                SelectedFact::Terminal { block, edges, .. } => {
+                    for (edge, (_, arguments)) in edges.iter().enumerate() {
+                        if !arguments.is_empty() {
+                            edge_assignment = Some(Assignment::EdgeArgument {
+                                block,
+                                edge,
+                                slot: 0,
+                            });
+                        }
+                    }
+                }
+                _ => {}
+            }
+            Ok(())
+        })
+        .unwrap();
+    let mut draft = produce_native_allocation_pilot(&selected).unwrap();
+    draft
+        .replace_assignment(parameter_assignment.unwrap(), r10)
+        .unwrap();
+    draft
+        .replace_assignment(edge_assignment.unwrap(), r11)
+        .unwrap();
+    assert!(check_native_placement(draft).is_err());
+}

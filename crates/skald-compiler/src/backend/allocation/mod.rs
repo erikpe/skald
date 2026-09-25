@@ -6,7 +6,10 @@
 
 mod invoke;
 mod limits;
+mod pilot;
 mod view;
+
+pub(in crate::backend) use pilot::{produce_x86_64_pilot, AllocationPilotError};
 
 #[cfg(test)]
 pub(in crate::backend) use view::testing::{

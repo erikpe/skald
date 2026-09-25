@@ -186,6 +186,16 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
         self.assignments.insert(assignment, location);
         Ok(())
     }
+    #[cfg(test)]
+    pub(in crate::backend) fn replace_assignment(
+        &mut self,
+        assignment: Assignment,
+        location: Location,
+    ) -> Result<Location, PlacementError> {
+        self.assignments
+            .insert(assignment, location)
+            .ok_or(PlacementError::MissingAssignment(assignment))
+    }
     pub(in crate::backend) fn storage(&mut self, requirement: Storage) -> StorageId {
         let id = StorageId(self.storage.len());
         self.storage.push(requirement);
