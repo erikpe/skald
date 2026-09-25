@@ -4,6 +4,7 @@ use super::{
         SelectedEdge, ViewBuildError,
     },
     order,
+    target::{MappedInstruction, Neutral, Target},
 };
 use crate::backend::{
     allocation::limits,
@@ -13,7 +14,9 @@ use crate::backend::{
         VerifiedSelectedCallable,
     },
 };
-use regalloc2::{Block, Inst, Operand, OperandConstraint, OperandKind, OperandPos, RegClass, VReg};
+use regalloc2::{
+    Block, Inst, Operand, OperandConstraint, OperandKind, OperandPos, PRegSet, RegClass, VReg,
+};
 
 struct PendingEdge {
     target: usize,
@@ -31,6 +34,13 @@ struct PendingBlock {
 pub(super) fn build<'p, P: Payload>(
     selected: &VerifiedSelectedCallable<'p, P>,
 ) -> Result<AllocationView<'p>, ViewBuildError> {
+    build_with(selected, &Neutral)
+}
+
+pub(super) fn build_with<'p, P: Payload, T: Target<P>>(
+    selected: &VerifiedSelectedCallable<'p, P>,
+    target: &T,
+) -> Result<AllocationView<'p>, ViewBuildError> {
     if selected.analysis().is_err() {
         return Err(ViewBuildError::InvalidSelectedGraph);
     }
@@ -38,14 +48,28 @@ pub(super) fn build<'p, P: Payload>(
         .draft()
         .describe()
         .map_err(|_| ViewBuildError::InvalidSelectedGraph)?;
-    let operands = collect_operands(selected, description.blocks.len())?;
-    build_description(selected.receipt(), description, operands)
+    let operands = collect_operands(selected, description.blocks.len(), target)?;
+    let bindings = selected
+        .draft()
+        .abi()
+        .map(|abi| abi.inputs())
+        .unwrap_or(&[]);
+    let entry_constraints = description
+        .inputs
+        .iter()
+        .enumerate()
+        .map(|(input, &(_, representation))| {
+            target.entry_constraint(representation, bindings.get(input))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    build_description(selected.receipt(), description, operands, entry_constraints)
 }
 
 fn build_description<'p>(
     receipt: SelectedReceipt<'p>,
     graph: GraphDescription<Representation>,
     selected_operands: SelectedOperands,
+    entry_constraints: Vec<OperandConstraint>,
 ) -> Result<AllocationView<'p>, ViewBuildError> {
     validate(&graph)?;
     let entry = graph.entry.ok_or(ViewBuildError::MissingEntry)?;
@@ -74,7 +98,7 @@ fn build_description<'p>(
                 .map_err(ViewBuildError::from)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let num_vregs =
+    let routed_vregs =
         order
             .unreachable_roots
             .iter()
@@ -88,6 +112,14 @@ fn build_description<'p>(
                         .len(),
                 )
             })?;
+    let num_vregs = selected_operands
+        .instructions
+        .iter()
+        .flatten()
+        .chain(&selected_operands.terminals)
+        .try_fold(routed_vregs, |count, instruction| {
+            limits::expanded_virtual_register_count(count, instruction.scratches.len())
+        })?;
     let mut next_vreg = selected_values.len();
 
     let mut blocks = vec![PendingBlock {
@@ -96,13 +128,20 @@ fn build_description<'p>(
         instructions: graph
             .inputs
             .iter()
+            .zip(&entry_constraints)
             .enumerate()
-            .map(|(input, &(value, _))| {
-                instruction_data(
-                    vec![],
-                    vec![selected_values[value]],
+            .map(|(input, (&(value, _), &constraint))| {
+                mapped_instruction_data(
+                    vec![Operand::new(
+                        selected_values[value],
+                        constraint,
+                        OperandKind::Def,
+                        OperandPos::Late,
+                    )],
                     vec![OperandOrigin::EntryInput { input, value }],
                     InstructionOrigin::EntryImport { input, value },
+                    PRegSet::empty(),
+                    None,
                     false,
                     false,
                 )
@@ -139,6 +178,7 @@ fn build_description<'p>(
                 .push(selected_instruction_data(
                     &selected_operands.instructions[selected_block][ordinal],
                     &selected_values,
+                    &mut next_vreg,
                     InstructionOrigin::Selected {
                         block: selected_block,
                         ordinal,
@@ -153,6 +193,7 @@ fn build_description<'p>(
             .push(selected_instruction_data(
                 &selected_operands.terminals[selected_block],
                 &selected_values,
+                &mut next_vreg,
                 InstructionOrigin::SelectedTerminal {
                     block: selected_block,
                 },
@@ -261,24 +302,20 @@ fn build_description<'p>(
     )
 }
 
-#[derive(Clone, Copy)]
-struct SelectedOperand {
-    value: usize,
-    role: OperandRole,
-    slot: usize,
-}
-
 struct SelectedOperands {
-    instructions: Vec<Vec<Vec<SelectedOperand>>>,
-    terminals: Vec<Vec<SelectedOperand>>,
+    instructions: Vec<Vec<MappedInstruction>>,
+    terminals: Vec<MappedInstruction>,
 }
 
-fn collect_operands<P: Payload>(
+fn collect_operands<P: Payload, T: Target<P>>(
     selected: &VerifiedSelectedCallable<'_, P>,
     block_count: usize,
+    target: &T,
 ) -> Result<SelectedOperands, ViewBuildError> {
-    let mut instructions = vec![vec![]; block_count];
-    let mut terminals = vec![vec![]; block_count];
+    let mut instructions = (0..block_count).map(|_| vec![]).collect::<Vec<_>>();
+    let mut terminals = (0..block_count)
+        .map(|_| None)
+        .collect::<Vec<Option<MappedInstruction>>>();
     selected.visit(|fact| {
         match fact {
             SelectedFact::Instruction {
@@ -292,7 +329,7 @@ fn collect_operands<P: Payload>(
                 if block_instructions.len() != ordinal {
                     return Err(ViewBuildError::InvalidSelectedGraph);
                 }
-                block_instructions.push(payload_operands(payload));
+                block_instructions.push(target.instruction(payload)?);
             }
             SelectedFact::Terminal {
                 block,
@@ -301,7 +338,8 @@ fn collect_operands<P: Payload>(
             } => {
                 *terminals
                     .get_mut(block.index())
-                    .ok_or(ViewBuildError::InvalidSelectedGraph)? = payload_operands(payload);
+                    .ok_or(ViewBuildError::InvalidSelectedGraph)? =
+                    Some(target.instruction(payload)?);
             }
             SelectedFact::Terminal { payload: None, .. } => {
                 return Err(ViewBuildError::InvalidSelectedGraph)
@@ -310,29 +348,20 @@ fn collect_operands<P: Payload>(
         }
         Ok(())
     })?;
+    let terminals = terminals
+        .into_iter()
+        .map(|terminal| terminal.ok_or(ViewBuildError::InvalidSelectedGraph))
+        .collect::<Result<_, _>>()?;
     Ok(SelectedOperands {
         instructions,
         terminals,
     })
 }
 
-fn payload_operands<P: Payload>(payload: &P) -> Vec<SelectedOperand> {
-    payload
-        .describe()
-        .operands
-        .iter()
-        .enumerate()
-        .map(|(slot, operand)| SelectedOperand {
-            value: operand.value.index(),
-            role: operand.role,
-            slot,
-        })
-        .collect()
-}
-
 fn selected_instruction_data(
-    selected: &[SelectedOperand],
+    selected: &MappedInstruction,
     values: &[VReg],
+    next_vreg: &mut usize,
     origin: InstructionOrigin,
     instruction: Option<usize>,
     branch: bool,
@@ -343,9 +372,9 @@ fn selected_instruction_data(
         | InstructionOrigin::SelectedTerminal { block } => block,
         _ => unreachable!("selected operand mapping requires a selected coordinate"),
     };
-    let mut operands = Vec::with_capacity(selected.len());
-    let mut origins = Vec::with_capacity(selected.len());
-    for operand in selected {
+    let mut operands = Vec::with_capacity(selected.operands.len() + selected.scratches.len());
+    let mut origins = Vec::with_capacity(operands.capacity());
+    for operand in &selected.operands {
         let value = *values
             .get(operand.value)
             .ok_or(ViewBuildError::InvalidValue {
@@ -353,15 +382,12 @@ fn selected_instruction_data(
             })?;
         operands.push(Operand::new(
             value,
-            OperandConstraint::Any,
+            operand.constraint,
             match operand.role {
                 OperandRole::Use => OperandKind::Use,
                 OperandRole::Definition => OperandKind::Def,
             },
-            match operand.role {
-                OperandRole::Use => OperandPos::Early,
-                OperandRole::Definition => OperandPos::Late,
-            },
+            operand.position,
         ));
         origins.push(OperandOrigin::Selected {
             block,
@@ -369,14 +395,30 @@ fn selected_instruction_data(
             slot: operand.slot,
         });
     }
-    limits::operand_count(operands.len())?;
-    Ok(InstructionData {
+    for scratch in &selected.scratches {
+        let value = limits::virtual_register(*next_vreg, scratch.class)?;
+        *next_vreg += 1;
+        operands.push(Operand::new(
+            value,
+            OperandConstraint::FixedReg(scratch.register),
+            OperandKind::Def,
+            OperandPos::Early,
+        ));
+        origins.push(OperandOrigin::Scratch {
+            block,
+            instruction,
+            slot: scratch.slot,
+        });
+    }
+    mapped_instruction_data(
         operands,
-        operand_origins: origins,
+        origins,
         origin,
+        selected.clobbers,
+        selected.family,
         branch,
         ret,
-    })
+    )
 }
 
 fn validate(graph: &GraphDescription<Representation>) -> Result<(), ViewBuildError> {
@@ -551,12 +593,34 @@ fn instruction_data(
             OperandPos::Late,
         )
     }));
+    mapped_instruction_data(
+        operands,
+        operand_origins,
+        origin,
+        PRegSet::empty(),
+        None,
+        branch,
+        ret,
+    )
+}
+
+fn mapped_instruction_data(
+    operands: Vec<Operand>,
+    operand_origins: Vec<OperandOrigin>,
+    origin: InstructionOrigin,
+    clobbers: PRegSet,
+    family: Option<&'static str>,
+    branch: bool,
+    ret: bool,
+) -> Result<InstructionData, ViewBuildError> {
     limits::operand_count(operands.len())?;
     debug_assert_eq!(operands.len(), operand_origins.len());
     Ok(InstructionData {
         operands,
         operand_origins,
         origin,
+        clobbers,
+        family,
         branch,
         ret,
     })

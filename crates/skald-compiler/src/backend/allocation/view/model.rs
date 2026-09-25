@@ -42,6 +42,11 @@ pub(super) enum OperandOrigin {
         target: usize,
         parameter: usize,
     },
+    Scratch {
+        block: usize,
+        instruction: Option<usize>,
+        slot: usize,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -49,6 +54,8 @@ pub(super) struct InstructionData {
     pub(super) operands: Vec<Operand>,
     pub(super) operand_origins: Vec<OperandOrigin>,
     pub(super) origin: InstructionOrigin,
+    pub(super) clobbers: PRegSet,
+    pub(super) family: Option<&'static str>,
     pub(super) branch: bool,
     pub(super) ret: bool,
 }
@@ -117,6 +124,7 @@ pub(in crate::backend::allocation) enum ViewBuildError {
     UnsupportedValueClass {
         value: usize,
     },
+    InvalidTargetMapping(&'static str),
     DependencyLimit(super::super::limits::LimitError),
 }
 
@@ -133,7 +141,3 @@ impl fmt::Display for ViewBuildError {
 }
 
 impl std::error::Error for ViewBuildError {}
-
-pub(super) fn empty_clobbers() -> PRegSet {
-    PRegSet::empty()
-}

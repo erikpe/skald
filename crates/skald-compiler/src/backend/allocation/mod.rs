@@ -9,7 +9,10 @@ mod limits;
 mod view;
 
 #[cfg(test)]
-pub(in crate::backend) use view::testing::{checked_summary, view_matches, ViewSummary};
+pub(in crate::backend) use view::testing::{
+    checked_summary, checked_x86_summary, view_matches, x86_rejects_unexplained_subset,
+    ViewSummary, X86ViewSummary,
+};
 
 #[cfg(test)]
 mod tests;

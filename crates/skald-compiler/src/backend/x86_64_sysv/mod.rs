@@ -11,6 +11,9 @@ mod trace_projection;
 pub(in crate::backend) use fact_projection::{
     begin_semantic_projection, finish_semantic_projection,
 };
+pub(in crate::backend) use native::{
+    NativeResources, SelectedInstruction, SelectedNumeric, SelectedOpcode,
+};
 pub(in crate::backend) use trace_projection::project_trace;
 
 use super::{BackendError, BackendInput};

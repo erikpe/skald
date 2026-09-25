@@ -209,6 +209,16 @@ fn duplicate_parameter_edges_get_distinct_forwarders_after_the_atomic_branch() {
     .unwrap();
     assert_eq!(forwarding.len(), 2);
     assert_ne!(forwarding[0].1, forwarding[1].1);
+    let allocation = crate::backend::allocation::checked_x86_summary(&body).unwrap();
+    assert!(allocation
+        .view
+        .blocks
+        .iter()
+        .any(|block| !block.parameters.is_empty()));
+    assert!(allocation.view.blocks.iter().any(|block| block
+        .arguments
+        .iter()
+        .any(|arguments| !arguments.is_empty())));
     let verifier = Verifier::new(plan.view().profile()).unwrap();
     let mut editor = body.into_editor();
     let branch = editor.blocks().next().unwrap();

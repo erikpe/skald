@@ -33,6 +33,7 @@ pub(in crate::backend::x86_64_sysv::native) fn for_sources(
 }
 
 mod address_modes;
+mod allocation;
 mod calls;
 mod editing;
 mod malformed;

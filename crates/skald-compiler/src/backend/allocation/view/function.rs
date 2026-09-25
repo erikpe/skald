@@ -1,4 +1,4 @@
-use super::model::{empty_clobbers, AllocationView};
+use super::model::AllocationView;
 use regalloc2::{Block, Function, Inst, InstRange, Operand, PRegSet, RegClass, VReg};
 
 impl Function for AllocationView<'_> {
@@ -50,8 +50,8 @@ impl Function for AllocationView<'_> {
         &self.instructions[instruction.index()].operands
     }
 
-    fn inst_clobbers(&self, _instruction: Inst) -> PRegSet {
-        empty_clobbers()
+    fn inst_clobbers(&self, instruction: Inst) -> PRegSet {
+        self.instructions[instruction.index()].clobbers
     }
 
     fn num_vregs(&self) -> usize {

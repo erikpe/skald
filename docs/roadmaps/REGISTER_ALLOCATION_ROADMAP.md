@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA02 are complete and RA03 is next.
+Status: active; RA01–RA03 are complete and RA04 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -68,7 +68,7 @@ code already hidden by intermediate commits.
 
 - [x] RA01 — Pin the allocator and raise the supported toolchain floor
 - [x] RA02 — Build the deterministic private allocation view
-- [ ] RA03 — Map x86 resources, constraints, events, and clobbers
+- [x] RA03 — Map x86 resources, constraints, events, and clobbers
 - [ ] RA04 — Add checked typed physical spill-slot ownership
 - [ ] RA05 — Publish a checked no-pressure allocation pilot
 - [ ] RA06 — Reconstruct allocator edit identity and decide pilot viability
@@ -185,22 +185,22 @@ unchanged, and neither placement nor the production pipeline gained a caller.
 reviewed target-owned allocator semantics before running production-shaped
 allocation.
 
-- [ ] Build the x86 machine environment from `NativeResources`: one allocator
+- [x] Build the x86 machine environment from `NativeResources`: one allocator
   register per allocatable resource unit, separate integer and floating
   classes, stable preferred/nonpreferred ordering, and no reserved stack/frame
   resources or dedicated move-scratch register.
-- [ ] Map width-specific views through their shared unit while preserving the
+- [x] Map width-specific views through their shared unit while preserving the
   exact selected view set on translation. Reject unsupported banks, widths,
   resource subsets, or alias shapes rather than widening them.
-- [ ] Map ordinary register uses/definitions, fixed operands, two-address ties,
+- [x] Map ordinary register uses/definitions, fixed operands, two-address ties,
   shift-count reuse, division inputs/results/divisor, and register-only
   production constraints with the frozen early/late projection.
-- [ ] Map allocatable clobber units, omit nonallocatable flags, and subtract
+- [x] Map allocatable clobber units, omit nonallocatable flags, and subtract
   explicit late result units for calls and failures. Keep Skald's original
   ordered event stream unchanged for independent checking.
-- [ ] Represent block parameters and branch arguments with exact selected value
+- [x] Represent block parameters and branch arguments with exact selected value
   maps. Prove tied and fixed allocations translate back to legal Skald views.
-- [ ] Complete an exhaustive selected-opcode/terminal inventory test so adding
+- [x] Complete an exhaustive selected-opcode/terminal inventory test so adding
   a new production descriptor shape requires an explicit adapter decision.
 
 **Tests:** all integer/float widths, overlapping views, reserved resources,
@@ -213,6 +213,23 @@ and placement-resource tests; `make compiler-test`, `make static-check`,
 **Exit criteria:** every production x86 opcode family has an explicit tested
 adapter mapping, all unsupported forms reject before allocation, and neither
 shared placement nor selected LIR contains x86 allocator conventions.
+
+**Implementation record (2026-09-25):** the private allocation owner now builds
+an x86-64 machine environment directly from `NativeResources`, maps every
+allocatable unit once, aliases all integer width views through that unit, keeps
+callee-preserved registers nonpreferred, and reserves no physical ABI slots or
+dedicated move scratch. The exhaustive opcode mapping translates fixed,
+register-only, ABI-proxy, tied, division, shift, and bounded-scratch operands
+with the frozen timing projection. It maps allocatable late clobbers, omits only
+flags, and removes explicit fixed result units. Unexplained resource subsets,
+unsupported banks or widths, invalid ties, early clobbers, reserved views, and
+unknown nonallocatable units reject before allocator invocation. Production-
+shaped fixtures for integer and float views, large signatures, calls, failures,
+indirect targets, loops, duplicate edges, and block parameters pass Ion's SSA
+validator and upstream checker. The adapter is production-compiled private
+infrastructure; placement and the production pipeline still have no allocator
+caller.
+
 
 ### RA04 — Add checked typed physical spill-slot ownership
 
