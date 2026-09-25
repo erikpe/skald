@@ -257,15 +257,16 @@ The foundational task must atomically update the workspace MSRV, lockfile,
 third-party record. Historical documents keep their historical Rust 1.82
 results.
 
-## Freeze recommendation
+## Freeze disposition
 
-Freeze the amended design with Ion as the only production-quality pilot. The
-half-gap AM07 recovery requirement remains an appropriate minimum cutover floor:
-it prevents adoption of a correct but ineffective allocator without pretending
+The amended design is frozen with Ion as the only production-quality pilot.
+The half-gap AM07 recovery requirement remains the minimum cutover floor: it
+prevents adoption of a correct but ineffective allocator without pretending
 that design review can predict final code quality. The first representative
 checked pilot must set stronger fixed thresholds before tuning.
 
-The implementation roadmap should put the newly exposed risks early:
+The active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) puts the
+newly exposed risks early:
 
 1. dependency/MSRV and a private adapter skeleton with limit checks;
 2. CFG, synthetic entry/imports, timing/clobber normalization, and focused

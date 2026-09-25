@@ -8,8 +8,10 @@ Proof-provenance normalization
 is implemented and archived. The native backend direction has an accepted
 [overarching design proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
 for explicit LIR phases, backend ownership, migration, and consolidation,
-followed by the proposed
-[checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md). Its first focused
+followed by the frozen
+[checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
+and active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md). The
+overarching workstream's first focused
 [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
 is frozen, with a completed
 [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) and maintained
@@ -492,8 +494,10 @@ whole-program pipeline. The implemented
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
 deliver full-language checked parity. Public readiness and foundation cost are
 accepted through AD06R; production cutover and direct-backend retirement are
-complete. Cumulative adoption review is complete; allocation remains pending through the
-proposed [LA06 design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md). The accepted
+complete. Cumulative adoption review is complete; allocation is active
+through the
+frozen [LA06 design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) and its
+[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md). The accepted
 baseline-placement costs transfer directly to that workstream rather than
 claiming optimized native code.
 ### Optimization possibilities unlocked
@@ -722,9 +726,10 @@ architectural investments.
 
 ### Larger performance investments
 
-10. Implement the proposed
+10. Implement the frozen
    [checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
-   through the adopted selected-LIR placement boundary. This is likely the
+   through the active [roadmap](REGISTER_ALLOCATION_ROADMAP.md) and the adopted
+   selected-LIR placement boundary. This is likely the
    largest eventual improvement because baseline placement
    still gives every selected value a stack home.
 11. Introduce scalar SSA or a separate optimization IR only when global scalar

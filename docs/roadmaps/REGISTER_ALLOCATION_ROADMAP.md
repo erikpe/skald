@@ -1,0 +1,610 @@
+# Checked Register Allocation Roadmap
+
+Status: planned; RA01 is next.
+Implementation baseline: `8d92648b` (`Register allocation design proposal`),
+the committed compatibility-reviewed design and last commit before roadmap
+creation.
+Accepted design:
+[checked register allocation](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md).
+Compatibility authority:
+[register-allocation compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md).
+Parent workstream:
+[LA06 in the low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
+Frozen performance boundary:
+[AM07 address-mode formation evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md).
+
+This roadmap replaces whole-callable homes for transient selected values with
+independently checked callable-local register allocation. It integrates a
+pinned allocator behind a private adapter, extends placement only where shared
+spill-slot ownership requires it, proves every allocator edit has exact Skald
+value identity, qualifies all current x86 selected forms, and adopts the new
+producer only after retained correctness and generated-code gates pass.
+
+The user normally commits locally between these PR-sized tasks. Before each
+task, inspect history as well as the working tree. RA14 reviews the cumulative
+diff and task commits from `8d92648b`, including scaffolding or compatibility
+code already hidden by intermediate commits.
+
+## Scope and invariants
+
+- Pin `regalloc2` 0.15.2 with the `checker` feature and use Ion for the
+  production-quality path. Raise the workspace MSRV to Rust 1.85.0 in the same
+  foundational change, with lockfile, contributor documentation, dependency
+  inventory, and supported-toolchain validation.
+- Keep allocator types and IDs private to a callable-local adapter. Selected
+  LIR remains immutable; shared LIR, placement, frame, physical, inspection,
+  and public compiler APIs do not expose dependency types.
+- Preserve `PlacementDraft` as the producer boundary and `check_placement` as
+  the sole authority that constructs checked placement. The upstream checker
+  is supplemental.
+- Preserve selected CFG, semantics, effects, evaluation order, source/failure
+  attribution, ABI obligations, traces, artifact policy, and deterministic
+  output. Synthetic entry, routing, and edge blocks exist only in the private
+  allocation view.
+- Map physical register interference by target resource unit. Width-specific
+  views, register classes, fixed and tied operands, timing projection,
+  clobbers, preservation, and scratch policy remain target-owned.
+- Add one placement-owned physical spill-slot identity with independently
+  checked typed views and one frame region. Existing home, callee-save, and
+  transfer-scratch storage retain their exact representation rules.
+- Attribute every allocator edit to one exact live Skald token before creating
+  a transfer. Ambiguous edit identity is a stop condition, not a reason to
+  weaken checking or infer from unordered allocation contents.
+- Keep the baseline producer as the sole production path until the full
+  correctness, determinism, policy, and measurement decision. Never fall back
+  per callable or after an allocation error.
+- Require at least half-gap recovery from AM07 on the scalar/calls witness while
+  preserving the already-good u64 witness. RA09 freezes stronger thresholds
+  before tuning; RA11 applies them without moving the baseline.
+- Keep scalar-storage promotion, semantic SSA, general alias/effect analysis,
+  scheduling, broad instruction combining, a custom allocator, and AArch64
+  implementation outside this roadmap. Scalar AArch64 compatibility remains a
+  protected design constraint; wider SIMD preservation remains future work.
+- Record additional independent opportunities in
+  `REGISTER_ALLOCATION_DISCOVERIES.md` when the first one is found. Do not
+  expand a reviewed task to absorb it.
+
+## Progress
+
+- [ ] RA01 — Pin the allocator and raise the supported toolchain floor
+- [ ] RA02 — Build the deterministic private allocation view
+- [ ] RA03 — Map x86 resources, constraints, events, and clobbers
+- [ ] RA04 — Add checked typed physical spill-slot ownership
+- [ ] RA05 — Publish a checked no-pressure allocation pilot
+- [ ] RA06 — Reconstruct allocator edit identity and decide pilot viability
+- [ ] RA07 — Complete ABI, scratch, call, and preservation handling
+- [ ] RA08 — Integrate allocation errors, inspection, and observations
+- [ ] RA09 — Qualify the representative pilot and freeze quality thresholds
+- [ ] RA10 — Complete private language and policy coverage
+- [ ] RA11 — Measure and decide production adoption
+- [ ] RA12 — Apply the measured adoption decision
+- [ ] RA13 — Resolve baseline placement and transition artifacts
+- [ ] RA14 — Review the cumulative change, clean artifacts, and close
+
+## PR-sized implementation sequence
+
+### RA01 — Pin the allocator and raise the supported toolchain floor
+
+**Purpose:** establish the exact dependency and supported compiler baseline
+without changing native placement behavior.
+
+- [ ] Raise workspace `rust-version` from 1.82.0 to 1.85.0 and update all
+  maintained setup, MSRV, and dependency guidance atomically. Preserve
+  historical documents that intentionally record earlier toolchains.
+- [ ] Add exact `regalloc2 = "=0.15.2"` with `checker` only to
+  `skald-compiler`, update the lockfile, and record its source, purpose, exact
+  version, and `Apache-2.0 WITH LLVM-exception` license in a compiler-local
+  third-party record.
+- [ ] Add a private facade-oriented allocation module with no production
+  caller. Keep dependency imports inside its adapter implementation rather than
+  re-exporting them through backend or target facades.
+- [ ] Encode checked conversions for packed dependency limits: register class
+  and encoding, virtual register, block, instruction/program point, operand,
+  reuse index, and spill slot. Return structured adapter errors before any
+  truncating constructor is called.
+- [ ] Add a panic boundary suitable for dependency invocation without treating
+  allocator success as checked placement success.
+- [ ] Update phase-boundary/source-scan guards so dependency names and types
+  cannot escape the private allocation owner.
+
+**Tests:** exact dependency/version/license assertions; every numeric boundary
+at maximum, overflow, and synthetic-count expansion; facade/privacy guards;
+`cargo +1.85.0 check --locked --workspace --all-targets`; `make msrv-check`,
+`make compiler-test`, `make static-check`, `make docs-check`, and
+`git diff --check`.
+
+**Exit criteria:** Rust 1.85.0 is the documented and enforced floor, the exact
+allocator builds with its checker, all adapter ID construction is checked, no
+production placement call changed, and no dependency type crosses a Skald
+phase boundary.
+
+### RA02 — Build the deterministic private allocation view
+
+**Purpose:** qualify selected SSA and CFG structure against allocator
+preconditions before target constraints or allocation results enter placement.
+
+- [ ] Build immutable dense maps from one exact `VerifiedSelectedCallable` to
+  adapter blocks, instructions, values, parameters, edges, and stable reverse
+  maps. Retain the selected receipt and reject stale or foreign inputs.
+- [ ] Validate single definitions, parameter/edge arity, supported value class,
+  complete terminators, and all dependency limits before exposing a dependency
+  `Function` view.
+- [ ] Add a synthetic entry block and one ordered import instruction per
+  callable input so no virtual value is live at allocator entry.
+- [ ] Order selected blocks by deterministic reverse postorder. Connect
+  unreachable components through stable adapter-only routing without changing
+  selected reachability, inspection, diagnostics, or edge identity.
+- [ ] Split ordinary and synthetic critical edges deterministically by selected
+  source, successor slot, and target. Map every synthetic coordinate back to an
+  original entry or edge transfer point.
+- [ ] Exercise the upstream checker on synthetic target-independent CFG
+  fixtures while producing no `PlacementDraft` and making no production path
+  selectable.
+
+**Tests:** straight-line, diamond, critical-edge, loop, join, multiple-return,
+unreachable-component, large signature, malformed SSA, stale receipt, stable
+RPO/ID, and dependency-limit fixtures; cross-process and reordered-construction
+mapping determinism; focused selected/graph tests; `make compiler-test`,
+`make static-check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** every currently valid selected CFG shape has one stable
+private allocation view accepted by adapter validation and the upstream
+checker, malformed input fails structurally, and selected products and dumps
+remain byte-for-byte unchanged.
+
+**Checkpoint:** if valid selected CFGs require semantic selected rewriting or
+cannot retain exact original edge coordinates, stop and revise the frozen
+design before RA03.
+
+### RA03 — Map x86 resources, constraints, events, and clobbers
+
+**Purpose:** make every current x86 selected descriptor representable with the
+reviewed target-owned allocator semantics before running production-shaped
+allocation.
+
+- [ ] Build the x86 machine environment from `NativeResources`: one allocator
+  register per allocatable resource unit, separate integer and floating
+  classes, stable preferred/nonpreferred ordering, and no reserved stack/frame
+  resources or dedicated move-scratch register.
+- [ ] Map width-specific views through their shared unit while preserving the
+  exact selected view set on translation. Reject unsupported banks, widths,
+  resource subsets, or alias shapes rather than widening them.
+- [ ] Map ordinary register uses/definitions, fixed operands, two-address ties,
+  shift-count reuse, division inputs/results/divisor, and register-only
+  production constraints with the frozen early/late projection.
+- [ ] Map allocatable clobber units, omit nonallocatable flags, and subtract
+  explicit late result units for calls and failures. Keep Skald's original
+  ordered event stream unchanged for independent checking.
+- [ ] Represent block parameters and branch arguments with exact selected value
+  maps. Prove tied and fixed allocations translate back to legal Skald views.
+- [ ] Complete an exhaustive selected-opcode/terminal inventory test so adding
+  a new production descriptor shape requires an explicit adapter decision.
+
+**Tests:** all integer/float widths, overlapping views, reserved resources,
+resource subsets, fixed division, tied ALU/shift, indirect targets, calls,
+failures, caller clobbers, flags, loops, and edge parameters; malformed and
+future-unmapped descriptor rejection; upstream checker; focused x86 selected
+and placement-resource tests; `make compiler-test`, `make static-check`,
+`make docs-check`, and `git diff --check`.
+
+**Exit criteria:** every production x86 opcode family has an explicit tested
+adapter mapping, all unsupported forms reject before allocation, and neither
+shared placement nor selected LIR contains x86 allocator conventions.
+
+### RA04 — Add checked typed physical spill-slot ownership
+
+**Purpose:** establish the dependency-neutral placement and frame contract
+needed when one allocator spill slot is reused by nonoverlapping values with
+different representations.
+
+- [ ] Replace the provisional value-owned spill purpose with a physical
+  spill-slot identity, maximum byte/alignment footprint, and finite admitted
+  representation views. Keep assignments and transfers explicit about the
+  representation they use.
+- [ ] Extend placement structure and legality checks to reject unknown views,
+  incompatible size/alignment, conflicting simultaneous tokens, invalid
+  lifetime/reuse, and attempts to use spill identity as ABI or semantic-object
+  storage.
+- [ ] Extend placement state replay to prove exact token flow through each
+  typed view without trusting allocator liveness or a permanent selected-value
+  owner.
+- [ ] Make frame planning allocate one region per physical spill identity and
+  verify every admitted view fits it. Keep home, callee-save, ABI, object, and
+  transfer-scratch ownership unchanged.
+- [ ] Update placement/frame inspection and typed measurements with stable
+  physical slot IDs, admitted views, footprint, reuse, and contributing-value
+  information.
+- [ ] Add producer-independent corruption fixtures before any allocator result
+  depends on the new model.
+
+**Tests:** compatible nonoverlapping reuse across 8/16/32/64-bit integer and
+float/bitwise-compatible views; overlapping-token, footprint, alignment,
+unknown-view, wrong-transfer, stale-product, and cross-purpose rejection;
+frame-region uniqueness and deterministic dumps; existing placement oracle,
+frame, physical, and address-mode suites; `make compiler-test`,
+`make static-check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** hand-built drafts can safely reuse one physical spill slot
+through typed views, independent checking catches every modeled corruption,
+frame planning emits one correctly sized region, and baseline placement remains
+behaviorally unchanged.
+
+### RA05 — Publish a checked no-pressure allocation pilot
+
+**Purpose:** run Ion and translate simple allocation results through ordinary
+`PlacementDraft` and independent checking before edit reconstruction or broad
+coverage adds ambiguity.
+
+- [ ] Add a private whole-callable allocation producer that invokes Ion over the
+  qualified adapter and maps original operand allocations back to exact
+  resource views.
+- [ ] Translate entry register imports, parameters, operands, and edge
+  assignments for fixtures that require no allocator moves or spills.
+- [ ] Finalize preservation through the existing shared owner, then pass the
+  untrusted draft through `check_placement`; never construct checked placement
+  directly from allocator output.
+- [ ] Enable the producer only through a narrow test policy. Unsupported
+  callables fail the request and never retry baseline placement.
+- [ ] Run the upstream checker as an additional oracle in focused tests and add
+  post-allocation corruption cases that only Skald's checker is authoritative
+  to reject.
+- [ ] Prove checked placement, frame planning, physical realization, and native
+  execution for no-pressure straight-line, branch, loop, and simple-call
+  fixtures.
+
+**Tests:** allocation success, unsupported-shape failure, no-fallback behavior,
+wrong register/view/fixed/tie/edge assignments, stale snapshot, checker
+corruption, frame/physical/native execution, and repeat-process determinism;
+focused placement and pipeline tests; `make compiler-test`, `make golden-test`,
+`make static-check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** a private no-pressure callable executes through the complete
+checked pipeline with register-resident selected values and no general homes;
+baseline remains the production producer; allocator output alone grants no
+checked authority.
+
+### RA06 — Reconstruct allocator edit identity and decide pilot viability
+
+**Purpose:** resolve the highest-risk compatibility question by proving that
+every allocator move, split, reload, spill, edge copy, and cycle temporary can
+be translated with one exact Skald token.
+
+- [ ] Label every adapter virtual register over its full possible range and
+  normalize returned half-open debug-location ranges into stable adapter
+  coordinates.
+- [ ] Combine debug locations, operand allocations, parameter/edge maps, and an
+  ordered replay of preceding edits to identify the unique live token at each
+  edit source. Propagate identity through allocator temporary locations.
+- [ ] Translate edits to ordered `Entry`, `Before`, `After`, and `Edge`
+  transfers. Keep an edge argument's original token until the existing checker
+  performs parameter rebinding; omit same-allocation renames.
+- [ ] Materialize dependency spill allocations through RA04 physical slots and
+  typed views. Do not infer identity from an unordered location-content set or
+  create stack-to-stack exceptions.
+- [ ] Exercise free-register and temporary-spill parallel-copy resolution,
+  including cycles, without reserving an unrelated global scratch register.
+- [ ] Add deliberate missing, ambiguous, reordered, wrong-token, wrong-view,
+  and overlapping-slot corruption tests against Skald's independent checker.
+- [ ] Record a go/no-go decision in the roadmap. On no-go, stop broad migration,
+  retain independently useful RA01–RA04 contracts/tests, and revise or reject
+  the dependency integration before continuing.
+
+**Tests:** forced integer and floating pressure, split live ranges, spills,
+reloads, tied copies, critical-edge and loop-edge copies, parallel-copy cycles,
+temporary spills, same-allocation renames, every edit-identity corruption, and
+stable edit ordering; upstream and Skald checkers; `make compiler-test`,
+`make golden-test`, `make static-check`, `make docs-check`, and
+`git diff --check`.
+
+**Exit criteria:** every allocator edit in the focused pressure corpus has one
+stable exact token and representation, typed spill reuse passes independent
+checking, deterministic checked native execution succeeds, and the recorded
+decision explicitly authorizes or blocks RA07.
+
+### RA07 — Complete ABI, scratch, call, and preservation handling
+
+**Purpose:** cover the remaining allocation-boundary cases that cross ABI or
+physical resource obligations before claiming a representative pilot.
+
+- [ ] Implement one synthetic entry import per callable input. Register inputs
+  use fixed definitions; stack inputs use register-constrained definitions and
+  exact checked `Entry` transfers from ABI locations.
+- [ ] Implement outgoing stack-argument proxies immediately before calls and
+  stack-result imports immediately after calls, retaining original selected ABI
+  assignments and call-slot invalidation semantics.
+- [ ] Reserve each selected bounded-scratch coordinate with one fixed early
+  definition chosen by deterministic target-approved search. Keep allocator
+  move resolution separate and start with no dedicated machine scratch.
+- [ ] Complete fixed results, caller-clobber splitting, live-across-call
+  placement, indirect targets, failure paths, multiple returns, and generated
+  callable behavior.
+- [ ] Save and restore only actually used callee-preserved units through the
+  existing preservation finalizer and verify promised widths at every return.
+- [ ] Prove trace and late-expansion bundles retain atomicity, ordering, origin,
+  and declared scratch without hidden physical temporaries.
+
+**Tests:** register/stack input, argument, and result pressure; variadic-shaped
+stack areas where supported; nested/direct/indirect calls; live-across-call
+ranges; caller/callee preservation; division, shifts, secured calls, failures,
+multiple scratch coordinates, trace bundles, multiple returns, and generated
+helpers; ABI/native and corruption suites; `make compiler-test`,
+`make golden-test`, `make static-check`, `make docs-check`, and
+`git diff --check`.
+
+**Exit criteria:** all reviewed ABI, call, clobber, scratch, and preservation
+walkthroughs execute through the checked allocator path, no hidden scratch or
+ABI-as-spill representation exists, and every corruption is independently
+rejected.
+
+### RA08 — Integrate allocation errors, inspection, and observations
+
+**Purpose:** make allocation diagnosable and measurable through maintained
+phase services before using it for a performance decision.
+
+- [ ] Add typed errors for adapter preconditions, unsupported constraints,
+  dependency limits/failure/panic, scratch selection, edit attribution, and
+  independent placement rejection, preserving callable and available origin
+  context through the native pipeline boundary.
+- [ ] Add a stable allocation inspection checkpoint between selected LIR and
+  checked placement. Render Skald IDs, ranges/splits, resource or spill views,
+  synthetic coordinates, ordered edits, and metrics without exposing unstable
+  dependency indices.
+- [ ] Publish typed per-callable and whole-program observations for register
+  residency, splits, spills/reloads, reused spill slots/bytes, allocator moves,
+  coalescing, preservation, allocation/checking cost, and peak structures.
+- [ ] Keep detailed dependency tracing disabled by default. Off/phase-only
+  modes perform no inspection- or detail-only traversal.
+- [ ] Add profiling ownership for adapter construction, allocation, edit
+  translation, and independent checking without parsing dumps or changing
+  assembly.
+- [ ] Prove errors, observations, and inspection are deterministic and isolated
+  across repeated, parallel, and reversed callable-discovery runs.
+
+**Tests:** each error boundary, sink failure, quiet/phase/details/inspection
+modes, no-extra-work assertions, stable rendering, observation accounting,
+parallel request isolation, and assembly equality across observation modes;
+`make compiler-test`, `make cli-test`, `make docs-test`, `make static-check`,
+`make docs-check`, and `git diff --check`.
+
+**Exit criteria:** the private allocator path has actionable structured failure
+and stable typed evidence, observation cannot affect compilation, and RA09 can
+set thresholds from products rather than debug text.
+
+### RA09 — Qualify the representative pilot and freeze quality thresholds
+
+**Purpose:** measure a correctness-complete representative allocator pilot and
+set the stronger acceptance policy before tuning or broad migration can move
+the goalposts.
+
+- [ ] Define a retained pilot manifest spanning the u64 non-regression witness,
+  scalar/calls allocation witness, straight-line arithmetic, branches, loops,
+  joins, calls, integer/float pressure, spills, preservation, and transfer
+  cycles.
+- [ ] Capture the private allocator and baseline producers from one artifact-
+  free committed endpoint with identical final MIR, selected LIR, policy,
+  tracing, runtime, host controls, sample counts, and reversed starting order.
+- [ ] Verify exact semantics, ABI, trace, artifact set, phase observations,
+  deterministic dumps/hashes, and allocation accounting before interpreting
+  performance.
+- [ ] Attribute instructions, moves, frame traffic/bytes, text, native time,
+  compile time, RSS, residency, spills, reloads, coalescing, and preservation.
+- [ ] Freeze stronger fixed go/no-go thresholds for RA11. They may exceed but
+  never weaken the design's half-gap floor or u64 non-regression requirement.
+- [ ] Decide whether allocator-native tuning is justified by named residuals.
+  Do not add generic coalescing, promotion, scheduling, or combining work to
+  this roadmap from speculation.
+
+**Tests:** measurement-support validation, manifest and provenance checks,
+semantic/hash reproducibility, two reversed-order pilot captures, focused
+native replay, `make check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** retained compatible pilot evidence demonstrates a viable
+allocator path, the roadmap records immutable RA11 thresholds and attributed
+residuals, and any required bounded correction is scheduled explicitly before
+RA10. Incompatible or ineffective evidence blocks broad coverage and triggers
+an explicit design/roadmap revision.
+
+### RA10 — Complete private language and policy coverage
+
+**Purpose:** extend the viable checked allocator path across every production
+native callable and policy without changing the production producer.
+
+- [ ] Cover arithmetic/conversions/comparisons, control flow, functions and
+  function values, classes/interfaces, arrays/views, optionals, aliases,
+  ownership/destruction, failures/hard traps, static lifecycle, generated
+  helpers, entry, external ABI, and sparse bodies.
+- [ ] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
+  minimal/default MIR schedules, debug/inspection/report modes, and all
+  supported CLI/library compilation routes.
+- [ ] Make new selected descriptor forms fail an exhaustive adapter guard until
+  their mapping is deliberately implemented and tested.
+- [ ] Add allocator-specific source fixtures only for pressure or failure
+  shapes absent from existing owners. Keep general language behavior in its
+  existing golden, ABI, robustness, and runtime suites.
+- [ ] Verify every private request is whole-program: any unsupported callable,
+  allocation error, or checker rejection fails without partial output or
+  baseline retry.
+- [ ] Update living low-level phase, placement, frame, debugging, toolchain, and
+  test documentation for the complete private path without describing it as
+  production yet.
+
+**Tests:** focused allocation suites; complete golden, ABI, runtime, lifecycle,
+failure, determinism, inspection, reporting, robustness, minimal-schedule, and
+artifact-policy coverage; `make check`, `make check-long`, `make msrv-check`,
+`make docs-check`, and `git diff --check`.
+
+**Exit criteria:** the private allocator compiles and executes the complete
+supported native surface through independent checking with no fallback,
+allowlist, unsupported production opcode, or hidden policy exception; baseline
+remains production.
+
+### RA11 — Measure and decide production adoption
+
+**Purpose:** apply the frozen AM07 boundary and RA09 thresholds to a complete
+candidate before production ownership changes.
+
+- [ ] Build baseline and allocator candidates from one artifact-free committed
+  endpoint and capture two compatible reversed-order runs over the frozen u64,
+  scalar/calls, and wider retained adoption corpus.
+- [ ] Require exact semantic, ABI, trace, artifact, policy, phase-observation,
+  deterministic dump, and executable/hash agreement appropriate to each role.
+- [ ] Require zero general every-value `Home` storage on the allocator path;
+  classify every stack value as an actual spill or a separately named existing
+  obligation.
+- [ ] Apply the frozen RA09 thresholds and the design's half-gap/u64 floors to
+  instructions, moves, frame traffic, maximum frame, text, native time, compile
+  time, RSS, and allocation observations.
+- [ ] Attribute every material regression to allocation preference, splitting,
+  spill/reload, preservation, remaining semantic storage, or a separately
+  scoped future transform. Do not relabel unexplained costs acceptable.
+- [ ] Record one decision: **go**, **bounded correction**, or **no-go**. A
+  bounded correction adds reviewed PR-sized tasks before RA12 and repeats this
+  exact evidence; no-go keeps baseline production and sends RA12 down its
+  cleanup branch.
+
+**Tests:** retained measurement harness and evidence validation; two compatible
+captures; semantic/native replay; `make check`, `make check-long`,
+`make msrv-check`, `make docs-check`, and `git diff --check` from the measured
+endpoint.
+
+**Exit criteria:** compatible retained evidence supports one explicit decision.
+Only **go** authorizes allocator cutover; an inconclusive capture is not a go.
+
+### RA12 — Apply the measured adoption decision
+
+**Purpose:** leave one honest production placement policy after the measured
+decision, without silent fallback or a permanent user-visible allocator mode.
+
+- [ ] On **go**, switch the native pipeline's sole placement producer from
+  baseline to checked allocation, including quiet, observed, inspected, and
+  profiled routes. Remove the private selection policy in the same task.
+- [ ] On **go**, prove any allocation or independent-check failure is a typed
+  terminal compiler error and never invokes baseline placement.
+- [ ] On **no-go**, leave baseline as the sole production producer, remove the
+  private rollout policy and rejected complete allocator orchestration, and
+  retain only independently useful dependency-neutral models, checker tests,
+  measurements, and decision records.
+- [ ] For either outcome, remove dual-path public/test plumbing, feature/env/CLI
+  possibilities, task-coded names, and obsolete allowances. Keep comparison
+  utilities only where they have a named RA13 purpose.
+- [ ] Update living compiler and debugging documentation to describe the actual
+  production producer and failure behavior.
+- [ ] Record the adopted endpoint or restored baseline endpoint and validate it
+  independently from the measurement working tree.
+
+**Tests:** public library/CLI/native compilation, report and inspection modes,
+parallel requests, failures, no-fallback assertions, deterministic outputs,
+complete golden/ABI/runtime/artifact coverage; `make check`, `make check-long`,
+`make msrv-check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** production has exactly one placement producer, no ordinary
+configuration selects the other path, failures never retry, and the chosen
+outcome passes the complete repository surface.
+
+### RA13 — Resolve baseline placement and transition artifacts
+
+**Purpose:** settle the old producer and every rollout artifact after production
+ownership is stable, without combining that deletion decision with cutover.
+
+- [ ] If allocation was adopted, evaluate baseline placement only as a small
+  implementation-private differential oracle. Retain it only if named focused
+  tests catch distinct checker defects; otherwise remove it and its home-based
+  production assumptions.
+- [ ] If allocation was not adopted, remove allocator-only dependencies and
+  adapters that have no independently accepted purpose while retaining the
+  decision evidence and useful general spill/checker improvements.
+- [ ] Remove obsolete profiling branches, private policies, comparison facades,
+  compatibility aliases, lint allowances, duplicate fixtures, and rollout
+  terminology. Reconcile every artifact-ledger row below.
+- [ ] Keep durable allocation observations, inspection, and third-party records
+  only when the adopted production path owns them.
+- [ ] Reconcile the low-level architecture, optimization catalog/discoveries,
+  baseline-recovery record, and active roadmap index with the actual outcome.
+- [ ] Record any remaining independent optimization opportunity in the indexed
+  discoveries document rather than extending closure.
+
+**Tests:** surviving baseline-oracle tests if retained; phase-boundary and
+source-scan guards; no-selector/no-fallback searches; focused placement/frame
+and dependency tests; `make check`, `make msrv-check`, `make docs-check`, and
+`git diff --check`.
+
+**Exit criteria:** baseline placement is either removed or narrowly justified
+as a private oracle, all transition machinery has a final disposition, and
+living code/documentation contains no stale rollout ownership.
+
+### RA14 — Review the cumulative change, clean artifacts, and close
+
+**Purpose:** review LA06 as one architectural change, remove residue hidden by
+intermediate commits, and archive only after the final repository state proves
+the frozen design or records its explicit no-go disposition.
+
+- [ ] Review `git diff 8d92648b..HEAD` in stat, name-status, and full forms,
+  then include staged, unstaged, and untracked roadmap work. Separate unrelated
+  user files from LA06 artifacts.
+- [ ] Read the resulting dependency, adapter, target mapping, placement, frame,
+  physical, pipeline, observation, and test ownership as one change. Recheck
+  phase boundaries, authority, deterministic order, ABI, errors, and
+  AArch64-compatible shared contracts.
+- [ ] Reconcile the artifact ledger with source and history using symbol
+  searches and `git log -S`; remove residual bridges, duplicate implementations,
+  unnecessary exports, allowances, task codes, temporary metrics, and stale
+  comments or diagnostics.
+- [ ] Re-run focused corruption and native witnesses against final interfaces.
+  Confirm tests own lasting behavior rather than implementation shape and that
+  retained evidence has complete provenance and replay instructions.
+- [ ] Run the full quality gate from an artifact-free snapshot or clean checkout
+  at the supported toolchain floor and normal toolchain. Repair any cumulative
+  issue before closure.
+- [ ] Record reviewed baseline/endpoint, artifact dispositions, decision,
+  measurements, validation, and any residual user changes. Mark all satisfied
+  checkboxes, update parent/audit/discovery/index records, archive the roadmap
+  and frozen design, and repair every relative link.
+
+**Tests:** final focused allocator/placement/frame/physical/pipeline suites;
+`make check`, `make check-long`, `make msrv-check`, `make docs-check`, formatting,
+Clippy with warnings denied, and `git diff --check` from an artifact-free
+snapshot.
+
+**Exit criteria:** the cumulative implementation matches the frozen design or
+its documented no-go branch, no temporary artifact remains, all repository and
+toolchain gates pass, retained evidence is reproducible, and the completed
+roadmap and design are archived with accurate indexes.
+
+## Transition artifact ledger
+
+| Artifact | Introduced | Intended disposition | Final disposition |
+| --- | --- | --- | --- |
+| Exact `regalloc2` dependency, checker feature, Rust 1.85 floor, and compiler third-party record | RA01 | Retain only if the accepted final implementation uses the dependency; remove allocator-only entries on no-go | Pending |
+| Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Pending |
+| Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Pending |
+| Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Pending |
+| Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Pending |
+| Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Pending |
+| Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |
+| Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | Pending |
+| Temporary lint allowances, aliases, gates, or comparison helpers not listed above | Any task that needs one | Add a row when introduced and remove in its named owner task, no later than RA14 | None introduced |
+
+## Ordering and dependencies
+
+RA01 establishes the supported dependency and private boundary. RA02 qualifies
+CFG and SSA structure before RA03 adds target constraints. RA04 extends shared
+placement and frame ownership independently, so RA05 can publish a minimal
+checked result without hiding spill semantics inside the adapter.
+
+RA06 is the first hard stop: broad migration cannot start until allocator edits
+carry exact Skald identity and typed spill reuse survives independent
+corruption. RA07 then covers ABI and resource-lifetime obligations. RA08 makes
+the complete representative pilot observable, and RA09 freezes quality targets
+before complete-surface work or tuning can bias them.
+
+RA10 proves completeness while baseline remains production. RA11 makes the
+measurement decision from a committed artifact-free endpoint. RA12 applies
+that decision without fallback; RA13 separately settles baseline and transition
+ownership. RA14 reviews the entire diff from `8d92648b` and closes only after
+all temporary artifacts and cross-task residue have been reconciled.
+
+A **bounded correction** at RA11 is not an invitation to edit RA12 implicitly.
+Add explicit reviewed PR-sized tasks, update progress and the artifact ledger,
+and repeat the same frozen measurement. Independent discoveries may proceed
+separately only when they do not change allocator inputs, acceptance thresholds,
+or production placement ownership.

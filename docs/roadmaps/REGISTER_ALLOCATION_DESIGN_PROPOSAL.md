@@ -1,6 +1,6 @@
 # Checked Register Allocation Design Proposal
 
-Status: proposed on 2026-09-25; compatibility-reviewed and ready for freeze.
+Status: accepted and frozen on 2026-09-25 after compatibility review.
 Source assessment `545b428d`; compatibility review endpoint `3e8c7113`.
 The completed
 [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md)
@@ -547,9 +547,9 @@ instructions under the existing evidence index.
 | Simple u64 code regresses materially | Treat it as a no-go until register preference, preservation, moves, or spill policy explains and fixes it. |
 | A future target needs architecture-specific shared fields | Move the fact into a target adapter or generalize around banks/units/views; do not encode x86 conventions in shared placement. |
 
-## Decisions proposed for promotion
+## Frozen decisions
 
-| Question | Proposed decision |
+| Question | Frozen decision |
 | --- | --- |
 | Production allocator | Pinned `regalloc2` 0.15.2, private adapter, Ion algorithm initially |
 | Workspace MSRV | Raise from Rust 1.82.0 to 1.85.0 with dependency integration; validate all targets and update documentation and pins atomically |
@@ -567,7 +567,7 @@ instructions under the existing evidence index.
 | Portability | Shared banks/units/views and placement contract; x86 mapping now; scalar AArch64 reviewed, wider SIMD preservation deferred explicitly |
 | Non-goals | Scalar-storage promotion, semantic SSA, general alias/effect analysis, scheduling, broad combining, AArch64 implementation |
 
-## Promotion and implementation handoff
+## Implementation handoff
 
 The linked compatibility review completed the pre-freeze opcode inventory,
 difficult-case walkthroughs, dependency/license/MSRV audit, limit inventory, and
@@ -575,10 +575,10 @@ scalar AArch64 review. It found no dependency or phase-boundary blocker and
 produced the entry, event, ABI, scratch, spill, and edit-identity amendments now
 incorporated above.
 
-Freeze this proposal with the half-gap adoption floor unchanged. The roadmap
-must set a stronger threshold after its first representative checked pilot and
-before tuning. Split implementation into PR-sized tasks that expose uncertainty
-early:
+The [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) preserves the
+half-gap adoption floor and sets a stronger threshold after its first
+representative checked pilot and before tuning. Its ordered tasks expose
+uncertainty early:
 
 1. dependency/MSRV integration and private adapter/limit skeleton;
 2. CFG, entry imports, event/clobber normalization, and focused allocator

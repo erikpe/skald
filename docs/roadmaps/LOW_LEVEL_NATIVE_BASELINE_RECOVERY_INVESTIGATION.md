@@ -137,8 +137,10 @@ retained object-address values and homes exactly.
 Scalar/calls still runs at 1.819–1.821x legacy time with 1.808x text, 6,304
 direct frame accesses, and 2,406 selected values backed by 2,406 homes. This is
 the stop condition: the dominant residual is general value-home traffic, not a
-missed independently legal address shape. LA05R therefore proceeds to the
-proposed [LA06 checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md).
+missed independently legal address shape. LA05R therefore hands the residual
+to the frozen
+[LA06 checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
+and active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md).
 A further local forwarding or address special case would duplicate allocation's
 liveness, residency, coalescing, spilling, or stack-slot-reuse responsibilities.
 
