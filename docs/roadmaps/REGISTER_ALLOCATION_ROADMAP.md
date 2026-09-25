@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA03 are complete and RA04 is next.
+Status: active; RA01–RA04 are complete and RA05 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -69,7 +69,7 @@ code already hidden by intermediate commits.
 - [x] RA01 — Pin the allocator and raise the supported toolchain floor
 - [x] RA02 — Build the deterministic private allocation view
 - [x] RA03 — Map x86 resources, constraints, events, and clobbers
-- [ ] RA04 — Add checked typed physical spill-slot ownership
+- [x] RA04 — Add checked typed physical spill-slot ownership
 - [ ] RA05 — Publish a checked no-pressure allocation pilot
 - [ ] RA06 — Reconstruct allocator edit identity and decide pilot viability
 - [ ] RA07 — Complete ABI, scratch, call, and preservation handling
@@ -237,24 +237,24 @@ caller.
 needed when one allocator spill slot is reused by nonoverlapping values with
 different representations.
 
-- [ ] Replace the provisional value-owned spill purpose with a physical
+- [x] Replace the provisional value-owned spill purpose with a physical
   spill-slot identity, maximum byte/alignment footprint, and finite admitted
   representation views. Keep assignments and transfers explicit about the
   representation they use.
-- [ ] Extend placement structure and legality checks to reject unknown views,
+- [x] Extend placement structure and legality checks to reject unknown views,
   incompatible size/alignment, conflicting simultaneous tokens, invalid
   lifetime/reuse, and attempts to use spill identity as ABI or semantic-object
   storage.
-- [ ] Extend placement state replay to prove exact token flow through each
+- [x] Extend placement state replay to prove exact token flow through each
   typed view without trusting allocator liveness or a permanent selected-value
   owner.
-- [ ] Make frame planning allocate one region per physical spill identity and
+- [x] Make frame planning allocate one region per physical spill identity and
   verify every admitted view fits it. Keep home, callee-save, ABI, object, and
   transfer-scratch ownership unchanged.
-- [ ] Update placement/frame inspection and typed measurements with stable
+- [x] Update placement/frame inspection and typed measurements with stable
   physical slot IDs, admitted views, footprint, reuse, and contributing-value
   information.
-- [ ] Add producer-independent corruption fixtures before any allocator result
+- [x] Add producer-independent corruption fixtures before any allocator result
   depends on the new model.
 
 **Tests:** compatible nonoverlapping reuse across 8/16/32/64-bit integer and
@@ -268,6 +268,23 @@ frame, physical, and address-mode suites; `make compiler-test`,
 through typed views, independent checking catches every modeled corruption,
 frame planning emits one correctly sized region, and baseline placement remains
 behaviorally unchanged.
+
+**Implementation record (2026-09-25):** placement now owns a distinct
+physical spill-slot namespace with stable slot and typed-view identities,
+canonical admitted representations, maximum byte/alignment footprints, and
+exact contributing selected values. Structural and legality checking rejects
+unknown or incompatible views, forged contributors, preservation/ABI misuse,
+and aliased simultaneous definitions; strict state replay proves sequential
+reuse and rejects stale reloads after replacement without trusting allocator
+liveness. Frame planning independently checks every admitted view and allocates
+one region per physical slot, while placement/frame dumps and profiling schema
+3 expose deterministic slot, footprint, reuse, view, and contributor facts.
+Producer-independent fixtures cover integer widths 8/16/32/64, float reuse,
+corrupt footprints/alignment/views/transfers, overlap, invalid reuse, purpose
+separation, frame uniqueness, and stale checked products. The full compiler,
+static, documentation, placement, frame, address-mode, and physical gates pass;
+baseline placement still constructs no physical spill slot and remains the sole
+production producer.
 
 ### RA05 — Publish a checked no-pressure allocation pilot
 
@@ -617,7 +634,7 @@ roadmap and design are archived with accurate indexes.
 | Exact `regalloc2` dependency, checker feature, Rust 1.85 floor, and compiler third-party record | RA01 | Retain only if the accepted final implementation uses the dependency; remove allocator-only entries on no-go | Pending |
 | Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Pending |
 | Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Pending removal in RA05 |
-| Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Pending |
+| Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
 | Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Pending |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Pending |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Pending |

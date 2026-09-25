@@ -35,6 +35,7 @@ pub(in crate::backend) enum CheckLocation {
     Entry,
     Assignment(Assignment),
     Storage(usize),
+    SpillSlot(usize),
     Site(Site),
     Transfer { point: TransferPoint, index: usize },
     Edge { block: SelectedBlockId, slot: usize },
@@ -191,6 +192,20 @@ impl<'s, P: Payload> Requirements<'s, P> {
             .map(|(view, _)| Location::Resource(view))
             .collect();
         locations.extend((0..draft.storage.len()).map(|i| Location::Storage(StorageId(i))));
+        locations.extend(
+            draft
+                .spill_slots
+                .iter()
+                .enumerate()
+                .flat_map(|(slot, spill)| {
+                    (0..spill.admitted_views.len()).map(move |view| {
+                        Location::Spill(SpillSlotViewId {
+                            slot: SpillSlotId(slot),
+                            view,
+                        })
+                    })
+                }),
+        );
         let mut footprints = BTreeMap::new();
         draft.selected.visit(|fact| {
             if let SelectedFact::Resources { abi_areas, .. } = fact {
@@ -248,6 +263,22 @@ impl<'s, P: Payload> Requirements<'s, P> {
                     .overlaps(left_view, right_view)
                     .expect("checked views")
                 {
+                    alias_indices[left_index].push(right_index);
+                    alias_indices[right_index].push(left_index);
+                }
+            }
+        }
+        let spill_indices: Vec<_> = locations
+            .iter()
+            .enumerate()
+            .filter_map(|(index, location)| match location {
+                Location::Spill(view) => Some((index, view.slot)),
+                _ => None,
+            })
+            .collect();
+        for (position, &(left_index, left_slot)) in spill_indices.iter().enumerate() {
+            for &(right_index, right_slot) in &spill_indices[position + 1..] {
+                if left_slot == right_slot {
                     alias_indices[left_index].push(right_index);
                     alias_indices[right_index].push(left_index);
                 }

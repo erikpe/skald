@@ -28,7 +28,8 @@ pub(in crate::backend) use requirements::{CheckFailure, CheckLocation, CheckReas
 pub(in crate::backend) use target::{PlacementTarget, SlotFootprint};
 
 pub(in crate::backend) use model::{
-    Assignment, Location, PlacementDraft, Site, StorageId, Transfer, TransferKind, TransferPoint,
+    Assignment, Location, PlacementDraft, Site, SpillSlotId, StorageId, Transfer, TransferKind,
+    TransferPoint,
 };
 
 #[cfg(test)]
@@ -36,5 +37,5 @@ pub(super) mod tests;
 
 #[cfg(test)]
 pub(in crate::backend) use model::{
-    PlacementError, Storage, StorageLifetime, StoragePurpose, TransferValue,
+    PlacementError, SpillSlotViewId, Storage, StorageLifetime, StoragePurpose, TransferValue,
 };

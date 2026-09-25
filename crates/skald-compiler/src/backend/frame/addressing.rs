@@ -26,6 +26,19 @@ impl<P: Payload> FramePlan<'_, '_, '_, P> {
                 .regions
                 .get(&Key::Storage(id.index()))
                 .ok_or(FrameError::UnknownLocation(location))?,
+            Location::Spill(view) => {
+                let mut region = *self
+                    .regions
+                    .get(&Key::Spill(view.slot().index()))
+                    .ok_or(FrameError::UnknownLocation(location))?;
+                let representation = self
+                    .placement
+                    .spill_view_representation(view)
+                    .ok_or(FrameError::UnknownLocation(location))?;
+                region.bytes = usize::from(representation.bits()).div_ceil(8);
+                region.alignment = region.bytes.next_power_of_two();
+                region
+            }
             Location::Abi {
                 signature,
                 area,

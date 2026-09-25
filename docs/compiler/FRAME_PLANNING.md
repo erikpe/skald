@@ -8,11 +8,16 @@ verification remain separate consumers.
 
 ## Storage and ABI authority
 
-Semantic and trace objects retain their selected identities. Homes, spills,
-callee saves and parallel-copy scratch retain placement storage identities,
-purposes, representation widths and declared lifetimes. Objects precede storage
-in deterministic identity order. Every local requirement receives a separate
-region, including transfer-local scratch; there is no lifetime-based reuse.
+Semantic and trace objects retain their selected identities. Homes, callee
+saves and parallel-copy scratch retain ordinary placement storage identities,
+purposes, exact representation widths and declared lifetimes. Physical spill
+slots retain their separate stable identities, maximum byte/alignment footprint,
+finite admitted views and contributing values. Objects precede ordinary storage,
+which precedes physical spill slots, in deterministic identity order. Every
+ordinary local requirement receives a separate region, including transfer-local
+scratch. Each physical spill identity receives exactly one region regardless of
+its number of typed views; the planner independently confirms every view fits
+that region. No other lifetime-based region reuse occurs.
 
 Logical signature-local ABI slot shapes specify component representations.
 Explicit target area layouts independently specify slot offsets, footprints,
@@ -67,8 +72,11 @@ Direct recipes require the complete resolved access extent to fit the target
 displacement range. Native supported frames use direct recipes; an unsupported
 extent produces a structured frame error. Frame inspection prints site, access
 slot, symbolic access, resolved region and recipe in deterministic order.
-Detailed native observation reports checked `frame size` and `outgoing argument
-area` bytes directly from each frame plan. These stable counters complement
+Frame inspection reports each physical spill identity, footprint, admitted
+views, contributors, and its single resolved region. Detailed native observation
+reports checked `frame size`, outgoing argument area, spill bytes, slot/view
+counts, reused slots, and contributors directly from checked products. These
+stable counters complement
 deterministic frame inspection; neither is reconstructed from assembly text.
 
 A target may opt into a bounded frame-access materialization recipe. Its policy

@@ -24,15 +24,17 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
             })
             .expect("infallible visitor");
         for (slot, id) in inputs.iter().enumerate() {
-            required.insert(Assignment::Input(slot), values[id]);
+            required.insert(Assignment::Input(slot), (values[id], Some(*id)));
         }
         self.selected
             .visit::<()>(|fact| {
                 let site_payload = match fact {
                     SelectedFact::Block { id, parameters, .. } => {
                         for (slot, value) in parameters.iter().enumerate() {
-                            required
-                                .insert(Assignment::Parameter { block: id, slot }, values[value]);
+                            required.insert(
+                                Assignment::Parameter { block: id, slot },
+                                (values[value], Some(*value)),
+                            );
                         }
                         None
                     }
@@ -51,7 +53,7 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                             for (slot, value) in arguments.iter().enumerate() {
                                 required.insert(
                                     Assignment::EdgeArgument { block, edge, slot },
-                                    values[value],
+                                    (values[value], Some(*value)),
                                 );
                             }
                         }
@@ -66,14 +68,17 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                     }
                     let description = payload.describe();
                     for (slot, operand) in description.operands.iter().enumerate() {
-                        required.insert(Assignment::Operand { site, slot }, operand.representation);
+                        required.insert(
+                            Assignment::Operand { site, slot },
+                            (operand.representation, Some(operand.value)),
+                        );
                     }
                     if let Some(Bundle::Bounded { scratch, .. }) = description.bundle {
                         for (group, scratch) in scratch.iter().enumerate() {
                             for slot in 0..usize::from(scratch.count.get()) {
                                 required.insert(
                                     Assignment::Scratch { site, group, slot },
-                                    scratch.representation,
+                                    (scratch.representation, None),
                                 );
                             }
                         }
@@ -91,7 +96,7 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                 return Err(invalid());
             }
             match storage.purpose {
-                StoragePurpose::Home(value) | StoragePurpose::Spill(value) => {
+                StoragePurpose::Home(value) => {
                     if values.get(&value) != Some(&storage.representation) {
                         return Err(invalid());
                     }
@@ -104,12 +109,45 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                 StoragePurpose::TransferScratch => {}
             }
         }
-        for (assignment, representation) in &required {
+        for (index, slot) in self.spill_slots.iter().enumerate() {
+            let invalid = || PlacementError::InvalidSpillSlot(index);
+            let expected_bytes = slot
+                .admitted_views
+                .iter()
+                .map(|view| usize::from(view.bits()).div_ceil(8))
+                .max()
+                .unwrap_or(0);
+            let expected_alignment = expected_bytes.next_power_of_two();
+            let unique_views: BTreeSet<_> = slot
+                .admitted_views
+                .iter()
+                .map(|view| (view.kind, view.bits()))
+                .collect();
+            let unique_contributors: BTreeSet<_> = slot.contributors.iter().copied().collect();
+            if slot.admitted_views.is_empty()
+                || slot.contributors.is_empty()
+                || slot.bytes != expected_bytes
+                || slot.alignment != expected_alignment
+                || unique_views.len() != slot.admitted_views.len()
+                || unique_contributors.len() != slot.contributors.len()
+                || slot.contributors.iter().any(|value| {
+                    values
+                        .get(value)
+                        .is_none_or(|representation| !slot.admitted_views.contains(representation))
+                })
+            {
+                return Err(invalid());
+            }
+        }
+        for (assignment, (representation, value)) in &required {
             let location = self
                 .assignments
                 .get(assignment)
                 .ok_or(PlacementError::MissingAssignment(*assignment))?;
-            if !self.valid_location(*location, *representation) {
+            if !self.valid_location(*location, *representation)
+                || matches!(location, Location::Spill(_))
+                    && value.is_none_or(|value| !self.spill_accepts(*location, value))
+            {
                 return Err(PlacementError::InvalidLocation(*assignment));
             }
         }
@@ -147,7 +185,20 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                         )
                     }
                 };
+                let valid_spill_identity = match transfer.value {
+                    TransferValue::Selected(value) => [transfer.source, transfer.destination]
+                        .into_iter()
+                        .all(|location| {
+                            !matches!(location, Location::Spill(_))
+                                || self.spill_accepts(location, value)
+                        }),
+                    TransferValue::Preserved(_) => !matches!(
+                        (transfer.source, transfer.destination),
+                        (Location::Spill(_), _) | (_, Location::Spill(_))
+                    ),
+                };
                 if !valid_identity
+                    || !valid_spill_identity
                     || (transfer.kind == TransferKind::Copy
                         && transfer.source_representation != transfer.destination_representation)
                     || !self.valid_location(transfer.source, transfer.source_representation)
@@ -179,6 +230,11 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                 .storage
                 .get(id.0)
                 .is_some_and(|storage| storage.representation == representation),
+            Location::Spill(view) => self
+                .spill_slots
+                .get(view.slot.0)
+                .and_then(|slot| slot.admitted_views.get(view.view))
+                .is_some_and(|&admitted| admitted == representation),
             Location::Abi {
                 signature,
                 area,
@@ -187,5 +243,17 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                 .areas(signature)
                 .is_some_and(|areas| areas.require_slot(area, index, representation).is_ok()),
         }
+    }
+    fn spill_accepts(
+        &self,
+        location: Location,
+        value: crate::backend::graph::SelectedValueId,
+    ) -> bool {
+        let Location::Spill(view) = location else {
+            return false;
+        };
+        self.spill_slots
+            .get(view.slot.0)
+            .is_some_and(|slot| slot.contributors.contains(&value))
     }
 }

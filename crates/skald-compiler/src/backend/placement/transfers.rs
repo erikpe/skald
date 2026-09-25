@@ -50,6 +50,7 @@ pub(super) fn aliases<P>(
             .overlaps(a, b)
             .expect("verified views"),
         (Location::Storage(a), Location::Storage(b)) => a == b,
+        (Location::Spill(a), Location::Spill(b)) => a.slot == b.slot,
         (
             Location::Abi {
                 signature: a,

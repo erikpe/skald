@@ -50,6 +50,7 @@ pub(in crate::backend) struct Region {
 pub(super) enum Key {
     Object(SelectedObjectId),
     Storage(usize),
+    Spill(usize),
     Abi(SignatureId, AbiArea),
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -73,6 +74,7 @@ pub(in crate::backend) enum FrameError {
     UnsupportedDisplacement(i64),
     UndeclaredAddressScratch(Site),
     InvalidFrameAccess(Site, usize),
+    InvalidSpillSlot(crate::backend::placement::SpillSlotId),
     WrongPlacement,
     UnknownLocation(crate::backend::placement::Location),
 }
@@ -101,6 +103,12 @@ impl<'f, 's, 'p, P> FramePlan<'f, 's, 'p, P> {
         storage: crate::backend::placement::StorageId,
     ) -> Option<Region> {
         self.regions.get(&Key::Storage(storage.index())).copied()
+    }
+    pub(in crate::backend) fn spill_slot(
+        &self,
+        spill: crate::backend::placement::SpillSlotId,
+    ) -> Option<Region> {
+        self.regions.get(&Key::Spill(spill.index())).copied()
     }
     pub(in crate::backend) fn frame_access(
         &self,

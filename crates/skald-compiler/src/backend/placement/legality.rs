@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 impl<P: Payload> Requirements<'_, P> {
     fn persistent(&self, draft: &PlacementDraft<'_, '_, P>, location: Location) -> bool {
         !matches!(location, Location::Storage(id) if draft.storage[id.0].lifetime != StorageLifetime::WholeCallable
-            || !matches!(draft.storage[id.0].purpose, StoragePurpose::Home(_) | StoragePurpose::Spill(_)))
+            || !matches!(draft.storage[id.0].purpose, StoragePurpose::Home(_)))
     }
     pub(super) fn validate(
         &mut self,
@@ -89,9 +89,7 @@ impl<P: Payload> Requirements<'_, P> {
         }
         for (index, storage) in draft.storage.iter().enumerate() {
             let valid = match storage.purpose {
-                StoragePurpose::Home(_) | StoragePurpose::Spill(_) => {
-                    storage.lifetime == StorageLifetime::WholeCallable
-                }
+                StoragePurpose::Home(_) => storage.lifetime == StorageLifetime::WholeCallable,
                 StoragePurpose::CalleeSave(view) => {
                     self.preserved.contains(&view)
                         && storage.representation
@@ -250,7 +248,7 @@ impl<P: Payload> Requirements<'_, P> {
                 Constraint::Fixed(view) => location == Location::Resource(view),
                 Constraint::Resources { views, memory } => match location {
                     Location::Resource(view) => views.contains(&view),
-                    Location::Storage(_) => memory,
+                    Location::Storage(_) | Location::Spill(_) => memory,
                     _ => false,
                 },
                 Constraint::AbiSlot { area, index } => {

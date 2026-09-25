@@ -6,14 +6,14 @@ use crate::backend::{
     plan::{ArtifactCategory, ArtifactId, Component, ScalarType, SignatureId},
 };
 use std::{borrow::Cow, num::NonZeroU16};
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(in crate::backend) enum RepresentationKind {
     Bits,
     Float,
     DataAddress,
     CodeAddress(SignatureId),
 }
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(in crate::backend) struct Representation {
     pub kind: RepresentationKind,
     bits: NonZeroU16,

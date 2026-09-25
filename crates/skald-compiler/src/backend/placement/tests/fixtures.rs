@@ -36,6 +36,7 @@ pub(super) enum Op {
     Constant(Val),
     Address(Val),
     Read(Val),
+    AbiUse(Val),
     Add {
         input: Val,
         other: Val,
@@ -44,6 +45,7 @@ pub(super) enum Op {
     },
     Scratch(Val),
     Pair(Val, Val),
+    MemoryPair(Val, Val),
     EarlyWrite {
         input: Val,
         output: Val,
@@ -92,7 +94,7 @@ impl Payload for Node {
     fn describe(&self) -> Description<'_> {
         let resource = |rep: Representation| Constraint::Resources {
             views: self.target.views(rep),
-            memory: false,
+            memory: matches!(self.op, Op::MemoryPair(_, _)),
         };
         let operand = |value: Val, role, timing, constraint| Operand {
             value: value.id,
@@ -106,7 +108,16 @@ impl Payload for Node {
         let operands = match self.op {
             Op::Constant(v) | Op::Address(v) | Op::Scratch(v) => vec![def_op(v)],
             Op::Read(v) => vec![use_op(v)],
-            Op::Pair(a, b) => vec![def_op(a), def_op(b)],
+            Op::AbiUse(v) => vec![operand(
+                v,
+                OperandRole::Use,
+                Timing::Early,
+                Constraint::AbiSlot {
+                    area: AbiArea::Outgoing,
+                    index: 0,
+                },
+            )],
+            Op::Pair(a, b) | Op::MemoryPair(a, b) => vec![def_op(a), def_op(b)],
             Op::EarlyWrite { input, output } => vec![
                 operand(input, OperandRole::Use, Timing::Late, resource(input.rep)),
                 operand(
@@ -216,6 +227,8 @@ pub(super) struct Machine {
     pub secured_narrow: ViewId,
     pub floats: Vec<ViewId>,
     pub bytes: Vec<ViewId>,
+    pub halves: Vec<ViewId>,
+    pub words: Vec<ViewId>,
     pub wides: Vec<ViewId>,
     pub promises: Vec<ViewId>,
     pub call_kills: Vec<(Timing, UnitId)>,
@@ -226,6 +239,8 @@ impl Machine {
             (BankKind::Float, 128) => &self.wides,
             (BankKind::Float, _) => &self.floats,
             (_, 8) => &self.bytes,
+            (_, 16) => &self.halves,
+            (_, 32) => &self.words,
             _ => &self.ints,
         }
     }
@@ -240,15 +255,17 @@ impl Machine {
         let fp_bank = resources.bank(BankKind::Float);
         let mut ints = vec![];
         let mut call_kills = vec![];
-        let mut byte = None;
+        let mut bytes = vec![];
+        let mut halves = vec![];
+        let mut words = vec![];
         let mut secured_narrow = None;
         for i in 0..4 {
             let unit = resources.unit().unwrap();
             ints.push(resources.view(int_bank, 64, &[unit], false).unwrap());
+            bytes.push(resources.view(int_bank, 8, &[unit], false).unwrap());
+            halves.push(resources.view(int_bank, 16, &[unit], false).unwrap());
+            words.push(resources.view(int_bank, 32, &[unit], false).unwrap());
             call_kills.push((Timing::Late, unit));
-            if i == 0 {
-                byte = Some(resources.view(int_bank, 8, &[unit], false).unwrap());
-            }
             if i == 3 {
                 secured_narrow = Some(resources.view(int_bank, 8, &[unit], false).unwrap());
             }
@@ -273,7 +290,7 @@ impl Machine {
         let secured = ints[if second { 3 } else { 1 }];
         let promises = if second { vec![low, secured] } else { vec![] };
         let floats = vec![low, fp];
-        let bytes = vec![byte.unwrap()];
+        let byte = bytes[0];
         let wides = vec![wide];
         Self {
             profile,
@@ -281,7 +298,7 @@ impl Machine {
             ints,
             low,
             wide,
-            byte: byte.unwrap(),
+            byte,
             fp,
             reserved,
             link,
@@ -289,6 +306,8 @@ impl Machine {
             secured_narrow: secured_narrow.unwrap(),
             floats,
             bytes,
+            halves,
+            words,
             wides,
             promises,
             call_kills,

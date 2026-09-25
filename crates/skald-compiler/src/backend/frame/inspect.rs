@@ -39,6 +39,18 @@ impl<P> FramePlan<'_, '_, '_, P> {
             }
             Ok(())
         })?;
+        for (id, spill) in placement.spill_slots() {
+            writeln!(
+                out,
+                "spill-slot {} bytes={} alignment={} views={:?} contributors={:?} region={:?}",
+                id.index(),
+                spill.bytes,
+                spill.alignment,
+                spill.admitted_views,
+                spill.contributors,
+                self.spill_slot(id)
+            )?;
+        }
         for (id, storage) in placement.storages() {
             writeln!(
                 out,

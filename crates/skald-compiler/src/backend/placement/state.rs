@@ -146,6 +146,7 @@ impl<P: Payload> Requirements<'_, P> {
                 .resources
                 .overlaps(a, b)
                 .expect("checked views"),
+            (Location::Spill(a), Location::Spill(b)) => a.slot == b.slot,
             (Location::Abi { area: a_area, .. }, Location::Abi { area: b_area, .. })
                 if a_area == b_area =>
             {

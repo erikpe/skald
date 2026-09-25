@@ -38,6 +38,26 @@ impl<'s, 'p, P> CheckedPlacement<'s, 'p, P> {
     pub(in crate::backend) fn storage(&self) -> &[Storage] {
         &self.draft.storage
     }
+    pub(in crate::backend) fn spill_slots(
+        &self,
+    ) -> impl Iterator<Item = (SpillSlotId, &PhysicalSpillSlot)> {
+        self.draft
+            .spill_slots
+            .iter()
+            .enumerate()
+            .map(|(index, slot)| (SpillSlotId(index), slot))
+    }
+    pub(in crate::backend) fn spill_slot(&self, id: SpillSlotId) -> Option<&PhysicalSpillSlot> {
+        self.draft.spill_slots.get(id.0)
+    }
+    pub(in crate::backend) fn spill_view_representation(
+        &self,
+        id: SpillSlotViewId,
+    ) -> Option<crate::backend::selected::Representation> {
+        self.spill_slot(id.slot)
+            .and_then(|slot| slot.admitted_views.get(id.view))
+            .copied()
+    }
     pub(in crate::backend) fn home_values(
         &self,
     ) -> impl Iterator<Item = crate::backend::graph::SelectedValueId> + '_ {
@@ -87,6 +107,8 @@ fn check_placement_with_metrics<'s, 'p, P: Payload>(
             | PlacementError::UnknownAssignment(a)
             | PlacementError::InvalidLocation(a) => CheckLocation::Assignment(a),
             PlacementError::InvalidStorage(i) => CheckLocation::Storage(i),
+            PlacementError::InvalidSpillSlot(i) => CheckLocation::SpillSlot(i),
+            PlacementError::InvalidSpillView(id, _) => CheckLocation::SpillSlot(id.0),
             PlacementError::InvalidTransfer(point, index) => {
                 CheckLocation::Transfer { point, index }
             }

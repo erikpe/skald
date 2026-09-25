@@ -7,5 +7,6 @@ mod generated;
 mod oracle;
 mod preservation;
 mod representation;
+mod spill_slots;
 
 pub(in crate::backend) use oracle::check_native_resource_events;

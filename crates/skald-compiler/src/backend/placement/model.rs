@@ -50,9 +50,27 @@ impl StorageId {
     }
 }
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub(in crate::backend) struct SpillSlotId(pub(super) usize);
+impl SpillSlotId {
+    pub(in crate::backend) fn index(self) -> usize {
+        self.0
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub(in crate::backend) struct SpillSlotViewId {
+    pub(super) slot: SpillSlotId,
+    pub(super) view: usize,
+}
+impl SpillSlotViewId {
+    pub(in crate::backend) fn slot(self) -> SpillSlotId {
+        self.slot
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(in crate::backend) enum Location {
     Resource(ViewId),
     Storage(StorageId),
+    Spill(SpillSlotViewId),
     Abi {
         signature: SignatureId,
         area: AbiArea,
@@ -62,8 +80,6 @@ pub(in crate::backend) enum Location {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum StoragePurpose {
     Home(SelectedValueId),
-    #[cfg_attr(not(test), allow(dead_code))]
-    Spill(SelectedValueId),
     TransferScratch,
     CalleeSave(ViewId),
 }
@@ -79,6 +95,16 @@ pub(in crate::backend) struct Storage {
     pub alignment: usize,
     pub purpose: StoragePurpose,
     pub lifetime: StorageLifetime,
+}
+/// One reusable machine spill slot. Typed views name the exact representation
+/// used by an assignment or transfer; contributors bound the selected tokens
+/// that may ever inhabit the slot.
+#[derive(Clone, Debug)]
+pub(in crate::backend) struct PhysicalSpillSlot {
+    pub bytes: usize,
+    pub alignment: usize,
+    pub admitted_views: Vec<Representation>,
+    pub contributors: Vec<SelectedValueId>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum TransferKind {
@@ -111,6 +137,8 @@ pub(in crate::backend) enum PlacementError {
     UnknownAssignment(Assignment),
     InvalidLocation(Assignment),
     InvalidStorage(usize),
+    InvalidSpillSlot(usize),
+    InvalidSpillView(SpillSlotId, Representation),
     InvalidTransfer(TransferPoint, usize),
     UnknownTransferPoint(TransferPoint),
 }
@@ -121,6 +149,7 @@ pub(in crate::backend) struct PlacementDraft<'s, 'p, P> {
     pub(super) selected: &'s VerifiedSelectedCallable<'p, P>,
     pub(super) assignments: BTreeMap<Assignment, Location>,
     pub(super) storage: Vec<Storage>,
+    pub(super) spill_slots: Vec<PhysicalSpillSlot>,
     pub(super) transfers: BTreeMap<TransferPoint, Vec<Transfer>>,
 }
 impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
@@ -132,6 +161,7 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
             selected,
             assignments: BTreeMap::new(),
             storage: vec![],
+            spill_slots: vec![],
             transfers: BTreeMap::new(),
         }
     }
@@ -160,6 +190,47 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
         let id = StorageId(self.storage.len());
         self.storage.push(requirement);
         id
+    }
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(in crate::backend) fn spill_slot(
+        &mut self,
+        mut admitted_views: Vec<Representation>,
+        mut contributors: Vec<SelectedValueId>,
+    ) -> SpillSlotId {
+        admitted_views.sort_unstable();
+        admitted_views.dedup();
+        contributors.sort_unstable();
+        contributors.dedup();
+        let bytes = admitted_views
+            .iter()
+            .map(|view| usize::from(view.bits()).div_ceil(8))
+            .max()
+            .unwrap_or(0);
+        let id = SpillSlotId(self.spill_slots.len());
+        self.spill_slots.push(PhysicalSpillSlot {
+            bytes,
+            alignment: bytes.next_power_of_two(),
+            admitted_views,
+            contributors,
+        });
+        id
+    }
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(in crate::backend) fn spill_view(
+        &self,
+        slot: SpillSlotId,
+        representation: Representation,
+    ) -> Result<Location, PlacementError> {
+        let spill = self
+            .spill_slots
+            .get(slot.0)
+            .ok_or(PlacementError::InvalidSpillSlot(slot.0))?;
+        let view = spill
+            .admitted_views
+            .iter()
+            .position(|&view| view == representation)
+            .ok_or(PlacementError::InvalidSpillView(slot, representation))?;
+        Ok(Location::Spill(SpillSlotViewId { slot, view }))
     }
     pub(in crate::backend) fn transfer(&mut self, point: TransferPoint, transfer: Transfer) {
         self.transfers.entry(point).or_default().push(transfer);

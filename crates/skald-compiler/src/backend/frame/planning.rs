@@ -106,6 +106,18 @@ pub(in crate::backend) fn plan_frame<'f, 's, 'p, P: Payload>(
             layout::local(&mut cursor, storage.bytes, storage.alignment, policy)?,
         );
     }
+    for (id, spill) in placement.spill_slots() {
+        if spill.admitted_views.iter().any(|view| {
+            let bytes = usize::from(view.bits()).div_ceil(8);
+            bytes > spill.bytes || bytes.next_power_of_two() > spill.alignment
+        }) {
+            return Err(FrameError::InvalidSpillSlot(id));
+        }
+        regions.insert(
+            Key::Spill(id.index()),
+            layout::local(&mut cursor, spill.bytes, spill.alignment, policy)?,
+        );
+    }
     for (_, location) in placement.assignments() {
         area_location(location, &mut areas);
     }

@@ -25,6 +25,17 @@ impl<P> CheckedPlacement<'_, '_, P> {
                 plan.artifact_policy()
             )?;
         }
+        for (id, spill) in self.spill_slots() {
+            writeln!(
+                out,
+                "spill-slot {} bytes={} alignment={} views={:?} contributors={:?}",
+                id.index(),
+                spill.bytes,
+                spill.alignment,
+                spill.admitted_views,
+                spill.contributors
+            )?;
+        }
         for (assignment, location) in self.assignments() {
             writeln!(out, "assignment {assignment:?} {location:?}")?;
         }

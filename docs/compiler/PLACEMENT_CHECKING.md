@@ -45,13 +45,22 @@ different occurrences. Transfer vectors are ordered executable sequences; they
 are not an implicit parallel-copy resolver. Selected CFG normalization precedes
 placement and requires fresh selected publication.
 
-Locations are resource views, signature-keyed ABI slots, or placement-local
-symbolic storage IDs. Semantic/trace objects have their own selected object IDs
-and cannot serve as value homes. Placement storage records representation,
-extent, alignment, purpose (home, spill, transfer scratch or callee save), and
-whole-callable or single-transfer-point lifetime. There are no frame offsets or
-slot reuse claims. Structural validation checks IDs, coordinates, representations,
-storage extent/alignment and transfer types. It does **not** check opcode location
+Locations are resource views, signature-keyed ABI slots, placement-local
+symbolic storage IDs, or typed views of placement-owned physical spill slots.
+Semantic/trace objects have their own selected object IDs and cannot serve as
+value homes. Ordinary placement storage records one representation, extent,
+alignment, purpose (home, transfer scratch or callee save), and whole-callable
+or single-transfer-point lifetime.
+
+A physical spill slot has a stable placement-local identity, canonical finite
+set of admitted representations, maximum byte/alignment footprint, and exact
+selected contributors. Each assignment or transfer names one typed view; all
+views of an identity alias. Structural validation rejects unknown views,
+duplicate or incompatible declarations, noncontributing tokens, preservation
+storage, and any representation that does not fit the slot. ABI locations and
+semantic objects remain separate namespaces. There are no frame offsets in
+placement. Structural validation checks IDs, coordinates, representations,
+extents/alignment and transfer types. It does **not** check opcode location
 constraints, reservations, lifetimes, aliasing, content availability, ABI roles,
 scratch recipes or equivalence. Its `Result<(), PlacementError>` is not a seal.
 
@@ -186,8 +195,13 @@ partly preserved wide resource with separate low/high units: killing only high
 units preserves a low view and invalidates a wide view. The current x86 catalog
 uses conservative whole-register units, including byte writes.
 
-Symbolic storage IDs have distinct extents until a future checked reuse scheme.
-ABI signatures describe slot **types**, not disjoint physical storage: slots in
+Ordinary symbolic storage IDs have distinct extents. Typed views of one physical
+spill identity mutually alias; a write clears every other view before installing
+its exact contributing token set. Multiple identities are retained only when
+replay has proved that they name the same bits. Strict replay accepts sequential reuse
+and rejects a reload after another live token has replaced the slot. Definitions
+that occur simultaneously cannot target aliased views. ABI signatures describe
+slot **types**, not disjoint physical storage: slots in
 the same area at the same index alias across signature shapes. Placement checking
 reconstructs relative slot footprints from target ABI facts, including width and
 stride; frame checking later verifies that concrete offsets obey those footprints.
@@ -208,7 +222,9 @@ those captured identities. Transfer scratch is unavailable to concurrent live
 operands, secured indirect targets and bundle scratch. Target move effects kill
 their declared working units; a recipe must establish its destination after those
 kills. Scratch storage may be used only within its declared transfer point;
-contents expire on leaving that point. Callee-save storage preserves only the
+contents expire on leaving that point. Placement inspection and typed metrics
+report physical spill IDs, admitted views, footprints, reuse, and contributors
+without exposing allocator IDs. Callee-save storage preserves only the
 width promised by target facts. Frame checking later enforces physical save and
 restore sequences against these obligations.
 

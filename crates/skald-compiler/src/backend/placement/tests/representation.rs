@@ -451,13 +451,14 @@ fn typed_storage_abi_and_bitwise_transfers_remain_distinct() {
             purpose: StoragePurpose::TransferScratch,
             lifetime: StorageLifetime::Transfer(point),
         });
-        draft.storage(Storage {
-            representation: repr(),
-            bytes: 8,
-            alignment: 8,
-            purpose: StoragePurpose::Spill(value),
-            lifetime: StorageLifetime::WholeCallable,
-        });
+        let spill = draft.spill_slot(vec![repr()], vec![value]);
+        assert_eq!(
+            draft.spill_view(spill, repr()).unwrap(),
+            Location::Spill(SpillSlotViewId {
+                slot: spill,
+                view: 0
+            })
+        );
         let saved = draft.storage(Storage {
             representation: repr(),
             bytes: 8,
