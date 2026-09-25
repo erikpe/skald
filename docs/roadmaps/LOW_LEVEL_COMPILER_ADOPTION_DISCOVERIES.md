@@ -65,7 +65,7 @@ bytes versus 10,472 bytes for the legacy compiler.
 Static inspection found four narrower costs before allocation. The archived
 baseline-emission cleanup now corrects unconditional callee preservation,
 prologue-last trampolines, and unreferenced private data emission. Its retained
-checkpoint proves those three costs are absent. Checked [x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
+checkpoint proves those three costs are absent. Checked [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
 now removes eligible frame-object address values. Its AM07 checkpoint forms all
 13 u64 and 1,072 scalar/call eligible accesses, reducing scalar address `lea`
 from 1,011 at BE04 to 44. The remaining 44 are named static/unknown fallback

@@ -1,12 +1,12 @@
 # x86 Address-Mode Formation Roadmap
 
-Status: active; AM01–AM07 are complete and AM08 is next.
+Status: complete; archived after AM08 closure on 2026-09-24.
 Implementation baseline: `cffc9697` (`X86 address mode formation design
 proposal`), the last commit before roadmap creation.
 Accepted design:
 [x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md).
 Parent workstream:
-[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 
 This roadmap removes the measured x86 frame-object address materialization
 chain while preserving the checked low-level phase architecture. It introduces
@@ -54,8 +54,8 @@ intermediate commits.
 - [x] AM04 — Realize and independently verify direct x86 memory operands
 - [x] AM05 — Activate selection formation and prune dead address chains
 - [x] AM06 — Harden complete native coverage and maintained observations
-- [ ] AM07 — Measure recovery and make the LA05R decision
-- [ ] AM08 — Review the cumulative change, clean artifacts, and close
+- [x] AM07 — Measure recovery and make the LA05R decision
+- [x] AM08 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
 
@@ -428,33 +428,56 @@ into a partial allocator.
 residual scaffolding, and hand a clean measured backend to the decision selected
 by AM07.
 
-- [ ] Review `git diff --stat`, `git diff --name-status`, and the complete diff
+- [x] Review `git diff --stat`, `git diff --name-status`, and the complete diff
   from baseline `cffc9697` through the committed AM07 endpoint, then review
   staged, unstaged, and untracked residual work.
-- [ ] Inspect each task commit and use symbol/history searches for dormant
+- [x] Inspect each task commit and use symbol/history searches for dormant
   address variants, old object-keyed recipes, duplicate use analysis,
   provisional unsupported branches, stale descriptor fields, dead helpers,
   allowances, task-coded production names, temporary parsers, and generated
   artifacts.
-- [ ] Reconcile every artifact-ledger entry. Remove temporary bridges and raw
+- [x] Reconcile every artifact-ledger entry. Remove temporary bridges and raw
   outputs; retain only production contracts, durable regressions, maintained
   counters, and reproducible indexed evidence with continuing owners.
-- [ ] Read selected, placement, frame, and physical code as one change and
+- [x] Read selected, placement, frame, and physical code as one change and
   confirm that ordinary fallback, verification authority, object lifetime,
   effects, trace behavior, ABI behavior, and deterministic inspection match the
   accepted design.
-- [ ] Re-run the AM07 structural checkpoint from an artifact-free source
+- [x] Re-run the AM07 structural checkpoint from an artifact-free source
   snapshot and confirm hashes/counts or explain any intentional deterministic
   change.
-- [ ] Run all focused suites plus `make check`, `make check-long`,
+- [x] Run all focused suites plus `make check`, `make check-long`,
   `make docs-check`, supported-toolchain gates included by them, and final diff
   hygiene.
-- [ ] Reconcile the design, parent LA05R investigation, architecture proposal,
+- [x] Reconcile the design, parent LA05R investigation, architecture proposal,
   discovery records, optimization catalog, living compiler documentation, and
   active/archive indexes.
-- [ ] Mark all satisfied checkboxes, record baseline/endpoint/validation and
+- [x] Mark all satisfied checkboxes, record baseline/endpoint/validation and
   residual user-owned files, freeze the decision, and archive the accepted
   design and completed roadmap.
+
+**Implementation record:** completed on 2026-09-24. The cumulative review
+covers baseline `cffc9697` through committed AM07 endpoint `92d5194b`; this
+AM08 closing change remains for the user's final commit. The review found no
+dormant object-keyed recipe, unsupported-object bridge, duplicate use analysis,
+stale descriptor field, task-coded production name, or generated repository
+artifact. It extracted formation-analysis tests from the production module and
+removed two obsolete transition allowances.
+
+An artifact-free repeated replay used the exact AM07 manifest, preserved legacy
+compiler, five compile samples, nine native samples, reversed starting order,
+and CPU 14 affinity. Both captures reproduced the retained assembly hashes,
+executable hashes, backend observations, emission counts, frame observations,
+text sizes, and native semantics exactly. The generic subset result remains the
+expected `review-required`. Raw AM07/AM08 capture directories were removed; the
+compressed evidence, maintained metrics, native policy matrix, and focused
+regressions remain owned by the LA06 comparison boundary.
+
+Validation passed: five focused formation tests, 68 maintained measurement
+support tests, the retained AM07 evidence verifier, `make check`, and the full
+`make check-long` gate (including both golden modes, supported-toolchain,
+10,000-case robustness, runtime-trace, generic-vector, and range-loop checks).
+Final documentation, link, formatting, and diff-hygiene checks also pass.
 
 **Tests:** every focused suite above; repeated AM07 evidence reproduction;
 `make check`; `make check-long`; `make docs-check`; cumulative and residual
@@ -467,8 +490,8 @@ next owner; and the final change is ready for the user's closing commit.
 
 ## Artifact ledger
 
-No roadmap-specific implementation artifact exists at creation. The four
-untracked `test_solver*.s` files predate the roadmap and remain user-owned,
+No roadmap-specific implementation artifact exists at closure. The five
+untracked `test_solver*.s` files and untracked `a.out` remain user-owned,
 outside this ledger and untouched. Update this table in the task that introduces
 an artifact; include the introducing commit after the user commits that task.
 
@@ -480,10 +503,10 @@ an artifact; include the introducing commit after the user commits that task.
 | Object-mode placement/frame fixtures | AM03 | Retain as focused regressions | Prove absence of address assignments/homes and exact checked resolution independently of production selection |
 | Object-mode physical fixtures | AM04 | Retain as focused regressions | Prove exact realization and independent corruption rejection |
 | Selection formation plan and retained-reason classification | AM05 | Retain only while used by production selection and maintained structural observation | One cohesive deterministic producer rule; no parallel generic use analysis |
-| Maintained address-formation metrics and typed metric-schema tests | AM06 | Retain if AM07/AM08 confirm a continuing baseline/allocation comparison owner | Stable structural observation without compiler debug hooks or timing assertions |
-| Expanded native policy matrix and repeated-process observation witness | AM06 | Retain through AM08 and afterwards while it guards the production checked pipeline | Complete arrays/statics plus existing language families; deterministic checkpoints, typed metrics, assembly, and native behavior |
+| Maintained address-formation metrics and typed metric-schema tests | AM06 | Retained for LA06 baseline/allocation comparison | Stable structural observation without compiler debug hooks or timing assertions |
+| Expanded native policy matrix and repeated-process observation witness | AM06 | Retained while it guards the production checked pipeline | Complete arrays/statics plus existing language families; deterministic checkpoints, typed metrics, assembly, and native behavior |
 | [AM07 compressed evidence bundle and index entry](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) | AM07 | Retain through LA06 adoption decision; archive/index per evidence policy | Reproducible combined LA05R decision with complete provenance and integrity checks |
-| Raw assemblies, executables, reports, profiler output, and temporary capture directories | Any task | AM07 scratch remains ignored under `build/measurements/low-level-compiler/am07-final` and `am07-probe`; remove in AM08 after replay | Never retained as unexplained working-tree artifacts |
+| Raw assemblies, executables, reports, profiler output, and temporary capture directories | Any task | Removed in AM08 after exact artifact-free replay | Never retained as unexplained working-tree artifacts |
 
 ## Ordering and dependencies
 

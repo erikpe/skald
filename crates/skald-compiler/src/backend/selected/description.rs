@@ -107,7 +107,6 @@ pub(in crate::backend) struct FrameAccess {
     pub kind: FrameAccessKind,
 }
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum FrameAccessKind {
     Address,
     Memory { bytes: usize, alignment: usize },

@@ -4,9 +4,10 @@ Status: measured investigation at `af1d4288`, with baseline-emission cleanup
 closed at `a46d1869` and address-mode formation measured at committed AM06
 endpoint `a6caf3e6`. The [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
 passes the bounded structural checkpoint and assigns the remaining material
-cost to LA06 register allocation. AM08 remains to close the
-[x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
-under its accepted [design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md), after the archived
+cost to LA06 register allocation. The archived
+[x86 address-mode formation roadmap](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
+and accepted [design](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
+close LA05R after the archived
 [baseline emission cleanup design](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
 and [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 It does not change the accepted placement contract or claim that local cleanup
@@ -177,11 +178,12 @@ two focused designs rather than one large optimization roadmap:
    entry/fallthrough physical layout. Its focused implementation and structural
    checkpoint and cumulative closure are complete in the archived
    [implementation roadmap](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
-2. **[x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md):**
-   the accepted selected-LIR design is implemented and hardened through AM06.
+2. **[x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md):**
+   the accepted selected-LIR design is implemented, measured, and archived.
 3. **Recovery checkpoint:** AM07 is complete with retained, replayable evidence.
    It passes the formation target and selects LA06 because general value homes
-   dominate the material residual. AM08 now owns cumulative closure.
+   dominate the material residual. AM08 reproduced the evidence and closed the
+   cumulative delivery.
 
 Use the checkpoint to decide only the ordering of later work:
 

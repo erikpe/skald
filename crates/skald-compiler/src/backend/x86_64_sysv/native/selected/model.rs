@@ -19,7 +19,6 @@ pub(in crate::backend) struct ValueRef {
     pub representation: Representation,
 }
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum AddressMode {
     Value(ValueRef),
     Object {

@@ -1,15 +1,15 @@
 # x86 Address-Mode Formation Design Proposal
 
 Status: accepted and frozen on 2026-09-24. Source assessment `85ba9157`;
-implementation baseline `cffc9697`. Delivery is implemented and measured
-through AM07 by the
-[x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md),
-which now awaits cumulative AM08 closure. Parent workstream:
-[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+implementation baseline `cffc9697`. Delivery is implemented, measured, and
+closed by the archived
+[x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md).
+Parent workstream:
+[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 This is the bounded first delivery of
-[TLI-04 target instruction combining](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
+[TLI-04 target instruction combining](../roadmaps/OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
 Preceding delivery:
-[archived baseline native emission cleanup](../archive/BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
+[archived baseline native emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md).
 Retained evidence:
 [native baseline recovery](../../tests/measurements/low_level_compiler/native_baseline_recovery_af1d4288/README.md)
 the
@@ -400,8 +400,8 @@ At the checkpoint:
   in common LIR or placement, bypasses independent verification, changes memory
   effects/lifetimes, or cannot preserve the ordinary value-address fallback.
 
-The cumulative implementation review compares the final tree and history with
-the roadmap baseline, removes temporary bridges and instrumentation, updates
-living native/frame/placement/physical documentation, archives the accepted
-design and roadmap, and then performs the combined LA05R recovery checkpoint.
-Only that combined evidence closes LA05R and starts the separate LA06 design.
+The cumulative implementation review compared the final tree and history with
+the roadmap baseline, removed temporary artifacts and transition allowances,
+updated the living contracts, and reproduced the retained checkpoint exactly.
+The combined LA05R evidence therefore closes this bounded delivery and hands
+the general value-home residual to the separate LA06 design.
