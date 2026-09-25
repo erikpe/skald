@@ -76,8 +76,10 @@ homes, 7,397 moves, 6,304 direct frame accesses, a 3,752-byte maximum frame,
 1.808x text, and 1.819–1.821x runtime. The bounded LA05R stop condition is
 therefore met: no additional local target shape is promoted.
 
-LA06 register allocation and copy coalescing must replace the general
-whole-callable-home policy through the existing checked placement boundary.
+The proposed [LA06 checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
+makes register allocation and copy coalescing responsible for replacing the
+general whole-callable-home policy through the existing checked placement
+boundary.
 Preserve baseline placement as the comparison and recovery implementation until
 allocator adoption has its own correctness and cost evidence. Neither LA05R
 nor LA06 may bypass selection, placement checking, symbolic frames, physical
