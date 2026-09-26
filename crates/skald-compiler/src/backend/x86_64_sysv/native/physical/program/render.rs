@@ -90,7 +90,12 @@ pub(super) fn data(
             DataInitializer::Zero(0) => {}
             DataInitializer::Zero(bytes) => writeln!(out, "    .zero {bytes}")?,
             DataInitializer::Address { target, addend, .. } => {
-                writeln!(out, "    .quad {}{:+}", symbol(*target), addend)?;
+                let target = symbol(*target);
+                if *addend == 0 {
+                    writeln!(out, "    .quad {target}")?;
+                } else {
+                    writeln!(out, "    .quad {target}{addend:+}")?;
+                }
             }
         }
     }
@@ -164,6 +169,43 @@ mod tests {
         super::data(&mut assembly, &definition, &|_| ".Ltest".to_owned(), None).unwrap();
         assert!(assembly.contains("    .quad 0\n    .quad 300\n    .quad 18446744073709551615\n"));
         assert!(assembly.contains("    .byte 0,1,2,3,4,5,6,7\n"));
+        crate::test_support::assert_system_assembler_accepts(&assembly);
+    }
+
+    #[test]
+    fn address_initializers_omit_zero_addends_and_keep_nonzero_signs() {
+        use crate::backend::{
+            lir::{DataDefinition, DataInitializer},
+            plan::{ArtifactCategory, ArtifactId, DataKey},
+        };
+
+        let target = ArtifactId::Data(DataKey::Table(1));
+        let definition = DataDefinition {
+            key: DataKey::Table(0),
+            initializers: [0, 4, -4]
+                .into_iter()
+                .map(|addend| DataInitializer::Address {
+                    target,
+                    category: ArtifactCategory::Data,
+                    addend,
+                })
+                .collect(),
+        };
+        let mut assembly =
+            String::from(".section .data.rel.ro.local,\"aw\",@progbits\n.Ltarget:\n    .zero 8\n");
+        super::data(
+            &mut assembly,
+            &definition,
+            &|id| match id {
+                ArtifactId::Data(DataKey::Table(0)) => ".Lrecord".to_owned(),
+                _ => ".Ltarget".to_owned(),
+            },
+            None,
+        )
+        .unwrap();
+        assert!(
+            assembly.contains("    .quad .Ltarget\n    .quad .Ltarget+4\n    .quad .Ltarget-4\n")
+        );
         crate::test_support::assert_system_assembler_accepts(&assembly);
     }
 
