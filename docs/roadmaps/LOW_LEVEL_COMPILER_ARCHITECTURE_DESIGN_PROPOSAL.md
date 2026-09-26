@@ -5,8 +5,9 @@ placement-checking scalability correction are complete. The checked pipeline is 
 sole production backend. The measured
 [LA05R baseline-recovery tranche](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
 has passed its bounded checkpoint and closed LA05R. LA06 register allocation
-is the active final architectural workstream through its
-[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md).
+is adopted through RA13; its active
+[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) has only the cumulative
+RA14 review and closure remaining.
 The
 [archived design](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md), and
@@ -29,7 +30,7 @@ deterministic inspection are delivered. The archived
 [migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
 records executable-model evidence and artifact dispositions.
 Native [resource facts and component ABI classification](../compiler/X86_NATIVE_CONTRACTS.md),
-selection, deterministic baseline placement, independent placement checking,
+selection, checked register allocation, independent placement checking,
 checked frame planning, typed physical realization, independent verification,
 program closure and production whole-program orchestration are implemented under the
 [archived target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
@@ -248,17 +249,17 @@ legalization must obey those same constraints.
 
 ### Placement and physical realization
 
-The first complete backend uses simple deterministic stack-based placement.
-It assigns homes to virtual values and uses target-declared scratch resources
-to realize instructions. This implementation must consume selected LIR through
-the same location/move contract intended for a later allocator. It must not
-call the old MIR-to-physical selector or encode mandatory homes into LIR.
+The first complete backend used simple deterministic stack-based placement.
+It assigned homes to virtual values and used target-declared scratch resources
+to realize instructions through the same location/move contract now consumed by
+checked allocation. It did not call the old MIR-to-physical selector or encode
+mandatory homes into LIR, which allowed RA13 to remove that bootstrap producer.
 
 Plan symbolic objects early for addressable locals, aggregates, trace records,
-and ABI requirements. Finalize offsets after placement establishes value homes
-and any spills or preserved-register saves. Keep incoming arguments, outgoing
-call areas, local objects, trace records, and placement-created homes distinct.
-Preserve the frame pointer and conservative object lifetimes initially.
+and ABI requirements. Finalize offsets after placement establishes actual spills,
+transfer/preservation storage, and saved-register state. Keep incoming arguments,
+outgoing call areas, local objects, trace records, and allocation-created spill
+slots distinct. Preserve the frame pointer and conservative object lifetimes.
 
 Design the placement result to support locations per operand/program point,
 including transfers between locations. A permanent value-to-register map would
@@ -332,7 +333,7 @@ inherited invariants, detailed decisions, scope, tests, and transition artifacts
 | LA04 | **[Complete lowering migration](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** all remaining operations, ownership, objects, optionals, arrays, helpers, static lifecycle, traces, entry, and artifact retention | Complete; the [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) delivers complete supported x86 behavior through LIR and stack placement, explicit operation/helper coverage and native parity | LA03 and durable migration ownership complete |
 | LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (complete):** production default, phase observations, living contracts, fallback removal, and cumulative review | [Archived roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement, foundation costs and cumulative audit accepted | LA04 and the adoption corrections complete |
 | LA05R | **[Native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md):** baseline-emission cleanup is archived; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is implemented and its [AM07 checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) passes | Complete; the archived address-mode roadmap transfers the measured residual to LA06 | LA05 complete; stop condition reached because general residency, liveness, coalescing, spilling, and stack-slot reuse own the residual |
-| LA06 | **[Checked register allocation](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) (accepted and frozen):** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Implement the active [register-allocation roadmap](REGISTER_ALLOCATION_ROADMAP.md), beginning with dependency/MSRV integration and the private checked adapter boundary | LA05R checkpoint and focused [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md) complete |
+| LA06 | **[Checked register allocation](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) (accepted, frozen and adopted):** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | RA01–RA13 complete; the active [register-allocation roadmap](REGISTER_ALLOCATION_ROADMAP.md) retains only RA14 cumulative review and closure | LA05R checkpoint and focused [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md) complete |
 
 LA01 preparation is complete; its [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 records contract, regression and baseline qualification. The maintained
@@ -414,12 +415,12 @@ silently hide a missing implementation. Old and new callables retain a common
 ABI while migration is active. No new LIR callable may delegate opaque fragments
 back to the old selector.
 
-Baseline stack placement is the foundation's real placement implementation,
-not the old backend in a wrapper. LA05 removes the old selector and migration
-fallback while retaining baseline placement. LA06 then either replaces baseline
-placement or justifies keeping it for a specific supported mode or testing
-purpose through the same pipeline. Do not retain duplicate selection, ABI,
-frame, or emission logic merely to support two placement strategies.
+Baseline stack placement was the foundation's initial placement implementation,
+not the old backend in a wrapper. LA05 removed the old selector and migration
+fallback. LA06 adopted checked register allocation and RA13 removed the complete
+baseline producer after finding that it duplicated production policy rather than
+serving as a narrow checker oracle. Do not reintroduce duplicate selection, ABI,
+placement, frame, or emission logic merely to support two strategies.
 
 Record program and child implementation baselines. Maintain a cross-roadmap
 transition ledger with file/symbol, introducing task/commit, purpose, removal

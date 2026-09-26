@@ -9,9 +9,8 @@ feed typed physical realization and independent verification in the production
 native pipeline. Every retained callable is allocated and then accepted by the
 independent placement checker before any downstream phase can observe it.
 Allocation and checker failures are terminal typed compiler errors; there is no
-per-callable policy or baseline retry. Baseline placement is compiled only for
-focused tests while RA13 decides whether it remains useful as a differential
-oracle. Drafts never authorize code generation.
+per-callable policy, alternate producer, or baseline retry. Drafts never authorize
+code generation.
 
 The test-only specification oracle remains separate from the production checker.
 Neither relies on a producer's availability map or success flag. Focused
@@ -51,9 +50,9 @@ placement and requires fresh selected publication.
 Locations are resource views, signature-keyed ABI slots, placement-local
 symbolic storage IDs, or typed views of placement-owned physical spill slots.
 Semantic/trace objects have their own selected object IDs and cannot serve as
-value homes. Ordinary placement storage records one representation, extent,
-alignment, purpose (home, transfer scratch or callee save), and whole-callable
-or single-transfer-point lifetime.
+value storage. Ordinary placement storage records one representation, extent,
+alignment, purpose (transfer scratch or callee save), and whole-callable or
+single-transfer-point lifetime.
 
 A physical spill slot has a stable placement-local identity, canonical finite
 set of admitted representations, maximum byte/alignment footprint, and exact
@@ -105,43 +104,7 @@ concrete area extent, padding and frame alignment remain frame-planning duties.
 The checker rejects callee-save storage with a representation other than its
 promised original bits, or transfer scratch used outside its declared point.
 
-## Test-only baseline placement and parallel transfers
-
-The test-only shared baseline producer assigns one distinct whole-callable home
-to every selected value, including inputs and block parameters. It does not
-reuse slots, rematerialize values or keep a value in a register between instructions. A
-target-selected symbolic object access is not a selected value: it contributes
-no address assignment, home or transfer. Its remaining load/store value
-operands follow the ordinary descriptor rules, while the selected object and
-access slot pass independently to checked frame planning. Placement locations
-therefore never encode semantic objects or target address modes.
-
-Detailed native observation counts homes whose selected definition is an
-`ObjectAddress`; formed object-mode accesses contribute no such home. This is an
-observation over checked placement and does not alter placement authority.
-
-Entry transfers capture incoming ABI values; each node loads its uses,
-reserves bundle
-scratch, obeys fixed views and destructive ties, and captures definitions into
-homes. Calls marshal arguments and the secured target before caller clobbers,
-then capture results. Edge occurrences transfer argument homes into successor
-parameter homes before simultaneous rebinding. Original preserved bits have
-separate save storage and explicit entry/return transfers. After ordinary
-assignments and transfers are complete, shared preservation finalization scans
-resource destinations, transfer and bundle scratch, definition operands, and
-descriptor clobbers. It allocates a callee-save slot only for a canonical
-preserved view overlapping one of those writes. Reads alone require no save.
-Saves precede ordinary entry movement, and restores follow ordinary return
-movement at every return site. The result remains an untrusted draft until the
-independent checker proves the original bits are restored.
-
-Descriptor-local resource search orders candidates by resource ID and prioritizes
-restricted operand groups. Tied groups intersect their constraints. Early/late
-uses, definitions and clobbers constrain sharing; bundle scratch is disjoint from
-all operands. Baseline bundle/move scratch excludes preserved resource units.
-Failure to find legal resources rejects with a selected coordinate;
-there is no permissive placement or legacy fallback. The native producer uses
-canonical target facts and passes its draft through the independent checker.
+## Parallel transfers and independent tests
 
 The shared parallel-transfer resolver orders requests by destination, source and
 identity, then emits copies whose destination cannot destroy a pending source.
@@ -156,10 +119,13 @@ output destinations and unavailable scratch reject deterministically.
 These sequences remain untrusted until checked. Tests compare two- and
 three-cycles against an independent simultaneous-bit-copy reference, permute
 request order, check mixed-bank bitwise movement and exercise exhausted working
-resources. Native source fixtures cover live inputs, guarded arithmetic, casts,
-pressure slots, direct/indirect calls, tracing and generated entry. Hand-written
-register placements still use the same checking boundary. These are phase-level
-witnesses; physical execution and concrete frames remain separate obligations.
+resources. Hand-built corrupt drafts, bounded generated control-flow shapes,
+resource-event reference checks and allocator-corruption tests exercise distinct
+checker failures without retaining a second placement producer. Native source
+fixtures cover live inputs, guarded arithmetic, casts, pressure slots,
+direct/indirect calls, tracing and generated entry. Hand-written register
+placements still use the same checking boundary. These are phase-level witnesses;
+physical execution and concrete frames remain separate obligations.
 
 ## Production register allocation
 

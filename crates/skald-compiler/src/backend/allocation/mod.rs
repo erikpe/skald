@@ -1,21 +1,21 @@
 //! Private boundary around the register-allocation dependency.
 //!
-//! This module owns dependency IDs, invocation, and the future callable-local
+//! This module owns dependency IDs, invocation, and the callable-local
 //! adapter. Dependency types must not cross into selected LIR, placement,
 //! frames, physical realization, or public compiler APIs.
 
 mod invoke;
 mod limits;
-mod pilot;
+mod result;
 mod view;
 
 #[cfg(test)]
-pub(in crate::backend) use pilot::{
-    collection_count, produce_x86_64_pilot, produce_x86_64_pilot_with_identity_corruption,
+pub(in crate::backend) use result::{
+    collection_count, produce_x86_64, produce_x86_64_with_identity_corruption,
     reset_collection_count, IdentityCorruption,
 };
-pub(in crate::backend) use pilot::{
-    produce_x86_64_pilot_observed, AllocationPilot, AllocationPilotError, AllocationReport,
+pub(in crate::backend) use result::{
+    produce_x86_64_observed, AllocationDraft, AllocationError, AllocationReport,
 };
 
 #[cfg(test)]

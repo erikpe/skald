@@ -305,7 +305,7 @@ fn independent_payload_validation_covers_nonreturning_calls_and_hard_traps() {
                 .unwrap();
             let lower = lir::verify_callable(builder.finish()).unwrap();
             let selected = select(context, &lower).unwrap();
-            crate::backend::x86_64_sysv::native::place_native_baseline(&selected).unwrap();
+            crate::backend::x86_64_sysv::native::place_native_allocation(&selected).unwrap();
             let verifier = Verifier::new(plan.profile()).unwrap();
             selected.visit(|fact| {
             if let SelectedFact::Terminal { payload: Some(payload), edges, .. } = fact {

@@ -1,5 +1,5 @@
 use super::super::{
-    place_native_baseline, plan_native_frame, realize_native,
+    place_native_allocation, plan_native_frame, realize_native,
     selected::{select, selection_context},
 };
 use super::model::*;
@@ -144,7 +144,7 @@ fn complete_with_policy(
         replacement_program
             .complete(&replacement, &replacement.receipt())
             .unwrap();
-        let placement = place_native_baseline(&selected).unwrap();
+        let placement = place_native_allocation(&selected).unwrap();
         let frame = plan_native_frame(&placement).unwrap();
         let draft = realize_native(&selected, &placement, &frame).unwrap();
         let mut bounds = std::collections::BTreeMap::new();
@@ -258,7 +258,7 @@ fn complete_with_policy(
         assert!(receipt.matches(&verified));
         assert_eq!(receipt.require_parent(&selected.receipt()), Ok(()));
         assert_eq!(receipt.references(), selected.receipt().references());
-        let other = place_native_baseline(&selected).unwrap();
+        let other = place_native_allocation(&selected).unwrap();
         assert_eq!(
             realize_native(&selected, &other, &frame).err(),
             Some(RealizeError::Frame(

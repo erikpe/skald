@@ -1,6 +1,7 @@
 # Checked Register Allocation Design Proposal
 
-Status: accepted and frozen on 2026-09-25 after compatibility review.
+Status: accepted and frozen on 2026-09-25 after compatibility review; implemented
+and adopted through RA13, with RA14 cumulative review remaining.
 Source assessment `545b428d`; compatibility review endpoint `3e8c7113`.
 The completed
 [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md)

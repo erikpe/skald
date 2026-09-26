@@ -1,4 +1,4 @@
-use super::{identity::IdentityMap, AllocationPilotError};
+use super::{identity::IdentityMap, AllocationError};
 use crate::backend::{
     allocation::view::{InstructionOrigin, TargetView},
     graph::SelectedValueId,
@@ -86,7 +86,7 @@ impl AllocationReport {
         identities: &IdentityMap,
         draft: &PlacementDraft<'_, '_, SelectedInstruction>,
         timings: AllocationTimings,
-    ) -> Result<Self, AllocationPilotError> {
+    ) -> Result<Self, AllocationError> {
         #[cfg(test)]
         COLLECTIONS.with(|count| count.set(count.get() + 1));
         let mut ranges = Vec::new();
@@ -229,7 +229,7 @@ fn stable_location(
     allocation: Allocation,
     representation: Representation,
     value: SelectedValueId,
-) -> Result<AllocationLocation, AllocationPilotError> {
+) -> Result<AllocationLocation, AllocationError> {
     if let Some(register) = allocation.as_reg() {
         let catalog = &selected.draft().context().resources;
         return view
@@ -247,14 +247,14 @@ fn stable_location(
                     .is_ok()
                     .then_some(AllocationLocation::Resource(candidate))
             })
-            .ok_or(AllocationPilotError::UnknownRegisterView {
+            .ok_or(AllocationError::UnknownRegisterView {
                 value: value.index(),
             });
     }
     allocation
         .as_stack()
         .map(|slot| AllocationLocation::Spill(slot.index()))
-        .ok_or(AllocationPilotError::InvalidAllocation)
+        .ok_or(AllocationError::InvalidAllocation)
 }
 
 fn identity_for_edit(

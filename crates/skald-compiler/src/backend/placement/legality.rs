@@ -5,8 +5,7 @@ use std::collections::BTreeSet;
 
 impl<P: Payload> Requirements<'_, P> {
     fn persistent(&self, draft: &PlacementDraft<'_, '_, P>, location: Location) -> bool {
-        !matches!(location, Location::Storage(id) if draft.storage[id.0].lifetime != StorageLifetime::WholeCallable
-            || !matches!(draft.storage[id.0].purpose, StoragePurpose::Home(_)))
+        !matches!(location, Location::Storage(id) if draft.storage[id.0].lifetime != StorageLifetime::WholeCallable)
     }
     pub(super) fn validate(
         &mut self,
@@ -89,7 +88,6 @@ impl<P: Payload> Requirements<'_, P> {
         }
         for (index, storage) in draft.storage.iter().enumerate() {
             let valid = match storage.purpose {
-                StoragePurpose::Home(_) => storage.lifetime == StorageLifetime::WholeCallable,
                 StoragePurpose::CalleeSave(view) => {
                     self.preserved.contains(&view)
                         && storage.representation

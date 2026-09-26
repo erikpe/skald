@@ -120,15 +120,25 @@ fn narrow_displacements_materialize_only_with_existing_bounded_address_scratch()
             }
         );
         assert_eq!(frame.require_placement(&checked), Ok(()));
-        let other = place_baseline(&selected, target).unwrap();
+        let mut other = PlacementDraft::new(&selected);
+        operand(&mut other, entry, 0, 0, target.ints[0]);
+        for (slot, view) in [target.ints[1], target.ints[2]].into_iter().enumerate() {
+            other
+                .assign(
+                    Assignment::Scratch {
+                        site,
+                        group: 0,
+                        slot,
+                    },
+                    Location::Resource(view),
+                )
+                .unwrap();
+        }
+        let other = check_placement(other, target).unwrap();
         assert_eq!(
             frame.require_placement(&other),
             Err(FrameError::WrongPlacement)
         );
-        assert!(matches!(
-            plan_frame(&other, policy).err(),
-            Some(FrameError::UnsupportedDisplacement(_))
-        ));
         assert_eq!(
             plan_frame(
                 &checked,
@@ -290,7 +300,10 @@ fn portable_abi_objects_overlay_fixed_areas_and_partial_width_saves_stay_separat
         b.terminate(entry, Node::new(Op::Return, target), &[])
             .unwrap();
         let selected = verify_selected(b.finish(), target).unwrap();
-        let checked = place_baseline(&selected, target).unwrap();
+        let mut draft = PlacementDraft::new(&selected);
+        operand(&mut draft, entry, 0, 0, target.floats[0]);
+        let draft = finalize_preservation(draft, target).unwrap();
+        let checked = check_placement(draft, target).unwrap();
         let frame = plan_frame(
             &checked,
             FramePolicy {
@@ -314,9 +327,9 @@ fn portable_abi_objects_overlay_fixed_areas_and_partial_width_saves_stay_separat
         assert_eq!(frame.outgoing_bytes(), 32);
         assert_eq!(frame.object(outgoing.id()).unwrap().base, Base::Stack);
         assert_eq!(frame.object(result.id()).unwrap().offset, 32);
-        // One value home plus two exact 64-bit saves, including a partial SIMD view.
-        assert_eq!(frame.bytes(), 80);
-        assert_eq!(checked.storage().len(), 3);
+        // Two exact 64-bit saves include a partial SIMD view.
+        assert_eq!(frame.bytes(), 64);
+        assert_eq!(checked.storage().len(), 2);
         for storage in checked.storage() {
             assert_eq!(storage.bytes, 8);
         }
@@ -492,7 +505,10 @@ fn frame_access_slots_distinguish_same_object_accesses_and_skip_plain_references
             .unwrap();
 
         let selected = verify_selected(b.finish(), target).unwrap();
-        let placement = place_baseline(&selected, target).unwrap();
+        let mut draft = PlacementDraft::new(&selected);
+        operand(&mut draft, entry, 0, 0, target.ints[0]);
+        operand(&mut draft, entry, 1, 0, target.ints[1]);
+        let placement = check_placement(draft, target).unwrap();
         let frame = plan_frame(
             &placement,
             FramePolicy {

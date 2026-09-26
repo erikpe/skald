@@ -68,16 +68,13 @@ fn invalid_encodings_recipes_dependencies_and_provenance_reject() {
                     {
                         *v ^= 1;
                     } else {
-                        let transfer = bad
+                        let selected = bad
                             .blocks
                             .iter_mut()
-                            .flat_map(|b| &mut b.groups)
-                            .find(|g| matches!(g.origin, Origin::Transfer { .. }))
-                            .unwrap();
-                        if let Instruction::Move { destination, .. } = &mut transfer.instructions[0]
-                        {
-                            *destination = Operand::Register(Register::Gpr(Gpr::R10));
-                        }
+                            .flat_map(|block| &mut block.groups)
+                            .find(|group| matches!(group.origin, Origin::Selected(_)))
+                            .expect("selected recipe");
+                        selected.instructions.clear();
                     }
                 }),
                 Reason::Recipe

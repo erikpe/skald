@@ -96,11 +96,6 @@ impl<P: Payload> PlacementDraft<'_, '_, P> {
                 return Err(invalid());
             }
             match storage.purpose {
-                StoragePurpose::Home(value) => {
-                    if values.get(&value) != Some(&storage.representation) {
-                        return Err(invalid());
-                    }
-                }
                 StoragePurpose::CalleeSave(view) => {
                     if !self.valid_location(Location::Resource(view), storage.representation) {
                         return Err(invalid());

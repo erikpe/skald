@@ -189,7 +189,6 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
                 "assignments",
                 "storage locations",
                 "transfers",
-                "object address homes",
                 "check reachable blocks",
                 "check block visits",
                 "check edge visits",

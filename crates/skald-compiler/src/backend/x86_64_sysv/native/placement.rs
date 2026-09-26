@@ -2,10 +2,10 @@
 use super::{abi::STACK_SLOT_BYTES, selected::Instruction, Gpr, NativeResources};
 #[cfg(test)]
 use crate::backend::allocation::{
-    produce_x86_64_pilot, produce_x86_64_pilot_with_identity_corruption, IdentityCorruption,
+    produce_x86_64, produce_x86_64_with_identity_corruption, IdentityCorruption,
 };
 use crate::backend::{
-    allocation::{produce_x86_64_pilot_observed, AllocationPilot, AllocationPilotError},
+    allocation::{produce_x86_64_observed, AllocationDraft, AllocationError},
     placement::{
         self, CheckFailure, CheckLocation, CheckReason, CheckedPlacement, Location,
         PlacementTarget, SlotFootprint, Transfer, TransferKind,
@@ -19,7 +19,6 @@ use crate::backend::{
 
 #[cfg(test)]
 use crate::backend::placement::PlacementDraft;
-use std::time::Duration;
 
 struct NativeTarget {
     resources: NativeResources,
@@ -43,10 +42,10 @@ pub(in crate::backend) fn check_native_placement<'s, 'p>(
 pub(super) fn produce_native_allocation<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
     evidence: bool,
-) -> Result<AllocationPilot<'s, 'p>, AllocationPilotError> {
+) -> Result<AllocationDraft<'s, 'p>, AllocationError> {
     let profile = selected.draft().context().catalog().plan().profile();
-    let target = NativeTarget::new(profile).map_err(AllocationPilotError::Check)?;
-    produce_x86_64_pilot_observed(selected, &target, evidence)
+    let target = NativeTarget::new(profile).map_err(AllocationError::Check)?;
+    produce_x86_64_observed(selected, &target, evidence)
 }
 
 pub(super) struct CheckedNativeAllocation<'s, 'p> {
@@ -56,9 +55,9 @@ pub(super) struct CheckedNativeAllocation<'s, 'p> {
 }
 
 pub(super) fn check_native_allocation<'s, 'p>(
-    mut pilot: AllocationPilot<'s, 'p>,
-) -> Result<CheckedNativeAllocation<'s, 'p>, AllocationPilotError> {
-    let profile = pilot
+    mut allocation: AllocationDraft<'s, 'p>,
+) -> Result<CheckedNativeAllocation<'s, 'p>, AllocationError> {
+    let profile = allocation
         .draft
         .selected()
         .draft()
@@ -66,20 +65,20 @@ pub(super) fn check_native_allocation<'s, 'p>(
         .catalog()
         .plan()
         .profile();
-    let target = NativeTarget::new(profile).map_err(AllocationPilotError::Check)?;
-    if let Some(report) = &mut pilot.report {
+    let target = NativeTarget::new(profile).map_err(AllocationError::Check)?;
+    if let Some(report) = &mut allocation.report {
         let started = std::time::Instant::now();
-        let (checked, metrics) = placement::check_placement_profiled(pilot.draft, &target)
-            .map_err(AllocationPilotError::Check)?;
+        let (checked, metrics) = placement::check_placement_profiled(allocation.draft, &target)
+            .map_err(AllocationError::Check)?;
         report.metrics.timings.checking = started.elapsed();
         return Ok(CheckedNativeAllocation {
             placement: checked,
             metrics: Some(metrics),
-            report: pilot.report,
+            report: allocation.report,
         });
     }
     let checked =
-        placement::check_placement(pilot.draft, &target).map_err(AllocationPilotError::Check)?;
+        placement::check_placement(allocation.draft, &target).map_err(AllocationError::Check)?;
     Ok(CheckedNativeAllocation {
         placement: checked,
         metrics: None,
@@ -87,51 +86,32 @@ pub(super) fn check_native_allocation<'s, 'p>(
     })
 }
 
-/// Baseline placement remains available only for focused differential tests.
 #[cfg(test)]
-pub(in crate::backend) fn place_native_baseline<'s, 'p>(
+pub(in crate::backend) fn place_native_allocation<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
-) -> Result<CheckedPlacement<'s, 'p, Instruction>, CheckFailure> {
-    let profile = selected.draft().context().catalog().plan().profile();
-    placement::place_baseline(selected, &NativeTarget::new(profile)?)
+) -> Result<CheckedPlacement<'s, 'p, Instruction>, AllocationError> {
+    let allocation = produce_native_allocation(selected, false)?;
+    Ok(check_native_allocation(allocation)?.placement)
 }
 
-/// Exposes the untrusted allocation draft only to focused pilot tests.
+/// Exposes the untrusted allocation draft only to focused allocation tests.
 #[cfg(test)]
-pub(in crate::backend) fn produce_native_allocation_pilot_with_identity_corruption<'s, 'p>(
+pub(in crate::backend) fn produce_native_allocation_draft_with_identity_corruption<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
     corruption: IdentityCorruption,
-) -> Result<PlacementDraft<'s, 'p, Instruction>, AllocationPilotError> {
+) -> Result<PlacementDraft<'s, 'p, Instruction>, AllocationError> {
     let profile = selected.draft().context().catalog().plan().profile();
-    let target = NativeTarget::new(profile).map_err(AllocationPilotError::Check)?;
-    produce_x86_64_pilot_with_identity_corruption(selected, &target, corruption)
+    let target = NativeTarget::new(profile).map_err(AllocationError::Check)?;
+    produce_x86_64_with_identity_corruption(selected, &target, corruption)
 }
 
 #[cfg(test)]
-pub(in crate::backend) fn produce_native_allocation_pilot<'s, 'p>(
+pub(in crate::backend) fn produce_native_allocation_draft<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
-) -> Result<PlacementDraft<'s, 'p, Instruction>, AllocationPilotError> {
+) -> Result<PlacementDraft<'s, 'p, Instruction>, AllocationError> {
     let profile = selected.draft().context().catalog().plan().profile();
-    let target = NativeTarget::new(profile).map_err(AllocationPilotError::Check)?;
-    produce_x86_64_pilot(selected, &target)
-}
-
-/// Exposes the untrusted baseline draft only to tests which exercise the
-/// independent native checker with deliberate producer corruption.
-#[cfg(test)]
-pub(in crate::backend) fn produce_native_baseline<'s, 'p>(
-    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
-) -> Result<PlacementDraft<'s, 'p, Instruction>, CheckFailure> {
-    let profile = selected.draft().context().catalog().plan().profile();
-    placement::produce_baseline(selected, &NativeTarget::new(profile)?)
-}
-
-#[derive(Clone, Debug)]
-#[cfg_attr(not(test), allow(dead_code))]
-pub(in crate::backend) struct NativePlacementProfile {
-    pub production: Duration,
-    pub checking: Duration,
-    pub check: placement::PlacementCheckMetrics,
+    let target = NativeTarget::new(profile).map_err(AllocationError::Check)?;
+    produce_x86_64(selected, &target)
 }
 
 impl NativeTarget {

@@ -32,34 +32,19 @@ fn calls_kill_caller_values_but_explicit_save_and_reload_work() {
             operand(&mut draft, entry, 0, 0, target.ints[0]);
             operand(&mut draft, entry, 2, 0, target.ints[0]);
             if saved {
-                let home = draft.storage(Storage {
-                    representation: bits(),
-                    bytes: 8,
-                    alignment: 8,
-                    purpose: StoragePurpose::Home(v.id()),
-                    lifetime: StorageLifetime::WholeCallable,
-                });
+                let slot = draft.spill_slot(vec![bits()], vec![v.id()]);
+                let saved = draft.spill_view(slot, bits()).unwrap();
                 let site = Site::Instruction {
                     block: entry.id(),
                     ordinal: 1,
                 };
                 draft.transfer(
                     TransferPoint::Before(site),
-                    copy(
-                        v.id(),
-                        bits(),
-                        Location::Resource(target.ints[0]),
-                        Location::Storage(home),
-                    ),
+                    copy(v.id(), bits(), Location::Resource(target.ints[0]), saved),
                 );
                 draft.transfer(
                     TransferPoint::After(site),
-                    copy(
-                        v.id(),
-                        bits(),
-                        Location::Storage(home),
-                        Location::Resource(target.ints[0]),
-                    ),
+                    copy(v.id(), bits(), saved, Location::Resource(target.ints[0])),
                 );
             }
             let checked = check_placement(draft, target);

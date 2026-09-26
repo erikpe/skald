@@ -21,6 +21,9 @@ fn workspace_declares_the_allocator_compatible_toolchain_floor() {
 const NATIVE_ORCHESTRATION: &str =
     include_str!("../src/backend/x86_64_sysv/native/pipeline/orchestrate.rs");
 const REPOSITORY_MAKEFILE: &str = include_str!("../../../Makefile");
+const ALLOCATION_FACADE: &str = include_str!("../src/backend/allocation/mod.rs");
+const PLACEMENT_FACADE: &str = include_str!("../src/backend/placement/mod.rs");
+const NATIVE_PLACEMENT: &str = include_str!("../src/backend/x86_64_sysv/native/placement.rs");
 
 #[test]
 fn production_native_pipeline_has_one_checked_allocation_producer() {
@@ -38,4 +41,16 @@ fn production_native_pipeline_has_one_checked_allocation_producer() {
     }
     assert!(!COMPILER_MANIFEST.contains("register-allocation-pilot"));
     assert!(!REPOSITORY_MAKEFILE.contains("register-allocation-pilot"));
+    for (owner, source) in [
+        ("allocation facade", ALLOCATION_FACADE),
+        ("placement facade", PLACEMENT_FACADE),
+        ("native placement", NATIVE_PLACEMENT),
+    ] {
+        for obsolete in ["pilot", "Pilot", "place_baseline", "produce_baseline"] {
+            assert!(
+                !source.contains(obsolete),
+                "obsolete allocation transition artifact remains in {owner}: {obsolete}"
+            );
+        }
+    }
 }

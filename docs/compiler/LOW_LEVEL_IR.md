@@ -591,8 +591,7 @@ The production x86 pipeline implements concrete opcodes and its ABI catalog.
 Production builds use checked register allocation across the whole program.
 Allocation and independent placement-check failures terminate compilation before
 frame planning or assembly publication; there is no baseline retry or per-callable
-policy. Baseline placement remains test-only while RA13 evaluates whether it is a
-useful focused differential oracle. Allocator types and identities do not enter
+policy or alternate placement producer. Allocator types and identities do not enter
 the shared selected model.
 [Checked frame planning](FRAME_PLANNING.md) consumes exact checked placement and
 validated signature-local ABI layouts.

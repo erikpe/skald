@@ -45,7 +45,7 @@ pub(in crate::backend) enum AllocationErrorKind {
 }
 
 #[derive(Debug)]
-pub(in crate::backend) enum AllocationPilotError {
+pub(in crate::backend) enum AllocationError {
     Adapter(view::ViewBuildError),
     DependencyPanic(AllocatorPanic),
     DependencyFailure(RegAllocError),
@@ -76,7 +76,7 @@ pub(in crate::backend) enum AllocationPilotError {
     Check(CheckFailure),
 }
 
-impl AllocationPilotError {
+impl AllocationError {
     pub(in crate::backend) fn kind(&self) -> AllocationErrorKind {
         match self {
             Self::Adapter(view::ViewBuildError::DependencyLimit(_)) => {
@@ -101,7 +101,7 @@ impl AllocationPilotError {
     }
 }
 
-impl fmt::Display for AllocationPilotError {
+impl fmt::Display for AllocationError {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Adapter(error) => write!(out, "allocation adapter rejected input: {error}"),
@@ -166,7 +166,7 @@ impl fmt::Display for AllocationPilotError {
     }
 }
 
-impl std::error::Error for AllocationPilotError {}
+impl std::error::Error for AllocationError {}
 
 mod facts;
 mod identity;
@@ -177,23 +177,23 @@ mod translate;
 pub(in crate::backend) use report::{collection_count, reset_collection_count};
 pub(in crate::backend) use report::{AllocationReport, AllocationTimings};
 
-pub(in crate::backend) struct AllocationPilot<'s, 'p> {
+pub(in crate::backend) struct AllocationDraft<'s, 'p> {
     pub draft: PlacementDraft<'s, 'p, SelectedInstruction>,
     pub report: Option<AllocationReport>,
 }
 
-pub(in crate::backend) fn produce_x86_64_pilot<'s, 'p>(
+pub(in crate::backend) fn produce_x86_64<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, SelectedInstruction>,
     target: &impl PlacementTarget,
-) -> Result<PlacementDraft<'s, 'p, SelectedInstruction>, AllocationPilotError> {
-    Ok(produce_x86_64_pilot_observed(selected, target, false)?.draft)
+) -> Result<PlacementDraft<'s, 'p, SelectedInstruction>, AllocationError> {
+    Ok(produce_x86_64_observed(selected, target, false)?.draft)
 }
 
-pub(in crate::backend) fn produce_x86_64_pilot_observed<'s, 'p>(
+pub(in crate::backend) fn produce_x86_64_observed<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, SelectedInstruction>,
     target: &impl PlacementTarget,
     evidence: bool,
-) -> Result<AllocationPilot<'s, 'p>, AllocationPilotError> {
+) -> Result<AllocationDraft<'s, 'p>, AllocationError> {
     let (target_view, output, mut timings) = allocation_output(selected)?;
     let started = Instant::now();
     let (draft, mut report) =
@@ -202,7 +202,7 @@ pub(in crate::backend) fn produce_x86_64_pilot_observed<'s, 'p>(
     if let Some(report) = &mut report {
         report.metrics.timings = timings;
     }
-    Ok(AllocationPilot { draft, report })
+    Ok(AllocationDraft { draft, report })
 }
 
 #[cfg(test)]
@@ -213,11 +213,11 @@ pub(in crate::backend) enum IdentityCorruption {
 }
 
 #[cfg(test)]
-pub(in crate::backend) fn produce_x86_64_pilot_with_identity_corruption<'s, 'p>(
+pub(in crate::backend) fn produce_x86_64_with_identity_corruption<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, SelectedInstruction>,
     target: &impl PlacementTarget,
     corruption: IdentityCorruption,
-) -> Result<PlacementDraft<'s, 'p, SelectedInstruction>, AllocationPilotError> {
+) -> Result<PlacementDraft<'s, 'p, SelectedInstruction>, AllocationError> {
     let (target_view, mut output, timings) = allocation_output(selected)?;
     corrupt_identity_metadata(&mut output, corruption);
     translate::draft(selected, target, &target_view, &output, false, timings)
@@ -226,9 +226,9 @@ pub(in crate::backend) fn produce_x86_64_pilot_with_identity_corruption<'s, 'p>(
 
 fn allocation_output<'p>(
     selected: &VerifiedSelectedCallable<'p, SelectedInstruction>,
-) -> Result<(view::TargetView<'p>, regalloc2::Output, AllocationTimings), AllocationPilotError> {
+) -> Result<(view::TargetView<'p>, regalloc2::Output, AllocationTimings), AllocationError> {
     let started = Instant::now();
-    let target_view = view::build_x86_64(selected).map_err(AllocationPilotError::Adapter)?;
+    let target_view = view::build_x86_64(selected).map_err(AllocationError::Adapter)?;
     let adapter = started.elapsed();
     let options = RegallocOptions {
         verbose_log: false,
@@ -238,15 +238,15 @@ fn allocation_output<'p>(
     let started = Instant::now();
     let output =
         invoke_allocator(|| regalloc2::run(&target_view.view, &target_view.environment, &options))
-            .map_err(AllocationPilotError::DependencyPanic)?
-            .map_err(AllocationPilotError::DependencyFailure)?;
+            .map_err(AllocationError::DependencyPanic)?
+            .map_err(AllocationError::DependencyFailure)?;
     let allocation = started.elapsed();
 
     let mut checker = Checker::new(&target_view.view, &target_view.environment);
     checker.prepare(&output);
     checker
         .run()
-        .map_err(|error| AllocationPilotError::DependencyCheck(format!("{error:?}")))?;
+        .map_err(|error| AllocationError::DependencyCheck(format!("{error:?}")))?;
     Ok((
         target_view,
         output,

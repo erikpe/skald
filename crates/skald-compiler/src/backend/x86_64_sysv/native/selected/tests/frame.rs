@@ -1,5 +1,5 @@
 use super::*;
-use crate::backend::x86_64_sysv::native::{place_native_baseline, plan_native_frame};
+use crate::backend::x86_64_sysv::native::{place_native_allocation, plan_native_frame};
 #[test]
 fn native_publication_rejects_structurally_valid_noncanonical_area_padding() {
     super::calls::complete("fn main()->i64{return 7;}", false, |context, lower| {
@@ -156,7 +156,7 @@ fn byte_and_boolean_stack_slots_keep_word_stride_and_outgoing_padding() {
         let mut seen = 0;
         super::calls::complete(source, false, |context, lower| {
             let selected = select(context, lower).unwrap();
-            let placement = place_native_baseline(&selected).unwrap();
+            let placement = place_native_allocation(&selected).unwrap();
             let frame = plan_native_frame(&placement).unwrap();
             for point in placement.transfer_points() {
                 for transfer in placement.transfers(point) {
@@ -188,7 +188,7 @@ fn frame_plans_cover_native_pressure_and_both_trace_policies() {
         let mut pressure = 0;
         super::calls::complete(source, trace, |context, lower| {
             let selected = select(context, lower).unwrap();
-            let placement = place_native_baseline(&selected).unwrap();
+            let placement = place_native_allocation(&selected).unwrap();
             let frame = plan_native_frame(&placement).unwrap();
             assert_eq!(frame.bytes() % 16, 0);
             assert_eq!(frame.require_placement(&placement), Ok(()));

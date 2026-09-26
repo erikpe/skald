@@ -1090,8 +1090,9 @@ and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.
 deliver whole-program, no-fallback parity across the full language,
 lifecycle, helper, data and artifact surface. AD06R accepts the checked
 foundation's explicit transitional costs; the production cutover and direct-
-backend retirement and cumulative review are complete. LA06 register
-allocation and A22 completion are pending.
+backend retirement and cumulative review are complete. LA06 checked register
+allocation is adopted through RA13 with only its cumulative RA14 review pending;
+A22 completion remains pending.
 Scalar promotion and semantic SSA remain separate follow-ups.
 
 **Planning/validation:** use the existing

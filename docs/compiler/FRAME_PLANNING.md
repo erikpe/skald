@@ -2,16 +2,16 @@
 
 The private `backend/frame` owner plans storage from an exact immutable
 `CheckedPlacement`. A plan borrows that placement and rejects a different checked
-placement, even when both borrow the same selected callable. It treats baseline
-homes and allocator spill slots through their checked, distinct storage
-contracts; it does not know which placement producer selected them. Frame
+placement, even when both borrow the same selected callable. It treats ordinary
+transfer/preservation storage and allocator spill slots through their checked,
+distinct storage contracts. Frame
 publication does not certify physical instructions; realization and independent
 physical verification remain separate consumers.
 
 ## Storage and ABI authority
 
-Semantic and trace objects retain their selected identities. Homes, callee
-saves and parallel-copy scratch retain ordinary placement storage identities,
+Semantic and trace objects retain their selected identities. Callee saves and
+parallel-copy scratch retain ordinary placement storage identities,
 purposes, exact representation widths and declared lifetimes. Physical spill
 slots retain their separate stable identities, maximum byte/alignment footprint,
 finite admitted views and contributing values. Objects precede ordinary storage,
@@ -35,8 +35,8 @@ determine the maximum outgoing area; unused catalog signatures do not enlarge
 the frame. Outgoing signatures share that fixed area. A target with memory result
 slots receives a separate shared maximum result area. Callee-save storage uses
 the target's promised view width, including partial SIMD preservation, rather
-than the largest overlapping resource view. Both baseline and manual placements
-use the same planner.
+than the largest overlapping resource view. Production allocation and hand-built
+checker tests use the same planner.
 
 ## Native stack policy and bounds
 

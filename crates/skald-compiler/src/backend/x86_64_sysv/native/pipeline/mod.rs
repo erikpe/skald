@@ -2,7 +2,6 @@
 //! The target facade owns access to this checked production pipeline.
 mod error;
 mod orchestrate;
-mod profile;
 mod reporting;
 
 pub(in crate::backend) use error::NativePipelineError;

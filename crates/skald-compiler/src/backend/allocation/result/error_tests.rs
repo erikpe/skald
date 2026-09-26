@@ -5,34 +5,34 @@ use super::*;
 fn failure_categories_are_stable_and_dependency_neutral() {
     let cases = [
         (
-            AllocationPilotError::Adapter(view::ViewBuildError::InvalidSelectedGraph),
+            AllocationError::Adapter(view::ViewBuildError::InvalidSelectedGraph),
             AllocationErrorKind::AdapterPrecondition,
         ),
         (
-            AllocationPilotError::Adapter(view::ViewBuildError::InvalidTargetMapping(
+            AllocationError::Adapter(view::ViewBuildError::InvalidTargetMapping(
                 "future constraint",
             )),
             AllocationErrorKind::UnsupportedConstraint,
         ),
         (
-            AllocationPilotError::ScratchSpill {
+            AllocationError::ScratchSpill {
                 instruction: 2,
                 operand: 1,
             },
             AllocationErrorKind::ScratchSelection,
         ),
         (
-            AllocationPilotError::MissingEditIdentity(AllocationPoint::new(
+            AllocationError::MissingEditIdentity(AllocationPoint::new(
                 "before:block0:terminal".to_owned(),
             )),
             AllocationErrorKind::EditAttribution,
         ),
         (
-            AllocationPilotError::InvalidOrigin,
+            AllocationError::InvalidOrigin,
             AllocationErrorKind::Translation,
         ),
         (
-            AllocationPilotError::Check(CheckFailure {
+            AllocationError::Check(CheckFailure {
                 location: crate::backend::placement::CheckLocation::Entry,
                 reason: crate::backend::placement::CheckReason::Constraint,
                 origin: None,

@@ -1,6 +1,6 @@
 use crate::{
     backend::{
-        allocation::AllocationPilotError,
+        allocation::AllocationError,
         frame::FrameError,
         lir::ProgramError as InventoryError,
         lowering::LowerError,
@@ -26,7 +26,7 @@ pub(in crate::backend) enum NativeCompilationError {
     Lowering(LowerError),
     Selection(SelectionError),
     SelectedClosure(InventoryError),
-    RegisterAllocation(AllocationPilotError),
+    RegisterAllocation(AllocationError),
     FramePlanning(FrameError),
     PhysicalRealization(RealizeError),
     PhysicalVerification(PhysicalError),
@@ -67,7 +67,7 @@ impl NativeCompilationError {
 
     fn inferred_source_span(&self) -> Option<Span> {
         match self {
-            Self::RegisterAllocation(AllocationPilotError::Check(error)) => error.origin,
+            Self::RegisterAllocation(AllocationError::Check(error)) => error.origin,
             Self::PhysicalVerification(error) => error.source_origin,
             Self::Lowering(LowerError::Verification(errors)) => {
                 errors.iter().find_map(|error| error.origin)
@@ -168,7 +168,7 @@ impl NativePipelineError {
         Self::compilation_for(NativeCompilationError::SelectedClosure(error), callable)
     }
 
-    pub(super) fn allocation_for(error: AllocationPilotError, callable: LirCallableId) -> Self {
+    pub(super) fn allocation_for(error: AllocationError, callable: LirCallableId) -> Self {
         Self::compilation_for(NativeCompilationError::RegisterAllocation(error), callable)
     }
 
@@ -298,7 +298,7 @@ mod tests {
                 BackendPhase::SelectedClosure,
             ),
             (
-                NativeCompilationError::RegisterAllocation(AllocationPilotError::InvalidAllocation),
+                NativeCompilationError::RegisterAllocation(AllocationError::InvalidAllocation),
                 BackendPhase::RegisterAllocation,
             ),
             (
@@ -324,8 +324,8 @@ mod tests {
     fn allocation_and_independent_check_failures_are_terminal_and_typed() {
         let callable = CallableId::Function(FunctionId::new(5));
         for cause in [
-            AllocationPilotError::InvalidAllocation,
-            AllocationPilotError::Check(CheckFailure {
+            AllocationError::InvalidAllocation,
+            AllocationError::Check(CheckFailure {
                 location: CheckLocation::Entry,
                 reason: CheckReason::WrongTarget,
                 origin: None,

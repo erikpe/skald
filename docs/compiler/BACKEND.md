@@ -108,8 +108,8 @@ frontend or target-independent IR code.
 The x86-64 backend first projects target layout, dispatch, trace and retained-
 domain facts into a checked whole-program plan. Shared lowering publishes
 verified LIR bodies and an exact program inventory. Target selection publishes
-verified selected bodies and a closed target catalog. Baseline placement is
-independently checked, then exact checked frame plans feed typed physical
+verified selected bodies and a closed target catalog. Checked register allocation
+publishes a placement draft for independent checking, then exact checked frame plans feed typed physical
 realization and independent physical verification. Typed program closure checks
 all retained callable and data dependencies before deterministic GNU assembly
 emission. The pipeline streams callable products and requested inspection
@@ -834,8 +834,8 @@ destinations already present in verified MIR. Those choices are owned by
 
 ## Frames and places
 
-Baseline placement gives selected values unique symbolic homes. Semantic
-objects retain their distinct checked layouts. Frame planning assigns concrete
+Checked register allocation assigns values to physical resources and spill slots.
+Semantic objects retain their distinct checked layouts. Frame planning assigns concrete
 offsets only after independent placement checking; the x86-64 frame is rounded
 to 16-byte alignment and uses `rbp`-relative addressing. Eligible traced
 callables add one 16-byte trace record before rounding; generated helpers do
@@ -923,8 +923,8 @@ dynamic-class metadata.
 
 Shared MIR-to-LIR lowering owns source operations and effects. The x86-64
 selector turns verified LIR into constrained target operations, ABI roles,
-resource requirements and typed artifact references. Baseline placement then
-assigns locations and explicit transfers; frame planning resolves symbolic
+resource requirements and typed artifact references. Checked register allocation
+assigns locations, physical spill slots, and explicit transfers; frame planning resolves symbolic
 storage. Physical realization emits typed registers, memory operands, labels,
 calls, branches and frame actions. Independent verifiers check selected,
 placement and physical products. No phase infers language operations from
@@ -1288,7 +1288,7 @@ it is not emitted metadata and does not alter field layout or callable ABI.
 
 The [native resource and component ABI contracts](X86_NATIVE_CONTRACTS.md)
 provide checked-signature classification and complete x86-64 register facts.
-Selection, baseline placement, [checked frame planning](FRAME_PLANNING.md),
+Selection, checked register allocation, [checked frame planning](FRAME_PLANNING.md),
 physical realization, verification and exact closure are production phases.
 These target-private owners consume shared checked products; they introduce no
 second public backend or external target name.

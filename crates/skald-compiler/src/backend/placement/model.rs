@@ -79,9 +79,6 @@ pub(in crate::backend) enum Location {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum StoragePurpose {
-    // Retained through RA13 for the focused baseline-placement differential oracle.
-    #[cfg_attr(not(test), allow(dead_code))]
-    Home(SelectedValueId),
     TransferScratch,
     CalleeSave(ViewId),
 }
@@ -203,7 +200,6 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
         self.storage.push(requirement);
         id
     }
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::backend) fn spill_slot(
         &mut self,
         mut admitted_views: Vec<Representation>,
@@ -227,7 +223,6 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
         });
         id
     }
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::backend) fn spill_view(
         &self,
         slot: SpillSlotId,

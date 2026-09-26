@@ -4,7 +4,9 @@ Status: measured investigation at `af1d4288`, with baseline-emission cleanup
 closed at `a46d1869` and address-mode formation measured at committed AM06
 endpoint `a6caf3e6`. The [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
 passes the bounded structural checkpoint and assigns the remaining material
-cost to LA06 register allocation. The archived
+cost to LA06 register allocation. LA06 is now adopted through RA13: checked
+allocation owns value residency and spills, and the superseded baseline producer
+has been removed. The archived
 [x86 address-mode formation roadmap](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
 and accepted [design](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)
 close LA05R after the archived
@@ -146,7 +148,10 @@ liveness, residency, coalescing, spilling, or stack-slot-reuse responsibilities.
 
 ## Code-path attribution
 
-| Cause | Current owner | Consequence | Correct owner |
+This table records ownership at the investigation checkpoint; the bounded local
+items and the final allocation residual have since been implemented.
+
+| Cause | Owner at investigation | Consequence | Correct owner |
 | --- | --- | --- | --- |
 | Unconditional callee preservation | `backend/placement/baseline/produce.rs` | Forty frame bytes, five entry stores, and five loads per return even when preserved GPRs are unused | Baseline placement should preserve only resources it actually assigns or clobbers |
 | Address materialization through values | LIR/selected `ObjectAddress` + `Load`/`Store`; x86 physical recipes | Three redundant instructions and an extra whole-callable home for common direct object accesses | Target selection/selected-LIR transform should form verified x86 memory operands while retaining address values that escape |

@@ -1,4 +1,4 @@
-use super::{facts::Facts, AllocationPilotError, AllocationPoint};
+use super::{facts::Facts, AllocationError, AllocationPoint};
 use crate::backend::{
     allocation::view::{AbiProxyKind, BlockOrigin, InstructionOrigin, SelectedEdge, TargetView},
     graph::SelectedValueId,
@@ -37,7 +37,7 @@ impl IdentityMap {
             .len()
     }
 
-    pub(super) fn new(facts: &Facts, view: &TargetView<'_>) -> Result<Self, AllocationPilotError> {
+    pub(super) fn new(facts: &Facts, view: &TargetView<'_>) -> Result<Self, AllocationError> {
         let mut labels = vec![None; view.view.num_vregs()];
         for &(value, representation) in &facts.values {
             labels[value.index()] = Some((value, representation));
@@ -75,7 +75,7 @@ impl IdentityMap {
                 if let Some(identity) = identity {
                     match labels[label] {
                         Some(existing) if existing != identity => {
-                            return Err(AllocationPilotError::InvalidOrigin)
+                            return Err(AllocationError::InvalidOrigin)
                         }
                         _ => labels[label] = Some(identity),
                     }
@@ -108,7 +108,7 @@ pub(super) fn resolve(
     view: &TargetView<'_>,
     output: &Output,
     identities: &IdentityMap,
-) -> Result<Vec<ResolvedEdit>, AllocationPilotError> {
+) -> Result<Vec<ResolvedEdit>, AllocationError> {
     let mut resolved = Vec::with_capacity(output.edits.len());
     let mut cursor = 0;
     while cursor < output.edits.len() {
@@ -139,13 +139,13 @@ pub(super) fn resolve(
             }
             let identity = match candidates.len() {
                 0 => {
-                    return Err(AllocationPilotError::MissingEditIdentity(stable_point(
+                    return Err(AllocationError::MissingEditIdentity(stable_point(
                         view, point,
                     )))
                 }
                 1 => *candidates.iter().next().expect("one edit identity"),
                 count => {
-                    return Err(AllocationPilotError::AmbiguousEditIdentity {
+                    return Err(AllocationError::AmbiguousEditIdentity {
                         point: stable_point(view, point),
                         count,
                     })
@@ -243,7 +243,7 @@ fn transfer_point(
     view: &TargetView<'_>,
     point: ProgPoint,
     value: SelectedValueId,
-) -> Result<TransferPoint, AllocationPilotError> {
+) -> Result<TransferPoint, AllocationError> {
     let instruction = &view.view.instructions[point.inst().index()];
     let position = point.pos();
     match instruction.origin {
@@ -305,9 +305,7 @@ fn transfer_point(
             } else if position == InstPosition::Before {
                 Ok(TransferPoint::Before(Site::Terminal(facts.blocks[block])))
             } else {
-                Err(AllocationPilotError::InvalidEditPoint(stable_point(
-                    view, point,
-                )))
+                Err(AllocationError::InvalidEditPoint(stable_point(view, point)))
             }
         }
         InstructionOrigin::Edge(edge) => Ok(TransferPoint::Edge {

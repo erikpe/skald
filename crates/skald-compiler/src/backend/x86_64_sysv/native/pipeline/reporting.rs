@@ -198,22 +198,6 @@ pub(super) fn placement(
     placement: &CheckedPlacement<'_, '_, Instruction>,
     check: Option<&PlacementCheckMetrics>,
 ) -> Vec<BackendMetric> {
-    let mut object_address_values = std::collections::BTreeSet::new();
-    placement
-        .selected()
-        .visit::<()>(|fact| {
-            if let SelectedFact::Instruction { payload, .. } = fact {
-                if let Opcode::ObjectAddress { out, .. } = payload.opcode() {
-                    object_address_values.insert(out.value);
-                }
-            }
-            Ok(())
-        })
-        .expect("infallible selected address-home visitor");
-    let object_address_homes = placement
-        .home_values()
-        .filter(|value| object_address_values.contains(value))
-        .count();
     let mut metrics = vec![
         count("assignments", placement.assignments().count()),
         count("storage locations", placement.storages().count()),
@@ -224,7 +208,6 @@ pub(super) fn placement(
                 .map(|point| placement.transfers(point).len())
                 .sum(),
         ),
-        count("object address homes", object_address_homes),
     ];
     if let Some(check) = check {
         metrics.extend([

@@ -106,8 +106,6 @@ fn one_slot_reuses_typed_integer_and_float_views_in_program_order() {
         }
 
         let (checked, metrics) = check_placement_profiled(draft, target).unwrap();
-        let baseline = place_baseline(&selected, target).unwrap();
-        assert_eq!(baseline.spill_slots().count(), 0);
         let physical = checked.spill_slot(slot).unwrap();
         assert_eq!(physical.bytes, 8);
         assert_eq!(physical.alignment, 8);

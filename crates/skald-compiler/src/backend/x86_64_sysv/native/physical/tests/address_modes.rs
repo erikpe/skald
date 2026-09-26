@@ -6,7 +6,7 @@ use crate::backend::{
     plan::{LayoutDisposition, LayoutFact, ReturnShape, ScalarType},
     selected::{self, SelectedFact},
     x86_64_sysv::native::{
-        check_native_physical, place_native_baseline, plan_native_frame, realize_native,
+        check_native_physical, place_native_allocation, plan_native_frame, realize_native,
         selected::{
             for_test_sources, object_mode_draft, AddressMode, FixtureObject, FixtureSpec,
             FixtureValue, Opcode, Verifier,
@@ -33,7 +33,7 @@ fn for_object_mode(
         let verifier = Verifier::new(owner.context().profile()).unwrap();
         let selected =
             selected::verify_selected(object_mode_draft(context, lower, spec), &verifier).unwrap();
-        let placement = place_native_baseline(&selected).unwrap();
+        let placement = place_native_allocation(&selected).unwrap();
         let frame = plan_native_frame(&placement).unwrap();
         let physical = realize_native(&selected, &placement, &frame).unwrap();
         check_native_physical(physical.clone(), &selected, &placement, &frame).unwrap();
@@ -414,10 +414,10 @@ fn object_mode_physical_publication_rejects_stale_selected_and_frame_receipts() 
                 &verifier,
             )
             .unwrap();
-            let first_placement = place_native_baseline(&first).unwrap();
+            let first_placement = place_native_allocation(&first).unwrap();
             let first_frame = plan_native_frame(&first_placement).unwrap();
             let physical = realize_native(&first, &first_placement, &first_frame).unwrap();
-            let replacement_placement = place_native_baseline(&replacement).unwrap();
+            let replacement_placement = place_native_allocation(&replacement).unwrap();
             let replacement_frame = plan_native_frame(&replacement_placement).unwrap();
 
             assert_eq!(

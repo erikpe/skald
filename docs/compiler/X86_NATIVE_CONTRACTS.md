@@ -3,8 +3,8 @@
 Status: immutable target resource facts and checked-signature component
 classification and the complete selected vocabulary, including calls and
 trace memory operations, are used by the production x86-64 pipeline.
-Deterministic baseline placement marshals operands and ABI values through
-independently checked explicit transfers. Symbolic frame planning, typed
+Checked register allocation marshals operands and ABI values through
+independently checked explicit transfers and physical spill slots. Symbolic frame planning, typed
 physical realization, independent verification and exact final program
 closure are mandatory production stages.
 Shared [placement drafts and checking](PLACEMENT_CHECKING.md) enforce exact-input

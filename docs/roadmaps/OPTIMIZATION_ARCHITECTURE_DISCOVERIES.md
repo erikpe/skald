@@ -10,7 +10,8 @@ is implemented and archived. The native backend direction has an accepted
 for explicit LIR phases, backend ownership, migration, and consolidation,
 followed by the frozen
 [checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
-and active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md). The
+and [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md), adopted through
+RA13 with cumulative review remaining in RA14. The
 overarching workstream's first focused
 [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
 is frozen, with a completed
@@ -147,7 +148,7 @@ roadmap:
 | Dense index-coupled MIR identities | Resolved: private sparse transactions support coordinated deletion, replacement, CFG rewriting, import, and deterministic dense commit | Implemented editing and verification infrastructure | Very high architectural unlock delivered | Completed (large) | Foundation available |
 | Block-local non-SSA values | Limits global scalar propagation, value numbering, code motion, and loop optimization | Deliberate initial representation with an eventual optimization ceiling | High for advanced portable optimization | Extra large | Defer until simpler MIR passes demonstrate the need |
 | Proof provenance mixed with executable MIR | Resolved: mandatory normalization consumes path/logical proof and seals backend-ready final MIR | Implemented two-stage verifier, pass, inspection, reachability, and backend contract | High architectural unlock delivered | Completed (large) | Foundation available |
-| Baseline low-level placement and emission | Checked placement gives every selected value a whole-callable stack home; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) now removes eligible object-address homes | Deliberate bootstrap placement after completed bounded emission/address recovery | Very high remaining allocation ceiling | Extra-large allocation | AM07 selects LA06 from measured general value-home traffic |
+| Low-level placement and emission | Resolved: checked register allocation replaces whole-callable value homes; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) handles eligible object accesses | Implemented allocator adapter, physical spill slots and independent placement checking | Very high generated-code recovery delivered; further tuning remains measurable | Completed (extra large), cumulative review pending | RA13 removed the superseded baseline producer; RA14 closes LA06 |
 | Reachability after machine lowering | Resolved: default final MIR removes unreachable executable bodies before target legality, frame planning, and instruction selection | Implemented target-independent whole-world analysis, sparse verification, retention, and selectable pass | High architectural and code-size unlock delivered | Completed (large) | Foundation available |
 | Conservative alias, effect, and ownership knowledge | Prevents memory and ownership optimizations unless each pass proves safety independently | Analysis-infrastructure gap under intentionally permissive language semantics | High, with precision improving incrementally | Large to extra large | Build a conservative shared analysis after the first MIR passes |
 
@@ -162,10 +163,10 @@ optimization boundary. Exact preservation, reachable data closure, and
 entry/fallthrough encoding are implemented and archived. The accepted
 [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is
 implemented and its [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
-passes the bounded LA05R checkpoint. Baseline placement remains the largest
-generated-code ceiling: the scalar/call witness retains 2,406 selected values
-and homes after all 1,072 eligible object accesses form. Register allocation is
-now the selected owner.
+passes the bounded LA05R checkpoint. Its scalar/call witness exposed 2,406
+whole-callable value homes after all 1,072 eligible object accesses formed.
+Checked register allocation now owns that residual, is adopted in production,
+and RA13 removed the superseded baseline producer.
 
 ## 1. Implemented static-lifecycle optimization boundary
 
@@ -429,29 +430,21 @@ duplicated by, any later SSA work.
 
 ## 5. Baseline stack placement after checked low-level lowering
 
-### Current constraint
+### Resolved constraint
 
-The checked x86-64 backend now has shared LIR, selected target operations,
-explicit CFG/value/resource facts, independent placement checking, frame
-planning and physical verification. Baseline placement intentionally gives
-selected values unique stack homes. The current ordering is specified in
+The checked x86-64 backend has shared LIR, selected target operations, explicit
+CFG/value/resource facts, checked callable-local register allocation, independent
+placement checking, frame planning and physical verification. RA13 removed the
+bootstrap producer that gave every selected value a unique stack home. The
+current ordering is specified in
 [Backend input and legality](../compiler/BACKEND.md#input-and-legality-boundary).
 
-The selected representation preserves the information needed for a future
-allocator, but the current placement policy still creates repeated frame
-traffic and larger frames. Local assembly cleanup alone cannot substitute for
-allocating values to physical registers.
+The selected representation proved sufficient for allocator liveness,
+constraints, coalescing, splitting and spills without exposing allocator types
+outside the private adapter. Local assembly cleanup remains complementary to
+allocation rather than a substitute for it.
 
-### Nature and impact
-
-This is an intentional bootstrap placement policy. It is now the clearest hard ceiling
-on generated scalar code and likely the largest eventual source of runtime
-improvement. It is independent of the source program being single-threaded,
-although single-threaded semantics simplify motion around ordinary memory. The
-whole-world call graph can improve inlining and calling decisions, but register
-allocation remains primarily callable-local target work.
-
-### Resolution direction
+### Implemented direction
 
 The checked LIR and selected target representation provide the phase boundary.
 The separate allocation workstream should add:
@@ -494,12 +487,11 @@ whole-program pipeline. The implemented
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
 deliver full-language checked parity. Public readiness and foundation cost are
 accepted through AD06R; production cutover and direct-backend retirement are
-complete. Cumulative adoption review is complete; allocation is active
-through the
-frozen [LA06 design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) and its
-[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md). The accepted
-baseline-placement costs transfer directly to that workstream rather than
-claiming optimized native code.
+complete. Cumulative foundation adoption review is complete. Allocation is adopted through
+RA13 of the frozen [LA06 design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) and its
+[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md); RA14 retains the final
+cumulative allocation review. The measured bootstrap-placement costs now serve
+as retained comparison evidence rather than current production behavior.
 ### Optimization possibilities unlocked
 
 - register allocation and copy coalescing;
@@ -726,12 +718,10 @@ architectural investments.
 
 ### Larger performance investments
 
-10. Implement the frozen
-   [checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
-   through the active [roadmap](REGISTER_ALLOCATION_ROADMAP.md) and the adopted
-   selected-LIR placement boundary. This is likely the
-   largest eventual improvement because baseline placement
-   still gives every selected value a stack home.
+10. Close RA14 of the adopted
+   [checked register-allocation roadmap](REGISTER_ALLOCATION_ROADMAP.md), then use
+   its retained metrics to prioritize post-allocation coalescing, spill, frame,
+   and peephole improvements without recreating a second placement producer.
 11. Introduce scalar SSA or a separate optimization IR only when global scalar
    and loop optimization benefits justify the extra maintained boundary.
 

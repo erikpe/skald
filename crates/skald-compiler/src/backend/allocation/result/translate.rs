@@ -2,7 +2,7 @@ use super::{
     facts::Facts,
     identity::{self, IdentityMap, ResolvedEdit},
     report::{AllocationReport, AllocationTimings},
-    AllocationPilotError,
+    AllocationError,
 };
 use crate::backend::allocation::view::{
     AbiProxyKind, BlockOrigin, InstructionOrigin, OperandOrigin, TargetView,
@@ -39,7 +39,7 @@ pub(super) fn draft<'s, 'p>(
         PlacementDraft<'s, 'p, SelectedInstruction>,
         Option<AllocationReport>,
     ),
-    AllocationPilotError,
+    AllocationError,
 > {
     let facts = Facts::collect(selected);
     let identities = IdentityMap::new(&facts, target_view)?;
@@ -112,7 +112,7 @@ pub(super) fn draft<'s, 'p>(
     for ordered in transfers {
         draft.transfer(ordered.point, ordered.transfer);
     }
-    let draft = finalize_preservation(draft, target).map_err(AllocationPilotError::Check)?;
+    let draft = finalize_preservation(draft, target).map_err(AllocationError::Check)?;
     let report = evidence
         .then(|| {
             AllocationReport::collect(selected, target_view, output, &identities, &draft, timings)
@@ -123,7 +123,7 @@ pub(super) fn draft<'s, 'p>(
 
 struct SpillCatalog {
     views: BTreeMap<(usize, Representation), Location>,
-    fixed_copy_homes: BTreeMap<SelectedValueId, Location>,
+    fixed_copy_spills: BTreeMap<SelectedValueId, Location>,
 }
 
 impl SpillCatalog {
@@ -134,7 +134,7 @@ impl SpillCatalog {
         edits: &[ResolvedEdit],
         facts: &Facts,
         target_view: &TargetView<'_>,
-    ) -> Result<Self, AllocationPilotError> {
+    ) -> Result<Self, AllocationError> {
         let mut contributors =
             vec![BTreeMap::<SelectedValueId, Representation>::new(); output.num_spillslots];
         for &(label, _, _, allocation) in &output.debug_locations {
@@ -143,7 +143,7 @@ impl SpillCatalog {
             {
                 let entries = contributors
                     .get_mut(slot.index())
-                    .ok_or(AllocationPilotError::UnknownSpillSlot(slot.index()))?;
+                    .ok_or(AllocationError::UnknownSpillSlot(slot.index()))?;
                 entries.insert(value, representation);
             }
         }
@@ -152,7 +152,7 @@ impl SpillCatalog {
                 if let Some(slot) = allocation.as_stack() {
                     let entries = contributors
                         .get_mut(slot.index())
-                        .ok_or(AllocationPilotError::UnknownSpillSlot(slot.index()))?;
+                        .ok_or(AllocationError::UnknownSpillSlot(slot.index()))?;
                     entries.insert(edit.value, edit.representation);
                 }
             }
@@ -161,7 +161,7 @@ impl SpillCatalog {
         let mut views = BTreeMap::new();
         for (dependency_slot, entries) in contributors.into_iter().enumerate() {
             if entries.is_empty() {
-                return Err(AllocationPilotError::UnidentifiedSpillSlot(dependency_slot));
+                return Err(AllocationError::UnidentifiedSpillSlot(dependency_slot));
             }
             let representations = entries.values().copied().collect::<Vec<_>>();
             let values = entries.keys().copied().collect::<Vec<_>>();
@@ -171,44 +171,44 @@ impl SpillCatalog {
                     (dependency_slot, representation),
                     draft
                         .spill_view(slot, representation)
-                        .map_err(|_| AllocationPilotError::Draft)?,
+                        .map_err(|_| AllocationError::Draft)?,
                 );
             }
         }
-        let mut fixed_copy_homes = BTreeMap::new();
+        let mut fixed_copy_spills = BTreeMap::new();
         for &value_index in &target_view.view.fixed_copy_inputs {
             let &(value, representation) = facts
                 .values
                 .get(value_index)
-                .ok_or(AllocationPilotError::InvalidOrigin)?;
+                .ok_or(AllocationError::InvalidOrigin)?;
             let slot = draft.spill_slot(vec![representation], vec![value]);
-            let home = draft
+            let spill = draft
                 .spill_view(slot, representation)
-                .map_err(|_| AllocationPilotError::Draft)?;
-            fixed_copy_homes.insert(value, home);
+                .map_err(|_| AllocationError::Draft)?;
+            fixed_copy_spills.insert(value, spill);
         }
         Ok(Self {
             views,
-            fixed_copy_homes,
+            fixed_copy_spills,
         })
     }
 
-    fn fixed_copy_home(&self, value: SelectedValueId) -> Option<Location> {
-        self.fixed_copy_homes.get(&value).copied()
+    fn fixed_copy_spill(&self, value: SelectedValueId) -> Option<Location> {
+        self.fixed_copy_spills.get(&value).copied()
     }
 
     fn location(
         &self,
         allocation: Allocation,
         representation: Representation,
-    ) -> Result<Location, AllocationPilotError> {
+    ) -> Result<Location, AllocationError> {
         let slot = allocation
             .as_stack()
-            .ok_or(AllocationPilotError::InvalidAllocation)?;
+            .ok_or(AllocationError::InvalidAllocation)?;
         self.views
             .get(&(slot.index(), representation))
             .copied()
-            .ok_or(AllocationPilotError::UnknownSpillView {
+            .ok_or(AllocationError::UnknownSpillView {
                 slot: slot.index(),
                 representation,
             })
@@ -222,7 +222,7 @@ fn assign_operands<'s, 'p>(
     output: &Output,
     facts: &Facts,
     spills: &SpillCatalog,
-) -> Result<Vec<OrderedTransfer>, AllocationPilotError> {
+) -> Result<Vec<OrderedTransfer>, AllocationError> {
     let mut transfers = Vec::new();
     for (index, instruction) in target_view.view.instructions.iter().enumerate() {
         let adapter_instruction = regalloc2::Inst::new(index);
@@ -230,7 +230,7 @@ fn assign_operands<'s, 'p>(
         if allocations.len() != instruction.operands.len()
             || allocations.len() != instruction.operand_origins.len()
         {
-            return Err(AllocationPilotError::InvalidOrigin);
+            return Err(AllocationError::InvalidOrigin);
         }
         if let InstructionOrigin::FixedCopy {
             block,
@@ -245,17 +245,17 @@ fn assign_operands<'s, 'p>(
                 .values
                 .get(value)
                 .map(|fact| fact.0)
-                .ok_or(AllocationPilotError::InvalidOrigin)?;
+                .ok_or(AllocationError::InvalidOrigin)?;
             if fact.value != selected_value
                 || fact.role != crate::backend::selected::OperandRole::Use
             {
-                return Err(AllocationPilotError::InvalidOrigin);
+                return Err(AllocationError::InvalidOrigin);
             }
             let (source, destination_allocation) = match allocations {
                 [destination] => (
                     spills
-                        .fixed_copy_home(selected_value)
-                        .ok_or(AllocationPilotError::InvalidOrigin)?,
+                        .fixed_copy_spill(selected_value)
+                        .ok_or(AllocationError::InvalidOrigin)?,
                     *destination,
                 ),
                 [source, destination] => (
@@ -269,7 +269,7 @@ fn assign_operands<'s, 'p>(
                     )?,
                     *destination,
                 ),
-                _ => return Err(AllocationPilotError::InvalidOrigin),
+                _ => return Err(AllocationError::InvalidOrigin),
             };
             let destination = location(
                 selected,
@@ -316,7 +316,7 @@ fn assign_operands<'s, 'p>(
                     let fact = operand_fact(facts, site, slot)?;
                     let value = fact.value;
                     if fact.abi_slot.is_some() {
-                        return Err(AllocationPilotError::InvalidOrigin);
+                        return Err(AllocationError::InvalidOrigin);
                     }
                     draft
                         .assign(
@@ -330,7 +330,7 @@ fn assign_operands<'s, 'p>(
                                 value,
                             )?,
                         )
-                        .map_err(|_| AllocationPilotError::Draft)?;
+                        .map_err(|_| AllocationError::Draft)?;
                 }
                 OperandOrigin::AbiProxy {
                     block,
@@ -343,7 +343,7 @@ fn assign_operands<'s, 'p>(
                     let fact = operand_fact(facts, site, slot)?;
                     let selected_value = facts.values[value].0;
                     let Some((area, abi_index)) = fact.abi_slot else {
-                        return Err(AllocationPilotError::InvalidOrigin);
+                        return Err(AllocationError::InvalidOrigin);
                     };
                     if fact.value != selected_value
                         || kind
@@ -354,20 +354,20 @@ fn assign_operands<'s, 'p>(
                                 }
                             }
                     {
-                        return Err(AllocationPilotError::InvalidOrigin);
+                        return Err(AllocationError::InvalidOrigin);
                     }
                     let abi = Location::Abi {
                         signature: facts
                             .nodes
                             .get(&site)
-                            .ok_or(AllocationPilotError::InvalidOrigin)?
+                            .ok_or(AllocationError::InvalidOrigin)?
                             .signature,
                         area,
                         index: abi_index,
                     };
                     draft
                         .assign(Assignment::Operand { site, slot }, abi)
-                        .map_err(|_| AllocationPilotError::Draft)?;
+                        .map_err(|_| AllocationError::Draft)?;
                     let residence = location(
                         selected,
                         target_view,
@@ -419,14 +419,11 @@ fn assign_operands<'s, 'p>(
                         .nodes
                         .get(&site)
                         .and_then(|node| node.scratches.get(slot))
-                        .ok_or(AllocationPilotError::InvalidOrigin)?;
-                    let register =
-                        allocation
-                            .as_reg()
-                            .ok_or(AllocationPilotError::ScratchSpill {
-                                instruction: index,
-                                operand: operand_index,
-                            })?;
+                        .ok_or(AllocationError::InvalidOrigin)?;
+                    let register = allocation.as_reg().ok_or(AllocationError::ScratchSpill {
+                        instruction: index,
+                        operand: operand_index,
+                    })?;
                     draft
                         .assign(
                             Assignment::Scratch {
@@ -442,9 +439,9 @@ fn assign_operands<'s, 'p>(
                                 operand.vreg().vreg(),
                             )?),
                         )
-                        .map_err(|_| AllocationPilotError::Draft)?;
+                        .map_err(|_| AllocationError::Draft)?;
                 }
-                OperandOrigin::FixedCopy { .. } => return Err(AllocationPilotError::InvalidOrigin),
+                OperandOrigin::FixedCopy { .. } => return Err(AllocationError::InvalidOrigin),
                 OperandOrigin::EntryInput { .. } | OperandOrigin::EntryRouteParameter { .. } => {}
             }
         }
@@ -456,13 +453,13 @@ fn operand_fact(
     facts: &Facts,
     site: Site,
     slot: usize,
-) -> Result<super::facts::OperandFact, AllocationPilotError> {
+) -> Result<super::facts::OperandFact, AllocationError> {
     facts
         .nodes
         .get(&site)
         .and_then(|node| node.operands.get(slot))
         .copied()
-        .ok_or(AllocationPilotError::InvalidOrigin)
+        .ok_or(AllocationError::InvalidOrigin)
 }
 
 fn assign_inputs<'s, 'p>(
@@ -472,7 +469,7 @@ fn assign_inputs<'s, 'p>(
     output: &Output,
     facts: &Facts,
     spills: &SpillCatalog,
-) -> Result<Vec<OrderedTransfer>, AllocationPilotError> {
+) -> Result<Vec<OrderedTransfer>, AllocationError> {
     let mut transfers = Vec::new();
     let signature = selected
         .draft()
@@ -492,7 +489,7 @@ fn assign_inputs<'s, 'p>(
         };
         draft
             .assign(Assignment::Input(slot), abi_location)
-            .map_err(|_| AllocationPilotError::Draft)?;
+            .map_err(|_| AllocationError::Draft)?;
         let (instruction, operand) = target_view
             .view
             .instructions
@@ -504,12 +501,12 @@ fn assign_inputs<'s, 'p>(
                     .position(|origin| matches!(origin, OperandOrigin::EntryInput { input, .. } if *input == slot))
                     .map(|operand| (instruction, operand))
             })
-            .ok_or(AllocationPilotError::InvalidOrigin)?;
+            .ok_or(AllocationError::InvalidOrigin)?;
         let allocation = output
             .inst_allocs(regalloc2::Inst::new(instruction))
             .get(operand)
             .copied()
-            .ok_or(AllocationPilotError::InvalidOrigin)?;
+            .ok_or(AllocationError::InvalidOrigin)?;
         let residence = location(
             selected,
             target_view,
@@ -536,7 +533,7 @@ fn assign_inputs<'s, 'p>(
                 },
             });
         }
-        if let Some(home) = spills.fixed_copy_home(value) {
+        if let Some(spill) = spills.fixed_copy_spill(value) {
             let order = transfers.len();
             transfers.push(OrderedTransfer {
                 point: TransferPoint::Entry,
@@ -546,7 +543,7 @@ fn assign_inputs<'s, 'p>(
                 transfer: Transfer {
                     value: TransferValue::Selected(value),
                     source: residence,
-                    destination: home,
+                    destination: spill,
                     source_representation: binding.representation,
                     destination_representation: binding.representation,
                     kind: TransferKind::Copy,
@@ -566,7 +563,7 @@ fn assign_parameters_and_edges<'s, 'p>(
     edits: &[ResolvedEdit],
     facts: &Facts,
     spills: &SpillCatalog,
-) -> Result<(), AllocationPilotError> {
+) -> Result<(), AllocationError> {
     for (block_index, (&block, parameters)) in
         facts.blocks.iter().zip(&facts.parameters).enumerate()
     {
@@ -575,12 +572,12 @@ fn assign_parameters_and_edges<'s, 'p>(
             .blocks
             .iter()
             .find(|adapter| adapter.origin == BlockOrigin::Selected(block_index))
-            .ok_or(AllocationPilotError::InvalidOrigin)?;
+            .ok_or(AllocationError::InvalidOrigin)?;
         let point = ProgPoint::before(regalloc2::Inst::new(adapter.first_instruction));
         for (slot, &value) in parameters.iter().enumerate() {
             let representation = facts.values[value.index()].1;
             let allocation = identity::allocation_after(output, value.index() as u32, point)
-                .ok_or(AllocationPilotError::MissingAssignmentAllocation)?;
+                .ok_or(AllocationError::MissingAssignmentAllocation)?;
             draft
                 .assign(
                     Assignment::Parameter { block, slot },
@@ -593,7 +590,7 @@ fn assign_parameters_and_edges<'s, 'p>(
                         value,
                     )?,
                 )
-                .map_err(|_| AllocationPilotError::Draft)?;
+                .map_err(|_| AllocationError::Draft)?;
         }
     }
     for (source, edges) in facts.edges.iter().enumerate() {
@@ -612,7 +609,7 @@ fn assign_parameters_and_edges<'s, 'p>(
                 } else {
                     identity::allocation_after(output, value.index() as u32, point)
                 }
-                .ok_or(AllocationPilotError::MissingAssignmentAllocation)?;
+                .ok_or(AllocationError::MissingAssignmentAllocation)?;
                 draft
                     .assign(
                         Assignment::EdgeArgument {
@@ -629,7 +626,7 @@ fn assign_parameters_and_edges<'s, 'p>(
                             value,
                         )?,
                     )
-                    .map_err(|_| AllocationPilotError::Draft)?;
+                    .map_err(|_| AllocationError::Draft)?;
             }
         }
     }
@@ -643,7 +640,7 @@ fn location<P: Payload>(
     allocation: Allocation,
     representation: Representation,
     value: SelectedValueId,
-) -> Result<Location, AllocationPilotError> {
+) -> Result<Location, AllocationError> {
     if let Some(register) = allocation.as_reg() {
         return exact_view(
             selected,
@@ -673,7 +670,7 @@ fn exact_view<P: Payload>(
     register: PReg,
     representation: Representation,
     value: usize,
-) -> Result<ViewId, AllocationPilotError> {
+) -> Result<ViewId, AllocationError> {
     let catalog = &selected.draft().context().resources;
     views
         .iter()
@@ -684,5 +681,5 @@ fn exact_view<P: Payload>(
                 .is_ok()
                 .then_some(view)
         })
-        .ok_or(AllocationPilotError::UnknownRegisterView { value })
+        .ok_or(AllocationError::UnknownRegisterView { value })
 }

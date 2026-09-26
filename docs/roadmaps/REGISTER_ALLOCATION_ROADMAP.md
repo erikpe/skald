@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA12 are complete and RA13 is next.
+Status: active; RA01–RA13 are complete and RA14 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -78,7 +78,7 @@ code already hidden by intermediate commits.
 - [x] RA10 — Complete private language and policy coverage
 - [x] RA11 — Measure and decide production adoption
 - [x] RA12 — Apply the measured adoption decision
-- [ ] RA13 — Resolve baseline placement and transition artifacts
+- [x] RA13 — Resolve baseline placement and transition artifacts
 - [ ] RA14 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
@@ -790,31 +790,52 @@ also passes.
 **Purpose:** settle the old producer and every rollout artifact after production
 ownership is stable, without combining that deletion decision with cutover.
 
-- [ ] If allocation was adopted, evaluate baseline placement only as a small
-  implementation-private differential oracle. Retain it only if named focused
-  tests catch distinct checker defects; otherwise remove it and its home-based
-  production assumptions.
-- [ ] If allocation was not adopted, remove allocator-only dependencies and
-  adapters that have no independently accepted purpose while retaining the
-  decision evidence and useful general spill/checker improvements.
-- [ ] Remove obsolete profiling branches, private policies, comparison facades,
-  compatibility aliases, lint allowances, duplicate fixtures, and rollout
-  terminology. Reconcile every artifact-ledger row below.
-- [ ] Keep durable allocation observations, inspection, and third-party records
-  only when the adopted production path owns them.
-- [ ] Reconcile the low-level architecture, optimization catalog/discoveries,
-  baseline-recovery record, and active roadmap index with the actual outcome.
-- [ ] Record any remaining independent optimization opportunity in the indexed
-  discoveries document rather than extending closure.
+- [x] Because allocation was adopted, evaluate baseline placement only as a small
+  implementation-private differential oracle. It was a complete second producer
+  with its own assignment policy and broad producer fixtures, so remove it and
+  its home-based production assumptions. Retain the independent checker oracle,
+  hand-built corrupt drafts, bounded generated CFG tests, resource-event checks,
+  and allocator-corruption tests that catch distinct failures.
+- [x] Record the no-go cleanup branch as inapplicable because the measured
+  allocator was adopted; retain its dependency, adapter, spill-slot model,
+  inspection, metrics, and third-party record as production ownership.
+- [x] Remove the test-only placement timing branch, baseline producer, `Home`
+  storage purpose, duplicate baseline fixtures, compatibility names, and rollout
+  terminology. Rename the adopted producer and errors around allocation drafts.
+- [x] Keep durable allocation observations, inspection, retained measurement
+  evidence, and third-party records under the adopted production path.
+- [x] Reconcile the low-level architecture, optimization catalog/discoveries,
+  baseline-recovery record, maintained compiler documentation, and active roadmap
+  index with the actual outcome.
+- [x] Leave independent future optimization opportunities in their indexed
+  discovery records rather than extending transition cleanup.
 
-**Tests:** surviving baseline-oracle tests if retained; phase-boundary and
-source-scan guards; no-selector/no-fallback searches; focused placement/frame
-and dependency tests; `make check`, `make msrv-check`, `make docs-check`, and
-`git diff --check`.
+**Tests:** phase-boundary and source-scan guards; no-selector/no-fallback searches;
+focused placement/frame and dependency tests; `make check`, `make msrv-check`,
+`make docs-check`, and `git diff --check`.
 
-**Exit criteria:** baseline placement is either removed or narrowly justified
-as a private oracle, all transition machinery has a final disposition, and
-living code/documentation contains no stale rollout ownership.
+**Exit criteria:** satisfied. The baseline producer and its `Home` model are
+removed. Production has one checked allocation producer, retained evidence keeps
+its historical vocabulary, and living code/documentation contains no stale
+rollout ownership.
+
+#### RA13 implementation record
+
+Completed on 2026-09-26 from the committed RA12 endpoint `9c414dc8`. The baseline
+producer was rejected as a differential oracle because it duplicated complete
+placement production rather than isolating checker semantics. The independent
+specification oracle and focused corrupt-draft, resource-event, generated-CFG,
+and allocator-corruption tests remain. Production allocation now uses
+`AllocationDraft`, `AllocationError`, and `produce_x86_64*` names; physical spill
+slots are the only persistent value storage created by allocation.
+
+The obsolete test-only phase profiler, Make target, and script were removed after
+typed production allocation/checking observations became authoritative. Its
+published scalability results remain historical evidence. The complete 3,192-test
+compiler unit suite and dependency-policy tests pass. `make check` passes
+formatting, Clippy with warnings denied, documentation, workspace/runtime tests,
+and all 650 golden leaves; explicit `make msrv-check`, `make docs-check`, and
+`git diff --check` also pass.
 
 ### RA14 — Review the cumulative change, clean artifacts, and close
 
@@ -864,8 +885,8 @@ roadmap and design are archived with accurate indexes.
 | Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
 | Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Removed in RA12 when checked allocation became the sole production producer |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
-| Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Implemented privately with stable typed evidence, request-local inspection, and zero detail traversal in quiet/phase-only modes |
-| Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Removed from production in RA12; retained test-only with its `Home` model and narrow allowance pending RA13 |
+| Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Stable typed production evidence and request-local inspection retained; obsolete test-only phase profiler removed in RA13 |
+| Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Removed completely in RA13; focused independent checker oracles remain without a second producer or `Home` storage |
 | Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | RA09 pilot thresholds and RA11 full-corpus go evidence, raw captures, provenance, attribution, stack classification, and replay verifiers retained |
 | Private `register-allocation-pilot` build feature | RA09 | Keep only through RA11 measurement; remove on both RA12 decision branches | Removed in RA12 together with its Make gate and feature-dependent test plumbing |
 | Temporary lint allowances, aliases, gates, or comparison helpers not listed above | Any task that needs one | Add a row when introduced and remove in its named owner task, no later than RA14 | None introduced |

@@ -362,14 +362,9 @@ fn structure_is_complete_but_confers_no_value_flow_authority() {
             draft.validate_structure(),
             Err(PlacementError::MissingAssignment(assignment))
         );
-        let home = draft.storage(Storage {
-            representation: repr(),
-            bytes: 8,
-            alignment: 8,
-            purpose: StoragePurpose::Home(value),
-            lifetime: StorageLifetime::WholeCallable,
-        });
-        draft.assign(assignment, Location::Storage(home)).unwrap();
+        let slot = draft.spill_slot(vec![repr()], vec![value]);
+        let spill = draft.spill_view(slot, repr()).unwrap();
+        draft.assign(assignment, spill).unwrap();
         assert_eq!(
             draft.assign(assignment, Location::Resource(view)),
             Err(PlacementError::DuplicateAssignment(assignment))
@@ -381,7 +376,7 @@ fn structure_is_complete_but_confers_no_value_flow_authority() {
             Transfer {
                 value: TransferValue::Selected(value),
                 source: Location::Resource(view),
-                destination: Location::Storage(home),
+                destination: spill,
                 source_representation: repr(),
                 destination_representation: repr(),
                 kind: TransferKind::Copy,
@@ -413,14 +408,15 @@ fn equal_ids_do_not_bind_a_replacement_snapshot() {
 #[test]
 fn invalid_storage_and_transfer_types_reject_deterministically() {
     with_selected(|context, lower, view| {
-        let (selected, _, value) = body(context, lower, view);
+        let (selected, _, _value) = body(context, lower, view);
         let mut draft = PlacementDraft::new(&selected);
+        let point = TransferPoint::Entry;
         draft.storage(Storage {
             representation: repr(),
             bytes: 7,
             alignment: 3,
-            purpose: StoragePurpose::Home(value),
-            lifetime: StorageLifetime::WholeCallable,
+            purpose: StoragePurpose::TransferScratch,
+            lifetime: StorageLifetime::Transfer(point),
         });
         assert_eq!(
             draft.validate_structure(),

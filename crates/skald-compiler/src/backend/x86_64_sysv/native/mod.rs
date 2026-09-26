@@ -23,11 +23,9 @@ pub(in crate::backend) use physical::{
 };
 pub(in crate::backend) use pipeline::{compile_native_pipeline, compile_native_pipeline_observed};
 #[cfg(test)]
-pub(in crate::backend) use placement::place_native_baseline;
-#[cfg(test)]
 pub(in crate::backend) use placement::{
-    check_native_placement, produce_native_allocation_pilot,
-    produce_native_allocation_pilot_with_identity_corruption, produce_native_baseline,
+    check_native_placement, place_native_allocation, produce_native_allocation_draft,
+    produce_native_allocation_draft_with_identity_corruption,
 };
 pub(in crate::backend) use resources::{Gpr, NativeResources};
 pub(in crate::backend) use selected::{

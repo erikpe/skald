@@ -131,14 +131,14 @@ fn finalizer_tracks_clobbers_and_rejects_existing_preservation() {
 }
 
 #[test]
-fn baseline_omits_untouched_promises_and_checked_multi_return_restores_each_write() {
+fn preservation_omits_untouched_promises_and_restores_each_written_view() {
     fixture(true, |context, lower, target| {
         let (mut empty, entry) = begin(context, lower);
         empty
             .terminate(entry, Node::new(Op::Return, target), &[])
             .unwrap();
         let selected = verify_selected(empty.finish(), target).unwrap();
-        let draft = produce_baseline(&selected, target).unwrap();
+        let draft = finalize_preservation(PlacementDraft::new(&selected), target).unwrap();
         assert!(saved_views(&draft).is_empty());
         assert!(check_placement(draft, target).is_ok());
 
@@ -174,7 +174,7 @@ fn baseline_omits_untouched_promises_and_checked_multi_return_restores_each_writ
                 .unwrap();
         }
         let selected = verify_selected(builder.finish(), target).unwrap();
-        let draft = produce_baseline(&selected, target).unwrap();
+        let draft = finalize_preservation(PlacementDraft::new(&selected), target).unwrap();
         assert_eq!(saved_views(&draft), vec![target.secured]);
         assert!(matches!(
             draft.transfers[&TransferPoint::Entry].first().unwrap().value,

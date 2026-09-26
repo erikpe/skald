@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 enum Loc {
     Register(ViewId),
-    Home(usize),
+    Memory(usize),
 }
 type State = BTreeMap<Loc, BTreeSet<usize>>;
 #[derive(Clone)]
@@ -214,7 +214,7 @@ pub(in crate::backend) fn check_native_resource_events(
     let actions = [
         Action::Define(0, target),
         Action::Define(1, argument),
-        Action::Copy(0, target, Loc::Home(0)),
+        Action::Copy(0, target, Loc::Memory(0)),
         Action::Copy(1, argument, Loc::Register(float)),
         Action::Use(0, target),
         Action::Use(1, Loc::Register(float)),
@@ -228,7 +228,7 @@ pub(in crate::backend) fn check_native_resource_events(
         Err(0)
     );
     assert_eq!(
-        run(catalog, &mut state, &[Action::Use(0, Loc::Home(0))], true),
+        run(catalog, &mut state, &[Action::Use(0, Loc::Memory(0))], true),
         Ok(())
     );
     assert_eq!(
@@ -321,8 +321,8 @@ fn destructive_tie_requires_a_surviving_copy_of_a_live_input() {
         Action::Use(0, m.argument),
     ];
     assert_eq!(straight(&m, &actions), Err(3));
-    actions.insert(1, Action::Copy(0, m.argument, Loc::Home(0)));
-    *actions.last_mut().unwrap() = Action::Use(0, Loc::Home(0));
+    actions.insert(1, Action::Copy(0, m.argument, Loc::Memory(0)));
+    *actions.last_mut().unwrap() = Action::Use(0, Loc::Memory(0));
     assert_eq!(straight(&m, &actions), Ok(()));
 }
 #[test]
@@ -345,11 +345,11 @@ fn calls_kill_volatile_contents_after_uses_before_results() {
             &m,
             &[
                 Action::Define(0, m.argument),
-                Action::Copy(0, m.argument, Loc::Home(0)),
+                Action::Copy(0, m.argument, Loc::Memory(0)),
                 Action::Clobber(m.volatile),
                 Action::Define(1, m.argument),
                 Action::Use(1, m.argument),
-                Action::Use(0, Loc::Home(0))
+                Action::Use(0, Loc::Memory(0))
             ]
         ),
         Ok(())
@@ -369,11 +369,11 @@ fn secured_indirect_target_must_survive_argument_marshalling() {
         straight(
             &m,
             &[
-                Action::Define(0, Loc::Home(0)),
+                Action::Define(0, Loc::Memory(0)),
                 Action::Define(1, m.argument),
-                Action::Copy(1, m.argument, Loc::Home(1)),
-                Action::Copy(0, Loc::Home(0), m.target),
-                Action::Copy(1, Loc::Home(1), m.argument),
+                Action::Copy(1, m.argument, Loc::Memory(1)),
+                Action::Copy(0, Loc::Memory(0), m.target),
+                Action::Copy(1, Loc::Memory(1), m.argument),
                 Action::Use(1, m.argument),
                 Action::Use(0, m.target)
             ]
@@ -393,9 +393,9 @@ fn mixed_bank_cycle_needs_explicit_scratch_and_preserves_bits() {
     assert_eq!(straight(&m, &broken), Err(3));
     let mut valid = prefix.to_vec();
     valid.extend([
-        Action::Copy(0, m.argument, Loc::Home(0)),
+        Action::Copy(0, m.argument, Loc::Memory(0)),
         Action::Copy(1, m.float, m.argument),
-        Action::Copy(0, Loc::Home(0), m.float),
+        Action::Copy(0, Loc::Memory(0), m.float),
         Action::Use(0, m.float),
         Action::Use(1, m.argument),
     ]);
@@ -442,10 +442,10 @@ fn partial_preservation_and_overlapping_widths_use_units_not_bank_roles() {
 #[test]
 fn duplicate_successors_intersect_each_edge_occurrence() {
     let m = machine(false);
-    let home = Loc::Home(0);
+    let memory = Loc::Memory(0);
     let edge = Edge {
         target: 1,
-        actions: vec![Action::Copy(0, m.argument, home)],
+        actions: vec![Action::Copy(0, m.argument, memory)],
     };
     let mut blocks = vec![
         Block {
@@ -459,19 +459,19 @@ fn duplicate_successors_intersect_each_edge_occurrence() {
             ],
         },
         Block {
-            actions: vec![Action::Use(0, home)],
+            actions: vec![Action::Use(0, memory)],
             edges: vec![],
         },
     ];
-    assert_eq!(graph(&m, &blocks, &[m.argument, home], &[0]), Err((1, 0)));
+    assert_eq!(graph(&m, &blocks, &[m.argument, memory], &[0]), Err((1, 0)));
     blocks[0].edges[1] = edge;
-    assert!(graph(&m, &blocks, &[m.argument, home], &[0]).is_ok());
+    assert!(graph(&m, &blocks, &[m.argument, memory], &[0]).is_ok());
 }
 #[test]
 fn loop_parameter_rebinding_invalidates_saved_previous_epochs() {
     let m = machine(true);
-    let parameter = Loc::Home(0);
-    let saved = Loc::Home(1);
+    let parameter = Loc::Memory(0);
+    let saved = Loc::Memory(1);
     let bind = |argument, source| Action::Rebind(vec![(1, argument, source, parameter)]);
     let mut blocks = vec![
         Block {
@@ -513,7 +513,7 @@ fn loop_parameter_rebinding_invalidates_saved_previous_epochs() {
 #[test]
 fn loop_instruction_redefinition_invalidates_copies_from_previous_iteration() {
     let m = machine(false);
-    let saved = Loc::Home(0);
+    let saved = Loc::Memory(0);
     let definition = [Action::Define(0, m.argument)];
     let mut state = State::new();
     // Replay the same static definition on successive dynamic loop iterations.
@@ -544,8 +544,8 @@ fn loop_instruction_redefinition_invalidates_copies_from_previous_iteration() {
 #[test]
 fn equal_parameter_identities_survive_copies_but_unequal_arguments_cannot_share_storage() {
     let m = machine(true);
-    let a = Loc::Home(0);
-    let b = Loc::Home(1);
+    let a = Loc::Memory(0);
+    let b = Loc::Memory(1);
     assert_eq!(
         straight(
             &m,
@@ -574,7 +574,7 @@ fn equal_parameter_identities_survive_copies_but_unequal_arguments_cannot_share_
 #[test]
 fn original_preserved_contents_need_explicit_save_and_restore() {
     let m = machine(true);
-    let save = Loc::Home(0);
+    let save = Loc::Memory(0);
     // The disjoint identity 100 denotes original incoming contents, not a body value.
     assert_eq!(
         straight(
@@ -605,8 +605,8 @@ fn original_preserved_contents_need_explicit_save_and_restore() {
 #[test]
 fn cyclic_parameter_swaps_reach_a_finite_must_fixed_point() {
     let m = machine(true);
-    let a = Loc::Home(0);
-    let b = Loc::Home(1);
+    let a = Loc::Memory(0);
+    let b = Loc::Memory(1);
     let blocks = vec![
         Block {
             actions: vec![Action::Define(0, m.argument), Action::Define(3, m.target)],
@@ -631,8 +631,8 @@ fn cyclic_parameter_swaps_reach_a_finite_must_fixed_point() {
 #[test]
 fn simultaneous_parameter_swap_reads_before_rebinding() {
     let m = machine(true);
-    let a = Loc::Home(0);
-    let b = Loc::Home(1);
+    let a = Loc::Memory(0);
+    let b = Loc::Memory(1);
     assert_eq!(
         straight(
             &m,

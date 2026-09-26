@@ -241,17 +241,17 @@ active statics or their dependency schedule.
 
 ## Low-level value and control-flow graph
 
-Skald now lowers verified MIR into shared LIR, selects target operations and
-checks placement before producing physical x86-64 instructions. Baseline
-placement still gives selected values stack homes. The checked LIR foundation
-is listed because it provides the placement boundary for a large family of
-optimizations, not because it is itself an optimizing pass.
+Skald now lowers verified MIR into shared LIR, selects target operations, applies
+checked register allocation, and checks placement before producing physical
+x86-64 instructions. The checked LIR foundation provides the placement boundary
+for a large family of optimizations; allocation now keeps values in resources and
+uses checked physical spill slots when pressure requires memory.
 
 The accepted
 [low-level compiler architecture proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
-coordinates explicit LIR phases, backend ownership, and complete migration
-using baseline stack placement. Register allocation is a separate final
-workstream; scalar promotion remains a follow-up. Architecture completion has
+coordinates explicit LIR phases, backend ownership, complete migration, and the
+now-adopted register-allocation workstream. Scalar promotion remains a follow-up.
+Architecture completion has
 its own criteria, independent of allocation speedups. The candidates below
 remain unimplemented. The frozen phase architecture design's
 [preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) is complete:
@@ -262,13 +262,13 @@ the implemented [complete lowering migration design](../archive/COMPLETE_LOW_LEV
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md).
 Production adoption and cumulative foundation review are complete. Bounded
 native-baseline recovery has formed the measured object-address subset and its
-AM07 checkpoint assigns the residual general value-home traffic to the separate
-allocator workstream.
+AM07 checkpoint assigned the residual general value-home traffic to LA06. Checked
+allocation is adopted through RA13, with cumulative review remaining in RA14.
 
 | ID | Candidate | Placement and ordering | Status / effort | Potential value | Main pitfalls |
 |---|---|---|---|---|---|
 | TLI-01 | Checked shared/target LIR with verification | After verified optimized final MIR; before physical assembly | Implemented; cumulative review pending | Architectural foundation; does not itself promise native speedup | ABI, calls, clobbers, failure/reporting operations, ownership calls, traces, typed integer/floating resources, CFG, dumps, and lowering parity |
-| TLI-02 | Register allocation with spilling | After target selection; before physical encoding | Selected by the [AM07 recovery checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md); LA06 design pending / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, rematerialization, exceptional termination, and deterministic allocation |
+| TLI-02 | Register allocation with spilling | After target selection; before physical encoding | **Implemented and adopted** through RA13 of the [LA06 roadmap](REGISTER_ALLOCATION_ROADMAP.md); cumulative review remains / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, exceptional termination, deterministic allocation, and future rematerialization tuning |
 | TLI-03 | Copy coalescing and redundant move elimination | Around register allocation | Foundation needed / **Medium to large** | High runtime and code quality | Interference, register classes, fixed operands, debug/runtime identity, and spill interactions |
 | TLI-04 | [Target instruction combining and addressing-mode selection](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) | After target lowering; before allocation when profitable, finalized afterward | First object-address subset implemented and measured; 1,072/1,072 scalar candidates form / **Large** | High runtime and code size | Flag dependencies, signedness/width, memory effects, immediate ranges, call boundaries, and interaction with allocation |
 | TLI-05 | Target-specific constant materialization and strength reduction | After target lowering; before allocation | Foundation needed / **Medium** | Medium runtime and code size | Cost is architecture-specific; must preserve wrapping, floating, flag, and checked-failure semantics |

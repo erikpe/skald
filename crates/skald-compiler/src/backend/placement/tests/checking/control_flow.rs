@@ -211,7 +211,7 @@ fn loop_swaps_rebind_parameters_simultaneously_and_forget_old_epochs() {
 }
 
 #[test]
-fn loop_definitions_cannot_reuse_a_home_from_an_earlier_iteration() {
+fn loop_definitions_cannot_reuse_memory_from_an_earlier_iteration() {
     fixture(false, |context, lower, target| {
         let (mut b, entry) = begin(context, lower);
         let body = b.block(&[], None).unwrap();
@@ -236,24 +236,14 @@ fn loop_definitions_cannot_reuse_a_home_from_an_earlier_iteration() {
             let mut draft = PlacementDraft::new(&selected);
             operand(&mut draft, body, 0, 0, target.ints[0]);
             operand(&mut draft, exit, 0, 0, target.ints[1]);
-            let home = draft.storage(Storage {
-                representation: bits(),
-                bytes: 8,
-                alignment: 8,
-                purpose: StoragePurpose::Home(v.id()),
-                lifetime: StorageLifetime::WholeCallable,
-            });
+            let slot = draft.spill_slot(vec![bits()], vec![v.id()]);
+            let saved = draft.spill_view(slot, bits()).unwrap();
             draft.transfer(
                 TransferPoint::Edge {
                     block: body.id(),
                     slot: 0,
                 },
-                copy(
-                    v.id(),
-                    bits(),
-                    Location::Resource(target.ints[0]),
-                    Location::Storage(home),
-                ),
+                copy(v.id(), bits(), Location::Resource(target.ints[0]), saved),
             );
             if fresh {
                 draft.transfer(
@@ -261,12 +251,7 @@ fn loop_definitions_cannot_reuse_a_home_from_an_earlier_iteration() {
                         block: body.id(),
                         slot: 1,
                     },
-                    copy(
-                        v.id(),
-                        bits(),
-                        Location::Resource(target.ints[0]),
-                        Location::Storage(home),
-                    ),
+                    copy(v.id(), bits(), Location::Resource(target.ints[0]), saved),
                 );
             }
             draft.transfer(
@@ -274,12 +259,7 @@ fn loop_definitions_cannot_reuse_a_home_from_an_earlier_iteration() {
                     block: exit.id(),
                     ordinal: 0,
                 }),
-                copy(
-                    v.id(),
-                    bits(),
-                    Location::Storage(home),
-                    Location::Resource(target.ints[1]),
-                ),
+                copy(v.id(), bits(), saved, Location::Resource(target.ints[1])),
             );
             let checked = check_placement(draft, target);
             if fresh {

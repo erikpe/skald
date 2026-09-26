@@ -344,7 +344,7 @@ fn object_modes_are_closed_verified_descriptors_without_address_operands() {
             assert!(dump.contains("Load { address: Object { object:"), "{dump}");
             assert!(dump.contains("Store { address: Object { object:"), "{dump}");
 
-            let placement = super::super::super::place_native_baseline(&body).unwrap();
+            let placement = super::super::super::place_native_allocation(&body).unwrap();
             let frame = super::super::super::plan_native_frame(&placement).unwrap();
             let physical = super::super::super::realize_native(&body, &placement, &frame).unwrap();
             super::super::super::check_native_physical(physical, &body, &placement, &frame)
@@ -419,7 +419,7 @@ fn measured_u64_while_witness_forms_all_thirteen_exact_accesses() {
             Ok::<_, std::convert::Infallible>(())
         })
         .unwrap();
-        let placement = super::super::super::place_native_baseline(&body).unwrap();
+        let placement = super::super::super::place_native_allocation(&body).unwrap();
         let frame = super::super::super::plan_native_frame(&placement).unwrap();
         let draft = super::super::super::realize_native(&body, &placement, &frame).unwrap();
         let physical =

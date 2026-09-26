@@ -2,8 +2,8 @@
 use super::*;
 use crate::backend::{
     placement::{
-        Assignment, CheckReason, Location, PlacementDraft, Site as PlacementSite, Storage,
-        StorageLifetime, StoragePurpose, Transfer, TransferKind, TransferPoint, TransferValue,
+        Assignment, CheckReason, Location, PlacementDraft, Site as PlacementSite, Transfer,
+        TransferKind, TransferPoint, TransferValue,
     },
     x86_64_sysv::native::{
         check_native_placement,
@@ -210,15 +210,10 @@ fn native_memory_move_recipes_validate_scratch_and_kill_its_old_contents() {
                     Location::Resource(rax),
                 )
                 .unwrap();
-            let home = Storage {
-                representation: out.representation,
-                bytes: 8,
-                alignment: 8,
-                purpose: StoragePurpose::Home(out.value),
-                lifetime: StorageLifetime::WholeCallable,
-            };
-            let first = draft.storage(home.clone());
-            let second = draft.storage(home);
+            let first_slot = draft.spill_slot(vec![out.representation], vec![out.value]);
+            let second_slot = draft.spill_slot(vec![out.representation], vec![out.value]);
+            let first = draft.spill_view(first_slot, out.representation).unwrap();
+            let second = draft.spill_view(second_slot, out.representation).unwrap();
             let point = TransferPoint::After(PlacementSite::Instruction { block, ordinal });
             let transfer = |source, destination, scratch| Transfer {
                 value: TransferValue::Selected(out.value),
@@ -229,15 +224,12 @@ fn native_memory_move_recipes_validate_scratch_and_kill_its_old_contents() {
                 kind: TransferKind::Copy,
                 scratch,
             };
-            draft.transfer(
-                point,
-                transfer(Location::Resource(rax), Location::Storage(first), vec![]),
-            );
+            draft.transfer(point, transfer(Location::Resource(rax), first, vec![]));
             draft.transfer(
                 point,
                 transfer(
-                    Location::Storage(first),
-                    Location::Storage(second),
+                    first,
+                    second,
                     scratch
                         .map(|register| resources.gpr(register, 64).unwrap())
                         .into_iter()
@@ -251,8 +243,8 @@ fn native_memory_move_recipes_validate_scratch_and_kill_its_old_contents() {
                     let frame =
                         crate::backend::x86_64_sysv::native::plan_native_frame(&checked).unwrap();
                     assert_eq!(frame.bytes(), 16);
-                    assert_eq!(frame.storage(first).unwrap().offset, -8);
-                    assert_eq!(frame.storage(second).unwrap().offset, -16);
+                    assert_eq!(frame.spill_slot(first_slot).unwrap().offset, -8);
+                    assert_eq!(frame.spill_slot(second_slot).unwrap().offset, -16);
                     crate::backend::x86_64_sysv::native::realize_native(
                         &selected, &checked, &frame,
                     )
@@ -268,59 +260,12 @@ fn native_memory_move_recipes_validate_scratch_and_kill_its_old_contents() {
 }
 
 #[test]
-fn baseline_accepts_complete_native_pipeline_with_calls_pressure_tracing_and_entry() {
-    use crate::backend::x86_64_sysv::native::place_native_baseline;
-    let sources=[
-        "extern fn foreign(a:i64,b:f64)->i64; fn identity(a:i64)->i64{return a;} fn invoke(f:fn(i64)->i64,a:i64)->i64{return f(a)+a;} fn main()->i64{return foreign(invoke(identity,7),2.5);}",
-        "fn calculate(a:i64,b:i64,c:u64,f:f64)->i64 {var remaining:i64=a; var result:i64=1; while(remaining>0){result=result/b + result%b; result=result<<c; result=result+(i64)f; remaining=remaining-1;} return result;} fn main()->i64{return 0;}",
-        "fn compare(a:f64,b:f64)->bool{return a != b;} fn negate(a:f64)->f64{return -a;} fn byte(a:u8,b:u8)->u8{return a*b;} fn main()->i64{return 0;}",
-        "fn ordinary(a:u64,b:u64)->u64{return ((a&b)|(a^b))+(a-b)*b;} fn float_math(a:f64,b:f64)->f64{return (a+b)*(a-b)/b;} fn divide(a:u8,b:u8)->u8{return a/b+a%b;} fn unsigned(a:u64,b:u64)->u64{return a/b+a%b;} fn logical(a:bool)->bool{return !a;} fn main()->i64{return 0;}",
-        "fn pressure(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,h:f64,i:f64,j:f64,k:f64,l:f64,m:f64,n:f64,o:f64,p:f64)->f64{return (f64)g+p;} fn main()->i64{return (i64)pressure(1,2,3,4,5,6,7,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0);}",
-        "extern fn pressure(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,h:f64,i:f64,j:f64,k:f64,l:f64,m:f64,n:f64,o:f64,p:f64)->f64; fn main()->i64{return (i64)pressure(1,2,3,4,5,6,7,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0);}",
-    ];
-    for source in sources {
-        for trace in [false, true] {
-            super::calls::complete(source, trace, |context, lower| {
-                let selected = select(context, lower).unwrap();
-                let checked =
-                    place_native_baseline(&selected).unwrap_or_else(|e| panic!("{e:?}\n{source}"));
-                checked.require_selected(&selected).unwrap();
-                let homes: Vec<_> = checked
-                    .storage()
-                    .iter()
-                    .filter_map(|s| {
-                        if let StoragePurpose::Home(v) = s.purpose {
-                            Some(v)
-                        } else {
-                            None
-                        }
-                    })
-                    .collect();
-                let unique: std::collections::BTreeSet<_> = homes.iter().collect();
-                assert_eq!(homes.len(), unique.len());
-            });
-        }
-    }
-    for from in ["i64", "u64", "u8", "bool", "f64"] {
-        for to in ["i64", "u64", "u8", "bool", "f64"] {
-            let source = format!(
-                "fn convert(value:{from})->{to}{{return ({to})value;}} fn main()->i64{{return 0;}}"
-            );
-            super::calls::complete(&source, false, |context, lower| {
-                let selected = select(context, lower).unwrap();
-                place_native_baseline(&selected).unwrap_or_else(|e| panic!("{e:?}: {from}->{to}"));
-            });
-        }
-    }
-}
-
-#[test]
 fn allocation_edit_corruption_has_no_authority_over_checked_placement() {
     use crate::backend::{
-        allocation::{AllocationPilotError, IdentityCorruption},
+        allocation::{AllocationError, IdentityCorruption},
         x86_64_sysv::native::{
-            produce_native_allocation_pilot,
-            produce_native_allocation_pilot_with_identity_corruption,
+            produce_native_allocation_draft,
+            produce_native_allocation_draft_with_identity_corruption,
         },
     };
 
@@ -335,40 +280,37 @@ fn allocation_edit_corruption_has_no_authority_over_checked_placement() {
     let mut exercised = 0;
     for_sources(source, |context, lower| {
         let selected = select(context, lower).unwrap();
-        let Ok(draft) = produce_native_allocation_pilot(&selected) else {
+        let Ok(draft) = produce_native_allocation_draft(&selected) else {
             return;
         };
         if draft.spill_slot_count() == 0 || draft.transfers(TransferPoint::Entry).len() < 2 {
             return;
         }
-        check_native_placement(produce_native_allocation_pilot(&selected).unwrap()).unwrap();
+        check_native_placement(produce_native_allocation_draft(&selected).unwrap()).unwrap();
         assert!(matches!(
-            produce_native_allocation_pilot_with_identity_corruption(
+            produce_native_allocation_draft_with_identity_corruption(
                 &selected,
                 IdentityCorruption::Missing,
             ),
-            Err(AllocationPilotError::MissingEditIdentity(_))
+            Err(AllocationError::MissingEditIdentity(_))
         ));
-        let ambiguous = produce_native_allocation_pilot_with_identity_corruption(
+        let ambiguous = produce_native_allocation_draft_with_identity_corruption(
             &selected,
             IdentityCorruption::Ambiguous,
         )
         .err()
         .expect("corruption must be rejected");
         assert!(
-            matches!(
-                ambiguous,
-                AllocationPilotError::AmbiguousEditIdentity { .. }
-            ),
+            matches!(ambiguous, AllocationError::AmbiguousEditIdentity { .. }),
             "{ambiguous:?}"
         );
         let first = draft.transfers(TransferPoint::Entry)[0].clone();
 
-        let mut missing = produce_native_allocation_pilot(&selected).unwrap();
+        let mut missing = produce_native_allocation_draft(&selected).unwrap();
         assert!(missing.remove_transfer(TransferPoint::Entry, 0).is_some());
         assert!(check_native_placement(missing).is_err());
 
-        let mut wrong_token = produce_native_allocation_pilot(&selected).unwrap();
+        let mut wrong_token = produce_native_allocation_draft(&selected).unwrap();
         let replacement = wrong_token
             .transfers(TransferPoint::Entry)
             .iter()
@@ -382,7 +324,7 @@ fn allocation_edit_corruption_has_no_authority_over_checked_placement() {
             .unwrap();
         assert!(check_native_placement(wrong_token).is_err());
 
-        let mut wrong_width = produce_native_allocation_pilot(&selected).unwrap();
+        let mut wrong_width = produce_native_allocation_draft(&selected).unwrap();
         let mut corrupt = first.clone();
         corrupt.destination = wrong_view;
         wrong_width
@@ -396,11 +338,11 @@ fn allocation_edit_corruption_has_no_authority_over_checked_placement() {
 }
 
 #[test]
-fn allocation_pilot_bridges_exact_abi_slots_and_derives_preservation() {
+fn allocation_bridges_exact_abi_slots_and_derives_preservation() {
     use crate::backend::{
         placement::{StoragePurpose, TransferValue},
         selected::{AbiLocation, Constraint, OperandRole},
-        x86_64_sysv::native::produce_native_allocation_pilot,
+        x86_64_sysv::native::produce_native_allocation_draft,
     };
 
     let source = concat!(
@@ -420,7 +362,7 @@ fn allocation_pilot_bridges_exact_abi_slots_and_derives_preservation() {
     let mut rejected_missing_bridge = false;
     for_sources(source, |context, lower| {
         let selected = select(context, lower).unwrap();
-        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        let draft = produce_native_allocation_draft(&selected).unwrap();
         let callable_signature = selected
             .draft()
             .context()
@@ -549,8 +491,8 @@ fn allocation_pilot_bridges_exact_abi_slots_and_derives_preservation() {
 }
 
 #[test]
-fn allocation_pilot_places_traced_scratch_bundles() {
-    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+fn allocation_places_traced_scratch_bundles() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_draft;
 
     let source = concat!(
         "fn exercise(byte:u8,bits:u64,count:u64,value:f64)->i64{",
@@ -562,7 +504,7 @@ fn allocation_pilot_places_traced_scratch_bundles() {
     let mut scratch_assignments = 0;
     super::calls::complete(source, true, |context, lower| {
         let selected = select(context, lower).unwrap();
-        let draft = produce_native_allocation_pilot(&selected)
+        let draft = produce_native_allocation_draft(&selected)
             .unwrap_or_else(|error| panic!("{:?}: {error}", lower.receipt().owner().key()));
         selected
             .visit::<()>(|fact| {
@@ -606,25 +548,18 @@ fn allocation_pilot_places_traced_scratch_bundles() {
 }
 
 #[test]
-fn allocation_pilot_publishes_only_independently_checked_register_residences() {
+fn allocation_publishes_only_independently_checked_register_residences() {
     use crate::backend::x86_64_sysv::native::{
-        check_native_physical, plan_native_frame, produce_native_allocation_pilot, realize_native,
+        check_native_physical, plan_native_frame, produce_native_allocation_draft, realize_native,
     };
 
     for_sources(
         "fn identity(value:i64)->i64{return value;}fn main()->i64{return identity(7);}",
         |context, lower| {
             let selected = select(context, lower).unwrap();
-            let draft = produce_native_allocation_pilot(&selected)
+            let draft = produce_native_allocation_draft(&selected)
                 .unwrap_or_else(|error| panic!("{:?}: {error}", lower.receipt().owner().key()));
             let checked = check_native_placement(draft).unwrap();
-            assert!(
-                checked
-                    .storage()
-                    .iter()
-                    .all(|storage| !matches!(storage.purpose, StoragePurpose::Home(_))),
-                "the pilot must not retain baseline general homes"
-            );
             assert!(checked
                 .assignments()
                 .filter(|(assignment, _)| matches!(
@@ -637,7 +572,7 @@ fn allocation_pilot_publishes_only_independently_checked_register_residences() {
             check_native_physical(physical, &selected, &checked, &frame).unwrap();
 
             let replacement = select(context, lower).unwrap();
-            assert!(produce_native_allocation_pilot(&selected)
+            assert!(produce_native_allocation_draft(&selected)
                 .unwrap()
                 .require_selected(&replacement)
                 .is_err());
@@ -646,8 +581,8 @@ fn allocation_pilot_publishes_only_independently_checked_register_residences() {
 }
 
 #[test]
-fn allocation_pilot_output_has_no_authority_after_assignment_corruption() {
-    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+fn allocation_output_has_no_authority_after_assignment_corruption() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_draft;
 
     let resources = NativeResources::new().unwrap();
     let rbx = resources.gpr(Gpr::Rbx, 64).unwrap();
@@ -668,13 +603,13 @@ fn allocation_pilot_output_has_no_authority_after_assignment_corruption() {
             .unwrap();
         let terminal = terminal.unwrap();
 
-        let mut wrong_fixed = produce_native_allocation_pilot(&selected).unwrap();
+        let mut wrong_fixed = produce_native_allocation_draft(&selected).unwrap();
         wrong_fixed
             .replace_assignment(terminal, Location::Resource(rbx))
             .unwrap();
         assert!(check_native_placement(wrong_fixed).is_err());
 
-        let mut wrong_view = produce_native_allocation_pilot(&selected).unwrap();
+        let mut wrong_view = produce_native_allocation_draft(&selected).unwrap();
         wrong_view
             .replace_assignment(terminal, Location::Resource(eax))
             .unwrap();
@@ -683,8 +618,8 @@ fn allocation_pilot_output_has_no_authority_after_assignment_corruption() {
 }
 
 #[test]
-fn allocation_pilot_ties_and_edges_remain_independently_checked() {
-    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+fn allocation_ties_and_edges_remain_independently_checked() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_draft;
 
     let resources = NativeResources::new().unwrap();
     let r10 = Location::Resource(resources.gpr(Gpr::R10, 64).unwrap());
@@ -721,7 +656,7 @@ fn allocation_pilot_ties_and_edges_remain_independently_checked() {
                 })
                 .unwrap();
             if let Some((input, output)) = tie {
-                let mut draft = produce_native_allocation_pilot(&selected).unwrap();
+                let mut draft = produce_native_allocation_draft(&selected).unwrap();
                 draft.replace_assignment(input, r10).unwrap();
                 draft.replace_assignment(output, r11).unwrap();
                 assert!(check_native_placement(draft).is_err());
@@ -828,7 +763,7 @@ fn allocation_pilot_ties_and_edges_remain_independently_checked() {
             Ok(())
         })
         .unwrap();
-    let mut draft = produce_native_allocation_pilot(&selected).unwrap();
+    let mut draft = produce_native_allocation_draft(&selected).unwrap();
     draft
         .replace_assignment(parameter_assignment.unwrap(), r10)
         .unwrap();
@@ -841,7 +776,7 @@ fn allocation_pilot_ties_and_edges_remain_independently_checked() {
 #[test]
 fn repeated_fixed_uses_are_materialized_and_independently_checked() {
     use crate::backend::{
-        allocation::checked_x86_summary, x86_64_sysv::native::produce_native_allocation_pilot,
+        allocation::checked_x86_summary, x86_64_sysv::native::produce_native_allocation_draft,
     };
 
     let source = concat!(
@@ -867,7 +802,7 @@ fn repeated_fixed_uses_are_materialized_and_independently_checked() {
         {
             return;
         }
-        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        let draft = produce_native_allocation_draft(&selected).unwrap();
         check_native_placement(draft).unwrap();
         exercised += 1;
     });
@@ -876,7 +811,7 @@ fn repeated_fixed_uses_are_materialized_and_independently_checked() {
 
 #[test]
 fn long_lived_inputs_survive_critical_edge_merges() {
-    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_draft;
 
     let source = concat!(
         "class Value{init(){}destroy{}}",
@@ -887,7 +822,7 @@ fn long_lived_inputs_survive_critical_edge_merges() {
     let mut exercised = 0;
     for_sources(source, |context, lower| {
         let selected = select(context, lower).unwrap();
-        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        let draft = produce_native_allocation_draft(&selected).unwrap();
         check_native_placement(draft).unwrap();
         exercised += 1;
     });
@@ -895,8 +830,8 @@ fn long_lived_inputs_survive_critical_edge_merges() {
 }
 
 #[test]
-fn allocation_entry_imports_preserve_fixed_inputs_and_legalize_fixed_copy_homes() {
-    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+fn allocation_entry_imports_preserve_fixed_inputs_and_legalize_fixed_copy_spills() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_draft;
 
     let source = concat!(
         "class Value{field:i64;init(field:i64){self.field=field;}",
@@ -911,7 +846,7 @@ fn allocation_entry_imports_preserve_fixed_inputs_and_legalize_fixed_copy_homes(
     let mut fixed_home_transfers = 0;
     for_sources(source, |context, lower| {
         let selected = select(context, lower).unwrap();
-        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        let draft = produce_native_allocation_draft(&selected).unwrap();
         for transfer in draft.transfers(TransferPoint::Entry) {
             if matches!(transfer.destination, Location::Spill(_)) {
                 assert!(matches!(transfer.source, Location::Resource(_)));

@@ -1,25 +1,20 @@
 use super::*;
 use crate::backend::{
     frame::{plan_frame, AddressRecipe, Base, FrameError},
-    placement::{
-        Assignment, CheckLocation, PlacementError, Site as PlacementSite, StoragePurpose,
-        TransferPoint, TransferValue,
-    },
+    placement::{Assignment, CheckLocation, PlacementError, Site as PlacementSite},
     plan::{LayoutDisposition, LayoutFact},
     selected::{FrameAccessKind, SelectedFact},
     x86_64_sysv::native::{
-        check_native_placement, native_frame_policy, place_native_baseline, produce_native_baseline,
+        check_native_placement, native_frame_policy, place_native_allocation,
+        produce_native_allocation_draft,
     },
 };
-use std::collections::BTreeSet;
 
 #[derive(Clone, Copy)]
 struct ObjectModeFacts {
     object: crate::backend::graph::SelectedObjectId,
     store_site: PlacementSite,
     load_site: PlacementSite,
-    stored: crate::backend::graph::SelectedValueId,
-    loaded: crate::backend::graph::SelectedValueId,
 }
 
 fn object_mode_facts(
@@ -59,14 +54,12 @@ fn object_mode_facts(
         Ok::<_, std::convert::Infallible>(())
     })
     .unwrap();
-    let (store_site, stored) = store.expect("object-mode store");
-    let (load_site, loaded) = load.expect("object-mode load");
+    let (store_site, _) = store.expect("object-mode store");
+    let (load_site, _) = load.expect("object-mode load");
     ObjectModeFacts {
         object: object.expect("object-mode object"),
         store_site,
         load_site,
-        stored,
-        loaded,
     }
 }
 
@@ -95,13 +88,13 @@ fn displaced_object_mode_body<'p>(
 }
 
 #[test]
-fn object_modes_place_only_real_value_operands_and_transfers() {
+fn object_modes_place_only_real_value_operands() {
     for_sources(
         "fn main() -> i64 { var first: i64 = 0; var second: i64 = 1; return first + second; }",
         |context, lower| {
             let body = object_mode_body(context, lower);
             let facts = object_mode_facts(&body);
-            let placement = place_native_baseline(&body).unwrap();
+            let placement = place_native_allocation(&body).unwrap();
 
             assert!(placement
                 .assignment(Assignment::Operand {
@@ -129,33 +122,6 @@ fn object_modes_place_only_real_value_operands_and_transfers() {
                 }),
                 None
             );
-
-            let mut selected_values = BTreeSet::new();
-            body.visit(|fact| {
-                if let SelectedFact::Value { id, .. } = fact {
-                    selected_values.insert(id);
-                }
-                Ok::<_, std::convert::Infallible>(())
-            })
-            .unwrap();
-            let homes = placement
-                .storages()
-                .filter_map(|(_, storage)| match storage.purpose {
-                    StoragePurpose::Home(value) => Some(value),
-                    _ => None,
-                })
-                .collect::<BTreeSet<_>>();
-            assert_eq!(homes, selected_values);
-            assert_eq!(homes, BTreeSet::from([facts.stored, facts.loaded]));
-
-            assert!(placement
-                .transfers(TransferPoint::Before(facts.store_site))
-                .iter()
-                .any(|transfer| transfer.value == TransferValue::Selected(facts.stored)));
-            assert!(placement
-                .transfers(TransferPoint::After(facts.load_site))
-                .iter()
-                .any(|transfer| transfer.value == TransferValue::Selected(facts.loaded)));
 
             let mut first = String::new();
             let mut second = String::new();
@@ -173,7 +139,7 @@ fn independent_placement_check_rejects_an_invented_address_operand() {
         |context, lower| {
             let body = object_mode_body(context, lower);
             let facts = object_mode_facts(&body);
-            let checked = place_native_baseline(&body).unwrap();
+            let checked = place_native_allocation(&body).unwrap();
             let location = checked
                 .assignment(Assignment::Operand {
                     site: facts.store_site,
@@ -181,7 +147,7 @@ fn independent_placement_check_rejects_an_invented_address_operand() {
                 })
                 .unwrap();
 
-            let mut draft = produce_native_baseline(&body).unwrap();
+            let mut draft = produce_native_allocation_draft(&body).unwrap();
             let invented = Assignment::Operand {
                 site: facts.store_site,
                 slot: 1,
@@ -204,7 +170,7 @@ fn displaced_object_accesses_resolve_exactly_and_require_declared_scratch() {
         |context, lower| {
             let body = displaced_object_mode_body(context, lower);
             let facts = object_mode_facts(&body);
-            let placement = place_native_baseline(&body).unwrap();
+            let placement = place_native_allocation(&body).unwrap();
             let frame = super::super::super::super::plan_native_frame(&placement).unwrap();
             let object = frame.object(facts.object).unwrap();
 
@@ -265,8 +231,8 @@ fn object_mode_frame_products_reject_stale_selected_and_placement_identities() {
         |context, lower| {
             let first = object_mode_body(context, lower);
             let second = object_mode_body(context, lower);
-            let first_placement = place_native_baseline(&first).unwrap();
-            let second_placement = place_native_baseline(&second).unwrap();
+            let first_placement = place_native_allocation(&first).unwrap();
+            let second_placement = place_native_allocation(&second).unwrap();
             assert_eq!(
                 first_placement.require_selected(&second),
                 Err(PlacementError::WrongSnapshot)
@@ -287,7 +253,7 @@ fn value_mode_placement_and_frame_presentation_remain_deterministic() {
         "fn main() -> i64 { var value: i64 = 0; value = 7; return value; }",
         |context, lower| {
             let body = select(context, lower).unwrap();
-            let placement = place_native_baseline(&body).unwrap();
+            let placement = place_native_allocation(&body).unwrap();
             let frame = super::super::super::super::plan_native_frame(&placement).unwrap();
 
             let mut placement_first = String::new();

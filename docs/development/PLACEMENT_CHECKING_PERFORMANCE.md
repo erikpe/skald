@@ -1,43 +1,17 @@
 # Placement Checking Performance
 
-Status: maintained baseline and measurement protocol for the placement-checking
-scalability roadmap. Timings are observational evidence, not test assertions.
+Status: retained historical evidence for the completed placement-checking
+scalability roadmap. Timings are observational records, not test assertions.
 The accepted scope and thresholds live in the
 [archived design proposal](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md)
 and [completed implementation roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md).
 
-## Reproducing the measurement
-
-Run the complete witness matrix from the repository root:
-
-```sh
-make placement-checking-benchmark
-```
-
-The Make target accepts additional script arguments through
-`PLACEMENT_CHECKING_ARGS`. For example, this measures one witness while
-developing an owner-local change:
-
-```sh
-make placement-checking-benchmark \
-  PLACEMENT_CHECKING_ARGS='--witness recursive-optionals --repeats 2'
-```
-
-The command prebuilds the compiler tests, then runs every selected test in an
-isolated process with one test thread. It alternates witness order across
-repetitions and writes `deterministic.json` and `report.json` to a unique,
-ignored directory below `build/measurements/placement-checking/`. The report
-records the repository revision and dirty state, Cargo profile, host identity,
-warm-up and repetition counts, timeout, raw samples, medians, median absolute
-deviations and deterministic structural observations. Use at least two
-repetitions; the baseline deliberately used no warm-up because the test binary
-was prebuilt and every witness starts in a new process.
-
-The measurement environment enables a test-only observer. It separates native
-pipeline planning, discovery lowering, executable lowering, selection, placement
-production, placement checking, frame planning, realization/checking and
-publication. Link and native execution time are reported separately. Ordinary
-compiler execution does not emit timing records.
+The dedicated test-only phase profiler and its Make target were removed during
+register-allocation transition cleanup after the production allocator became the
+sole placement producer. The tables below preserve the original commands,
+conditions, retained report paths, and decisions. Current production observation
+uses the typed allocation, checking, frame, and physical metrics documented in
+[Reporting](../compiler/REPORTING.md).
 
 ## PS01 baseline
 
