@@ -9,7 +9,7 @@ use crate::backend::failure::FailureMessage;
 use crate::backend::graph::{
     LocalHandle, LoweredBlockId, LoweredObjectId, LoweredValueId, OwnedArena,
 };
-use crate::backend::plan::{ArtifactId, CallableBinding, LayoutFact, ScalarType};
+use crate::backend::plan::{ArtifactId, CallableBinding, LayoutFact, PlanError, ScalarType};
 use crate::primitive_comparison::PrimitiveComparisonPredicate;
 use crate::source::Span;
 
@@ -251,6 +251,19 @@ impl<'p> CallableDraft<'p> {
         &self,
     ) -> impl ExactSizeIterator<Item = (LoweredObjectId, &Object)> {
         self.objects.iter()
+    }
+    /// Check an ID against this callable's dense storage without a linear scan.
+    pub(in crate::backend) fn block_by_id(&self, id: LoweredBlockId) -> Result<&Block, PlanError> {
+        self.blocks.get_id(id)
+    }
+    pub(in crate::backend) fn value_by_id(&self, id: LoweredValueId) -> Result<&Value, PlanError> {
+        self.values.get_id(id)
+    }
+    pub(in crate::backend) fn object_by_id(
+        &self,
+        id: LoweredObjectId,
+    ) -> Result<&Object, PlanError> {
+        self.objects.get_id(id)
     }
     pub(in crate::backend) fn block(
         &self,

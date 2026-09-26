@@ -101,12 +101,12 @@ impl<'p, P: Payload> SelectedBuilder<'p, P> {
         {
             return Err(PlanError::WrongContext.into());
         }
+        // An absent source ID has always been reported as out of bounds,
+        // including when it names a different callable.
         let origin = body
             .draft()
-            .values()
-            .find(|(id, _)| *id == from)
-            .ok_or(PlanError::OutOfBounds)?
-            .1
+            .value_by_id(from)
+            .map_err(|_| PlanError::OutOfBounds)?
             .origin;
         self.draft.values.get(to)?;
         if self.draft.origins.contains_key(&from) {
@@ -324,9 +324,9 @@ impl<'p, P: Payload> SelectedBuilder<'p, P> {
         {
             return Err(PlanError::WrongContext.into());
         }
-        if !body.draft().blocks().any(|(id, _)| id == from) {
-            return Err(PlanError::OutOfBounds.into());
-        }
+        body.draft()
+            .block_by_id(from)
+            .map_err(|_| PlanError::OutOfBounds)?;
         self.draft.blocks.get(to)?;
         if self.draft.block_origins.contains_key(&from) {
             return Err(SelectedBuildError::DuplicateDefinition);
@@ -351,10 +351,8 @@ impl<'p, P: Payload> SelectedBuilder<'p, P> {
         }
         let origin = body
             .draft()
-            .objects()
-            .find(|(id, _)| *id == from)
-            .ok_or(PlanError::OutOfBounds)?
-            .1
+            .object_by_id(from)
+            .map_err(|_| PlanError::OutOfBounds)?
             .origin;
         self.draft.objects.get(to)?;
         if self.draft.object_origins.contains_key(&from) {

@@ -13,8 +13,10 @@ correctness gates.
 
 ## D01 — Checked-pipeline compile cost and resident phase state
 
-**Status:** deep-array pathology corrected and measured; broader compile/RSS
-optimization remains a measured follow-up after adoption.
+**Status:** deep-array pathology corrected; indexed selected-origin lookup
+implemented and measured. Broader compile/RSS optimization remains open after
+adoption and register allocation. Placement checking and resident phase
+products are separate evidence-driven follow-ups.
 
 The AD06R full pairs reproduce increased compile wall time and peak RSS across
 the foundation corpus. The checked pipeline constructs and validates planning,
@@ -53,6 +55,89 @@ program. The isolated cutover's deep-array determinism test now passes in the
 full generative suite. Keep its coverage intact. Revisit `State::forget` only
 if post-lowering measurements of the broader corpus justify a separate change;
 preserve independent checking, exact closure and observable phase boundaries.
+
+### Post-allocation checkpoint (2026-09-26)
+
+An exploratory same-host comparison compiled the four maintained `compile/*`
+workloads to assembly three times per compiler, after building current
+`8c05125e` with the `golden` profile. It used the preserved pre-migration
+`9e3cebb1` `golden` binary, the same current source inputs, and
+`--report-level off`; the table reports median wall time and peak RSS. Runs were not CPU-pinned or controlled
+against host load, and the old compiler was built from an earlier source
+revision. These numbers locate work; they are not a qualified performance
+regression threshold.
+
+| Workload | Pre-migration wall / RSS | Current wall / RSS |
+| --- | ---: | ---: |
+| Small source | 1.98 ms / 8.4 MiB | 2.94 ms / 11.2 MiB |
+| Many modules, large CFG | 1.41 s / 70.1 MiB | 6.42 s / 130.3 MiB |
+| Many generic applications | 5.25 ms / 10.0 MiB | 19.44 ms / 13.0 MiB |
+| Nested ownership | 0.78 s / 58.1 MiB | 1.58 s / 62.3 MiB |
+
+The current compiler's detailed phase report for the large-CFG workload
+attributes about 6.16 s to backend emission across 530 selected callables.
+Within that nested phase, instruction selection and closure totals 3.01 s,
+independent placement/checking 1.23 s, and register allocation 0.88 s. These
+figures overlap with the enclosing lowering/publication phase and must not be
+added to it. Nested ownership spends about 0.55 s in the MIR pipeline and
+0.90 s in backend emission, including 0.28 s selection, 0.23 s allocation,
+and 0.14 s placement/checking. The old deep-array witness is no longer a
+dominant case: current depth 8 and 16 compile to assembly in median 53 ms
+and 136 ms, with peak RSS 17.6 and 25.5 MiB.
+
+A focused profile of that same current large-CFG compile used `perf record
+-F 499 -g --call-graph dwarf` (about 3,000 samples), 5 ms `/proc` RSS samples
+aligned with `--report-level phases`, and Valgrind Massif. The local `perf`
+build could not unwind DWARF stacks, so its flat symbol percentages cannot
+be assigned to an enclosing phase. These profiling runs are diagnostic and
+were not used for the wall-time comparison above.
+
+Selection is concentrated in large callables: the ten slowest account for
+2.45 of its 3.01 seconds. The largest takes 1.38 seconds for 14,366 values
+and 16,999 instructions; two approximately half-sized callables take 0.36
+and 0.32 seconds. The flat CPU profile places 7.3% of all sampled cycles in
+the `OwnedArena::iter().find` instantiation used by
+`SelectedBuilder::map_origin`. That method searches every lowered value for
+each selected value, giving it quadratic work within a callable. This is a
+specific first candidate, not proof that removing it will recover the entire
+compile-time gap. A selected-object B-tree lookup also has a large flat
+sample share, but the unavailable call stacks prevent attributing that cost
+safely to one owner.
+
+RSS is about 63 MiB when the MIR pipeline completes; it peaks near 129 MiB
+during backend emission and is about 113 MiB when that phase completes.
+Massif's peak snapshot contains 124.2 MB of useful live heap, including
+19.4 MB of selected-instruction vector storage and 12.4 MB of MIR-instruction
+vector storage, alongside lowered-IR and planning structures. These are
+allocation-site totals at one peak, not exclusive per-phase costs. Their
+simultaneous lifetime suggests a later product-lifetime review, but does not
+justify discarding verified products or weakening independent checking.
+
+### Indexed-origin lookup checkpoint (2026-09-26)
+
+The selected builder now looks up source value, block and object IDs through
+the callable's checked dense arenas. It preserves snapshot matching and the
+existing `OutOfBounds` result for missing or foreign source IDs. The owning
+selected-graph test covers those cases for all three mappings.
+
+An interleaved before/after run used the same current source inputs, `golden`
+binaries, three `--report-level off` compilations per variant and workload,
+and byte-identical assembly in all four maintained compile workloads. The
+large-CFG median fell from 6.54 to 6.00 seconds (about 8%); detailed phase
+runs put selection at 3.22 versus 2.78 seconds (about 13%) and placement at
+1.24 versus 1.26 seconds. Peak RSS was 130.5 versus 127.8 MiB. The other
+three workload medians changed little relative to their scale; this is a
+large-callable selection improvement, not a general compile-time resolution.
+These diagnostic runs were not CPU-pinned, so small differences should not be
+read as wins. The larger selection reduction matches the profiled linear-scan
+owner and justifies retaining the change. `make check` passes, including the
+bounded deep-array determinism test and 650 golden cases.
+
+Further D01 work should measure placement/checking internally before changing
+`State::forget`; its roughly 1.2-second large-CFG phase did not improve here.
+Review overlapping live phase products separately if peak RSS remains a
+priority. Preserve independent checking, deep-array determinism and checked
+phase boundaries in either follow-up.
 
 ## D02 — Baseline placement code, frame and runtime cost
 

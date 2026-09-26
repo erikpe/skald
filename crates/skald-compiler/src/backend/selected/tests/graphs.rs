@@ -67,6 +67,48 @@ fn payload_events_and_structural_consumers_need_no_target_enum_matches() {
         .find(|(_, value)| value.origin.is_some())
         .unwrap()
         .0;
+    // The source IDs must belong to this callable and exist in its snapshot.
+    // A different draft of the same owner supplies genuine, out-of-range IDs.
+    let mut oversized = lir::DraftBuilder::new(p.view().callable(source(0)).unwrap()).unwrap();
+    let absent_value = (0..=a.draft().values().len())
+        .map(|_| {
+            oversized
+                .reserve_value(plan::ScalarType::I64, None)
+                .unwrap()
+                .id()
+        })
+        .last()
+        .unwrap();
+    let absent_block = (0..=a.draft().blocks().len())
+        .map(|_| oversized.reserve_block().unwrap().id())
+        .last()
+        .unwrap();
+    let absent_object = (0..=a.draft().objects().len())
+        .map(|_| {
+            oversized
+                .declare_object(lir::Object {
+                    layout: facts().layouts[0],
+                    role: lir::ObjectRole::SemanticStorage,
+                    lifetime: lir::LifetimeDisposition::WholeCallable,
+                    origin: None,
+                })
+                .unwrap()
+                .id()
+        })
+        .last()
+        .unwrap();
+    for source_id in [b.draft().blocks().next().unwrap().0, absent_block] {
+        assert_eq!(
+            build.map_block_origin(&a, source_id, entry, Some(origin())),
+            Err(SelectedBuildError::Context(plan::PlanError::OutOfBounds))
+        );
+    }
+    for source_id in [b.draft().values().next().unwrap().0, absent_value] {
+        assert_eq!(
+            build.map_origin(&a, source_id, result),
+            Err(SelectedBuildError::Context(plan::PlanError::OutOfBounds))
+        );
+    }
     build
         .map_block_origin(
             &a,
@@ -78,6 +120,12 @@ fn payload_events_and_structural_consumers_need_no_target_enum_matches() {
     let object = build
         .object(facts().layouts[0], ObjectRole::Semantic, None)
         .unwrap();
+    for source_id in [b.draft().objects().next().unwrap().0, absent_object] {
+        assert_eq!(
+            build.map_object_origin(&a, source_id, object),
+            Err(SelectedBuildError::Context(plan::PlanError::OutOfBounds))
+        );
+    }
     build
         .map_object_origin(&a, a.draft().objects().next().unwrap().0, object)
         .unwrap();
