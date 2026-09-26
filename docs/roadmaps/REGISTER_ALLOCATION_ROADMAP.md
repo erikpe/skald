@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA09 are complete and RA10 is in progress.
+Status: active; RA01–RA10 are complete and RA11 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -75,7 +75,7 @@ code already hidden by intermediate commits.
 - [x] RA07 — Complete ABI, scratch, call, and preservation handling
 - [x] RA08 — Integrate allocation errors, inspection, and observations
 - [x] RA09 — Qualify the representative pilot and freeze quality thresholds
-- [ ] RA10 — Complete private language and policy coverage
+- [x] RA10 — Complete private language and policy coverage
 - [ ] RA11 — Measure and decide production adoption
 - [ ] RA12 — Apply the measured adoption decision
 - [ ] RA13 — Resolve baseline placement and transition artifacts
@@ -587,22 +587,22 @@ normal PR boundary without changing the measured base-plus-patch content.
 **Purpose:** extend the viable checked allocator path across every production
 native callable and policy without changing the production producer.
 
-- [ ] Cover arithmetic/conversions/comparisons, control flow, functions and
+- [x] Cover arithmetic/conversions/comparisons, control flow, functions and
   function values, classes/interfaces, arrays/views, optionals, aliases,
   ownership/destruction, failures/hard traps, static lifecycle, generated
   helpers, entry, external ABI, and sparse bodies.
-- [ ] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
+- [x] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
   minimal/default MIR schedules, debug/inspection/report modes, and all
   supported CLI/library compilation routes.
 - [x] Make new selected descriptor forms fail an exhaustive adapter guard until
   their mapping is deliberately implemented and tested.
-- [ ] Add allocator-specific source fixtures only for pressure or failure
+- [x] Add allocator-specific source fixtures only for pressure or failure
   shapes absent from existing owners. Keep general language behavior in its
   existing golden, ABI, robustness, and runtime suites.
-- [ ] Verify every private request is whole-program: any unsupported callable,
+- [x] Verify every private request is whole-program: any unsupported callable,
   allocation error, or checker rejection fails without partial output or
   baseline retry.
-- [ ] Update living low-level phase, placement, frame, debugging, toolchain, and
+- [x] Update living low-level phase, placement, frame, debugging, toolchain, and
   test documentation for the complete private path without describing it as
   production yet.
 
@@ -639,7 +639,6 @@ also removes placement failures caused by the same malformed traversal. The
 complete private inventory now passes 648 of 650 leaves; the two remaining
 compiler failures are independent entry-transfer failures owned by D02.
 
-
 **D02 correction checkpoint (2026-09-26):** the two remaining entry failures
 were adapter-ordering defects. Fixed-register inputs are now imported before
 stack-backed inputs so their physical ABI values are secured before reuse, and
@@ -649,6 +648,24 @@ both invariants. The complete private inventory passes all 650 leaves with zero
 failures or cancellations and without fallback, general value homes, or checker
 exceptions. D01 and D02 no longer block RA10; its remaining policy suites and
 closure checks remain open.
+
+**Completion checkpoint (2026-09-26):** RA10 retains the complete checked
+allocator behind the private `register-allocation-pilot` build feature while
+baseline placement remains the ordinary production policy. A feature-isolated
+repository gate now runs the allocation-enabled compiler suite and all 650
+golden leaves without replacing the ordinary golden compiler. Existing language,
+ABI, lifecycle, failure, artifact-policy, schedule, inspection, reporting,
+determinism, robustness and runtime owners cover the private path; no duplicate
+language fixtures or hidden callable allowlist were required.
+
+Production profiling now follows the selected build policy, and observation
+tests distinguish deterministic structural metrics from elapsed allocator and
+checker timings. Living placement, frame, LIR and driver documentation records
+the whole-program failure boundary, spill ownership and private phase surface.
+The cumulative diff from RA09 contains no residual RA10 scaffolding or fallback
+path. `make register-allocation-pilot-check`, `make check`, `make check-long`
+(including `make msrv-check`), `make docs-check`, and `git diff --check` pass.
+RA11 is the next task.
 
 ### RA11 — Measure and decide production adoption
 

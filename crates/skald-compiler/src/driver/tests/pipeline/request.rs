@@ -151,12 +151,15 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
             ReportPhase::LowLevelPlanning,
             ReportPhase::LirLowering,
             ReportPhase::InstructionSelection,
+            ReportPhase::RegisterAllocation,
             ReportPhase::PlacementChecking,
             ReportPhase::FramePlanning,
             ReportPhase::PhysicalRealization,
             ReportPhase::ProgramEmission,
         ];
-        for phase in backend {
+        for phase in backend.into_iter().filter(|phase| {
+            *phase != ReportPhase::RegisterAllocation || cfg!(feature = "register-allocation-pilot")
+        }) {
             assert!(
                 observer.events().iter().any(|event| matches!(
                     event,
@@ -176,7 +179,11 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
             .events()
             .iter()
             .filter_map(|event| match event {
-                ReportEvent::PhaseFinished { phase, metrics, .. } if backend.contains(phase) => {
+                ReportEvent::PhaseFinished { phase, metrics, .. }
+                    if backend.contains(phase)
+                        && (*phase != ReportPhase::RegisterAllocation
+                            || cfg!(feature = "register-allocation-pilot")) =>
+                {
                     Some(metrics.len())
                 }
                 _ => None,
@@ -184,6 +191,30 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
             .sum::<usize>();
         assert_eq!(metric_count > 0, detail >= ReportDetail::Details);
         if detail >= ReportDetail::Details {
+            let placement_metrics: &[&str] = if cfg!(feature = "register-allocation-pilot") {
+                &[
+                    "assignments",
+                    "storage locations",
+                    "transfers",
+                    "object address homes",
+                    "check reachable blocks",
+                    "check block visits",
+                    "check edge visits",
+                    "check state updates",
+                    "independent allocation checking",
+                ]
+            } else {
+                &[
+                    "assignments",
+                    "storage locations",
+                    "transfers",
+                    "object address homes",
+                    "check reachable blocks",
+                    "check block visits",
+                    "check edge visits",
+                    "check state updates",
+                ]
+            };
             for (phase, names) in [
                 (
                     ReportPhase::LowLevelPlanning,
@@ -214,18 +245,29 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
                     ][..],
                 ),
                 (
-                    ReportPhase::PlacementChecking,
+                    ReportPhase::RegisterAllocation,
                     &[
-                        "assignments",
-                        "storage locations",
-                        "transfers",
-                        "object address homes",
-                        "check reachable blocks",
-                        "check block visits",
-                        "check edge visits",
-                        "check state updates",
+                        "selected values",
+                        "register-resident values",
+                        "split values",
+                        "spill slots",
+                        "spill bytes",
+                        "reused spill slots",
+                        "spills",
+                        "reloads",
+                        "allocator moves",
+                        "coalesced moves",
+                        "preserved resources",
+                        "preservation transfers",
+                        "allocation ranges",
+                        "peak live ranges",
+                        "adapter construction",
+                        "dependency allocation",
+                        "edit translation",
+                        "independent checking",
                     ][..],
                 ),
+                (ReportPhase::PlacementChecking, placement_metrics),
                 (
                     ReportPhase::FramePlanning,
                     &["frame size", "outgoing argument area"][..],
@@ -235,7 +277,12 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
                     &["blocks", "instructions", "object address lea instructions"][..],
                 ),
                 (ReportPhase::ProgramEmission, &["assembly"][..]),
-            ] {
+            ]
+            .into_iter()
+            .filter(|(phase, _)| {
+                *phase != ReportPhase::RegisterAllocation
+                    || cfg!(feature = "register-allocation-pilot")
+            }) {
                 assert!(
                     observer.events().iter().any(|event| matches!(
                         event,
@@ -261,6 +308,7 @@ fn assert_balanced_backend_phases(events: &[ReportEvent]) {
             ReportPhase::LowLevelPlanning
                 | ReportPhase::LirLowering
                 | ReportPhase::InstructionSelection
+                | ReportPhase::RegisterAllocation
                 | ReportPhase::PlacementChecking
                 | ReportPhase::FramePlanning
                 | ReportPhase::PhysicalRealization

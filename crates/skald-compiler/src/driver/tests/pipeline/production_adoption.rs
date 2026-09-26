@@ -10,7 +10,7 @@ use crate::{
         LinkObservation, MirOptimizationOptions, MirOptimizationProfile, StandardLibrarySelection,
         Toolchain,
     },
-    reporting::{RecordingObserver, ReportDetail, ReportEvent},
+    reporting::{MetricValue, RecordingObserver, ReportDetail, ReportEvent},
     test_support::{
         assert_system_assembler_accepts, canonical_standard_library_sources,
         run_native_assembly_output, run_native_assembly_with_runtime_args,
@@ -67,7 +67,19 @@ fn deterministic_event_signature(events: &[ReportEvent]) -> String {
                 outcome,
                 metrics,
                 ..
-            } => format!("phase-finished {phase:?} {outcome:?} {metrics:?}\n"),
+            } => {
+                let metrics = metrics
+                    .iter()
+                    .map(|metric| match metric.value() {
+                        MetricValue::Nanoseconds(_) => {
+                            format!("{}=Nanoseconds", metric.name())
+                        }
+                        value => format!("{}={value:?}", metric.name()),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                format!("phase-finished {phase:?} {outcome:?} [{metrics}]\n")
+            }
             ReportEvent::RunFinished { scope, outcome, .. } => {
                 format!("run-finished {scope:?} {outcome:?}\n")
             }

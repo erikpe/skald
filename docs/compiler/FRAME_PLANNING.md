@@ -2,9 +2,11 @@
 
 The private `backend/frame` owner plans storage from an exact immutable
 `CheckedPlacement`. A plan borrows that placement and rejects a different checked
-placement, even when both borrow the same selected callable. Frame publication
-does not certify physical instructions; realization and independent physical
-verification remain separate consumers.
+placement, even when both borrow the same selected callable. It treats baseline
+homes and allocator spill slots through their checked, distinct storage
+contracts; it does not know which placement producer selected them. Frame
+publication does not certify physical instructions; realization and independent
+physical verification remain separate consumers.
 
 ## Storage and ABI authority
 

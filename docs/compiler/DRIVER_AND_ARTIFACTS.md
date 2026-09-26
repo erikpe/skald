@@ -226,8 +226,11 @@ follow their callable streams. Shared plan or target-catalog context is emitted
 once per selected stage. The checkpoint cannot escape its callback or expose
 model, builder, editing, or verification authority. Sink failure terminates the
 checked backend before assembly publication and retains the backend observation
-failure classification. These callbacks observe the production checked
-pipeline; they do not select a backend implementation.
+failure classification. These callbacks observe the selected checked pipeline;
+they do not select a backend implementation. Ordinary builds observe baseline
+placement. The roadmap-only `register-allocation-pilot` feature applies allocation
+to the complete request and adds the allocation phase/checkpoint without adding
+a CLI switch or changing the public library route.
 
 ## Local final-MIR simplification selection
 

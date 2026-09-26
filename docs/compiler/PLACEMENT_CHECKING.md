@@ -6,9 +6,12 @@ finite availability checking. The checker consumes a draft and publishes an
 immutable `CheckedPlacement` only after static legality, CFG convergence and
 strict replay succeed. Deterministic baseline placement and [checked frame planning](FRAME_PLANNING.md)
 feed typed physical realization and independent verification in the production
-native pipeline. Baseline placement remains the current strategy; a future
-allocator must satisfy this same independent checker.
-Drafts never authorize code generation.
+native pipeline. Baseline placement remains the default production strategy.
+The complete checked register-allocation candidate is available only through the
+private `register-allocation-pilot` build feature; it produces the same placement
+model and must pass the same checker before any downstream phase can observe it.
+There is no per-callable fallback between producers. Drafts never authorize code
+generation.
 
 The test-only specification oracle remains separate from the production checker.
 Neither relies on a producer's availability map or success flag. Focused
@@ -157,6 +160,29 @@ resources. Native source fixtures cover live inputs, guarded arithmetic, casts,
 pressure slots, direct/indirect calls, tracing and generated entry. Hand-written
 register placements still use the same checking boundary. These are phase-level
 witnesses; physical execution and concrete frames remain separate obligations.
+
+## Private register-allocation candidate
+
+The private allocator adapts each verified selected callable to a dependency-local
+SSA view, invokes the pinned allocator, translates its assignments and edits into
+an ordinary `PlacementDraft`, and immediately submits that draft to independent
+checking. Adapter identities, dependency register numbers and checker results do
+not enter selected LIR, checked placement, frame planning or public APIs.
+
+A feature-enabled compilation applies this policy to every retained callable in
+the program. An unsupported descriptor, adapter error, allocator failure or
+placement rejection terminates the whole request before assembly publication;
+there is no allowlist, partial baseline retry or callable-level policy choice.
+Fixed ABI inputs are imported before stack inputs. Stack imports first acquire
+their allocator residence, and any required fixed-copy preservation home is then
+seeded from that residence. Physical spill slots describe allocator-selected
+storage and may admit compatible typed views; they are distinct from baseline
+whole-callable homes and semantic objects.
+
+The retained `make register-allocation-pilot-check` gate runs the compiler suite
+under this policy and compiles and executes the complete golden inventory with a
+feature-isolated compiler. Baseline remains the ordinary build until the later
+measurement and adoption decision.
 
 ## Finite abstract state
 

@@ -11,7 +11,7 @@ use crate::{
         CompilationInspectors, CompilationRequest, EntrySelector, LowLevelCheckpoint,
         LowLevelCheckpointLabel, LowLevelInspectionSelection, StandardLibrarySelection,
     },
-    reporting::{RecordingObserver, ReportDetail, ReportEvent, ReportPhase},
+    reporting::{MetricValue, RecordingObserver, ReportDetail, ReportEvent, ReportPhase},
     test_support::TemporaryDirectory,
 };
 
@@ -67,7 +67,19 @@ fn event_signature(events: &[ReportEvent]) -> Vec<String> {
                 outcome,
                 metrics,
                 ..
-            } => format!("phase-finished {phase:?} {outcome:?} {metrics:?}"),
+            } => {
+                let metrics = metrics
+                    .iter()
+                    .map(|metric| match metric.value() {
+                        MetricValue::Nanoseconds(_) => {
+                            format!("{}=Nanoseconds", metric.name())
+                        }
+                        value => format!("{}={value:?}", metric.name()),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                format!("phase-finished {phase:?} {outcome:?} [{metrics}]")
+            }
             ReportEvent::RunFinished { scope, outcome, .. } => {
                 format!("run-finished {scope:?} {outcome:?}")
             }

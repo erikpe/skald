@@ -15,7 +15,8 @@ use crate::{
         MirPipelineCheckpointLabel,
     },
     reporting::{
-        RecordingObserver, ReportDetail, ReportEvent, ReportMetric, ReportPhase, TextObserver,
+        MetricValue, RecordingObserver, ReportDetail, ReportEvent, ReportMetric, ReportPhase,
+        TextObserver,
     },
 };
 
@@ -373,8 +374,17 @@ fn without_elapsed(events: &[ReportEvent]) -> Vec<ReportEvent> {
         .cloned()
         .map(|mut event| {
             match &mut event {
-                ReportEvent::PhaseFinished { elapsed, .. }
-                | ReportEvent::RunFinished { elapsed, .. } => *elapsed = Duration::ZERO,
+                ReportEvent::PhaseFinished {
+                    elapsed, metrics, ..
+                } => {
+                    *elapsed = Duration::ZERO;
+                    for metric in metrics {
+                        if matches!(metric.value(), MetricValue::Nanoseconds(_)) {
+                            *metric = ReportMetric::nanoseconds(metric.name(), 0);
+                        }
+                    }
+                }
+                ReportEvent::RunFinished { elapsed, .. } => *elapsed = Duration::ZERO,
                 _ => {}
             }
             event

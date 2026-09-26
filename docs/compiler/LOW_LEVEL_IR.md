@@ -587,9 +587,12 @@ There is no default accepting verifier. Synthetic tests demonstrate guard and
 correction graphs, simultaneous edges, secured indirect calls, inherited helper
 attribution, partial resource preservation and receipt binding. They prove the
 shared interface is usable across two target shapes, not physical preservation.
-The production x86 pipeline implements concrete opcodes, its ABI catalog, baseline
-placement, independent placement acceptance, typed physical realization,
-independent verification and exact program closure.
+The production x86 pipeline implements concrete opcodes and its ABI catalog.
+Ordinary builds use baseline placement; the private
+`register-allocation-pilot` feature substitutes checked register allocation
+across the whole program. Both policies require independent placement acceptance,
+typed physical realization, independent verification and exact program closure.
+Allocator types and identities do not enter the shared selected model.
 [Checked frame planning](FRAME_PLANNING.md) consumes exact checked placement and
 validated signature-local ABI layouts.
 

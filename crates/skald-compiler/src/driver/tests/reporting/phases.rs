@@ -58,8 +58,16 @@ const CHECKED_NATIVE_PHASES: [ReportPhase; 7] = [
     ReportPhase::ProgramEmission,
 ];
 
+fn is_checked_native_phase(phase: ReportPhase) -> bool {
+    CHECKED_NATIVE_PHASES.contains(&phase)
+        || (cfg!(feature = "register-allocation-pilot") && phase == ReportPhase::RegisterAllocation)
+}
+
 pub(super) fn assert_checked_native_phases(events: &[ReportEvent]) {
-    for phase in CHECKED_NATIVE_PHASES {
+    let phases = CHECKED_NATIVE_PHASES.into_iter().chain(
+        cfg!(feature = "register-allocation-pilot").then_some(ReportPhase::RegisterAllocation),
+    );
+    for phase in phases {
         assert!(events.iter().any(|event| matches!(event,
             ReportEvent::PhaseFinished { phase: finished, outcome: ReportOutcome::Completed, .. }
                 if *finished == phase
@@ -342,7 +350,7 @@ pub(super) fn assert_observation(
     for event in phase_events {
         match event {
             ReportEvent::PhaseStarted { phase } => {
-                if CHECKED_NATIVE_PHASES.contains(phase) {
+                if is_checked_native_phase(*phase) {
                     assert!(
                         active
                             .iter()

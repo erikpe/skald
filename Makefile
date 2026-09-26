@@ -4,6 +4,9 @@ GOLDEN_RUNNER := target/$(GOLDEN_PROFILE)/skald-golden
 GOLDEN_COMPILER := target/$(GOLDEN_PROFILE)/skac
 GOLDEN_RELEASE_RUNNER := target/release/skald-golden
 GOLDEN_RELEASE_COMPILER := target/release/skac
+REGISTER_ALLOCATION_TARGET := build/register-allocation-pilot/target
+REGISTER_ALLOCATION_RUNNER := $(REGISTER_ALLOCATION_TARGET)/$(GOLDEN_PROFILE)/skald-golden
+REGISTER_ALLOCATION_COMPILER := $(REGISTER_ALLOCATION_TARGET)/$(GOLDEN_PROFILE)/skac
 CLEANUP_BASELINE_ARGS ?=
 PLACEMENT_CHECKING_ARGS ?=
 
@@ -15,7 +18,7 @@ PLACEMENT_CHECKING_ARGS ?=
 	golden-determinism-test runtime-test runtime-trace-benchmark test-core test \
 	generic-vec-benchmark range-loop-benchmark cleanup-baseline placement-checking-benchmark \
 	mir-redundancy-measure \
-	msrv-check robustness-long check-core check check-long
+	register-allocation-pilot-check msrv-check robustness-long check-core check check-long
 
 help:
 	@echo "Skald repository commands:"
@@ -56,6 +59,7 @@ help:
 	@echo "  make cleanup-baseline Capture the repository cleanup measurement baseline"
 	@echo "  make placement-checking-benchmark Measure native placement phase scalability"
 	@echo "  make mir-redundancy-measure Measure the reviewed final-MIR redundancy corpus"
+	@echo "  make register-allocation-pilot-check Validate the complete private allocator path"
 	@echo "  make msrv-check       Type-check every Rust target with the declared MSRV"
 	@echo "  make robustness-long  Run extended deterministic frontend robustness tests"
 	@echo ""
@@ -163,6 +167,15 @@ mir-redundancy-measure:
 
 runtime-test: runtime
 	$(MAKE) -C runtime test
+
+# Complete private register-allocation candidate. A distinct target directory
+# prevents this opt-in compiler from replacing the ordinary golden compiler.
+register-allocation-pilot-check:
+	cargo test --locked -p skald-compiler --features register-allocation-pilot
+	cargo build --locked --target-dir $(REGISTER_ALLOCATION_TARGET) \
+		--profile $(GOLDEN_PROFILE) -p skac -p skald-golden \
+		--features skald-compiler/register-allocation-pilot
+	$(REGISTER_ALLOCATION_RUNNER) --compiler $(REGISTER_ALLOCATION_COMPILER) --determinism off
 
 # Extended validation for less frequent external runs.
 msrv-check:

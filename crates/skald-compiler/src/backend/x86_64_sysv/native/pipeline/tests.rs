@@ -138,7 +138,12 @@ fn stable_observation(observer: &RecordingBackendObserver) -> String {
             } => {
                 stable.push_str(&format!("finish {phase:?} {outcome:?}"));
                 for metric in metrics {
-                    stable.push_str(&format!(" {}={:?}", metric.name, metric.value));
+                    match metric.value {
+                        BackendMetricValue::Nanoseconds(_) => {
+                            stable.push_str(&format!(" {}=Nanoseconds", metric.name));
+                        }
+                        value => stable.push_str(&format!(" {}={value:?}", metric.name)),
+                    }
                 }
                 stable.push('\n');
             }

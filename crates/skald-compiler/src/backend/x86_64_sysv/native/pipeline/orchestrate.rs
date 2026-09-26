@@ -82,7 +82,7 @@ pub(super) fn compile_native_pipeline_profiled(
         &mut inspection,
         Some(&mut profile),
         &mut observer,
-        NativePlacementPolicy::Baseline,
+        NativePlacementPolicy::production(),
     )?;
     profile.total = total.elapsed();
     Ok((assembly, profile))
