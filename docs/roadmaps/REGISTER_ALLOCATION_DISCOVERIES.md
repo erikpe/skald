@@ -36,13 +36,27 @@ Complete private inventory evidence:
   59 placement failures that depended on the same malformed traversal order;
 - the two remaining failures are independent placement failures owned by D02.
 
-## D02 — Allocator edits still expose independent placement gaps
+## D02 — Secure ABI inputs before allocator entry edits
 
-**Status:** open; sole remaining blocker for RA10 completion.
+**Status:** complete (2026-09-26).
 
-The post-D01 complete private inventory retains two independent entry-transfer
-failures: `objects/values::parameters` reports `Scratch`, while
-`standard_map/maps::generic_values` reports `MissingValue`. These failures are
-terminal and prove there is no baseline retry, but they prevent RA10 completion.
-Minimize both witnesses, add the smallest owning regressions, and correct edit
-ordering or residence selection without weakening `check_placement`.
+The two retained failures had one adapter-boundary cause. Entry imports followed
+source component order, so an earlier stack-backed input could be assigned to a
+physical register containing a later fixed ABI input before that fixed input was
+introduced to the allocator. Translation starts with every real ABI input live,
+so the earlier move erased the later input and independent replay reported
+`MissingValue`. Separately, fixed-copy preservation seeded a home directly from
+an incoming stack slot, producing an illegal memory-to-memory transfer without
+target scratch.
+
+The adapter now imports fixed-register inputs first, preserving their original
+relative order, and then imports stack-backed inputs in their original relative
+order. Their live ranges therefore prevent later imports from reusing an
+unsecured ABI register. Fixed-copy homes are seeded from the allocator-assigned
+register residence immediately after import, so stack-backed inputs use a legal
+register-to-memory transfer. Focused tests retain both ordering and transfer
+shape, with no general value home, retry, fallback, or checker exception.
+
+The complete private inventory now passes all 650 leaves: 522 compiler
+processes, 354 links, and 482 executions complete with zero failures or
+cancellations. RA10 can resume its remaining policy and closure validation.

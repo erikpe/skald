@@ -231,9 +231,13 @@ restore sequences against these obligations.
 ## Instruction and edge transitions
 
 Entry seeds only checked ABI inputs and required original preserved contents,
-then interprets explicit entry transfers. Parameter assignments are not entry
-seeds. Before each instruction, interpret its transfers, then reconstruct events
-in selected descriptor order:
+then interprets explicit entry transfers. The allocation adapter imports fixed
+register inputs before stack-backed inputs, retaining relative order within each
+group, so no earlier import can overwrite an unsecured ABI register. Fixed-copy
+homes are populated from the imported register residence rather than directly
+from incoming stack storage. Parameter assignments are not entry seeds. Before
+each instruction, interpret its transfers, then reconstruct events in selected
+descriptor order:
 
 1. Early uses, early clobbers, early definitions.
 2. Late uses, late clobbers, late definitions.

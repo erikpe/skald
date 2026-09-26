@@ -545,7 +545,7 @@ fn assign_inputs<'s, 'p>(
                 order,
                 transfer: Transfer {
                     value: TransferValue::Selected(value),
-                    source: abi_location,
+                    source: residence,
                     destination: home,
                     source_representation: binding.representation,
                     destination_representation: binding.representation,

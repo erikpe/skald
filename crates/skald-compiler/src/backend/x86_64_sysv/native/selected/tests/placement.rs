@@ -893,3 +893,32 @@ fn long_lived_inputs_survive_critical_edge_merges() {
     });
     assert!(exercised > 0);
 }
+
+#[test]
+fn allocation_entry_imports_preserve_fixed_inputs_and_legalize_fixed_copy_homes() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+
+    let source = concat!(
+        "class Value{field:i64;init(field:i64){self.field=field;}",
+        "copy(ref other:Value){self.field=other.field;}",
+        "assign(ref other:Value){self.field=other.field;}destroy{}}",
+        "fn crowded(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,value:Value,",
+        "ref alias:Value,tail:i64)->i64{value=alias;",
+        "return a+b+c+d+e+f+value.field+alias.field+tail;}",
+        "fn main()->i64{var source:Value=Value(10);",
+        "return crowded(1,2,3,4,5,6,source,source,7);}"
+    );
+    let mut fixed_home_transfers = 0;
+    for_sources(source, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        for transfer in draft.transfers(TransferPoint::Entry) {
+            if matches!(transfer.destination, Location::Spill(_)) {
+                assert!(matches!(transfer.source, Location::Resource(_)));
+                fixed_home_transfers += 1;
+            }
+        }
+        check_native_placement(draft).unwrap();
+    });
+    assert!(fixed_home_transfers > 0);
+}

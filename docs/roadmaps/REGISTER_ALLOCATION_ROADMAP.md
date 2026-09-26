@@ -639,6 +639,17 @@ also removes placement failures caused by the same malformed traversal. The
 complete private inventory now passes 648 of 650 leaves; the two remaining
 compiler failures are independent entry-transfer failures owned by D02.
 
+
+**D02 correction checkpoint (2026-09-26):** the two remaining entry failures
+were adapter-ordering defects. Fixed-register inputs are now imported before
+stack-backed inputs so their physical ABI values are secured before reuse, and
+fixed-copy homes are populated from the allocator-assigned register residence
+rather than directly from incoming stack storage. Focused regressions preserve
+both invariants. The complete private inventory passes all 650 leaves with zero
+failures or cancellations and without fallback, general value homes, or checker
+exceptions. D01 and D02 no longer block RA10; its remaining policy suites and
+closure checks remain open.
+
 ### RA11 — Measure and decide production adoption
 
 **Purpose:** apply the frozen AM07 boundary and RA09 thresholds to a complete

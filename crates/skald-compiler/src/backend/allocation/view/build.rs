@@ -65,6 +65,17 @@ pub(super) fn build_with<'p, P: Payload, T: Target<P>>(
     build_description(selected.receipt(), description, operands, entry_constraints)
 }
 
+fn entry_import_order(constraints: &[OperandConstraint]) -> Vec<usize> {
+    let mut inputs = (0..constraints.len()).collect::<Vec<_>>();
+    inputs.sort_by_key(|&input| {
+        (
+            !matches!(constraints[input], OperandConstraint::FixedReg(_)),
+            input,
+        )
+    });
+    inputs
+}
+
 fn build_description<'p>(
     receipt: SelectedReceipt<'p>,
     graph: GraphDescription<Representation>,
@@ -129,16 +140,14 @@ fn build_description<'p>(
     let mut blocks = vec![PendingBlock {
         origin: BlockOrigin::Entry,
         parameters: vec![],
-        instructions: graph
-            .inputs
-            .iter()
-            .zip(&entry_constraints)
-            .enumerate()
-            .map(|(input, (&(value, _), &constraint))| {
+        instructions: entry_import_order(&entry_constraints)
+            .into_iter()
+            .map(|input| {
+                let (value, _) = graph.inputs[input];
                 mapped_instruction_data(
                     vec![Operand::new(
                         selected_values[value],
-                        constraint,
+                        entry_constraints[input],
                         OperandKind::Def,
                         OperandPos::Late,
                     )],
@@ -1050,6 +1059,16 @@ mod tests {
             }],
             blocks: vec![terminal(vec![])],
         }
+    }
+
+    #[test]
+    fn fixed_entry_imports_precede_stack_imports_stably() {
+        let fixed =
+            OperandConstraint::FixedReg(limits::physical_register(0, RegClass::Int).unwrap());
+        assert_eq!(
+            entry_import_order(&[OperandConstraint::Reg, fixed, OperandConstraint::Reg, fixed]),
+            vec![1, 3, 0, 2]
+        );
     }
 
     #[test]
