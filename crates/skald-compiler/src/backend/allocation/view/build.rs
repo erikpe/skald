@@ -302,6 +302,10 @@ fn build_description<'p>(
     debug_assert_eq!(next_vreg, num_vregs);
 
     split_critical_edges(&mut blocks)?;
+    let block_remap = restore_reverse_postorder(&mut blocks)?;
+    for block in &mut selected_blocks {
+        *block = Block::new(block_remap[block.index()]);
+    }
     finish(
         receipt,
         blocks,
@@ -854,6 +858,42 @@ fn split_critical_edges(blocks: &mut Vec<PendingBlock>) -> Result<(), ViewBuildE
         }
     }
     Ok(())
+}
+
+fn restore_reverse_postorder(blocks: &mut Vec<PendingBlock>) -> Result<Vec<usize>, ViewBuildError> {
+    let successors = blocks
+        .iter()
+        // Reverse DFS visitation so the final postorder reversal retains the
+        // declared successor order, including parallel edge-block slots.
+        .map(|block| {
+            block
+                .successors
+                .iter()
+                .rev()
+                .map(|edge| edge.target)
+                .collect()
+        })
+        .collect::<Vec<Vec<_>>>();
+    let order = order::reverse_postorder(0, &successors);
+    if !order.unreachable_roots.is_empty() {
+        return Err(ViewBuildError::InvalidSelectedGraph);
+    }
+    let mut remap = vec![0; blocks.len()];
+    for (new, &old) in order.blocks.iter().enumerate() {
+        remap[old] = new;
+    }
+    let mut pending = std::mem::take(blocks)
+        .into_iter()
+        .map(Some)
+        .collect::<Vec<_>>();
+    for old in order.blocks {
+        let mut block = pending[old].take().expect("block appears once in RPO");
+        for edge in &mut block.successors {
+            edge.target = remap[edge.target];
+        }
+        blocks.push(block);
+    }
+    Ok(remap)
 }
 
 fn finish<'p>(

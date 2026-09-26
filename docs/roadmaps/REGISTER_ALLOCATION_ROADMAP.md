@@ -629,6 +629,16 @@ remaining independent placement failures are recorded as D01 and D02 in
 [register-allocation discoveries](REGISTER_ALLOCATION_DISCOVERIES.md). The
 roadmap's no-fallback and checker requirements remain enforced.
 
+**D01 correction checkpoint (2026-09-26):** minimizing an owning-optional
+forwarder showed that synthetic critical-edge blocks were appended after their
+successors, violating the reverse-postorder input expected by the dependency
+checker. Restoring deterministic reverse postorder after edge splitting removes
+all dependency-checker failures without changing Ion, adding homes, or weakening
+checks. Preserving declared successor-slot order within that reverse postorder
+also removes placement failures caused by the same malformed traversal. The
+complete private inventory now passes 648 of 650 leaves; the two remaining
+compiler failures are independent entry-transfer failures owned by D02.
+
 ### RA11 — Measure and decide production adoption
 
 **Purpose:** apply the frozen AM07 boundary and RA09 thresholds to a complete

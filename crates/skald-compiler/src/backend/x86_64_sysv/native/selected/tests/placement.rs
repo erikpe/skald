@@ -873,3 +873,23 @@ fn repeated_fixed_uses_are_materialized_and_independently_checked() {
     });
     assert!(exercised > 0);
 }
+
+#[test]
+fn long_lived_inputs_survive_critical_edge_merges() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+
+    let source = concat!(
+        "class Value{init(){}destroy{}}",
+        "fn forward(value:Value?)->Value?{return value;}",
+        "fn main()->i64{var result:Value?=forward(none);",
+        "if(result is none){return 0;}return 1;}"
+    );
+    let mut exercised = 0;
+    for_sources(source, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        check_native_placement(draft).unwrap();
+        exercised += 1;
+    });
+    assert!(exercised > 0);
+}
