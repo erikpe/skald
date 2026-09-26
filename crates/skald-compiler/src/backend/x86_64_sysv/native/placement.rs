@@ -7,7 +7,7 @@ use crate::backend::allocation::{
 use crate::backend::{
     allocation::{produce_x86_64_pilot_observed, AllocationPilot, AllocationPilotError},
     placement::{
-        self, CheckFailure, CheckLocation, CheckReason, CheckedPlacement, Location, PlacementDraft,
+        self, CheckFailure, CheckLocation, CheckReason, CheckedPlacement, Location,
         PlacementTarget, SlotFootprint, Transfer, TransferKind,
     },
     plan::{SignatureId, TargetProfile},
@@ -17,16 +17,16 @@ use crate::backend::{
     },
 };
 
-use std::time::Duration;
 #[cfg(test)]
-use std::time::Instant;
+use crate::backend::placement::PlacementDraft;
+use std::time::Duration;
 
 struct NativeTarget {
     resources: NativeResources,
     profile: TargetProfile,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub(in crate::backend) fn check_native_placement<'s, 'p>(
     draft: PlacementDraft<'s, 'p, Instruction>,
 ) -> Result<CheckedPlacement<'s, 'p, Instruction>, CheckFailure> {
@@ -38,22 +38,6 @@ pub(in crate::backend) fn check_native_placement<'s, 'p>(
         .plan()
         .profile();
     placement::check_placement(draft, &NativeTarget::new(profile)?)
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum NativePlacementPolicy {
-    Baseline,
-    AllocationPilot,
-}
-
-impl NativePlacementPolicy {
-    pub(super) const fn production() -> Self {
-        if cfg!(feature = "register-allocation-pilot") {
-            Self::AllocationPilot
-        } else {
-            Self::Baseline
-        }
-    }
 }
 
 pub(super) fn produce_native_allocation<'s, 'p>(
@@ -103,7 +87,8 @@ pub(super) fn check_native_allocation<'s, 'p>(
     })
 }
 
-/// Conservative placement remains private until whole-program orchestration.
+/// Baseline placement remains available only for focused differential tests.
+#[cfg(test)]
 pub(in crate::backend) fn place_native_baseline<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
 ) -> Result<CheckedPlacement<'s, 'p, Instruction>, CheckFailure> {
@@ -141,19 +126,6 @@ pub(in crate::backend) fn produce_native_baseline<'s, 'p>(
     placement::produce_baseline(selected, &NativeTarget::new(profile)?)
 }
 
-pub(in crate::backend) fn place_native_baseline_with_metrics<'s, 'p>(
-    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
-) -> Result<
-    (
-        CheckedPlacement<'s, 'p, Instruction>,
-        placement::PlacementCheckMetrics,
-    ),
-    CheckFailure,
-> {
-    let profile = selected.draft().context().catalog().plan().profile();
-    placement::place_baseline_profiled(selected, &NativeTarget::new(profile)?)
-}
-
 #[derive(Clone, Debug)]
 #[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) struct NativePlacementProfile {
@@ -162,33 +134,6 @@ pub(in crate::backend) struct NativePlacementProfile {
     pub check: placement::PlacementCheckMetrics,
 }
 
-#[cfg(test)]
-pub(in crate::backend) fn place_native_baseline_profiled<'s, 'p>(
-    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
-) -> Result<
-    (
-        CheckedPlacement<'s, 'p, Instruction>,
-        NativePlacementProfile,
-    ),
-    CheckFailure,
-> {
-    let profile = selected.draft().context().catalog().plan().profile();
-    let target = NativeTarget::new(profile)?;
-    let started = Instant::now();
-    let draft = placement::produce_baseline(selected, &target)?;
-    let production = started.elapsed();
-    let started = Instant::now();
-    let (placement, check) = placement::check_placement_profiled(draft, &target)?;
-    let checking = started.elapsed();
-    Ok((
-        placement,
-        NativePlacementProfile {
-            production,
-            checking,
-            check,
-        },
-    ))
-}
 impl NativeTarget {
     fn new(profile: TargetProfile) -> Result<Self, CheckFailure> {
         let resources = NativeResources::for_profile(profile).map_err(|_| CheckFailure {

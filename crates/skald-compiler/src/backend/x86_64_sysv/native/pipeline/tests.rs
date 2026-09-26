@@ -1320,7 +1320,7 @@ fn static_lifecycle_failures_keep_source_frames_and_exclude_coordinators() {
 }
 
 #[test]
-fn no_pressure_allocation_pilot_executes_representative_control_flow() {
+fn no_pressure_register_allocation_executes_representative_control_flow() {
     let cases = [
         ("straight", "fn main()->i64{return 7;}", 7),
         ("branch", "fn main()->i64{if(true){return 7;}return 8;}", 7),
@@ -1337,7 +1337,7 @@ fn no_pressure_allocation_pilot_executes_representative_control_flow() {
     ];
     for (name, source, expected) in cases {
         let fixture = fixture(MirMode::Minimal, source);
-        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        let assembly = super::super::compile_native_pipeline(
             fixture.backend_input(RuntimeTracePolicy::Omitted),
         )
         .unwrap_or_else(|error| panic!("{name}: {error}"));
@@ -1360,21 +1360,16 @@ fn allocation_integer_pressure_source() -> &'static str {
 }
 
 #[test]
-fn allocation_pilot_executes_integer_pressure_with_typed_spills() {
+fn register_allocation_executes_integer_pressure_with_typed_spills() {
     let fixture = fixture(MirMode::Minimal, allocation_integer_pressure_source());
-    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
-        fixture.backend_input(RuntimeTracePolicy::Omitted),
-    )
-    .unwrap();
-    assert_exit(&assembly, RuntimeTracePolicy::Omitted, 136);
-    let baseline =
+    let assembly =
         super::super::compile_native_pipeline(fixture.backend_input(RuntimeTracePolicy::Omitted))
             .unwrap();
-    assert_exit(&baseline, RuntimeTracePolicy::Omitted, 136);
+    assert_exit(&assembly, RuntimeTracePolicy::Omitted, 136);
 }
 
 #[test]
-fn allocation_pilot_executes_floating_pressure_and_loop_edges() {
+fn register_allocation_executes_floating_pressure_and_loop_edges() {
     let floating = concat!(
         "class F{init(){} static a:f64=1.0;static b:f64=2.0;static c:f64=3.0;",
         "static d:f64=4.0;static e:f64=5.0;static f:f64=6.0;static g:f64=7.0;",
@@ -1393,7 +1388,7 @@ fn allocation_pilot_executes_floating_pressure_and_loop_edges() {
     );
     for (name, source, expected) in [("float", floating, 78), ("loop", loop_edges, 150)] {
         let fixture = fixture(MirMode::Minimal, source);
-        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        let assembly = super::super::compile_native_pipeline(
             fixture.backend_input(RuntimeTracePolicy::Omitted),
         )
         .unwrap_or_else(|error| panic!("{name}: {error}"));
@@ -1402,7 +1397,7 @@ fn allocation_pilot_executes_floating_pressure_and_loop_edges() {
 }
 
 #[test]
-fn allocation_pilot_executes_stack_abi_and_live_across_call_pressure() {
+fn register_allocation_executes_stack_abi_and_live_across_call_pressure() {
     let source = concat!(
         "fn wide(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,",
         "x1:f64,x2:f64,x3:f64,x4:f64,x5:f64,x6:f64,x7:f64,x8:f64,x9:f64)->i64{",
@@ -1415,15 +1410,14 @@ fn allocation_pilot_executes_stack_abi_and_live_across_call_pressure() {
         "+preserve(bump,2);}",
     );
     let fixture = fixture(MirMode::Minimal, source);
-    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
-        fixture.backend_input(RuntimeTracePolicy::Omitted),
-    )
-    .unwrap();
+    let assembly =
+        super::super::compile_native_pipeline(fixture.backend_input(RuntimeTracePolicy::Omitted))
+            .unwrap();
     assert_exit(&assembly, RuntimeTracePolicy::Omitted, 94);
 }
 
 #[test]
-fn allocation_pilot_executes_aggregate_call_pressure_and_generated_helpers() {
+fn register_allocation_executes_aggregate_call_pressure_and_generated_helpers() {
     let source = concat!(
         "class Result{integer:i64;floating:f64;init(integer:i64,floating:f64){",
         "self.integer=integer;self.floating=floating;}}",
@@ -1443,15 +1437,14 @@ fn allocation_pilot_executes_aggregate_call_pressure_and_generated_helpers() {
         "if(dynamic.integer!=7655321||dynamic.floating!=285.0){return 2;}return 0;}",
     );
     let fixture = fixture(MirMode::Default, source);
-    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
-        fixture.backend_input(RuntimeTracePolicy::Omitted),
-    )
-    .unwrap();
+    let assembly =
+        super::super::compile_native_pipeline(fixture.backend_input(RuntimeTracePolicy::Omitted))
+            .unwrap();
     assert_exit(&assembly, RuntimeTracePolicy::Omitted, 0);
 }
 
 #[test]
-fn allocation_pilot_executes_scratch_bundles_traces_and_multiple_returns() {
+fn register_allocation_executes_scratch_bundles_traces_and_multiple_returns() {
     let source = concat!(
         "fn exercise(byte:u8,bits:u64,count:u64,value:f64)->i64{",
         "var product:u8=byte*3u8;var shifted:u64=bits<<count;",
@@ -1461,26 +1454,22 @@ fn allocation_pilot_executes_scratch_bundles_traces_and_multiple_returns() {
     );
     for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
         let fixture = fixture(MirMode::Minimal, source);
-        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
-            fixture.backend_input(trace),
-        )
-        .unwrap_or_else(|error| panic!("{trace:?}: {error}"));
+        let assembly = super::super::compile_native_pipeline(fixture.backend_input(trace))
+            .unwrap_or_else(|error| panic!("{trace:?}: {error}"));
         assert_exit(&assembly, trace, 32);
     }
 }
 
 #[test]
-fn allocation_pilot_preserves_checked_failure_reporting() {
+fn register_allocation_preserves_checked_failure_reporting() {
     let source = concat!(
         "fn divide(value:i64,divisor:i64)->i64{return value/divisor;}",
         "fn main()->i64{return divide(7,0);}",
     );
     for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
         let fixture = fixture(MirMode::Minimal, source);
-        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
-            fixture.backend_input(trace),
-        )
-        .unwrap_or_else(|error| panic!("{trace:?}: {error}"));
+        let assembly = super::super::compile_native_pipeline(fixture.backend_input(trace))
+            .unwrap_or_else(|error| panic!("{trace:?}: {error}"));
         let output = match trace {
             RuntimeTracePolicy::Enabled => run_native_assembly_with_runtime_trace_probe(&assembly),
             RuntimeTracePolicy::Omitted => run_native_assembly_with_c_probe(&assembly, ""),
@@ -1500,13 +1489,13 @@ fn allocation_pilot_preserves_checked_failure_reporting() {
 }
 
 #[test]
-fn allocation_pilot_is_deterministic_across_processes() {
-    const CHILD: &str = "SKALD_ALLOCATION_PILOT_DETERMINISM_CHILD";
-    const BEGIN: &str = "ALLOCATION-PILOT-BEGIN\n";
-    const END: &str = "ALLOCATION-PILOT-END\n";
+fn register_allocation_is_deterministic_across_processes() {
+    const CHILD: &str = "SKALD_REGISTER_ALLOCATION_DETERMINISM_CHILD";
+    const BEGIN: &str = "REGISTER-ALLOCATION-BEGIN\n";
+    const END: &str = "REGISTER-ALLOCATION-END\n";
     if std::env::var_os(CHILD).is_some() {
         let fixture = fixture(MirMode::Minimal, allocation_integer_pressure_source());
-        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        let assembly = super::super::compile_native_pipeline(
             fixture.backend_input(RuntimeTracePolicy::Omitted),
         )
         .unwrap();
@@ -1517,7 +1506,7 @@ fn allocation_pilot_is_deterministic_across_processes() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "backend::x86_64_sysv::native::pipeline::tests::allocation_pilot_is_deterministic_across_processes",
+                "backend::x86_64_sysv::native::pipeline::tests::register_allocation_is_deterministic_across_processes",
                 "--nocapture",
             ])
             .env(CHILD, "1")
@@ -1529,12 +1518,12 @@ fn allocation_pilot_is_deterministic_across_processes() {
             .split_once(BEGIN)
             .and_then(|(_, rest)| rest.split_once(END))
             .map(|(payload, _)| payload.to_owned())
-            .expect("child emitted allocation-pilot evidence")
+            .expect("child emitted register-allocation evidence")
     };
     assert_eq!(run(), run());
 }
 
-fn inspect_allocation_pilot(
+fn inspect_allocation(
     fixture: &FinalMirWithSources,
     observer: &mut dyn crate::backend::BackendObserver,
     selection: LowLevelInspectionSelection,
@@ -1543,7 +1532,7 @@ fn inspect_allocation_pilot(
     let mut inspector =
         |checkpoint: crate::backend::LowLevelCheckpoint<'_>| checkpoint.write_to(&mut inspection);
     let request = LowLevelInspectionRequest::new(selection, &mut inspector);
-    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+    let assembly = super::compile_native_pipeline_observed(
         fixture.backend_input(RuntimeTracePolicy::Omitted),
         observer,
         Some(request),
@@ -1557,14 +1546,13 @@ fn allocation_observation_modes_are_isolated_and_do_not_change_assembly() {
 
     let fixture = fixture(MirMode::Minimal, allocation_integer_pressure_source());
     reset_collection_count();
-    let quiet = super::orchestrate::compile_native_pipeline_allocation_pilot(
-        fixture.backend_input(RuntimeTracePolicy::Omitted),
-    )
-    .unwrap();
+    let quiet =
+        super::super::compile_native_pipeline(fixture.backend_input(RuntimeTracePolicy::Omitted))
+            .unwrap();
     assert_eq!(collection_count(), 0);
 
     let mut phases = RecordingBackendObserver::phases();
-    let phase_only = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+    let phase_only = super::compile_native_pipeline_observed(
         fixture.backend_input(RuntimeTracePolicy::Omitted),
         &mut phases,
         None,
@@ -1582,7 +1570,7 @@ fn allocation_observation_modes_are_isolated_and_do_not_change_assembly() {
     )));
 
     let mut details = RecordingBackendObserver::details();
-    let detailed = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+    let detailed = super::compile_native_pipeline_observed(
         fixture.backend_input(RuntimeTracePolicy::Omitted),
         &mut details,
         None,
@@ -1606,7 +1594,7 @@ fn allocation_observation_modes_are_isolated_and_do_not_change_assembly() {
     )));
 
     let before_inspection = collection_count();
-    let (inspected, dump) = inspect_allocation_pilot(
+    let (inspected, dump) = inspect_allocation(
         &fixture,
         &mut Unobserved,
         LowLevelInspectionSelection::new().with_allocation(),
@@ -1633,7 +1621,7 @@ fn allocation_inspection_is_stable_and_request_local() {
     let source = allocation_integer_pressure_source();
     let capture = || {
         let fixture = fixture(MirMode::Minimal, source);
-        inspect_allocation_pilot(
+        inspect_allocation(
             &fixture,
             &mut Unobserved,
             LowLevelInspectionSelection::new().with_allocation(),
@@ -1657,7 +1645,7 @@ fn allocation_inspection_sink_failure_is_terminal_and_typed() {
         LowLevelInspectionSelection::new().with_allocation(),
         &mut inspector,
     );
-    let error = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+    let error = super::compile_native_pipeline_observed(
         fixture.backend_input(RuntimeTracePolicy::Omitted),
         &mut Unobserved,
         Some(request),

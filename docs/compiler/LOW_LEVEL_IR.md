@@ -588,11 +588,12 @@ correction graphs, simultaneous edges, secured indirect calls, inherited helper
 attribution, partial resource preservation and receipt binding. They prove the
 shared interface is usable across two target shapes, not physical preservation.
 The production x86 pipeline implements concrete opcodes and its ABI catalog.
-Ordinary builds use baseline placement; the private
-`register-allocation-pilot` feature substitutes checked register allocation
-across the whole program. Both policies require independent placement acceptance,
-typed physical realization, independent verification and exact program closure.
-Allocator types and identities do not enter the shared selected model.
+Production builds use checked register allocation across the whole program.
+Allocation and independent placement-check failures terminate compilation before
+frame planning or assembly publication; there is no baseline retry or per-callable
+policy. Baseline placement remains test-only while RA13 evaluates whether it is a
+useful focused differential oracle. Allocator types and identities do not enter
+the shared selected model.
 [Checked frame planning](FRAME_PLANNING.md) consumes exact checked placement and
 validated signature-local ABI layouts.
 

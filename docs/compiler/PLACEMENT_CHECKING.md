@@ -4,14 +4,14 @@ Placement is private backend data over a verified selected callable. The shared
 `backend/placement` owner implements drafts, structural validation and independent
 finite availability checking. The checker consumes a draft and publishes an
 immutable `CheckedPlacement` only after static legality, CFG convergence and
-strict replay succeed. Deterministic baseline placement and [checked frame planning](FRAME_PLANNING.md)
+strict replay succeed. Checked register allocation and [checked frame planning](FRAME_PLANNING.md)
 feed typed physical realization and independent verification in the production
-native pipeline. Baseline placement remains the default production strategy.
-The complete checked register-allocation candidate is available only through the
-private `register-allocation-pilot` build feature; it produces the same placement
-model and must pass the same checker before any downstream phase can observe it.
-There is no per-callable fallback between producers. Drafts never authorize code
-generation.
+native pipeline. Every retained callable is allocated and then accepted by the
+independent placement checker before any downstream phase can observe it.
+Allocation and checker failures are terminal typed compiler errors; there is no
+per-callable policy or baseline retry. Baseline placement is compiled only for
+focused tests while RA13 decides whether it remains useful as a differential
+oracle. Drafts never authorize code generation.
 
 The test-only specification oracle remains separate from the production checker.
 Neither relies on a producer's availability map or success flag. Focused
@@ -105,11 +105,11 @@ concrete area extent, padding and frame alignment remain frame-planning duties.
 The checker rejects callee-save storage with a representation other than its
 promised original bits, or transfer scratch used outside its declared point.
 
-## Baseline placement and parallel transfers
+## Test-only baseline placement and parallel transfers
 
-The shared baseline producer assigns one distinct whole-callable home to every
-selected value, including inputs and block parameters. It does not reuse slots,
-rematerialize values or keep a value in a register between instructions. A
+The test-only shared baseline producer assigns one distinct whole-callable home
+to every selected value, including inputs and block parameters. It does not
+reuse slots, rematerialize values or keep a value in a register between instructions. A
 target-selected symbolic object access is not a selected value: it contributes
 no address assignment, home or transfer. Its remaining load/store value
 operands follow the ordinary descriptor rules, while the selected object and
@@ -161,15 +161,15 @@ pressure slots, direct/indirect calls, tracing and generated entry. Hand-written
 register placements still use the same checking boundary. These are phase-level
 witnesses; physical execution and concrete frames remain separate obligations.
 
-## Private register-allocation candidate
+## Production register allocation
 
-The private allocator adapts each verified selected callable to a dependency-local
+The production allocator adapts each verified selected callable to a dependency-local
 SSA view, invokes the pinned allocator, translates its assignments and edits into
 an ordinary `PlacementDraft`, and immediately submits that draft to independent
 checking. Adapter identities, dependency register numbers and checker results do
 not enter selected LIR, checked placement, frame planning or public APIs.
 
-A feature-enabled compilation applies this policy to every retained callable in
+Every production compilation applies this policy to every retained callable in
 the program. An unsupported descriptor, adapter error, allocator failure or
 placement rejection terminates the whole request before assembly publication;
 there is no allowlist, partial baseline retry or callable-level policy choice.
@@ -179,10 +179,10 @@ seeded from that residence. Physical spill slots describe allocator-selected
 storage and may admit compatible typed views; they are distinct from baseline
 whole-callable homes and semantic objects.
 
-The retained `make register-allocation-pilot-check` gate runs the compiler suite
-under this policy and compiles and executes the complete golden inventory with a
-feature-isolated compiler. Baseline remains the ordinary build until the later
-measurement and adoption decision.
+The ordinary compiler, golden, ABI, runtime, artifact, inspection and reporting
+gates exercise this policy. The private rollout feature and feature-isolated Make
+gate were removed at adoption; no ordinary configuration can select baseline
+placement.
 
 ## Finite abstract state
 

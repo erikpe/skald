@@ -5,11 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 publish = false
 
-[features]
-# Temporary roadmap-only switch used to build the private register-allocation
-# candidate. It is intentionally absent from the public CLI and default build.
-register-allocation-pilot = []
-
 [dependencies]
 regalloc2 = { version = "=0.15.2", features = ["checker"] }
 skald-binary64 = { path = "../skald-binary64" }

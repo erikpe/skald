@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA11 are complete and RA12 is next.
+Status: active; RA01–RA12 are complete and RA13 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -77,7 +77,7 @@ code already hidden by intermediate commits.
 - [x] RA09 — Qualify the representative pilot and freeze quality thresholds
 - [x] RA10 — Complete private language and policy coverage
 - [x] RA11 — Measure and decide production adoption
-- [ ] RA12 — Apply the measured adoption decision
+- [x] RA12 — Apply the measured adoption decision
 - [ ] RA13 — Resolve baseline placement and transition artifacts
 - [ ] RA14 — Review the cumulative change, clean artifacts, and close
 
@@ -736,21 +736,19 @@ production placement producer and remove the private rollout selection.
 **Purpose:** leave one honest production placement policy after the measured
 decision, without silent fallback or a permanent user-visible allocator mode.
 
-- [ ] On **go**, switch the native pipeline's sole placement producer from
+- [x] On **go**, switch the native pipeline's sole placement producer from
   baseline to checked allocation, including quiet, observed, inspected, and
   profiled routes. Remove the private selection policy in the same task.
-- [ ] On **go**, prove any allocation or independent-check failure is a typed
+- [x] On **go**, prove any allocation or independent-check failure is a typed
   terminal compiler error and never invokes baseline placement.
-- [ ] On **no-go**, leave baseline as the sole production producer, remove the
-  private rollout policy and rejected complete allocator orchestration, and
-  retain only independently useful dependency-neutral models, checker tests,
-  measurements, and decision records.
-- [ ] For either outcome, remove dual-path public/test plumbing, feature/env/CLI
+- [x] The measured decision was **go**, so the no-go branch was inapplicable;
+  no rejected allocator configuration or fallback branch was retained.
+- [x] For either outcome, remove dual-path public/test plumbing, feature/env/CLI
   possibilities, task-coded names, and obsolete allowances. Keep comparison
   utilities only where they have a named RA13 purpose.
-- [ ] Update living compiler and debugging documentation to describe the actual
+- [x] Update living compiler and debugging documentation to describe the actual
   production producer and failure behavior.
-- [ ] Record the adopted endpoint or restored baseline endpoint and validate it
+- [x] Record the adopted endpoint or restored baseline endpoint and validate it
   independently from the measurement working tree.
 
 **Tests:** public library/CLI/native compilation, report and inspection modes,
@@ -761,6 +759,31 @@ complete golden/ABI/runtime/artifact coverage; `make check`, `make check-long`,
 **Exit criteria:** production has exactly one placement producer, no ordinary
 configuration selects the other path, failures never retry, and the chosen
 outcome passes the complete repository surface.
+
+**Implementation record (2026-09-26):** RA12 applies the RA11 **go**
+decision from committed measured endpoint `87351860` and the committed RA11
+roadmap record at `ed39f257`. Quiet, observed, inspected and test-only profiled
+native routes now invoke one whole-program checked-allocation producer. Both
+allocator failures and independent placement-check failures retain typed
+`RegisterAllocation` phase attribution and terminate before frame planning;
+there is no baseline retry.
+
+The private build feature, Make target, orchestration policy, feature-dependent
+report expectations and pilot-only pipeline entry points are removed. Ordinary
+pipeline execution, observation, inspection and determinism witnesses now test
+the production path. A maintained source guard rejects any reintroduced
+production baseline call, selector, rollout entry point, Cargo feature or Make
+target. Baseline placement is test-only through RA13, which will decide whether
+its focused differential oracle earns permanent retention; its `Home` storage
+variant has the corresponding narrow temporary allowance.
+
+The implementation endpoint is this reviewable RA12 working tree based on
+`ed39f257`, awaiting the user's task-boundary commit. Focused native pipeline,
+reporting, typed-error and architecture tests pass. Independent `make check` and
+`make check-long` runs pass, including all 650 ordinary, deterministic and
+release golden leaves, Rust 1.85 MSRV checking, long robustness, runtime tests,
+documentation, formatting and Clippy with warnings denied. `git diff --check`
+also passes.
 
 ### RA13 — Resolve baseline placement and transition artifacts
 
@@ -839,12 +862,12 @@ roadmap and design are archived with accurate indexes.
 | Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Pending |
 | Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Removed in RA05 when the native-internal pilot policy gained its caller |
 | Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
-| Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Implemented inside native orchestration; ordinary compilation remains fixed to baseline |
+| Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Removed in RA12 when checked allocation became the sole production producer |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Implemented privately with stable typed evidence, request-local inspection, and zero detail traversal in quiet/phase-only modes |
-| Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |
+| Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Removed from production in RA12; retained test-only with its `Home` model and narrow allowance pending RA13 |
 | Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | RA09 pilot thresholds and RA11 full-corpus go evidence, raw captures, provenance, attribution, stack classification, and replay verifiers retained |
-| Private `register-allocation-pilot` build feature | RA09 | Keep only through RA11 measurement; remove on both RA12 decision branches | Implemented without CLI/default exposure; selects the private whole-program candidate for attested measurement builds |
+| Private `register-allocation-pilot` build feature | RA09 | Keep only through RA11 measurement; remove on both RA12 decision branches | Removed in RA12 together with its Make gate and feature-dependent test plumbing |
 | Temporary lint allowances, aliases, gates, or comparison helpers not listed above | Any task that needs one | Add a row when introduced and remove in its named owner task, no later than RA14 | None introduced |
 
 ## Ordering and dependencies

@@ -22,10 +22,8 @@ pub(in crate::backend) use physical::{
     PhysicalFact, PhysicalReceipt, VerifiedAssembly, VerifiedPhysicalCallable,
 };
 pub(in crate::backend) use pipeline::{compile_native_pipeline, compile_native_pipeline_observed};
-pub(in crate::backend) use placement::place_native_baseline;
 #[cfg(test)]
-pub(in crate::backend) use placement::place_native_baseline_profiled;
-pub(in crate::backend) use placement::place_native_baseline_with_metrics;
+pub(in crate::backend) use placement::place_native_baseline;
 #[cfg(test)]
 pub(in crate::backend) use placement::{
     check_native_placement, produce_native_allocation_pilot,

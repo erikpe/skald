@@ -60,4 +60,5 @@ shape, with no general value home, retry, fallback, or checker exception.
 The complete private inventory now passes all 650 leaves: 522 compiler
 processes, 354 links, and 482 executions complete with zero failures or
 cancellations. RA10 subsequently completed its policy and closure validation;
-the corrections passed RA11 measurement and remain retained inputs to the RA12 cutover.
+the corrections passed RA11 measurement and the RA12 production cutover. They
+remain retained inputs while RA13 resolves transition artifacts.

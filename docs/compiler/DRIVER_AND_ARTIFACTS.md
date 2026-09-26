@@ -227,10 +227,10 @@ once per selected stage. The checkpoint cannot escape its callback or expose
 model, builder, editing, or verification authority. Sink failure terminates the
 checked backend before assembly publication and retains the backend observation
 failure classification. These callbacks observe the selected checked pipeline;
-they do not select a backend implementation. Ordinary builds observe baseline
-placement. The roadmap-only `register-allocation-pilot` feature applies allocation
-to the complete request and adds the allocation phase/checkpoint without adding
-a CLI switch or changing the public library route.
+they do not select a backend implementation. Every native request runs checked register allocation
+and exposes the allocation phase/checkpoint when requested. Allocation or
+independent placement-check failure is a terminal typed backend failure; the
+library and CLI never retry with baseline placement.
 
 ## Local final-MIR simplification selection
 

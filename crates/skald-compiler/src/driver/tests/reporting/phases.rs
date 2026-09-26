@@ -48,10 +48,11 @@ const REQUEST_SUCCESS_PHASES: [ReportPhase; 11] = [
     ReportPhase::BackendEmission,
 ];
 
-const CHECKED_NATIVE_PHASES: [ReportPhase; 7] = [
+const CHECKED_NATIVE_PHASES: [ReportPhase; 8] = [
     ReportPhase::LowLevelPlanning,
     ReportPhase::LirLowering,
     ReportPhase::InstructionSelection,
+    ReportPhase::RegisterAllocation,
     ReportPhase::PlacementChecking,
     ReportPhase::FramePlanning,
     ReportPhase::PhysicalRealization,
@@ -60,14 +61,10 @@ const CHECKED_NATIVE_PHASES: [ReportPhase; 7] = [
 
 fn is_checked_native_phase(phase: ReportPhase) -> bool {
     CHECKED_NATIVE_PHASES.contains(&phase)
-        || (cfg!(feature = "register-allocation-pilot") && phase == ReportPhase::RegisterAllocation)
 }
 
 pub(super) fn assert_checked_native_phases(events: &[ReportEvent]) {
-    let phases = CHECKED_NATIVE_PHASES.into_iter().chain(
-        cfg!(feature = "register-allocation-pilot").then_some(ReportPhase::RegisterAllocation),
-    );
-    for phase in phases {
+    for phase in CHECKED_NATIVE_PHASES {
         assert!(events.iter().any(|event| matches!(event,
             ReportEvent::PhaseFinished { phase: finished, outcome: ReportOutcome::Completed, .. }
                 if *finished == phase

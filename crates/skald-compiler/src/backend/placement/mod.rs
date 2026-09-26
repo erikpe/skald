@@ -1,6 +1,7 @@
 //! Exact-snapshot drafts and independent checked-placement authority.
 //! Structural validation alone cannot authorize realization.
 //! See `docs/compiler/PLACEMENT_CHECKING.md` for the independent checker contract.
+#[cfg(test)]
 mod baseline;
 mod check;
 mod inspect;
@@ -14,10 +15,8 @@ mod structure;
 mod target;
 mod transfers;
 
-pub(in crate::backend) use baseline::{place_baseline, place_baseline_profiled};
-
 #[cfg(test)]
-pub(in crate::backend) use baseline::produce_baseline;
+pub(in crate::backend) use baseline::{place_baseline, produce_baseline};
 
 pub(in crate::backend) use check::check_placement_profiled;
 pub(in crate::backend) use check::{check_placement, CheckedPlacement};

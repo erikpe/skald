@@ -79,6 +79,8 @@ pub(in crate::backend) enum Location {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum StoragePurpose {
+    // Retained through RA13 for the focused baseline-placement differential oracle.
+    #[cfg_attr(not(test), allow(dead_code))]
     Home(SelectedValueId),
     TransferScratch,
     CalleeSave(ViewId),

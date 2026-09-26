@@ -4,7 +4,6 @@ use crate::{
         frame::FrameError,
         lir::ProgramError as InventoryError,
         lowering::LowerError,
-        placement::CheckFailure,
         plan::{ArtifactId, LirCallableId},
         planning::PlanningError,
         BackendError, BackendFailureKind, BackendPhase, Target,
@@ -28,7 +27,6 @@ pub(in crate::backend) enum NativeCompilationError {
     Selection(SelectionError),
     SelectedClosure(InventoryError),
     RegisterAllocation(AllocationPilotError),
-    Placement(CheckFailure),
     FramePlanning(FrameError),
     PhysicalRealization(RealizeError),
     PhysicalVerification(PhysicalError),
@@ -45,7 +43,6 @@ impl NativeCompilationError {
             Self::Selection(_) => BackendPhase::Selection,
             Self::SelectedClosure(_) => BackendPhase::SelectedClosure,
             Self::RegisterAllocation(_) => BackendPhase::RegisterAllocation,
-            Self::Placement(_) => BackendPhase::Placement,
             Self::FramePlanning(_) => BackendPhase::FramePlanning,
             Self::PhysicalRealization(_) => BackendPhase::PhysicalRealization,
             Self::PhysicalVerification(_) => BackendPhase::PhysicalVerification,
@@ -70,8 +67,7 @@ impl NativeCompilationError {
 
     fn inferred_source_span(&self) -> Option<Span> {
         match self {
-            Self::RegisterAllocation(AllocationPilotError::Check(error))
-            | Self::Placement(error) => error.origin,
+            Self::RegisterAllocation(AllocationPilotError::Check(error)) => error.origin,
             Self::PhysicalVerification(error) => error.source_origin,
             Self::Lowering(LowerError::Verification(errors)) => {
                 errors.iter().find_map(|error| error.origin)
@@ -99,7 +95,6 @@ impl std::fmt::Display for NativeCompilationError {
                     error.kind()
                 )
             }
-            Self::Placement(error) => write!(f, "placement failed: {error:?}"),
             Self::FramePlanning(error) => write!(f, "frame planning failed: {error:?}"),
             Self::PhysicalRealization(error) => {
                 write!(f, "physical realization failed: {error:?}")
@@ -175,10 +170,6 @@ impl NativePipelineError {
 
     pub(super) fn allocation_for(error: AllocationPilotError, callable: LirCallableId) -> Self {
         Self::compilation_for(NativeCompilationError::RegisterAllocation(error), callable)
-    }
-
-    pub(super) fn placement_for(error: CheckFailure, callable: LirCallableId) -> Self {
-        Self::compilation_for(NativeCompilationError::Placement(error), callable)
     }
 
     pub(super) fn frame_for(error: FrameError, callable: LirCallableId) -> Self {
@@ -273,7 +264,7 @@ fn source_callable(artifact: ArtifactId) -> Option<CallableId> {
 mod tests {
     use super::*;
     use crate::backend::{
-        placement::{CheckLocation, CheckReason},
+        placement::{CheckFailure, CheckLocation, CheckReason},
         plan::PlanError,
     };
     use crate::identity::FunctionId;
@@ -307,13 +298,8 @@ mod tests {
                 BackendPhase::SelectedClosure,
             ),
             (
-                NativeCompilationError::Placement(CheckFailure {
-                    location: CheckLocation::Entry,
-                    reason: CheckReason::WrongTarget,
-                    origin: None,
-                    structure: None,
-                }),
-                BackendPhase::Placement,
+                NativeCompilationError::RegisterAllocation(AllocationPilotError::InvalidAllocation),
+                BackendPhase::RegisterAllocation,
             ),
             (
                 NativeCompilationError::FramePlanning(FrameError::InvalidPolicy),
@@ -331,6 +317,28 @@ mod tests {
 
         for (error, expected) in cases {
             assert_eq!(error.phase(), expected, "{error:?}");
+        }
+    }
+
+    #[test]
+    fn allocation_and_independent_check_failures_are_terminal_and_typed() {
+        let callable = CallableId::Function(FunctionId::new(5));
+        for cause in [
+            AllocationPilotError::InvalidAllocation,
+            AllocationPilotError::Check(CheckFailure {
+                location: CheckLocation::Entry,
+                reason: CheckReason::WrongTarget,
+                origin: None,
+                structure: None,
+            }),
+        ] {
+            let error = NativePipelineError::allocation_for(cause, LirCallableId::Source(callable))
+                .backend_error();
+
+            assert_eq!(error.kind(), BackendFailureKind::Compilation);
+            assert_eq!(error.phase(), Some(BackendPhase::RegisterAllocation));
+            assert_eq!(error.callable(), Some(callable));
+            assert!(error.message().contains("register allocation failed"));
         }
     }
 

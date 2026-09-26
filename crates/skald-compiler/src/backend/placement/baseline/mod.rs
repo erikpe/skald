@@ -2,6 +2,4 @@
 mod operands;
 mod produce;
 
-#[cfg(test)]
-pub(in crate::backend) use produce::produce_baseline;
-pub(in crate::backend) use produce::{place_baseline, place_baseline_profiled};
+pub(in crate::backend) use produce::{place_baseline, produce_baseline};

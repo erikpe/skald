@@ -1,7 +1,7 @@
 use super::super::selected::{discover_requests, select, selection_context};
 use super::{
     super::{
-        placement::{check_native_allocation, produce_native_allocation, NativePlacementPolicy},
+        placement::{check_native_allocation, produce_native_allocation},
         *,
     },
     NativePipelineError,
@@ -16,6 +16,8 @@ use crate::backend::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+#[cfg(test)]
+use super::super::placement::NativePlacementProfile;
 use super::profile::NativePipelineProfile;
 #[cfg(test)]
 use super::profile::Phase;
@@ -29,12 +31,7 @@ pub(in crate::backend) fn compile_native_pipeline(
     input: BackendInput<'_>,
 ) -> Result<String, NativePipelineError> {
     let mut observer = Unobserved;
-    compile(
-        input,
-        &mut observer,
-        None,
-        NativePlacementPolicy::production(),
-    )
+    compile(input, &mut observer, None)
 }
 
 pub(in crate::backend) fn compile_native_pipeline_observed(
@@ -42,19 +39,13 @@ pub(in crate::backend) fn compile_native_pipeline_observed(
     observer: &mut dyn BackendObserver,
     inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, NativePipelineError> {
-    compile(
-        input,
-        observer,
-        inspection,
-        NativePlacementPolicy::production(),
-    )
+    compile(input, observer, inspection)
 }
 
 fn compile(
     input: BackendInput<'_>,
     observer: &mut dyn BackendObserver,
     inspection: Option<LowLevelInspectionRequest<'_>>,
-    placement_policy: NativePlacementPolicy,
 ) -> Result<String, NativePipelineError> {
     let planned = super::reporting::phase(
         observer,
@@ -63,7 +54,7 @@ fn compile(
         super::reporting::planning,
     )?;
     let mut inspection = inspection.map(LowLevelInspectionSession::new);
-    compile_planned_impl(&planned, &mut inspection, None, observer, placement_policy)
+    compile_planned_impl(&planned, &mut inspection, None, observer)
 }
 
 #[cfg(test)]
@@ -77,13 +68,8 @@ pub(super) fn compile_native_pipeline_profiled(
     let planned = plan_program(input).map_err(NativePipelineError::planning)?;
     profile.add(Phase::Planning, started.elapsed());
     let mut inspection = None;
-    let assembly = compile_planned_impl(
-        &planned,
-        &mut inspection,
-        Some(&mut profile),
-        &mut observer,
-        NativePlacementPolicy::production(),
-    )?;
+    let assembly =
+        compile_planned_impl(&planned, &mut inspection, Some(&mut profile), &mut observer)?;
     profile.total = total.elapsed();
     Ok((assembly, profile))
 }
@@ -95,40 +81,7 @@ pub(super) fn compile_planned_observed(
     observer: &mut dyn BackendObserver,
 ) -> Result<String, NativePipelineError> {
     let mut inspection = inspection.map(LowLevelInspectionSession::new);
-    compile_planned_impl(
-        planned,
-        &mut inspection,
-        None,
-        observer,
-        NativePlacementPolicy::Baseline,
-    )
-}
-
-#[cfg(test)]
-pub(super) fn compile_native_pipeline_allocation_pilot(
-    input: BackendInput<'_>,
-) -> Result<String, NativePipelineError> {
-    let mut observer = Unobserved;
-    compile(
-        input,
-        &mut observer,
-        None,
-        NativePlacementPolicy::AllocationPilot,
-    )
-}
-
-#[cfg(test)]
-pub(super) fn compile_native_pipeline_allocation_pilot_observed(
-    input: BackendInput<'_>,
-    observer: &mut dyn BackendObserver,
-    inspection: Option<LowLevelInspectionRequest<'_>>,
-) -> Result<String, NativePipelineError> {
-    compile(
-        input,
-        observer,
-        inspection,
-        NativePlacementPolicy::AllocationPilot,
-    )
+    compile_planned_impl(planned, &mut inspection, None, observer)
 }
 
 fn compile_planned_impl<'plan, 'inspection>(
@@ -136,7 +89,6 @@ fn compile_planned_impl<'plan, 'inspection>(
     inspection: &mut Option<LowLevelInspectionSession<'inspection>>,
     #[allow(unused_variables, unused_mut)] mut profile: Option<&mut NativePipelineProfile>,
     observer: &mut dyn BackendObserver,
-    placement_policy: NativePlacementPolicy,
 ) -> Result<String, NativePipelineError> {
     // Discovery receipts never certify the executable pass. Selection repeats
     // the pure request rule after this catalog has been frozen.
@@ -277,103 +229,70 @@ fn compile_planned_impl<'plan, 'inspection>(
                 let allocation_inspection = inspection
                     .as_ref()
                     .is_some_and(|session| session.requests(LowLevelInspectionStage::Allocation));
-                let (placement, _) = if placement_policy == NativePlacementPolicy::AllocationPilot {
-                    let pilot = super::reporting::phase(
-                        observer,
-                        BackendReportPhase::RegisterAllocation,
-                        |_| {
-                            produce_native_allocation(
-                                &selected,
-                                placement_details || allocation_inspection,
-                            )
+                #[cfg(test)]
+                let profile_requested = profile.is_some();
+                #[cfg(not(test))]
+                let profile_requested = false;
+                let allocation = super::reporting::phase(
+                    observer,
+                    BackendReportPhase::RegisterAllocation,
+                    |_| {
+                        produce_native_allocation(
+                            &selected,
+                            placement_details || allocation_inspection || profile_requested,
+                        )
+                        .map_err(|error| NativePipelineError::allocation_for(error, callable))
+                    },
+                    |allocation| {
+                        allocation
+                            .report
+                            .as_ref()
+                            .map(super::reporting::allocation)
+                            .unwrap_or_default()
+                    },
+                )?;
+                if let Some(report) = &allocation.report {
+                    inspect(inspection, LowLevelCheckpointLabel::Allocation, |out, _| {
+                        report.write_to(out)
+                    })?;
+                }
+                let checked = super::reporting::phase(
+                    observer,
+                    BackendReportPhase::PlacementChecking,
+                    |_| {
+                        check_native_allocation(allocation)
                             .map_err(|error| NativePipelineError::allocation_for(error, callable))
-                        },
-                        |pilot| {
-                            pilot
-                                .report
-                                .as_ref()
-                                .map(super::reporting::allocation)
-                                .unwrap_or_default()
-                        },
-                    )?;
-                    if let Some(report) = &pilot.report {
-                        inspect(inspection, LowLevelCheckpointLabel::Allocation, |out, _| {
-                            report.write_to(out)
-                        })?;
-                    }
-                    super::reporting::phase(
-                        observer,
-                        BackendReportPhase::PlacementChecking,
-                        |_| {
-                            check_native_allocation(pilot).map_err(|error| {
-                                NativePipelineError::allocation_for(error, callable)
-                            })
-                        },
-                        |checked| {
-                            let mut observed = super::reporting::placement(
-                                &checked.placement,
-                                checked.metrics.as_ref(),
-                            );
-                            if let Some(report) = &checked.report {
-                                observed.extend(super::reporting::allocation_checking(report));
-                            }
-                            observed
-                        },
-                    )
-                    .map(|checked| (checked.placement, ()))?
-                } else {
-                    super::reporting::phase(
-                        observer,
-                        BackendReportPhase::PlacementChecking,
-                        |_| {
-                            #[cfg(test)]
-                            let result = if profile.is_some() {
-                                let (placement, measurement) =
-                                    place_native_baseline_profiled(&selected).map_err(|error| {
-                                        NativePipelineError::placement_for(error, callable)
-                                    })?;
-                                let metrics = measurement.check.clone();
-                                profile
-                                    .as_deref_mut()
-                                    .expect("profile requested")
-                                    .placements
-                                    .push(measurement);
-                                (placement, Some(metrics))
-                            } else if placement_details {
-                                let (placement, metrics) =
-                                    place_native_baseline_with_metrics(&selected).map_err(
-                                        |error| NativePipelineError::placement_for(error, callable),
-                                    )?;
-                                (placement, Some(metrics))
-                            } else {
-                                place_native_baseline(&selected)
-                                    .map(|placement| (placement, None))
-                                    .map_err(|error| {
-                                        NativePipelineError::placement_for(error, callable)
-                                    })?
-                            };
-                            #[cfg(not(test))]
-                            let result = if placement_details {
-                                let (placement, metrics) =
-                                    place_native_baseline_with_metrics(&selected).map_err(
-                                        |error| NativePipelineError::placement_for(error, callable),
-                                    )?;
-                                (placement, Some(metrics))
-                            } else {
-                                place_native_baseline(&selected)
-                                    .map(|placement| (placement, None))
-                                    .map_err(|error| {
-                                        NativePipelineError::placement_for(error, callable)
-                                    })?
-                            };
-                            Ok::<_, NativePipelineError>(result)
-                        },
-                        |(placement, metrics)| {
-                            super::reporting::placement(placement, metrics.as_ref())
-                        },
-                    )
-                    .map(|(placement, _)| (placement, ()))?
-                };
+                    },
+                    |checked| {
+                        let mut observed = super::reporting::placement(
+                            &checked.placement,
+                            checked.metrics.as_ref(),
+                        );
+                        if let Some(report) = &checked.report {
+                            observed.extend(super::reporting::allocation_checking(report));
+                        }
+                        observed
+                    },
+                )?;
+                #[cfg(test)]
+                if let Some(pipeline_profile) = profile.as_deref_mut() {
+                    let report = checked
+                        .report
+                        .as_ref()
+                        .expect("profiled allocation must collect its report");
+                    let check = checked
+                        .metrics
+                        .as_ref()
+                        .expect("profiled allocation must collect checker metrics");
+                    pipeline_profile.placements.push(NativePlacementProfile {
+                        production: report.metrics.timings.adapter
+                            + report.metrics.timings.allocation
+                            + report.metrics.timings.translation,
+                        checking: report.metrics.timings.checking,
+                        check: check.clone(),
+                    });
+                }
+                let placement = checked.placement;
                 inspect(
                     inspection,
                     LowLevelCheckpointLabel::Placement,
