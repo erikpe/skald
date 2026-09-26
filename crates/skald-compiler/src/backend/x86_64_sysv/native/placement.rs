@@ -1,7 +1,11 @@
 //! Native move/preservation/ABI footprints shared by independent placement checking.
 use super::{abi::STACK_SLOT_BYTES, selected::Instruction, Gpr, NativeResources};
+#[cfg(test)]
+use crate::backend::allocation::{
+    produce_x86_64_pilot_with_identity_corruption, AllocationPilotError, IdentityCorruption,
+};
 use crate::backend::{
-    allocation::{produce_x86_64_pilot, AllocationPilotError},
+    allocation::produce_x86_64_pilot,
     placement::{
         self, CheckFailure, CheckLocation, CheckReason, CheckedPlacement, Location, PlacementDraft,
         PlacementTarget, SlotFootprint, Transfer, TransferKind,
@@ -52,7 +56,7 @@ pub(super) fn place_native_with_policy<'s, 'p>(
         NativePlacementPolicy::Baseline => placement::place_baseline(selected, &target),
         NativePlacementPolicy::AllocationPilot => {
             let draft = produce_x86_64_pilot(selected, &target)
-                .map_err(AllocationPilotError::into_check_failure)?;
+                .map_err(|error| error.into_check_failure())?;
             placement::check_placement(draft, &target)
         }
     }
@@ -66,6 +70,16 @@ pub(in crate::backend) fn place_native_baseline<'s, 'p>(
 }
 
 /// Exposes the untrusted allocation draft only to focused pilot tests.
+#[cfg(test)]
+pub(in crate::backend) fn produce_native_allocation_pilot_with_identity_corruption<'s, 'p>(
+    selected: &'s VerifiedSelectedCallable<'p, Instruction>,
+    corruption: IdentityCorruption,
+) -> Result<PlacementDraft<'s, 'p, Instruction>, AllocationPilotError> {
+    let profile = selected.draft().context().catalog().plan().profile();
+    let target = NativeTarget::new(profile).map_err(AllocationPilotError::Check)?;
+    produce_x86_64_pilot_with_identity_corruption(selected, &target, corruption)
+}
+
 #[cfg(test)]
 pub(in crate::backend) fn produce_native_allocation_pilot<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,

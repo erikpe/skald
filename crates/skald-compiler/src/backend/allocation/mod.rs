@@ -9,7 +9,11 @@ mod limits;
 mod pilot;
 mod view;
 
-pub(in crate::backend) use pilot::{produce_x86_64_pilot, AllocationPilotError};
+pub(in crate::backend) use pilot::produce_x86_64_pilot;
+#[cfg(test)]
+pub(in crate::backend) use pilot::{
+    produce_x86_64_pilot_with_identity_corruption, AllocationPilotError, IdentityCorruption,
+};
 
 #[cfg(test)]
 pub(in crate::backend) use view::testing::{

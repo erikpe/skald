@@ -3,14 +3,14 @@ use regalloc2::{Block, Inst, Operand, PRegSet, VReg};
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub(super) struct SelectedEdge {
-    pub(super) source: usize,
-    pub(super) slot: usize,
-    pub(super) target: usize,
+pub(in crate::backend::allocation) struct SelectedEdge {
+    pub(in crate::backend::allocation) source: usize,
+    pub(in crate::backend::allocation) slot: usize,
+    pub(in crate::backend::allocation) target: usize,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum BlockOrigin {
+pub(in crate::backend::allocation) enum BlockOrigin {
     Entry,
     Selected(usize),
     EntryRoute { target: usize },
@@ -18,7 +18,7 @@ pub(super) enum BlockOrigin {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum InstructionOrigin {
+pub(in crate::backend::allocation) enum InstructionOrigin {
     EntryImport { input: usize, value: usize },
     Selected { block: usize, ordinal: usize },
     SelectedTerminal { block: usize },
@@ -53,7 +53,7 @@ pub(in crate::backend::allocation) enum OperandOrigin {
 pub(in crate::backend::allocation) struct InstructionData {
     pub(in crate::backend::allocation) operands: Vec<Operand>,
     pub(in crate::backend::allocation) operand_origins: Vec<OperandOrigin>,
-    pub(super) origin: InstructionOrigin,
+    pub(in crate::backend::allocation) origin: InstructionOrigin,
     pub(super) clobbers: PRegSet,
     pub(super) family: Option<&'static str>,
     pub(super) branch: bool,
@@ -61,25 +61,26 @@ pub(in crate::backend::allocation) struct InstructionData {
 }
 
 #[derive(Clone, Debug)]
-pub(super) struct BlockData {
-    pub(super) first_instruction: usize,
-    pub(super) instruction_count: usize,
-    pub(super) successors: Vec<Block>,
+pub(in crate::backend::allocation) struct BlockData {
+    pub(in crate::backend::allocation) first_instruction: usize,
+    pub(in crate::backend::allocation) instruction_count: usize,
+    pub(in crate::backend::allocation) successors: Vec<Block>,
     pub(super) predecessors: Vec<Block>,
     pub(super) parameters: Vec<VReg>,
     pub(super) branch_arguments: Vec<Vec<VReg>>,
-    pub(super) origin: BlockOrigin,
+    pub(in crate::backend::allocation) origin: BlockOrigin,
 }
 
 pub(in crate::backend::allocation) struct AllocationView<'p> {
     pub(super) receipt: SelectedReceipt<'p>,
-    pub(super) blocks: Vec<BlockData>,
+    pub(in crate::backend::allocation) blocks: Vec<BlockData>,
     pub(in crate::backend::allocation) instructions: Vec<InstructionData>,
     pub(super) selected_values: Vec<VReg>,
     pub(super) selected_blocks: Vec<Block>,
     pub(super) selected_instructions: Vec<Vec<Inst>>,
     pub(super) selected_terminals: Vec<Inst>,
     pub(super) num_vregs: usize,
+    pub(super) debug_value_labels: Vec<(VReg, Inst, Inst, u32)>,
 }
 
 impl<'p> AllocationView<'p> {

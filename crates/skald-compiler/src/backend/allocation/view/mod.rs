@@ -9,7 +9,9 @@ mod x86_64;
 
 use crate::backend::selected::{Payload, VerifiedSelectedCallable};
 
-pub(super) use model::{AllocationView, OperandOrigin, ViewBuildError};
+pub(super) use model::{
+    AllocationView, BlockOrigin, InstructionOrigin, OperandOrigin, SelectedEdge, ViewBuildError,
+};
 pub(super) use target::TargetView;
 
 pub(super) fn build<'p, P: Payload>(

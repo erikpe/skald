@@ -1338,26 +1338,60 @@ fn no_pressure_allocation_pilot_executes_representative_control_flow() {
     }
 }
 
+fn allocation_integer_pressure_source() -> &'static str {
+    concat!(
+        "class S{init(){} static a:i64=1;static b:i64=2;static c:i64=3;static d:i64=4;",
+        "static e:i64=5;static f:i64=6;static g:i64=7;static h:i64=8;",
+        "static i:i64=9;static j:i64=10;static k:i64=11;static l:i64=12;",
+        "static m:i64=13;static n:i64=14;static o:i64=15;static p:i64=16;}",
+        "fn main()->i64{var a:i64=S.a;var b:i64=S.b;var c:i64=S.c;var d:i64=S.d;",
+        "var e:i64=S.e;var f:i64=S.f;var g:i64=S.g;var h:i64=S.h;",
+        "var i:i64=S.i;var j:i64=S.j;var k:i64=S.k;var l:i64=S.l;",
+        "var m:i64=S.m;var n:i64=S.n;var o:i64=S.o;var p:i64=S.p;",
+        "return a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p;}"
+    )
+}
+
 #[test]
-fn allocation_pilot_rejects_pressure_without_baseline_fallback() {
-    let source = concat!(
-        "fn pressure(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,h:i64,",
-        "i:i64,j:i64,k:i64,l:i64,m:i64,n:i64,o:i64,p:i64)->i64{",
-        "return a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p;}",
-        "fn main()->i64{return pressure(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16);}"
-    );
-    let fixture = fixture(MirMode::Minimal, source);
-    assert!(
-        super::orchestrate::compile_native_pipeline_allocation_pilot(
-            fixture.backend_input(RuntimeTracePolicy::Omitted),
-        )
-        .is_err(),
-        "the pilot must reject unsupported pressure instead of retrying baseline"
-    );
+fn allocation_pilot_executes_integer_pressure_with_typed_spills() {
+    let fixture = fixture(MirMode::Minimal, allocation_integer_pressure_source());
+    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+    )
+    .unwrap();
+    assert_exit(&assembly, RuntimeTracePolicy::Omitted, 136);
     let baseline =
         super::super::compile_native_pipeline(fixture.backend_input(RuntimeTracePolicy::Omitted))
             .unwrap();
     assert_exit(&baseline, RuntimeTracePolicy::Omitted, 136);
+}
+
+#[test]
+fn allocation_pilot_executes_floating_pressure_and_loop_edges() {
+    let floating = concat!(
+        "class F{init(){} static a:f64=1.0;static b:f64=2.0;static c:f64=3.0;",
+        "static d:f64=4.0;static e:f64=5.0;static f:f64=6.0;static g:f64=7.0;",
+        "static h:f64=8.0;static i:f64=9.0;static j:f64=10.0;static k:f64=11.0;",
+        "static l:f64=12.0;}",
+        "fn main()->i64{var a:f64=F.a;var b:f64=F.b;var c:f64=F.c;var d:f64=F.d;",
+        "var e:f64=F.e;var f:f64=F.f;var g:f64=F.g;var h:f64=F.h;",
+        "var i:f64=F.i;var j:f64=F.j;var k:f64=F.k;var l:f64=F.l;",
+        "return (i64)(a+b+c+d+e+f+g+h+i+j+k+l);}"
+    );
+    let loop_edges = concat!(
+        "class L{init(){} static seed:i64=3;}",
+        "fn main()->i64{var i:i64=0;var a:i64=L.seed;var b:i64=L.seed+1;",
+        "var c:i64=L.seed+2;var d:i64=L.seed+3;while(i<7){",
+        "a=a+b;b=b+c;c=c+d;d=d+1;i=i+1;}return a+b+c+d;}"
+    );
+    for (name, source, expected) in [("float", floating, 78), ("loop", loop_edges, 150)] {
+        let fixture = fixture(MirMode::Minimal, source);
+        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+            fixture.backend_input(RuntimeTracePolicy::Omitted),
+        )
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+        assert_exit(&assembly, RuntimeTracePolicy::Omitted, expected);
+    }
 }
 
 #[test]
@@ -1366,10 +1400,7 @@ fn allocation_pilot_is_deterministic_across_processes() {
     const BEGIN: &str = "ALLOCATION-PILOT-BEGIN\n";
     const END: &str = "ALLOCATION-PILOT-END\n";
     if std::env::var_os(CHILD).is_some() {
-        let fixture = fixture(
-            MirMode::Minimal,
-            "fn identity(value:i64)->i64{return value;}fn main()->i64{return identity(7);}",
-        );
+        let fixture = fixture(MirMode::Minimal, allocation_integer_pressure_source());
         let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
             fixture.backend_input(RuntimeTracePolicy::Omitted),
         )

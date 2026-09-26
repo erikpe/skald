@@ -315,6 +315,87 @@ fn baseline_accepts_complete_native_pipeline_with_calls_pressure_tracing_and_ent
 }
 
 #[test]
+fn allocation_edit_corruption_has_no_authority_over_checked_placement() {
+    use crate::backend::{
+        allocation::{AllocationPilotError, IdentityCorruption},
+        x86_64_sysv::native::{
+            produce_native_allocation_pilot,
+            produce_native_allocation_pilot_with_identity_corruption,
+        },
+    };
+
+    let source = concat!(
+        "fn pressure(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,h:i64,",
+        "i:i64,j:i64,k:i64,l:i64,m:i64,n:i64,o:i64,p:i64)->i64{",
+        "return a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p;}",
+        "fn main()->i64{return 0;}"
+    );
+    let resources = NativeResources::new().unwrap();
+    let wrong_view = Location::Resource(resources.gpr(Gpr::Rax, 32).unwrap());
+    let mut exercised = 0;
+    for_sources(source, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let Ok(draft) = produce_native_allocation_pilot(&selected) else {
+            return;
+        };
+        if draft.spill_slot_count() == 0 || draft.transfers(TransferPoint::Entry).len() < 2 {
+            return;
+        }
+        check_native_placement(produce_native_allocation_pilot(&selected).unwrap()).unwrap();
+        assert!(matches!(
+            produce_native_allocation_pilot_with_identity_corruption(
+                &selected,
+                IdentityCorruption::Missing,
+            ),
+            Err(AllocationPilotError::MissingEditIdentity(_))
+        ));
+        let ambiguous = produce_native_allocation_pilot_with_identity_corruption(
+            &selected,
+            IdentityCorruption::Ambiguous,
+        )
+        .err()
+        .expect("corruption must be rejected");
+        assert!(
+            matches!(
+                ambiguous,
+                AllocationPilotError::AmbiguousEditIdentity { .. }
+            ),
+            "{ambiguous:?}"
+        );
+        let first = draft.transfers(TransferPoint::Entry)[0].clone();
+
+        let mut missing = produce_native_allocation_pilot(&selected).unwrap();
+        assert!(missing.remove_transfer(TransferPoint::Entry, 0).is_some());
+        assert!(check_native_placement(missing).is_err());
+
+        let mut wrong_token = produce_native_allocation_pilot(&selected).unwrap();
+        let replacement = wrong_token
+            .transfers(TransferPoint::Entry)
+            .iter()
+            .map(|transfer| transfer.value)
+            .find(|value| *value != first.value)
+            .unwrap();
+        let mut corrupt = first.clone();
+        corrupt.value = replacement;
+        wrong_token
+            .replace_transfer(TransferPoint::Entry, 0, corrupt)
+            .unwrap();
+        assert!(check_native_placement(wrong_token).is_err());
+
+        let mut wrong_width = produce_native_allocation_pilot(&selected).unwrap();
+        let mut corrupt = first.clone();
+        corrupt.destination = wrong_view;
+        wrong_width
+            .replace_transfer(TransferPoint::Entry, 0, corrupt)
+            .unwrap();
+        assert!(check_native_placement(wrong_width).is_err());
+
+        exercised += 1;
+    });
+    assert!(exercised > 0);
+}
+
+#[test]
 fn allocation_pilot_publishes_only_independently_checked_register_residences() {
     use crate::backend::x86_64_sysv::native::{
         check_native_physical, plan_native_frame, produce_native_allocation_pilot, realize_native,

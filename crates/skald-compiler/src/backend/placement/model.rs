@@ -245,6 +245,59 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
     pub(in crate::backend) fn transfer(&mut self, point: TransferPoint, transfer: Transfer) {
         self.transfers.entry(point).or_default().push(transfer);
     }
+    #[cfg(test)]
+    pub(in crate::backend) fn transfers(&self, point: TransferPoint) -> &[Transfer] {
+        self.transfers.get(&point).map_or(&[], Vec::as_slice)
+    }
+    #[cfg(test)]
+    pub(in crate::backend) fn remove_transfer(
+        &mut self,
+        point: TransferPoint,
+        index: usize,
+    ) -> Option<Transfer> {
+        let transfers = self.transfers.get_mut(&point)?;
+        (index < transfers.len()).then(|| transfers.remove(index))
+    }
+    #[cfg(test)]
+    pub(in crate::backend) fn replace_transfer(
+        &mut self,
+        point: TransferPoint,
+        index: usize,
+        transfer: Transfer,
+    ) -> Option<Transfer> {
+        let current = self.transfers.get_mut(&point)?.get_mut(index)?;
+        Some(std::mem::replace(current, transfer))
+    }
+    #[cfg(test)]
+    pub(in crate::backend) fn swap_transfers(
+        &mut self,
+        point: TransferPoint,
+        left: usize,
+        right: usize,
+    ) -> bool {
+        let Some(transfers) = self.transfers.get_mut(&point) else {
+            return false;
+        };
+        if left >= transfers.len() || right >= transfers.len() {
+            return false;
+        }
+        transfers.swap(left, right);
+        true
+    }
+    #[cfg(test)]
+    pub(in crate::backend) fn spill_slot_count(&self) -> usize {
+        self.spill_slots.len()
+    }
+    #[cfg(test)]
+    pub(in crate::backend) fn clone_for_test(&self) -> Self {
+        Self {
+            selected: self.selected,
+            assignments: self.assignments.clone(),
+            storage: self.storage.clone(),
+            spill_slots: self.spill_slots.clone(),
+            transfers: self.transfers.clone(),
+        }
+    }
 }
 
 /// Moves can reinterpret raw equal-width bits, never address/signature identity.

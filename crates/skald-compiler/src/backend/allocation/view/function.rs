@@ -58,6 +58,10 @@ impl Function for AllocationView<'_> {
         self.num_vregs
     }
 
+    fn debug_value_labels(&self) -> &[(VReg, Inst, Inst, u32)] {
+        &self.debug_value_labels
+    }
+
     fn spillslot_size(&self, class: RegClass) -> usize {
         match class {
             RegClass::Int | RegClass::Float => 1,

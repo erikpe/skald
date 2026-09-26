@@ -148,6 +148,14 @@ fn mixed_bank_cycles_need_a_real_typed_temporary() {
                     float(),
                 ),
             );
+            if saved {
+                let mut reordered = draft.clone_for_test();
+                assert!(reordered.swap_transfers(point, 0, 1));
+                reject(
+                    check_placement(reordered, target),
+                    CheckReason::MissingValue,
+                );
+            }
             let checked = check_placement(draft, target);
             if saved {
                 assert!(checked.is_ok(), "{:?}", checked.err());

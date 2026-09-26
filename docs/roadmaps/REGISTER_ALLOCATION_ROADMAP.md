@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA05 are complete and RA06 is next.
+Status: active; RA01–RA06 are complete and RA07 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -71,7 +71,7 @@ code already hidden by intermediate commits.
 - [x] RA03 — Map x86 resources, constraints, events, and clobbers
 - [x] RA04 — Add checked typed physical spill-slot ownership
 - [x] RA05 — Publish a checked no-pressure allocation pilot
-- [ ] RA06 — Reconstruct allocator edit identity and decide pilot viability
+- [x] RA06 — Reconstruct allocator edit identity and decide pilot viability
 - [ ] RA07 — Complete ABI, scratch, call, and preservation handling
 - [ ] RA08 — Integrate allocation errors, inspection, and observations
 - [ ] RA09 — Qualify the representative pilot and freeze quality thresholds
@@ -343,23 +343,23 @@ removed. The full compiler, golden, static, and documentation gates pass.
 every allocator move, split, reload, spill, edge copy, and cycle temporary can
 be translated with one exact Skald token.
 
-- [ ] Label every adapter virtual register over its full possible range and
+- [x] Label every adapter virtual register over its full possible range and
   normalize returned half-open debug-location ranges into stable adapter
   coordinates.
-- [ ] Combine debug locations, operand allocations, parameter/edge maps, and an
+- [x] Combine debug locations, operand allocations, parameter/edge maps, and an
   ordered replay of preceding edits to identify the unique live token at each
   edit source. Propagate identity through allocator temporary locations.
-- [ ] Translate edits to ordered `Entry`, `Before`, `After`, and `Edge`
+- [x] Translate edits to ordered `Entry`, `Before`, `After`, and `Edge`
   transfers. Keep an edge argument's original token until the existing checker
   performs parameter rebinding; omit same-allocation renames.
-- [ ] Materialize dependency spill allocations through RA04 physical slots and
+- [x] Materialize dependency spill allocations through RA04 physical slots and
   typed views. Do not infer identity from an unordered location-content set or
   create stack-to-stack exceptions.
-- [ ] Exercise free-register and temporary-spill parallel-copy resolution,
+- [x] Exercise free-register and temporary-spill parallel-copy resolution,
   including cycles, without reserving an unrelated global scratch register.
-- [ ] Add deliberate missing, ambiguous, reordered, wrong-token, wrong-view,
+- [x] Add deliberate missing, ambiguous, reordered, wrong-token, wrong-view,
   and overlapping-slot corruption tests against Skald's independent checker.
-- [ ] Record a go/no-go decision in the roadmap. On no-go, stop broad migration,
+- [x] Record a go/no-go decision in the roadmap. On no-go, stop broad migration,
   retain independently useful RA01–RA04 contracts/tests, and revise or reject
   the dependency integration before continuing.
 
@@ -374,6 +374,34 @@ stable edit ordering; upstream and Skald checkers; `make compiler-test`,
 stable exact token and representation, typed spill reuse passes independent
 checking, deterministic checked native execution succeeds, and the recorded
 decision explicitly authorizes or blocks RA07.
+
+**Implementation record and decision (2026-09-26):** every adapter virtual
+register is now labeled across its complete possible instruction range. The
+private translator normalizes the allocator's half-open location ranges, uses
+range endpoints plus entry/parameter/edge facts to seed exact identities, and
+replays same-point edits in their stable returned order. Temporary registers
+and temporary spill locations acquire identity only from a preceding resolved
+move; missing and ambiguous sources are typed hard failures. Same-allocation
+renames are omitted while edge arguments retain their original selected token
+until the placement checker performs parameter rebinding.
+
+Dependency spill allocations now become RA04 physical spill slots with exact
+contributors and typed representation views before assignments or transfers
+are published. Register/spill moves map to `Entry`, `Before`, `After`, or
+`Edge` transfers, synthetic-entry imports retain adapter order, and the
+existing finalizer plus independent placement checker remain the only route to
+a checked result. Focused integer and floating pressure, split/reload, tied,
+branch, loop-edge, spill, and deterministic native-execution witnesses pass.
+Missing and ambiguous metadata, removed moves, wrong tokens, wrong-width views,
+overlapping spill ownership, and reordered cycle moves are rejected by the
+adapter boundary or independent checker.
+
+**Decision: GO.** Exact edit identity is viable and RA07 is authorized. The
+focused corpus resolves every returned edit without unordered location-content
+inference, including allocator temporary locations and typed spills. A
+high-arity call can still exceed allocatable registers because complete ABI,
+call, and scratch handling intentionally belongs to RA07; this is a bounded
+next-task obligation rather than evidence against the identity contract.
 
 ### RA07 — Complete ABI, scratch, call, and preservation handling
 
@@ -653,7 +681,7 @@ roadmap and design are archived with accurate indexes.
 | Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Removed in RA05 when the native-internal pilot policy gained its caller |
 | Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
 | Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Implemented inside native orchestration; ordinary compilation remains fixed to baseline |
-| Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Pending |
+| Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Pending |
 | Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |
 | Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | Pending |

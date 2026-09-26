@@ -725,6 +725,41 @@ fn finish<'p>(
             blocks[target.index()].predecessors.push(Block::new(source));
         }
     }
+    let mut vreg_classes = vec![None; num_vregs];
+    for &value in &selected_values {
+        record_vreg_class(&mut vreg_classes, value)?;
+    }
+    for block in &blocks {
+        for &value in &block.parameters {
+            record_vreg_class(&mut vreg_classes, value)?;
+        }
+        for arguments in &block.branch_arguments {
+            for &value in arguments {
+                record_vreg_class(&mut vreg_classes, value)?;
+            }
+        }
+    }
+    for operand in instructions
+        .iter()
+        .flat_map(|instruction| &instruction.operands)
+    {
+        record_vreg_class(&mut vreg_classes, operand.vreg())?;
+    }
+    let debug_value_labels = vreg_classes
+        .into_iter()
+        .enumerate()
+        .map(|(value, class)| {
+            Ok((
+                limits::virtual_register(
+                    value,
+                    class.ok_or(ViewBuildError::InvalidValue { value })?,
+                )?,
+                Inst::new(0),
+                Inst::new(instructions.len()),
+                value as u32,
+            ))
+        })
+        .collect::<Result<Vec<_>, ViewBuildError>>()?;
     Ok(AllocationView {
         receipt,
         blocks,
@@ -734,7 +769,18 @@ fn finish<'p>(
         selected_instructions,
         selected_terminals,
         num_vregs,
+        debug_value_labels,
     })
+}
+
+fn record_vreg_class(classes: &mut [Option<RegClass>], value: VReg) -> Result<(), ViewBuildError> {
+    let index = value.vreg();
+    match classes.get_mut(index) {
+        Some(slot @ None) => *slot = Some(value.class()),
+        Some(Some(class)) if *class == value.class() => {}
+        _ => return Err(ViewBuildError::InvalidValue { value: index }),
+    }
+    Ok(())
 }
 
 #[cfg(test)]
