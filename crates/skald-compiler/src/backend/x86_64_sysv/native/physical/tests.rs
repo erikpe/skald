@@ -96,10 +96,8 @@ fn complete_with_policy(
             ))
         ));
     }
-    let display = super::super::super::assembly_display::AssemblyDisplayNames::project(
-        fixture.mir.program(),
-        &catalog,
-    );
+    let display =
+        super::super::super::assembly_display::AssemblyDisplayNames::project(&planned, &catalog);
     let mut selected_program = SelectedProgramBuilder::new(&context);
     let mut replacement_program = SelectedProgramBuilder::new(&context);
     let mut physical_program =
@@ -365,9 +363,11 @@ fn trace_metadata_integer_fields_render_as_quads() {
         true,
         |_| {},
     );
+    assert!(assembly.contains("# trace context: main::helper (physical.ska)\n"));
+    assert!(assembly.contains("# trace location: main::helper (physical.ska:1:"));
     for (category, fields) in [("trace context", 4), ("trace location", 3)] {
         let record = assembly
-            .split_once(&format!("# {category}\n"))
+            .split_once(&format!("# {category}: "))
             .expect("trace metadata is retained")
             .1
             .split("\n\n")

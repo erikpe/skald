@@ -120,7 +120,7 @@ fn compile_planned_impl<'plan, 'inspection>(
         .iter()
         .map(|link| (link.id, link.symbol.clone()))
         .collect::<BTreeMap<_, _>>();
-    let display = AssemblyDisplayNames::project(planned.program(), &catalog);
+    let display = AssemblyDisplayNames::project(planned, &catalog);
     let mut selected_program = SelectedProgramBuilder::new(&context);
     let mut physical_program = super::reporting::phase(
         observer,

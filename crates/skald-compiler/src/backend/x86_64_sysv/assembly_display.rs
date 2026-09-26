@@ -5,6 +5,7 @@ use crate::{
     backend::{
         lir::TargetCatalog,
         plan::{ArtifactId, Coordinator, DataKey, HelperFamily, LirCallableId},
+        planning::{PlannedProgram, TraceFacts},
     },
     identity::CallableId,
     mir::MirProgram,
@@ -13,6 +14,7 @@ use crate::{
 use super::callable_names;
 
 const MAX_DISPLAY_BYTES: usize = 96;
+const MAX_TRACE_PATH_BYTES: usize = 160;
 
 #[derive(Default)]
 pub(in crate::backend::x86_64_sysv) struct AssemblyDisplayNames {
@@ -28,9 +30,11 @@ impl AssemblyDisplayNames {
     /// Project once before physical fragments are streamed. The renderer sees
     /// only this inert text and never traverses MIR or grants artifact identity.
     pub(in crate::backend::x86_64_sysv) fn project(
-        program: &MirProgram,
+        planned: &PlannedProgram<'_>,
         catalog: &TargetCatalog<'_>,
     ) -> Self {
+        let program = planned.program();
+        let trace = planned.trace();
         let plan = catalog.plan();
         let mut ids = plan
             .artifacts()
@@ -43,7 +47,7 @@ impl AssemblyDisplayNames {
         ids.extend(catalog.declarations().map(|entry| entry.key));
         let names = ids
             .into_iter()
-            .filter_map(|id| describe(program, id).map(|name| (id, name)))
+            .filter_map(|id| describe(program, trace, id).map(|name| (id, name)))
             .collect();
         Self { names }
     }
@@ -57,7 +61,7 @@ impl AssemblyDisplayNames {
     }
 }
 
-fn describe(program: &MirProgram, id: ArtifactId) -> Option<DisplayName> {
+fn describe(program: &MirProgram, trace: &TraceFacts, id: ArtifactId) -> Option<DisplayName> {
     let (stem, comment) = match id {
         ArtifactId::Callable(LirCallableId::Source(source)) => {
             return Some(source_description(
@@ -88,13 +92,44 @@ fn describe(program: &MirProgram, id: ArtifactId) -> Option<DisplayName> {
                 key.family, key.specialization
             )),
         ),
-        ArtifactId::Data(key) => (data_category(key).to_owned(), None),
+        ArtifactId::Data(key) => (data_category(key).to_owned(), trace_comment(trace, key)),
         ArtifactId::Runtime(_) | ArtifactId::External(_) | ArtifactId::TraceTls => return None,
     };
     Some(DisplayName {
         stem: escape_bounded(&stem),
         comment,
     })
+}
+
+fn trace_comment(trace: &TraceFacts, key: DataKey) -> Option<String> {
+    let (context, position) = match key {
+        DataKey::TraceContext(index) => (trace.contexts.get(index)?, None),
+        DataKey::TraceLocation(index) => {
+            let location = trace.locations.get(index)?;
+            let DataKey::TraceContext(context_index) = location.context else {
+                return None;
+            };
+            (
+                trace.contexts.get(context_index)?,
+                Some((location.line, location.column)),
+            )
+        }
+        _ => return None,
+    };
+    let name = escape_bounded(trace_text(trace, context.name)?);
+    let path = escape_bounded_to(trace_text(trace, context.path)?, MAX_TRACE_PATH_BYTES);
+    let description = match position {
+        Some((line, column)) => format!("trace location: {name} ({path}:{line}:{column})"),
+        None => format!("trace context: {name} ({path})"),
+    };
+    Some(description)
+}
+
+fn trace_text(trace: &TraceFacts, key: DataKey) -> Option<&str> {
+    let DataKey::TraceBytes(index) = key else {
+        return None;
+    };
+    std::str::from_utf8(trace.strings.get(index)?).ok()
 }
 
 fn source_description(source: CallableId, name: Option<String>) -> DisplayName {
@@ -144,6 +179,10 @@ fn data_category(key: DataKey) -> &'static str {
 }
 
 fn escape_bounded(text: &str) -> String {
+    escape_bounded_to(text, MAX_DISPLAY_BYTES)
+}
+
+fn escape_bounded_to(text: &str, limit: usize) -> String {
     let mut result = String::new();
     for ch in text.chars() {
         let escaped = if ch == '#' {
@@ -151,7 +190,7 @@ fn escape_bounded(text: &str) -> String {
         } else {
             ch.escape_default().to_string()
         };
-        if result.len() + escaped.len() > MAX_DISPLAY_BYTES {
+        if result.len() + escaped.len() > limit {
             result.push_str("...");
             break;
         }
@@ -163,7 +202,10 @@ fn escape_bounded(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::identity::FunctionId;
+    use crate::{
+        backend::planning::{TraceContext, TraceLocation},
+        identity::FunctionId,
+    };
 
     #[test]
     fn comments_are_single_line_ascii_and_bounded() {
@@ -191,6 +233,39 @@ mod tests {
         let long = source_description(first, Some("a".repeat(200)));
         assert_eq!(long.stem.len(), MAX_DISPLAY_BYTES + 3);
         assert!(long.comment.unwrap().ends_with("..."));
+    }
+
+    #[test]
+    fn trace_comments_resolve_typed_context_and_location_facts() {
+        let mut trace = TraceFacts {
+            strings: vec![
+                b"test_solver::decode_button".to_vec(),
+                b"tests/golden/aoc/2025/10/part2/test_solver.ska".to_vec(),
+            ],
+            contexts: vec![TraceContext {
+                name: DataKey::TraceBytes(0),
+                path: DataKey::TraceBytes(1),
+            }],
+            locations: vec![TraceLocation {
+                context: DataKey::TraceContext(0),
+                line: 112,
+                column: 25,
+            }],
+            ..Default::default()
+        };
+        assert_eq!(
+            trace_comment(&trace, DataKey::TraceContext(0)).as_deref(),
+            Some("trace context: test_solver::decode_button (tests/golden/aoc/2025/10/part2/test_solver.ska)")
+        );
+        assert_eq!(
+            trace_comment(&trace, DataKey::TraceLocation(0)).as_deref(),
+            Some("trace location: test_solver::decode_button (tests/golden/aoc/2025/10/part2/test_solver.ska:112:25)")
+        );
+        assert!(trace_comment(&trace, DataKey::TraceLocation(1)).is_none());
+        trace.strings[1] = "x".repeat(300).into_bytes();
+        assert!(trace_comment(&trace, DataKey::TraceLocation(0))
+            .unwrap()
+            .ends_with("...:112:25)"));
     }
 
     #[test]

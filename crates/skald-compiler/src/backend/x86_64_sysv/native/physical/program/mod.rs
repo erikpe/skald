@@ -212,7 +212,9 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
                 &mut text,
                 definition,
                 &|id| self.symbols.name(id),
-                self.display.stem(ArtifactId::Data(definition.key)),
+                self.display
+                    .comment(ArtifactId::Data(definition.key))
+                    .or_else(|| self.display.stem(ArtifactId::Data(definition.key))),
             )?;
         }
         text.push_str(".section .note.GNU-stack,\"\",@progbits\n");

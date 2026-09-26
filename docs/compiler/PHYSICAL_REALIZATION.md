@@ -132,11 +132,13 @@ displacement where legal. These are output-presentation rules over verified
 physical instructions and do not change their encoding or typed references.
 
 Before fragment streaming, target orchestration projects bounded, escaped
-display descriptions from verified final MIR and the closed typed catalog.
-The physical renderer receives only inert text: it prints source callable IDs
-and semantic names, generated callable families, and data categories as
-comments where available. Missing source descriptions use a compact fallback;
-trace policy does not affect source descriptions. Private callable and data
+display descriptions from verified final MIR, typed trace facts, and the
+closed typed catalog. The physical renderer receives only inert text: it
+prints source callable IDs and semantic names, generated callable families,
+and data categories as comments where available. Trace context and location
+comments preview the callable, source path, and optional line and column; the
+record values remain the runtime authority. Missing source descriptions use a
+compact fallback; trace policy does not affect source descriptions. Private callable and data
 symbols combine an assembler-safe bounded semantic or category stem with a
 tagged suffix from the typed artifact identity. Physical block labels append
 the block ID to their unique callable symbol; the exported `main` wrapper uses
