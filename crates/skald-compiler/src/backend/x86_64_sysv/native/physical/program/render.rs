@@ -83,12 +83,21 @@ pub(super) fn data(
         writeln!(out, "# {comment}")?;
     }
     writeln!(out, ".p2align 3\n{name}:")?;
-    for initializer in &definition.initializers {
+    let mut initializers = definition.initializers.iter().peekable();
+    while let Some(initializer) = initializers.next() {
         match initializer {
             DataInitializer::Bytes(bytes) => super::printable_bytes::render(out, bytes)?,
             DataInitializer::U64(value) => writeln!(out, "    .quad {value}")?,
-            DataInitializer::Zero(0) => {}
-            DataInitializer::Zero(bytes) => writeln!(out, "    .zero {bytes}")?,
+            DataInitializer::Zero(bytes) => {
+                let mut total = *bytes;
+                while let Some(DataInitializer::Zero(next)) = initializers.peek() {
+                    total = total.checked_add(*next).ok_or(fmt::Error)?;
+                    initializers.next();
+                }
+                if total != 0 {
+                    writeln!(out, "    .zero {total}")?;
+                }
+            }
             DataInitializer::Address { target, addend, .. } => {
                 let target = symbol(*target);
                 if *addend == 0 {
@@ -170,6 +179,45 @@ mod tests {
         assert!(assembly.contains("    .quad 0\n    .quad 300\n    .quad 18446744073709551615\n"));
         assert!(assembly.contains("    .byte 0,1,2,3,4,5,6,7\n"));
         crate::test_support::assert_system_assembler_accepts(&assembly);
+    }
+
+    #[test]
+    fn adjacent_zero_initializers_render_as_one_run_within_a_data_record() {
+        use crate::backend::{
+            lir::{DataDefinition, DataInitializer},
+            plan::DataKey,
+        };
+
+        let definition = DataDefinition {
+            key: DataKey::Table(0),
+            initializers: vec![
+                DataInitializer::Zero(8),
+                DataInitializer::Zero(0),
+                DataInitializer::Zero(16),
+                DataInitializer::U64(42),
+                DataInitializer::Zero(4),
+                DataInitializer::Bytes(vec![0, 0, 0, 0]),
+                DataInitializer::Zero(8),
+            ],
+        };
+        let mut assembly = String::from(".section .rodata\n");
+        super::data(&mut assembly, &definition, &|_| ".Lrecord".to_owned(), None).unwrap();
+        assert!(assembly
+            .contains("    .zero 24\n    .quad 42\n    .zero 4\n    .byte 0,0,0,0\n    .zero 8\n"));
+        assert_eq!(assembly.matches("    .zero ").count(), 3);
+        crate::test_support::assert_system_assembler_accepts(&assembly);
+
+        let overflowing = DataDefinition {
+            key: DataKey::Table(1),
+            initializers: vec![DataInitializer::Zero(usize::MAX), DataInitializer::Zero(1)],
+        };
+        assert!(super::data(
+            &mut String::new(),
+            &overflowing,
+            &|_| ".Loverflow".to_owned(),
+            None
+        )
+        .is_err());
     }
 
     #[test]

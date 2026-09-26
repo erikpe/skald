@@ -154,9 +154,10 @@ numeric string escapes, so adjacent digits cannot change a byte's meaning.
 Typed 64-bit unsigned fields, including literal lengths and trace line/column
 numbers, render as `.quad` decimal values in x86-64's little-endian byte order.
 An arbitrary eight-byte payload remains `.ascii`/`.byte`; its width alone does
-not make it an integer. Relocatable addresses also use `.quad`, while `.zero`,
-object order, section choice, and relocation semantics retain their checked
-meaning.
+not make it an integer. Relocatable addresses also use `.quad`. Consecutive
+zero-fill initializers within one data record render as a single `.zero` run;
+other initializer kinds and record boundaries interrupt the run. Object order,
+section choice, and relocation semantics retain their checked meaning.
 
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references
