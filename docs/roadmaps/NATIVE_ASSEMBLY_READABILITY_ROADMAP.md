@@ -1,0 +1,176 @@
+# Native Assembly Readability Roadmap
+
+Status: planned; NR01 is next.
+Implementation baseline: record the latest commit containing the accepted design
+before NR01 begins (planning HEAD: `02d605a7`). The user commits locally between
+most PR-sized tasks; inspect history as well as the working tree at each task.
+Accepted and frozen design:
+[native assembly readability](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md).
+Parent contract:
+[x86-64 backend symbols and entry](../compiler/BACKEND.md#symbols-and-process-entry).
+
+Make checked-backend GNU assembly easier to inspect while preserving the
+verified physical program, executable bytes, relocation meaning, ABI-visible
+symbols, and deterministic output. The roadmap changes presentation at the
+target renderer and a narrow target-local naming projection. It does not
+recreate the retired direct emitter.
+
+## Scope and invariants
+
+- Preserve exact typed artifact identity and closure. Names and comments never
+  become verifier inputs, relocation authority, or source-language semantics.
+- Keep external/runtime linker names and `main` unchanged. Private names must
+  be unique and deterministic across reordered construction and processes.
+- Assemble byte-exact literal data; retain `.byte` for arbitrary binary data.
+  Do not infer UTF-8 or append terminators.
+- Keep selected LIR, register allocation, frame planning, physical instructions,
+  section policy, function alignment, and ABI behavior unchanged.
+- Defer data-object `@object`/`.size` metadata, unwind directives,
+  instruction-level source mapping, and performance tuning to separately
+  justified work.
+- Update living backend/inspection guidance when emitted presentation changes.
+  Leave historical measurement bundles frozen. Compare object sections and
+  relocation targets after normalizing intentionally renamed local symbols.
+- Use maintained source fixtures and phase-owned tests; the two untracked
+  `test_solver*.s` files are comparison examples, not roadmap-owned fixtures.
+- Record additional opportunities in
+  `NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md` only if a substantial independent
+  issue is found.
+
+## Progress
+
+- [ ] NR01 — Normalize physical assembly layout and operand spelling
+- [ ] NR02 — Project source and generated-callable display names
+- [ ] NR03 — Adopt readable private symbols and compact block labels
+- [ ] NR04 — Render printable data without changing bytes
+- [ ] NR05 — Review the cumulative output and close
+
+## PR-sized implementation sequence
+
+### NR01 — Normalize physical assembly layout and operand spelling
+
+**Purpose:** make the local presentation rules consistent without changing
+symbol names, instruction selection, or data representation.
+
+- [ ] Indent instructions and data directives, separate callables and objects
+  with blank lines, and retain unindented labels and section directives.
+- [ ] Use lowercase Intel size keywords, consistent address-expression spacing,
+  and omit zero displacements only where assembler syntax permits.
+- [ ] Update exact-text assertions to state intentional formatting contracts;
+  do not weaken assembler or native-behavior tests to accommodate string churn.
+- [ ] Update living assembly inspection guidance for the accepted style.
+
+**Tests:** focused formatter/program tests for every size and address form,
+assembler acceptance and native execution of representative fixtures,
+deterministic output, `make compiler-test`, `make static-check`,
+`make docs-check`, and `git diff --check`.
+
+**Exit criteria:** emitted assembly has consistent layout and lowercase
+operands; fixed witnesses assemble to equivalent instructions and data, with
+unchanged names and relocation meaning.
+
+### NR02 — Project source and generated-callable display names
+
+**Purpose:** give the naming owner useful checked descriptions without
+putting source traversal or renderer-only fields into physical IR.
+
+- [ ] Derive one read-only target-local display projection from verified
+  final-MIR and closed-plan identities before callable fragments are written.
+- [ ] Cover functions, methods, overloads, generic applications, static
+  lifecycle, generated helpers, entry, and data categories where a checked
+  description is already available.
+- [ ] Escape and bound display text; emit concise function comments only when
+  they add information. Do not invent post-allocation register or slot names.
+- [ ] Prove that trace policy, missing source text, and reordered construction
+  cannot change typed artifact selection or introduce duplicate descriptions.
+
+**Tests:** focused projection tests for collisions, punctuation, long names,
+specializations, generated families, missing source context, and deterministic
+cross-process output; assembler acceptance; `make compiler-test`,
+`make static-check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** every retained callable has a deterministic bounded display
+fact or explicit compact fallback, and no backend source query or mutable
+product has been widened solely for rendering. If this boundary cannot meet
+those conditions, stop and revise the frozen design before NR03.
+
+### NR03 — Adopt readable private symbols and compact block labels
+
+**Purpose:** use the accepted display facts for inspectable labels while
+retaining exact typed-reference and local-symbol behavior.
+
+- [ ] Assign private callable/data symbols from bounded semantic or category
+  stems plus canonical unique suffixes. Keep external/runtime names and
+  `main` unchanged.
+- [ ] Derive block labels from the unique callable symbol and physical block ID;
+  use one formatter for definitions and every branch reference.
+- [ ] Check assembler-safe escaping, namespace collisions, label-length bounds,
+  direct/indirect calls, data relocations, and helper references.
+- [ ] Update backend symbol guidance and exact-text tests to assert uniqueness,
+  identity, and readability rather than the retired numeric spelling.
+
+**Tests:** symbol collision and determinism tests across reordered and
+independent-process construction; assembler/linker acceptance, native call and
+relocation fixtures, golden corpus, `make compiler-test`,
+`make static-check`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** all private references resolve to the same typed artifacts,
+labels are compact and recognizable, and assembled code/data plus relocation
+targets match the pre-naming behavior after local-symbol normalization.
+
+### NR04 — Render printable data without changing bytes
+
+**Purpose:** make literal strings inspectable while retaining arbitrary binary
+and relocation correctness.
+
+- [ ] Implement one byte-exact quoted-run renderer with conservative `.ascii`
+  use and `.byte` fallback for unsafe runs; keep `.zero` and address
+  initializers semantically unchanged.
+- [ ] Cover quote, backslash, controls, NUL, high bytes, escape/digit
+  boundaries, empty and long literals, mixed binary/text, and adjacent
+  initializers. Prevent implied terminators or accidental byte merging.
+- [ ] Update data-rendering guidance and any text-shape tests to distinguish
+  human-readable output from executable byte content.
+
+**Tests:** table-driven encoder fixtures plus assembler/object-byte and
+relocation comparisons; relevant string, trace, data, native, and golden
+suites; `make compiler-test`, `make static-check`, `make docs-check`,
+and `git diff --check`.
+
+**Exit criteria:** printable bytes appear readably, every binary input still
+assembles to identical bytes, and data-object ELF metadata and section policy
+remain unchanged.
+
+### NR05 — Review the cumulative output and close
+
+**Purpose:** assess the completed presentation as one change, remove
+intermediate scaffolding, and archive only a coherent contract.
+
+- [ ] Record the implementation baseline and review
+  `git diff <baseline>..HEAD` plus staged, unstaged, and untracked work.
+  Inspect task commits for temporary aliases, adapters, duplicate formatting
+  paths, stale numeric-name assumptions, and leftover test scaffolding.
+- [ ] Compare representative large generated assembly for source recognition,
+  block/data navigation, label length, and literal readability. Verify
+  byte-exact assembly and relocation equivalence on maintained witnesses.
+- [ ] Reconcile accepted design, backend guidance, tests, discoveries, and
+  roadmap checkboxes; archive the roadmap and update both roadmap indexes.
+- [ ] Run the repository `make check` gate from an artifact-free snapshot or
+  clean checkout, then inspect the closing diff. Leave committing to the user.
+
+**Tests:** `make check`, focused independent-process determinism and
+assembler/object comparisons, documentation links, and `git diff --check`.
+
+**Exit criteria:** the cumulative review finds no residual transition code;
+all planned readability improvements are observable, executable behavior is
+preserved, validation passes, and the roadmap is archived with its baseline
+and endpoint recorded.
+
+## Ordering and dependencies
+
+NR01 has no naming dependency. NR02 establishes the narrow descriptive
+contract before NR03 changes linker-visible local spelling. NR04 is independent
+of source naming but follows it to limit assembly-shape churn during review.
+NR05 verifies the complete series against the recorded baseline, including
+earlier locally committed tasks. No temporary compatibility alias is planned;
+record any introduced bridge here with its removal task and disposition.

@@ -8,8 +8,11 @@ not by roadmap history.
 
 ## Implementation roadmaps
 
-No implementation roadmap is currently active. Completed work is indexed in the
-[archive](../archive/README.md).
+| Roadmap | Status | Purpose | Next task | Dependencies |
+| --- | --- | --- | --- | --- |
+| [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md) | Planned | Make checked x86-64 assembly easier to inspect without changing executable behavior | NR01 — layout and operand spelling | [Accepted design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md); checked physical renderer |
+
+Completed work is indexed in the [archive](../archive/README.md).
 
 ## Pending discovery and planning records
 
