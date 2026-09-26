@@ -86,6 +86,7 @@ pub(super) fn data(
     for initializer in &definition.initializers {
         match initializer {
             DataInitializer::Bytes(bytes) => super::printable_bytes::render(out, bytes)?,
+            DataInitializer::U64(value) => writeln!(out, "    .quad {value}")?,
             DataInitializer::Zero(0) => {}
             DataInitializer::Zero(bytes) => writeln!(out, "    .zero {bytes}")?,
             DataInitializer::Address { target, addend, .. } => {
@@ -141,6 +142,29 @@ mod tests {
             block_label(LirCallableId::Entry, "main", BlockId(0)),
             ".Lska_main_b0"
         );
+    }
+
+    #[test]
+    fn unsigned_fields_render_as_quads_while_equal_width_payloads_remain_bytes() {
+        use crate::backend::{
+            lir::{DataDefinition, DataInitializer},
+            plan::DataKey,
+        };
+
+        let definition = DataDefinition {
+            key: DataKey::Table(0),
+            initializers: vec![
+                DataInitializer::U64(0),
+                DataInitializer::U64(300),
+                DataInitializer::U64(u64::MAX),
+                DataInitializer::Bytes(vec![0, 1, 2, 3, 4, 5, 6, 7]),
+            ],
+        };
+        let mut assembly = String::from(".section .rodata\n");
+        super::data(&mut assembly, &definition, &|_| ".Ltest".to_owned(), None).unwrap();
+        assert!(assembly.contains("    .quad 0\n    .quad 300\n    .quad 18446744073709551615\n"));
+        assert!(assembly.contains("    .byte 0,1,2,3,4,5,6,7\n"));
+        crate::test_support::assert_system_assembler_accepts(&assembly);
     }
 
     #[test]

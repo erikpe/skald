@@ -84,6 +84,7 @@ fn frozen_data_recipes_are_reconciled_exactly_without_retaining_drafts() {
             .iter()
             .map(|initializer| match initializer {
                 DataInitializerFact::Bytes(bytes) => DataInitializer::Bytes(bytes.clone()),
+                DataInitializerFact::U64(value) => DataInitializer::U64(*value),
                 DataInitializerFact::Zero(bytes) => DataInitializer::Zero(*bytes),
                 DataInitializerFact::Address {
                     target,

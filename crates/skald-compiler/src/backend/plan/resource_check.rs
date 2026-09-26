@@ -285,6 +285,7 @@ fn initializer_width(
     initializers.iter().try_fold(0usize, |bytes, initializer| {
         let width = match initializer {
             DataInitializerFact::Bytes(value) => value.len(),
+            DataInitializerFact::U64(_) => std::mem::size_of::<u64>(),
             DataInitializerFact::Zero(width) => *width,
             DataInitializerFact::Address {
                 target,

@@ -1640,9 +1640,9 @@ fn declare_literals(
         }
         let descriptor = ArtifactId::Data(DataKey::ArrayDescriptor(literal.array));
         let mut initializers = vec![
-            DataInitializerFact::Bytes(u64::MAX.to_le_bytes().to_vec()),
+            DataInitializerFact::U64(u64::MAX),
             address(descriptor),
-            DataInitializerFact::Bytes(literal.length.to_le_bytes().to_vec()),
+            DataInitializerFact::U64(literal.length),
         ];
         initializers.push(DataInitializerFact::Bytes(literal.bytes.clone()));
         add_data(
@@ -1686,7 +1686,9 @@ fn declare_trace(trace: &TraceFacts, facts: &mut PlanFacts) -> Result<(), PlanEr
     }
     for (index, context) in trace.contexts.iter().enumerate() {
         let length = |key| match key {
-            DataKey::TraceBytes(index) => Ok(trace.strings[index].len() as u64),
+            DataKey::TraceBytes(index) => {
+                u64::try_from(trace.strings[index].len()).map_err(|_| PlanError::SizeOverflow)
+            }
             _ => Err(PlanError::InvalidDomain),
         };
         add_data(
@@ -1697,9 +1699,9 @@ fn declare_trace(trace: &TraceFacts, facts: &mut PlanFacts) -> Result<(), PlanEr
             8,
             vec![
                 address(ArtifactId::Data(context.name)),
-                DataInitializerFact::Bytes(length(context.name)?.to_le_bytes().to_vec()),
+                DataInitializerFact::U64(length(context.name)?),
                 address(ArtifactId::Data(context.path)),
-                DataInitializerFact::Bytes(length(context.path)?.to_le_bytes().to_vec()),
+                DataInitializerFact::U64(length(context.path)?),
             ],
         )?;
     }
@@ -1712,8 +1714,8 @@ fn declare_trace(trace: &TraceFacts, facts: &mut PlanFacts) -> Result<(), PlanEr
             8,
             vec![
                 address(ArtifactId::Data(location.context)),
-                DataInitializerFact::Bytes(location.line.to_le_bytes().to_vec()),
-                DataInitializerFact::Bytes(location.column.to_le_bytes().to_vec()),
+                DataInitializerFact::U64(location.line),
+                DataInitializerFact::U64(location.column),
             ],
         )?;
     }

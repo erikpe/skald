@@ -50,6 +50,8 @@ pub(in crate::backend) struct StaticShutdownFact {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum DataInitializerFact {
     Bytes(Vec<u8>),
+    /// A 64-bit unsigned field; the target encodes it in its native byte order.
+    U64(u64),
     Zero(usize),
     Address {
         target: ArtifactId,

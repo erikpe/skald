@@ -149,8 +149,12 @@ split at 64 source bytes per directive. Quote and backslash are escaped inside
 those runs; controls, NUL, high bytes, and short printable spans stay in
 numeric `.byte` directives. The renderer never appends a terminator or uses
 numeric string escapes, so adjacent digits cannot change a byte's meaning.
-`.zero`, address initializers, object order, section choice, and relocations
-retain their checked meaning.
+Typed 64-bit unsigned fields, including literal lengths and trace line/column
+numbers, render as `.quad` decimal values in x86-64's little-endian byte order.
+An arbitrary eight-byte payload remains `.ascii`/`.byte`; its width alone does
+not make it an integer. Relocatable addresses also use `.quad`, while `.zero`,
+object order, section choice, and relocation semantics retain their checked
+meaning.
 
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references

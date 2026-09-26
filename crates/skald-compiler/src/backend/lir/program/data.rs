@@ -8,6 +8,8 @@ use std::collections::BTreeSet;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum DataInitializer {
     Bytes(Vec<u8>),
+    /// A 64-bit unsigned field, distinct from an opaque eight-byte payload.
+    U64(u64),
     Zero(usize),
     Address {
         target: ArtifactId,
@@ -39,6 +41,9 @@ pub(super) fn check(
                 .zip(&planned.initializers)
                 .all(|(actual, expected)| match (actual, expected) {
                     (DataInitializer::Bytes(actual), DataInitializerFact::Bytes(expected)) => {
+                        actual == expected
+                    }
+                    (DataInitializer::U64(actual), DataInitializerFact::U64(expected)) => {
                         actual == expected
                     }
                     (DataInitializer::Zero(actual), DataInitializerFact::Zero(expected)) => {
@@ -73,6 +78,7 @@ pub(super) fn check(
     for initializer in &definition.initializers {
         let width = match initializer {
             DataInitializer::Bytes(value) => value.len(),
+            DataInitializer::U64(_) => std::mem::size_of::<u64>(),
             DataInitializer::Zero(width) => *width,
             DataInitializer::Address {
                 target,
@@ -116,7 +122,7 @@ pub(super) fn check(
                     offset = end;
                     valid
                 }
-                DataInitializer::Address { .. } => false,
+                DataInitializer::Address { .. } | DataInitializer::U64(_) => false,
             };
             if !valid {
                 return Err(ProgramError::InvalidInitializer);

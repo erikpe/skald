@@ -64,7 +64,9 @@ pub(super) fn close<'a>(
                 DataInitializer::Address {
                     target, category, ..
                 } => Some((*target, *category)),
-                DataInitializer::Bytes(_) | DataInitializer::Zero(_) => None,
+                DataInitializer::Bytes(_) | DataInitializer::U64(_) | DataInitializer::Zero(_) => {
+                    None
+                }
             },
         ));
     }

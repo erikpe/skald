@@ -16,6 +16,7 @@ pub(super) fn define(
             .iter()
             .map(|initializer| match initializer {
                 DataInitializerFact::Bytes(value) => DataInitializer::Bytes(value.clone()),
+                DataInitializerFact::U64(value) => DataInitializer::U64(*value),
                 DataInitializerFact::Zero(bytes) => DataInitializer::Zero(*bytes),
                 DataInitializerFact::Address {
                     target,

@@ -1,8 +1,11 @@
 use crate::{
     backend::{
-        lir::{CallAttribution, CallTarget, Constant, Operation, Terminator},
+        lir::{
+            CallAttribution, CallTarget, Constant, DataInitializer, Operation, ProgramBuilder,
+            ProgramError, Terminator,
+        },
         lowering::lower_program,
-        plan::{DataKey, DataPurpose, RuntimeService},
+        plan::{DataInitializerFact, DataKey, DataPurpose, RuntimeService},
         planning::plan_program,
         BackendInput,
     },
@@ -33,6 +36,36 @@ fn repeated_and_empty_literals_share_immortal_typed_data() {
     assert_eq!(repeated.len(), 2);
     let canonical = resources.literal_backing(repeated[0]).unwrap();
     assert_eq!(resources.literal_backing(repeated[1]), Some(canonical));
+    let backing = resources
+        .data
+        .iter()
+        .find(|data| data.key == DataKey::Literal(canonical))
+        .unwrap();
+    assert!(matches!(
+        backing.initializers.as_slice(),
+        [DataInitializerFact::U64(u64::MAX),
+         DataInitializerFact::Address { .. },
+         DataInitializerFact::U64(4),
+         DataInitializerFact::Bytes(bytes)] if bytes == b"same"
+    ));
+    let empty = program
+        .program()
+        .literal_data
+        .iter()
+        .find(|literal| literal.bytes.is_empty())
+        .unwrap();
+    let empty_backing = resources
+        .data
+        .iter()
+        .find(|data| data.key == DataKey::Literal(resources.literal_backing(empty.id).unwrap()))
+        .unwrap();
+    assert!(matches!(
+        empty_backing.initializers.as_slice(),
+        [DataInitializerFact::U64(u64::MAX),
+         DataInitializerFact::Address { .. },
+         DataInitializerFact::U64(0),
+         DataInitializerFact::Bytes(bytes)] if bytes.is_empty()
+    ));
     assert_eq!(
         resources
             .data
@@ -63,6 +96,24 @@ fn repeated_and_empty_literals_share_immortal_typed_data() {
     .unwrap();
     assert!(saw_literal_address);
     assert_eq!(program.data().len(), resources.data.len());
+    let lowered_backing = program
+        .data()
+        .find(|data| data.key == DataKey::Literal(canonical))
+        .unwrap();
+    assert!(matches!(
+        lowered_backing.initializers.as_slice(),
+        [DataInitializer::U64(u64::MAX),
+         DataInitializer::Address { .. },
+         DataInitializer::U64(4),
+         DataInitializer::Bytes(bytes)] if bytes == b"same"
+    ));
+    let mut forged = lowered_backing.clone();
+    forged.initializers[0] = DataInitializer::Bytes(u64::MAX.to_le_bytes().to_vec());
+    let mut worklist = ProgramBuilder::new(planned.plan().view());
+    assert!(matches!(
+        worklist.define_data(forged),
+        Err(ProgramError::InvalidInitializer)
+    ));
 }
 
 #[test]

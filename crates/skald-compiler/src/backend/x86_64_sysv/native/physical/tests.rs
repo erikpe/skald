@@ -357,6 +357,35 @@ fn published_assembly_separates_labels_from_indented_instructions_and_data() {
     assert!(!assembly.lines().any(|line| line.starts_with(".ascii ")));
 }
 
+#[test]
+fn trace_metadata_integer_fields_render_as_quads() {
+    let assembly = complete_with_policy(
+        "fn helper() -> i64 { return 2; } fn main() -> i64 { return helper(); }",
+        true,
+        true,
+        |_| {},
+    );
+    for (category, fields) in [("trace context", 4), ("trace location", 3)] {
+        let record = assembly
+            .split_once(&format!("# {category}\n"))
+            .expect("trace metadata is retained")
+            .1
+            .split("\n\n")
+            .next()
+            .unwrap();
+        assert_eq!(
+            record
+                .lines()
+                .filter(|line| line.starts_with("    .quad "))
+                .count(),
+            fields,
+            "{record}"
+        );
+        assert!(!record.contains("    .byte "), "{record}");
+    }
+    crate::test_support::assert_system_assembler_accepts(&assembly);
+}
+
 fn rendered_failure_text(bytes: &[u8]) -> String {
     let text = std::str::from_utf8(bytes).expect("failure messages are printable ASCII");
     assert!(text.bytes().all(|byte| (b' '..=b'~').contains(&byte)));

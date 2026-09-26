@@ -371,10 +371,13 @@ by current native emission, preventing a second message list. Arbitrary
 nonreturning calls retain an explicit terminal call without inventing a reason.
 Hard trap is a separate terminal with no reporter. These terminals have no
 cleanup/unwind edges; target selection exposes the defensive trap if a
-nonreturning callee violates its contract. Explicit data initializers and inventory
-closure are checked during program publication. Native discovery freezes the
-target catalog before executable construction, and the private x86 pipeline consumes
-the resulting lower products.
+nonreturning callee violates its contract. Data initializers distinguish
+opaque byte spans, 64-bit unsigned fields, zero-fill, and relocatable addresses.
+Plan and LIR publication check their exact sequence, values, widths, and
+references; an eight-byte payload cannot stand in for a numeric field.
+Inventory closure is checked during program publication. Native discovery
+freezes the target catalog before executable construction, and the private x86
+pipeline consumes the resulting lower products.
 
 The shared-release fixture uses ordinary loads/stores and branches for immortal,
 ordinary and last-owner paths, then an indirect finalizer call and free of the

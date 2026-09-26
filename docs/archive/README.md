@@ -27,6 +27,7 @@ Archived plans:
 
 - [Native assembly readability frozen design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md)
 - [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md)
+- [Native assembly readability resolved discovery](NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md)
 - [Checked register allocation frozen design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
 - [Register-allocation compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md)
 - [Checked register allocation](REGISTER_ALLOCATION_ROADMAP.md)

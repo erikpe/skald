@@ -34,7 +34,7 @@ recreate the retired direct emitter.
 - Use maintained source fixtures and phase-owned tests; user-provided
   `test_solver*.s` files are comparison examples, not roadmap-owned fixtures.
 - Record additional opportunities in
-  [native assembly readability discoveries](../roadmaps/NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md)
+  [native assembly readability discoveries](NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md)
   only if a substantial independent issue is found.
 
 ## Progress
@@ -222,7 +222,7 @@ none was changed. No temporary alias, duplicate renderer, or retained test
 scaffold remains. The only closing source fix makes diagnostic wording in the
 shared callable-name helper neutral to its trace and assembly consumers.
 The separate typed-integer initializer opportunity is recorded in the
-[discoveries](../roadmaps/NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md).
+[discoveries](NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md).
 
 The maintained AoC 2025 day 10 part 2 witness has recognizable source and
 helper names, 64-character maximum local labels, and 90 printable `.ascii`

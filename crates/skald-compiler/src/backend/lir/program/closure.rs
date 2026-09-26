@@ -51,7 +51,9 @@ pub(super) fn check(
                 pending.extend(definition.initializers.iter().filter_map(|initializer| {
                     match initializer {
                         DataInitializer::Address { target, .. } => Some(*target),
-                        DataInitializer::Bytes(_) | DataInitializer::Zero(_) => None,
+                        DataInitializer::Bytes(_)
+                        | DataInitializer::U64(_)
+                        | DataInitializer::Zero(_) => None,
                     }
                 }));
             }
