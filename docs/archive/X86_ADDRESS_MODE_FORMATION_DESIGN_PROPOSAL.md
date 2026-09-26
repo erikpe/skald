@@ -5,7 +5,7 @@ implementation baseline `cffc9697`. Delivery is implemented, measured, and
 closed by the archived
 [x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md).
 Parent workstream:
-[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 This is the bounded first delivery of
 [TLI-04 target instruction combining](../roadmaps/OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
 Preceding delivery:

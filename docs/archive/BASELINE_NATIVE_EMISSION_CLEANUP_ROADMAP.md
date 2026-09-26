@@ -3,7 +3,7 @@
 Status: complete and archived on 2026-09-22. Accepted design:
 [Baseline Native Emission Cleanup Design Proposal](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md).
 Parent workstream:
-[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 Planning baseline: `69b70a02`, the committed accepted design immediately before
 this roadmap. Implementation baseline: `e012fd5b`, the committed roadmap
 immediately before BE01 changed code; all cumulative reviews use this commit.

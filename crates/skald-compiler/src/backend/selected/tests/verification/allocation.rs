@@ -325,7 +325,7 @@ fn determinism_summary() -> String {
 
 #[test]
 fn allocation_mapping_is_stable_across_processes() {
-    const OUTPUT: &str = "SKALD_RA02_MAPPING_OUTPUT";
+    const OUTPUT: &str = "SKALD_ALLOCATION_MAPPING_OUTPUT";
     if let Some(path) = std::env::var_os(OUTPUT) {
         std::fs::write(path, determinism_summary()).unwrap();
         return;

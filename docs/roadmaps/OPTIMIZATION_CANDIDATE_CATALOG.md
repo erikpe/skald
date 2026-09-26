@@ -263,12 +263,12 @@ and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.
 Production adoption and cumulative foundation review are complete. Bounded
 native-baseline recovery has formed the measured object-address subset and its
 AM07 checkpoint assigned the residual general value-home traffic to LA06. Checked
-allocation is adopted through RA13, with cumulative review remaining in RA14.
+allocation is adopted and cumulatively reviewed through RA14.
 
 | ID | Candidate | Placement and ordering | Status / effort | Potential value | Main pitfalls |
 |---|---|---|---|---|---|
 | TLI-01 | Checked shared/target LIR with verification | After verified optimized final MIR; before physical assembly | Implemented; cumulative review pending | Architectural foundation; does not itself promise native speedup | ABI, calls, clobbers, failure/reporting operations, ownership calls, traces, typed integer/floating resources, CFG, dumps, and lowering parity |
-| TLI-02 | Register allocation with spilling | After target selection; before physical encoding | **Implemented and adopted** through RA13 of the [LA06 roadmap](REGISTER_ALLOCATION_ROADMAP.md); cumulative review remains / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, exceptional termination, deterministic allocation, and future rematerialization tuning |
+| TLI-02 | Register allocation with spilling | After target selection; before physical encoding | **Implemented, adopted and reviewed** through RA14 of the [archived LA06 roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md) / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, exceptional termination, deterministic allocation, and future rematerialization tuning |
 | TLI-03 | Copy coalescing and redundant move elimination | Around register allocation | Foundation needed / **Medium to large** | High runtime and code quality | Interference, register classes, fixed operands, debug/runtime identity, and spill interactions |
 | TLI-04 | [Target instruction combining and addressing-mode selection](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) | After target lowering; before allocation when profitable, finalized afterward | First object-address subset implemented and measured; 1,072/1,072 scalar candidates form / **Large** | High runtime and code size | Flag dependencies, signedness/width, memory effects, immediate ranges, call boundaries, and interaction with allocation |
 | TLI-05 | Target-specific constant materialization and strength reduction | After target lowering; before allocation | Foundation needed / **Medium** | Medium runtime and code size | Cost is architecture-specific; must preserve wrapping, floating, flag, and checked-failure semantics |

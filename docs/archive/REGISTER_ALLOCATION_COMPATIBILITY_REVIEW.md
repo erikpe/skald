@@ -265,7 +265,7 @@ prevents adoption of a correct but ineffective allocator without pretending
 that design review can predict final code quality. The first representative
 checked pilot must set stronger fixed thresholds before tuning.
 
-The active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) puts the
+The completed [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) puts the
 newly exposed risks early:
 
 1. dependency/MSRV and a private adapter skeleton with limit checks;

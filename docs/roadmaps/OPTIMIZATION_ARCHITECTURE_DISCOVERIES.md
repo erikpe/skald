@@ -1,17 +1,17 @@
 # Optimization Architecture Discoveries
 
 Status: checked low-level architecture is adopted. The measured
-[native baseline recovery tranche](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
+[native baseline recovery tranche](../archive/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
 has reached its bounded stop condition and selects register allocation; other
 optimization opportunities remain.
 Proof-provenance normalization
 is implemented and archived. The native backend direction has an accepted
 [overarching design proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
 for explicit LIR phases, backend ownership, migration, and consolidation,
-followed by the frozen
-[checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
-and [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md), adopted through
-RA13 with cumulative review remaining in RA14. The
+followed by the archived
+[checked register-allocation design](../archive/REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
+and [implementation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md), adopted
+and cumulatively reviewed through RA14. The
 overarching workstream's first focused
 [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
 is frozen, with a completed
@@ -148,7 +148,7 @@ roadmap:
 | Dense index-coupled MIR identities | Resolved: private sparse transactions support coordinated deletion, replacement, CFG rewriting, import, and deterministic dense commit | Implemented editing and verification infrastructure | Very high architectural unlock delivered | Completed (large) | Foundation available |
 | Block-local non-SSA values | Limits global scalar propagation, value numbering, code motion, and loop optimization | Deliberate initial representation with an eventual optimization ceiling | High for advanced portable optimization | Extra large | Defer until simpler MIR passes demonstrate the need |
 | Proof provenance mixed with executable MIR | Resolved: mandatory normalization consumes path/logical proof and seals backend-ready final MIR | Implemented two-stage verifier, pass, inspection, reachability, and backend contract | High architectural unlock delivered | Completed (large) | Foundation available |
-| Low-level placement and emission | Resolved: checked register allocation replaces whole-callable value homes; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) handles eligible object accesses | Implemented allocator adapter, physical spill slots and independent placement checking | Very high generated-code recovery delivered; further tuning remains measurable | Completed (extra large), cumulative review pending | RA13 removed the superseded baseline producer; RA14 closes LA06 |
+| Low-level placement and emission | Resolved: checked register allocation replaces whole-callable value homes; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) handles eligible object accesses | Implemented allocator adapter, physical spill slots and independent placement checking | Very high generated-code recovery delivered; further tuning remains measurable | Completed (extra large) | RA13 removed the superseded baseline producer; RA14 closed LA06 |
 | Reachability after machine lowering | Resolved: default final MIR removes unreachable executable bodies before target legality, frame planning, and instruction selection | Implemented target-independent whole-world analysis, sparse verification, retention, and selectable pass | High architectural and code-size unlock delivered | Completed (large) | Foundation available |
 | Conservative alias, effect, and ownership knowledge | Prevents memory and ownership optimizations unless each pass proves safety independently | Analysis-infrastructure gap under intentionally permissive language semantics | High, with precision improving incrementally | Large to extra large | Build a conservative shared analysis after the first MIR passes |
 
@@ -487,10 +487,9 @@ whole-program pipeline. The implemented
 and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
 deliver full-language checked parity. Public readiness and foundation cost are
 accepted through AD06R; production cutover and direct-backend retirement are
-complete. Cumulative foundation adoption review is complete. Allocation is adopted through
-RA13 of the frozen [LA06 design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) and its
-[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md); RA14 retains the final
-cumulative allocation review. The measured bootstrap-placement costs now serve
+complete. Cumulative foundation adoption review is complete. Allocation is adopted and cumulatively reviewed through RA14 of the archived
+[LA06 design](../archive/REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) and
+[implementation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md). The measured bootstrap-placement costs now serve
 as retained comparison evidence rather than current production behavior.
 ### Optimization possibilities unlocked
 
@@ -718,10 +717,10 @@ architectural investments.
 
 ### Larger performance investments
 
-10. Close RA14 of the adopted
-   [checked register-allocation roadmap](REGISTER_ALLOCATION_ROADMAP.md), then use
-   its retained metrics to prioritize post-allocation coalescing, spill, frame,
-   and peephole improvements without recreating a second placement producer.
+10. Use the retained metrics from the completed
+   [checked register-allocation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md)
+   to prioritize post-allocation coalescing, spill, frame, and peephole
+   improvements without recreating a second placement producer.
 11. Introduce scalar SSA or a separate optimization IR only when global scalar
    and loop optimization benefits justify the extra maintained boundary.
 

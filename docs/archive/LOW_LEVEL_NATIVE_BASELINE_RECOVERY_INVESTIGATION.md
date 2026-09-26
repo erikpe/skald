@@ -4,7 +4,7 @@ Status: measured investigation at `af1d4288`, with baseline-emission cleanup
 closed at `a46d1869` and address-mode formation measured at committed AM06
 endpoint `a6caf3e6`. The [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
 passes the bounded structural checkpoint and assigns the remaining material
-cost to LA06 register allocation. LA06 is now adopted through RA13: checked
+cost to LA06 register allocation. LA06 is now adopted and reviewed through RA14: checked
 allocation owns value residency and spills, and the superseded baseline producer
 has been removed. The archived
 [x86 address-mode formation roadmap](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
@@ -142,7 +142,7 @@ the stop condition: the dominant residual is general value-home traffic, not a
 missed independently legal address shape. LA05R therefore hands the residual
 to the frozen
 [LA06 checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
-and active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md).
+and completed [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md).
 A further local forwarding or address special case would duplicate allocation's
 liveness, residency, coalescing, spilling, or stack-slot-reuse responsibilities.
 

@@ -6,7 +6,7 @@ proposal`), the last commit before roadmap creation.
 Accepted design:
 [x86 address-mode formation](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md).
 Parent workstream:
-[LA05R native baseline recovery](../roadmaps/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
+[LA05R native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md).
 
 This roadmap removes the measured x86 frame-object address materialization
 chain while preserving the checked low-level phase architecture. It introduces

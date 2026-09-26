@@ -1,17 +1,17 @@
 # Checked Register Allocation Design Proposal
 
-Status: accepted and frozen on 2026-09-25 after compatibility review; implemented
-and adopted through RA13, with RA14 cumulative review remaining.
+Status: accepted and frozen on 2026-09-25 after compatibility review;
+implemented, adopted, cumulatively reviewed, and archived on 2026-09-26.
 Source assessment `545b428d`; compatibility review endpoint `3e8c7113`.
 The completed
 [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md)
 qualifies the amended dependency and adapter contracts below.
 Parent workstream: LA06 in the
-[low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
+[low-level compiler architecture](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 The frozen comparison boundary is the retained
 [AM07 address-mode formation checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
 at committed compiler endpoint `a6caf3e6`. The completed
-[x86 address-mode formation roadmap](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
+[x86 address-mode formation roadmap](X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
 closed LA05R and assigned the remaining material native-code cost to this
 workstream.
 

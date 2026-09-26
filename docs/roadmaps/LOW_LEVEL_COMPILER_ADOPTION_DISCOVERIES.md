@@ -1,11 +1,13 @@
 # Low-Level Compiler Adoption Discoveries
 
-Status: the checked deep-array compile blocker, full-suite cutover gaps, and
-bounded LA05R recovery are resolved. One measured general allocation obligation
-and one target-neutral diagnostic follow-up remain. The focused
-[native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
+Status: the checked deep-array compile blocker, full-suite cutover gaps,
+bounded LA05R recovery, and general allocation obligation are resolved. Broader
+compiler time/RSS optimization and one target-neutral diagnostic follow-up
+remain. The archived
+[native baseline recovery investigation](../archive/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
 and [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md)
-assign the remaining material generated-code cost to LA06.
+record how the material generated-code cost was assigned to the completed LA06
+workstream.
 None may be addressed by weakening phase authority, independent checking, or
 correctness gates.
 
@@ -54,7 +56,7 @@ preserve independent checking, exact closure and observable phase boundaries.
 
 ## D02 — Baseline placement code, frame and runtime cost
 
-**Status:** measured and split between LA05R recovery and LA06 allocation.
+**Status:** resolved by the archived LA05R recovery and adopted LA06 allocation.
 
 Baseline placement assigns every selected value a stack home and realizes
 explicit transfers. AD06R therefore measures larger native text, slower native
@@ -76,15 +78,13 @@ homes, 7,397 moves, 6,304 direct frame accesses, a 3,752-byte maximum frame,
 1.808x text, and 1.819–1.821x runtime. The bounded LA05R stop condition is
 therefore met: no additional local target shape is promoted.
 
-The frozen [LA06 checked register-allocation design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
-and active [implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) make
-register allocation and copy coalescing responsible for replacing the
-general whole-callable-home policy through the existing checked placement
-boundary.
-Preserve baseline placement as the comparison and recovery implementation until
-allocator adoption has its own correctness and cost evidence. Neither LA05R
-nor LA06 may bypass selection, placement checking, symbolic frames, physical
-verification, or exact artifact closure.
+The archived [LA06 checked register-allocation design](../archive/REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
+and [implementation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md) replaced
+the general whole-callable-home policy through the existing checked placement
+boundary. RA13 removed the superseded baseline producer; retained RA09 and RA11
+evidence records correctness, cost, and the adoption decision. The production
+path continues through selection, independent placement checking, symbolic
+frames, physical verification, and exact artifact closure.
 
 ## D03 — AD07 cutover coverage gaps
 

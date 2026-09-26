@@ -1,6 +1,7 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA13 are complete and RA14 is next.
+Status: complete and archived on 2026-09-26. RA01–RA14 are complete; checked
+register allocation is adopted and the superseded baseline producer is removed.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -9,7 +10,7 @@ Accepted design:
 Compatibility authority:
 [register-allocation compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md).
 Parent workstream:
-[LA06 in the low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
+[LA06 in the low-level compiler architecture](../roadmaps/LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md).
 Frozen performance boundary:
 [AM07 address-mode formation evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md).
 
@@ -79,7 +80,7 @@ code already hidden by intermediate commits.
 - [x] RA11 — Measure and decide production adoption
 - [x] RA12 — Apply the measured adoption decision
 - [x] RA13 — Resolve baseline placement and transition artifacts
-- [ ] RA14 — Review the cumulative change, clean artifacts, and close
+- [x] RA14 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
 
@@ -843,24 +844,24 @@ and all 650 golden leaves; explicit `make msrv-check`, `make docs-check`, and
 intermediate commits, and archive only after the final repository state proves
 the frozen design or records its explicit no-go disposition.
 
-- [ ] Review `git diff 8d92648b..HEAD` in stat, name-status, and full forms,
+- [x] Review `git diff 8d92648b..HEAD` in stat, name-status, and full forms,
   then include staged, unstaged, and untracked roadmap work. Separate unrelated
   user files from LA06 artifacts.
-- [ ] Read the resulting dependency, adapter, target mapping, placement, frame,
+- [x] Read the resulting dependency, adapter, target mapping, placement, frame,
   physical, pipeline, observation, and test ownership as one change. Recheck
   phase boundaries, authority, deterministic order, ABI, errors, and
   AArch64-compatible shared contracts.
-- [ ] Reconcile the artifact ledger with source and history using symbol
+- [x] Reconcile the artifact ledger with source and history using symbol
   searches and `git log -S`; remove residual bridges, duplicate implementations,
   unnecessary exports, allowances, task codes, temporary metrics, and stale
   comments or diagnostics.
-- [ ] Re-run focused corruption and native witnesses against final interfaces.
+- [x] Re-run focused corruption and native witnesses against final interfaces.
   Confirm tests own lasting behavior rather than implementation shape and that
   retained evidence has complete provenance and replay instructions.
-- [ ] Run the full quality gate from an artifact-free snapshot or clean checkout
+- [x] Run the full quality gate from an artifact-free snapshot or clean checkout
   at the supported toolchain floor and normal toolchain. Repair any cumulative
   issue before closure.
-- [ ] Record reviewed baseline/endpoint, artifact dispositions, decision,
+- [x] Record reviewed baseline/endpoint, artifact dispositions, decision,
   measurements, validation, and any residual user changes. Mark all satisfied
   checkboxes, update parent/audit/discovery/index records, archive the roadmap
   and frozen design, and repair every relative link.
@@ -875,14 +876,57 @@ its documented no-go branch, no temporary artifact remains, all repository and
 toolchain gates pass, retained evidence is reproducible, and the completed
 roadmap and design are archived with accurate indexes.
 
+
+**Implementation record (2026-09-26):** reviewed the complete LA06 change from
+baseline `8d92648b` through committed RA13 endpoint `4b4f967c`, plus the RA14
+working tree, in stat, name-status, full-diff, source, and history forms. The
+final path is one private `backend::allocation` owner: selected LIR is projected
+into the dependency adapter, allocator output becomes an untrusted
+`AllocationDraft`, and independent placement checking publishes the only
+`CheckedPlacement` accepted by frame and physical realization. Dependency types
+remain private, shared spill ownership remains target neutral, x86 resource
+mapping remains target owned, and no runtime selector, per-callable fallback,
+second placement producer, whole-callable `Home` policy, or rollout feature
+remains.
+
+The ledger and `git log -S` review confirmed that temporary policy, pilot,
+feature, profiler, and baseline-production artifacts were removed by their named
+owners. Durable adapter, typed spill, inspection, corruption coverage, and
+immutable RA09/RA11 evidence remain because they express production contracts or
+reproduce the adoption decision. Replay of both retained evidence bundles
+passed with decisions `proceed-to-ra10` and `go`. Focused allocation, placement,
+selected-allocation, pipeline, physical, dependency-policy, and phase-boundary
+suites passed against the final interfaces. No new discovery was needed: broader
+compiler time/RSS work and target-neutral diagnostic ownership remain explicitly
+tracked in the adoption discoveries.
+
+The only unrelated working-tree entries observed at closure were the user's
+untracked `a.out`, `a.s`, and `test_solver*.s` files; they were not read, changed,
+or included. The closing documentation removes residual task vocabulary from a
+test-only environment name, reconciles current placement terminology, archives
+the completed design/review/roadmap/discoveries and baseline-recovery
+investigation, and repairs their inbound links.
+
+Validation used an artifact-free snapshot of the final working tree with Git
+provenance retained for measurement manifests. `make check` and the complete
+`make check-long` pass, including 3,192 compiler unit tests, all 650 ordinary,
+650 deterministic, and 650 release golden leaves, the 10,000-case generative
+robustness suite, runtime-trace measurement, generic-vector measurement, and all
+range-loop targets. Explicit `make msrv-check` at Rust 1.85.0, `make docs-check`,
+formatting, Clippy with warnings denied, and `git diff --check` also pass. The
+first snapshot attempt intentionally omitted `.git`; every preceding gate passed,
+but the generic-vector provenance step correctly rejected that incomplete
+snapshot. The complete gate was rerun from the corrected snapshot and passed
+without interruption.
+
 ## Transition artifact ledger
 
 | Artifact | Introduced | Intended disposition | Final disposition |
 | --- | --- | --- | --- |
-| Exact `regalloc2` dependency, checker feature, Rust 1.85 floor, and compiler third-party record | RA01 | Retain only if the accepted final implementation uses the dependency; remove allocator-only entries on no-go | Pending |
-| Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Pending |
+| Exact `regalloc2` dependency, checker feature, Rust 1.85 floor, and compiler third-party record | RA01 | Retain only if the accepted final implementation uses the dependency; remove allocator-only entries on no-go | Retained for the adopted production allocator, with exact version, checker feature, supported floor, and license record verified |
+| Private allocation adapter and target mapping | RA01–RA03 | Retain as cohesive implementation-private production owner on go; remove rejected orchestration on no-go | Retained as the cohesive private production owner; dependency types do not escape it and x86 mapping remains target owned |
 | Temporary dead-code allowance on the private allocation facade | RA01 | Remove when the allocation producer gains a production caller in RA05, or earlier if ordinary compilation starts using the facade | Removed in RA05 when the native-internal pilot policy gained its caller |
-| Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
+| Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Retained as dependency-neutral checked placement/frame ownership after adoption |
 | Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Removed in RA12 when checked allocation became the sole production producer |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Stable typed production evidence and request-local inspection retained; obsolete test-only phase profiler removed in RA13 |

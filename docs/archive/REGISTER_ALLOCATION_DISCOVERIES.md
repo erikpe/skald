@@ -45,14 +45,14 @@ source component order, so an earlier stack-backed input could be assigned to a
 physical register containing a later fixed ABI input before that fixed input was
 introduced to the allocator. Translation starts with every real ABI input live,
 so the earlier move erased the later input and independent replay reported
-`MissingValue`. Separately, fixed-copy preservation seeded a home directly from
+`MissingValue`. Separately, fixed-copy preservation seeded a spill directly from
 an incoming stack slot, producing an illegal memory-to-memory transfer without
 target scratch.
 
 The adapter now imports fixed-register inputs first, preserving their original
 relative order, and then imports stack-backed inputs in their original relative
 order. Their live ranges therefore prevent later imports from reusing an
-unsecured ABI register. Fixed-copy homes are seeded from the allocator-assigned
+unsecured ABI register. Fixed-copy spills are seeded from the allocator-assigned
 register residence immediately after import, so stack-backed inputs use a legal
 register-to-memory transfer. Focused tests retain both ordering and transfer
 shape, with no general value home, retry, fallback, or checker exception.

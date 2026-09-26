@@ -25,6 +25,11 @@ For current information, use:
 
 Archived plans:
 
+- [Checked register allocation frozen design](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md)
+- [Register-allocation compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md)
+- [Checked register allocation](REGISTER_ALLOCATION_ROADMAP.md)
+- [Register-allocation resolved discoveries](REGISTER_ALLOCATION_DISCOVERIES.md)
+- [Low-level native baseline recovery investigation](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
 - [Baseline native emission cleanup frozen design](BASELINE_NATIVE_EMISSION_CLEANUP_DESIGN_PROPOSAL.md)
 - [Baseline native emission cleanup](BASELINE_NATIVE_EMISSION_CLEANUP_ROADMAP.md)
 - [x86 address-mode formation frozen design](X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md)

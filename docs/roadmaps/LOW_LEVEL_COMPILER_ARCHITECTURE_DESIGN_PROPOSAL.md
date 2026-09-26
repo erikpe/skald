@@ -3,11 +3,9 @@
 Status: accepted architectural direction. LA01–LA05 and the blocking
 placement-checking scalability correction are complete. The checked pipeline is the
 sole production backend. The measured
-[LA05R baseline-recovery tranche](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
-has passed its bounded checkpoint and closed LA05R. LA06 register allocation
-is adopted through RA13; its active
-[implementation roadmap](REGISTER_ALLOCATION_ROADMAP.md) has only the cumulative
-RA14 review and closure remaining.
+[LA05R baseline-recovery tranche](../archive/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
+has passed its bounded checkpoint and closed LA05R. LA06 checked register
+allocation is adopted, cumulatively reviewed, and archived through RA14.
 The
 [archived design](../archive/PLACEMENT_CHECKING_SCALABILITY_DESIGN_PROPOSAL.md),
 [completed roadmap](../archive/PLACEMENT_CHECKING_SCALABILITY_ROADMAP.md), and
@@ -332,8 +330,8 @@ inherited invariants, detailed decisions, scope, tests, and transition artifacts
 | LA03 | **[Target selection and physical realization](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** x86 instruction/ABI selection, stack-based placement, symbolic frames, transfer resolution, legalization, and emission | Complete; [archived roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md) delivers an executable checked scalar/control-flow/call pilot through every new phase | LA01–LA02; complete, with migration/adoption/allocation transferred to LA04–LA06 |
 | LA04 | **[Complete lowering migration](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md) (accepted, frozen and implemented):** all remaining operations, ownership, objects, optionals, arrays, helpers, static lifecycle, traces, entry, and artifact retention | Complete; the [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md) delivers complete supported x86 behavior through LIR and stack placement, explicit operation/helper coverage and native parity | LA03 and durable migration ownership complete |
 | LA05 | **[Architecture consolidation and adoption](../archive/LOW_LEVEL_COMPILER_ADOPTION_DESIGN_PROPOSAL.md) (complete):** production default, phase observations, living contracts, fallback removal, and cumulative review | [Archived roadmap](../archive/LOW_LEVEL_COMPILER_ADOPTION_ROADMAP.md); production cutover, direct retirement, foundation costs and cumulative audit accepted | LA04 and the adoption corrections complete |
-| LA05R | **[Native baseline recovery](LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md):** baseline-emission cleanup is archived; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is implemented and its [AM07 checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) passes | Complete; the archived address-mode roadmap transfers the measured residual to LA06 | LA05 complete; stop condition reached because general residency, liveness, coalescing, spilling, and stack-slot reuse own the residual |
-| LA06 | **[Checked register allocation](REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) (accepted, frozen and adopted):** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | RA01–RA13 complete; the active [register-allocation roadmap](REGISTER_ALLOCATION_ROADMAP.md) retains only RA14 cumulative review and closure | LA05R checkpoint and focused [compatibility review](REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md) complete |
+| LA05R | **[Native baseline recovery](../archive/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md):** baseline-emission cleanup is archived; [x86 address-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) is implemented and its [AM07 checkpoint](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) passes | Complete; the archived address-mode roadmap transfers the measured residual to LA06 | LA05 complete; stop condition reached because general residency, liveness, coalescing, spilling, and stack-slot reuse own the residual |
+| LA06 | **[Checked register allocation](../archive/REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) (accepted, frozen, adopted and reviewed):** allocator selection, liveness, constraints, preserved registers, splitting/spilling, coalescing scope, checking, and measured adoption | Complete; the [archived roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md) records adoption, baseline-producer removal, and cumulative closure | LA05R checkpoint and focused [compatibility review](../archive/REGISTER_ALLOCATION_COMPATIBILITY_REVIEW.md) complete |
 
 LA01 preparation is complete; its [archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md)
 records contract, regression and baseline qualification. The maintained
