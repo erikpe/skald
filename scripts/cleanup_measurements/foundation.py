@@ -118,7 +118,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--build-toolchain", required=True,
                         help="Attested rustc version used to build BOTH binaries")
     parser.add_argument("--build-flags", default="",
-                        help="Attested extra Cargo/Rust build flags for BOTH binaries; empty means none")
+                        help="Attested extra Cargo/Rust build flags for the baseline binary")
+    parser.add_argument("--candidate-build-flags",
+                        help="Attested candidate flags; defaults to the baseline build flags")
     parser.add_argument("--host-notes", required=True,
                         help="Record CPU policy, load control and other controlled conditions")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
@@ -152,9 +154,12 @@ def main(argv: list[str]) -> int:
         build_flags=args.build_flags)}
     if args.candidate_compiler:
         compilers["candidate"] = resolve_repository_path(args.candidate_compiler)
+        candidate_build_flags = args.candidate_build_flags
+        if candidate_build_flags is None:
+            candidate_build_flags = args.build_flags
         identities["candidate"] = compiler_identity(compilers["candidate"], args.candidate_revision,
             manifest["compiler_profile"], args.build_toolchain, args.candidate_dirty, args.timeout,
-            build_flags=args.build_flags)
+            build_flags=candidate_build_flags)
     runtime = runtime_artifact_identity()
     stdlib = resolve_repository_path(os.environ.get("SKALD_STDLIB_ROOT", "std"))
     if not stdlib.is_dir() or not list(stdlib.glob("**/*.ska")):

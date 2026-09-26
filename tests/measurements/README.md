@@ -22,3 +22,8 @@ exact provenance, emission counts, and the residual ownership decision.
 
 These are durable records, not benchmark runs in the ordinary test gate.
 Their integrity and protocol replay are checked by `make measurement-support-test`.
+
+[`low_level_compiler/register_allocation_ra09_192d768d/`](low_level_compiler/register_allocation_ra09_192d768d/README.md)
+retains the RA09 private register-allocation pilot. It contains the exact
+manifest and source/build attestations, two qualifying reversed-order reports,
+comparison replay, attributed checkpoint, and stronger fixed RA11 thresholds.

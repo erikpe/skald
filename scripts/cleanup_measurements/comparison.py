@@ -107,7 +107,7 @@ def compare_runs(first: dict, second: dict) -> dict:
     if any(type(identity.get("dirty")) is not bool or "build_flags" not in identity for identity in identities):
         result["issues"].append("compiler dirty-state/build-flag attestation is missing")
     if any(identities[0].get(field) != identities[1].get(field)
-           for field in ("profile", "build_toolchain", "build_flags")):
+           for field in ("profile", "build_toolchain")):
         result["issues"].append("compiler build profiles/toolchains differ")
     specs = first["compatibility"].get("workloads", [])
     ids = [w["id"] for w in specs]

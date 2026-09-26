@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "version": 1,
+  "target": "x86_64-sysv",
+  "mir_profile": "default",
+  "compiler_profile": "golden",
+  "policy": {
+    "compile_repeats": 5,
+    "native_repeats": 9,
+    "warmups": 1,
+    "timing_increase": 0.1,
+    "rss_text_increase": 0.15,
+    "mad_multiplier": 2
+  },
+  "workloads": [
+    {
+      "id": "native/range-u64-while",
+      "dimensions": [
+        "u64-non-regression",
+        "loop"
+      ],
+      "compiler_arguments": [
+        "tests/benchmarks/range_loop/u64_while.ska",
+        "--omit-runtime-trace"
+      ],
+      "input_paths": [
+        "tests/benchmarks/range_loop/u64_while.ska"
+      ],
+      "runtime_trace": "omitted",
+      "native_group": "range-u64",
+      "native_arguments": [],
+      "expected": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "native/scalar-calls-omitted",
+      "dimensions": [
+        "scalar-calls",
+        "division-join",
+        "runtime-input"
+      ],
+      "compiler_arguments": [
+        "tests/benchmarks/low_level_compiler/scalar_calls.ska",
+        "--omit-runtime-trace"
+      ],
+      "input_paths": [
+        "tests/benchmarks/low_level_compiler/scalar_calls.ska"
+      ],
+      "runtime_trace": "omitted",
+      "native_group": "scalar-calls",
+      "native_arguments": [
+        "17",
+        "1000000"
+      ],
+      "expected": {
+        "status": 0,
+        "stdout": "-993156\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "native/register-allocation-pilot",
+      "dimensions": [
+        "straight-line",
+        "branch",
+        "loop",
+        "join",
+        "call",
+        "integer-pressure",
+        "floating-pressure",
+        "spill",
+        "preservation",
+        "transfer-cycle"
+      ],
+      "compiler_arguments": [
+        "tests/benchmarks/register_allocation/representative_pilot.ska",
+        "--no-stdlib",
+        "--omit-runtime-trace"
+      ],
+      "input_paths": [
+        "tests/benchmarks/register_allocation/representative_pilot.ska"
+      ],
+      "runtime_trace": "omitted",
+      "native_group": "register-allocation-pilot",
+      "native_arguments": [],
+      "expected": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "coverage": {
+    "straight-line": [
+      "native/register-allocation-pilot"
+    ],
+    "branches": [
+      "native/register-allocation-pilot"
+    ],
+    "loops": [
+      "native/range-u64-while",
+      "native/scalar-calls-omitted",
+      "native/register-allocation-pilot"
+    ],
+    "joins": [
+      "native/scalar-calls-omitted",
+      "native/register-allocation-pilot"
+    ],
+    "calls": [
+      "native/scalar-calls-omitted",
+      "native/register-allocation-pilot"
+    ],
+    "integer-pressure": [
+      "native/register-allocation-pilot"
+    ],
+    "floating-pressure": [
+      "native/register-allocation-pilot"
+    ],
+    "spills": [
+      "backend::placement::tests::spill_slots::one_slot_reuses_typed_integer_and_float_views_in_program_order"
+    ],
+    "preservation": [
+      "native/register-allocation-pilot",
+      "backend::x86_64_sysv::native::selected::tests::placement::allocation_pilot_bridges_exact_abi_slots_and_derives_preservation"
+    ],
+    "transfer-cycles": [
+      "backend::placement::tests::baseline::resolved_cycles_match_simultaneous_bits_and_are_construction_order_independent"
+    ]
+  }
+}

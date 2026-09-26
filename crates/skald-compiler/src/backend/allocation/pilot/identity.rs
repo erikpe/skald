@@ -104,6 +104,13 @@ pub(super) fn resolve(
             if candidates.is_empty() {
                 candidates = identities_starting_at(output, identities, point, to);
             }
+            if candidates.is_empty() {
+                // regalloc2 debug locations describe the value's post-edit
+                // allocation at an instruction boundary. A value evicted from
+                // a fixed register can therefore be identifiable only by the
+                // destination covering this point.
+                candidates = state.get(&to).cloned().unwrap_or_default();
+            }
             if candidates.len() != 1 {
                 let expected = expected_tokens(facts, view, point);
                 if !expected.is_empty() {

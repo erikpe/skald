@@ -29,7 +29,12 @@ pub(in crate::backend) fn compile_native_pipeline(
     input: BackendInput<'_>,
 ) -> Result<String, NativePipelineError> {
     let mut observer = Unobserved;
-    compile(input, &mut observer, None, NativePlacementPolicy::Baseline)
+    compile(
+        input,
+        &mut observer,
+        None,
+        NativePlacementPolicy::production(),
+    )
 }
 
 pub(in crate::backend) fn compile_native_pipeline_observed(
@@ -37,7 +42,12 @@ pub(in crate::backend) fn compile_native_pipeline_observed(
     observer: &mut dyn BackendObserver,
     inspection: Option<LowLevelInspectionRequest<'_>>,
 ) -> Result<String, NativePipelineError> {
-    compile(input, observer, inspection, NativePlacementPolicy::Baseline)
+    compile(
+        input,
+        observer,
+        inspection,
+        NativePlacementPolicy::production(),
+    )
 }
 
 fn compile(

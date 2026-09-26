@@ -1,0 +1,3916 @@
+{
+  "schema": 1,
+  "kind": "foundation-comparison",
+  "outcome": "inconclusive",
+  "issues": [],
+  "workloads": [
+    {
+      "id": "native/range-u64-while",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "inconclusive",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 3.445177,
+                "median_absolute_deviation": 0.004210999999999743,
+                "min": 3.403884,
+                "max": 3.516703
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 3.632126,
+                "median_absolute_deviation": 0.04595299999999991,
+                "min": 3.526968,
+                "max": 3.864739
+              },
+              "increase_fraction": 0.054263975406778756,
+              "twice_larger_mad": 0.09190599999999982
+            },
+            {
+              "outcome": "regression",
+              "baseline": {
+                "samples": 5,
+                "median": 3.405721,
+                "median_absolute_deviation": 0.048823999999999756,
+                "min": 3.33393,
+                "max": 3.482688
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 3.828098,
+                "median_absolute_deviation": 0.05265400000000042,
+                "min": 3.62614,
+                "max": 4.180693
+              },
+              "increase_fraction": 0.12401984777966238,
+              "twice_larger_mad": 0.10530800000000085
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 11916,
+                "median_absolute_deviation": 24,
+                "min": 11892,
+                "max": 12008
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 12132,
+                "median_absolute_deviation": 16,
+                "min": 12008,
+                "max": 12192
+              },
+              "increase_fraction": 0.01812688821752266,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 11904,
+                "median_absolute_deviation": 20,
+                "min": 11884,
+                "max": 12040
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 12060,
+                "median_absolute_deviation": 36,
+                "min": 12024,
+                "max": 12168
+              },
+              "increase_fraction": 0.01310483870967742,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 56.857064,
+                "median_absolute_deviation": 1.2049769999999995,
+                "min": 55.652087,
+                "max": 59.493606
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 16.372262,
+                "median_absolute_deviation": 0.735873999999999,
+                "min": 15.352062,
+                "max": 17.763449
+              },
+              "increase_fraction": -0.7120452438416447,
+              "twice_larger_mad": 2.409953999999999
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 53.804433,
+                "median_absolute_deviation": 0.274718,
+                "min": 53.187272,
+                "max": 57.322148
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 15.279571,
+                "median_absolute_deviation": 0.2521840000000015,
+                "min": 14.939665,
+                "max": 16.762222
+              },
+              "increase_fraction": -0.7160165036958943,
+              "twice_larger_mad": 0.549436
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1191,
+                "median_absolute_deviation": 0,
+                "min": 1191,
+                "max": 1191
+              },
+              "increase_fraction": -0.13882863340563992,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 1383,
+                "median_absolute_deviation": 0,
+                "min": 1383,
+                "max": 1383
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 1191,
+                "median_absolute_deviation": 0,
+                "min": 1191,
+                "max": 1191
+              },
+              "increase_fraction": -0.13882863340563992,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska_native_callable_0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 49
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 13
+              }
+            },
+            "main": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            }
+          }
+        },
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska_native_callable_0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 49
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 13
+              }
+            },
+            "main": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            }
+          }
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 3021,
+          "candidate": 1932
+        },
+        {
+          "baseline": 3021,
+          "candidate": 1932
+        }
+      ],
+      "outcome": "inconclusive"
+    },
+    {
+      "id": "native/scalar-calls-omitted",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 452.440664,
+                "median_absolute_deviation": 5.676257000000021,
+                "min": 443.284608,
+                "max": 471.17807
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 454.774192,
+                "median_absolute_deviation": 3.911955999999975,
+                "min": 444.2317,
+                "max": 464.754683
+              },
+              "increase_fraction": 0.005157644273990371,
+              "twice_larger_mad": 11.352514000000042
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 463.238494,
+                "median_absolute_deviation": 12.49972600000001,
+                "min": 445.82258,
+                "max": 475.73822
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 459.800091,
+                "median_absolute_deviation": 3.0634039999999914,
+                "min": 454.452523,
+                "max": 464.262414
+              },
+              "increase_fraction": -0.0074225329814667645,
+              "twice_larger_mad": 24.99945200000002
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 31604,
+                "median_absolute_deviation": 152,
+                "min": 31428,
+                "max": 31784
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 31688,
+                "median_absolute_deviation": 116,
+                "min": 31548,
+                "max": 31884
+              },
+              "increase_fraction": 0.00265789140615112,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 31692,
+                "median_absolute_deviation": 136,
+                "min": 31432,
+                "max": 31828
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 31752,
+                "median_absolute_deviation": 96,
+                "min": 31448,
+                "max": 31848
+              },
+              "increase_fraction": 0.001893222264293828,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 32.437483,
+                "median_absolute_deviation": 0.1412729999999982,
+                "min": 32.187876,
+                "max": 32.881061
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 10.438732,
+                "median_absolute_deviation": 0.06271199999999943,
+                "min": 10.258817,
+                "max": 10.524168
+              },
+              "increase_fraction": -0.6781892109199718,
+              "twice_larger_mad": 0.2825459999999964
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 32.23648,
+                "median_absolute_deviation": 0.06315399999999727,
+                "min": 31.846728,
+                "max": 32.605039
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 10.421739,
+                "median_absolute_deviation": 0.06662799999999969,
+                "min": 10.283142,
+                "max": 10.926569
+              },
+              "increase_fraction": -0.6767097710419996,
+              "twice_larger_mad": 0.13325599999999937
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 55448,
+                "median_absolute_deviation": 0,
+                "min": 55448,
+                "max": 55448
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 22216,
+                "median_absolute_deviation": 0,
+                "min": 22216,
+                "max": 22216
+              },
+              "increase_fraction": -0.5993363151060453,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 55448,
+                "median_absolute_deviation": 0,
+                "min": 55448,
+                "max": 55448
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 22216,
+                "median_absolute_deviation": 0,
+                "min": 22216,
+                "max": 22216
+              },
+              "increase_fraction": -0.5993363151060453,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska_native_callable_0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1000,
+                "max_stack_bytes": 1000,
+                "static_frame_accesses": 321
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 41
+              }
+            },
+            ".Lska_native_callable_104": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 568,
+                "max_stack_bytes": 568,
+                "static_frame_accesses": 163
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 26
+              }
+            },
+            ".Lska_native_callable_106": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 71
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 20
+              }
+            },
+            ".Lska_native_callable_110": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 696,
+                "max_stack_bytes": 696,
+                "static_frame_accesses": 198
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 25
+              }
+            },
+            ".Lska_native_callable_112": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 61
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_14": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 344,
+                "max_stack_bytes": 344,
+                "static_frame_accesses": 104
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 34
+              }
+            },
+            ".Lska_native_callable_15": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 3752,
+                "max_stack_bytes": 3752,
+                "static_frame_accesses": 1079
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 648,
+                "max_stack_bytes": 648,
+                "static_frame_accesses": 213
+              }
+            },
+            ".Lska_native_callable_150": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_151": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 12
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_154": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 20
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_155": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1512,
+                "max_stack_bytes": 1512,
+                "static_frame_accesses": 428
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 392,
+                "max_stack_bytes": 392,
+                "static_frame_accesses": 104
+              }
+            },
+            ".Lska_native_callable_163": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 60
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 8
+              }
+            },
+            ".Lska_native_callable_166": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 30
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_168": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_169": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_170": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 25
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_171": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_172": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_173": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_176": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_177": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_178": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_179": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1128,
+                "max_stack_bytes": 1128,
+                "static_frame_accesses": 299
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 312,
+                "max_stack_bytes": 312,
+                "static_frame_accesses": 76
+              }
+            },
+            ".Lska_native_callable_180": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 312,
+                "max_stack_bytes": 312,
+                "static_frame_accesses": 84
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 8
+              }
+            },
+            ".Lska_native_callable_181": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_182": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 54
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_183": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_184": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 1
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_185": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_19": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 280,
+                "max_stack_bytes": 280,
+                "static_frame_accesses": 79
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 18
+              }
+            },
+            ".Lska_native_callable_2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1064,
+                "max_stack_bytes": 1064,
+                "static_frame_accesses": 296
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 54
+              }
+            },
+            ".Lska_native_callable_21": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 32
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_23": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 136,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 18
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_27": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 2280,
+                "max_stack_bytes": 2280,
+                "static_frame_accesses": 623
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 376,
+                "max_stack_bytes": 376,
+                "static_frame_accesses": 110
+              }
+            },
+            ".Lska_native_callable_48": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 40
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 12
+              }
+            },
+            ".Lska_native_callable_51": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 63
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 16
+              }
+            },
+            ".Lska_native_callable_52": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1576,
+                "max_stack_bytes": 1576,
+                "static_frame_accesses": 447
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 87
+              }
+            },
+            ".Lska_native_callable_69": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 936,
+                "max_stack_bytes": 936,
+                "static_frame_accesses": 290
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 62
+              }
+            },
+            ".Lska_native_callable_72": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 74
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_73": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1048,
+                "max_stack_bytes": 1048,
+                "static_frame_accesses": 367
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 79
+              }
+            },
+            ".Lska_native_callable_74": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 73
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 12
+              }
+            },
+            ".Lska_native_callable_76": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 38
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_77": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 51
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_94": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_95": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 824,
+                "max_stack_bytes": 824,
+                "static_frame_accesses": 241
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 52
+              }
+            },
+            ".Lska_native_callable_96": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 920,
+                "max_stack_bytes": 920,
+                "static_frame_accesses": 282
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 63
+              }
+            }
+          }
+        },
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska_native_callable_0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1000,
+                "max_stack_bytes": 1000,
+                "static_frame_accesses": 321
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 41
+              }
+            },
+            ".Lska_native_callable_104": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 568,
+                "max_stack_bytes": 568,
+                "static_frame_accesses": 163
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 26
+              }
+            },
+            ".Lska_native_callable_106": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 71
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 20
+              }
+            },
+            ".Lska_native_callable_110": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 696,
+                "max_stack_bytes": 696,
+                "static_frame_accesses": 198
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 25
+              }
+            },
+            ".Lska_native_callable_112": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 61
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_14": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 344,
+                "max_stack_bytes": 344,
+                "static_frame_accesses": 104
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 34
+              }
+            },
+            ".Lska_native_callable_15": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 3752,
+                "max_stack_bytes": 3752,
+                "static_frame_accesses": 1079
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 648,
+                "max_stack_bytes": 648,
+                "static_frame_accesses": 213
+              }
+            },
+            ".Lska_native_callable_150": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_151": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 12
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_154": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 20
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_155": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1512,
+                "max_stack_bytes": 1512,
+                "static_frame_accesses": 428
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 392,
+                "max_stack_bytes": 392,
+                "static_frame_accesses": 104
+              }
+            },
+            ".Lska_native_callable_163": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 60
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 8
+              }
+            },
+            ".Lska_native_callable_166": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 120,
+                "max_stack_bytes": 120,
+                "static_frame_accesses": 30
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_168": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_169": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_170": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 25
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_171": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 9
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_172": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_173": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_176": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_177": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_178": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_179": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 88,
+                "max_stack_bytes": 88,
+                "static_frame_accesses": 22
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1128,
+                "max_stack_bytes": 1128,
+                "static_frame_accesses": 299
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 312,
+                "max_stack_bytes": 312,
+                "static_frame_accesses": 76
+              }
+            },
+            ".Lska_native_callable_180": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 312,
+                "max_stack_bytes": 312,
+                "static_frame_accesses": 84
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 8
+              }
+            },
+            ".Lska_native_callable_181": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 104,
+                "max_stack_bytes": 104,
+                "static_frame_accesses": 33
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_182": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 54
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_183": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_184": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 1
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_185": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_19": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 280,
+                "max_stack_bytes": 280,
+                "static_frame_accesses": 79
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 18
+              }
+            },
+            ".Lska_native_callable_2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1064,
+                "max_stack_bytes": 1064,
+                "static_frame_accesses": 296
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 54
+              }
+            },
+            ".Lska_native_callable_21": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 32
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_23": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 136,
+                "max_stack_bytes": 136,
+                "static_frame_accesses": 18
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_27": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 2280,
+                "max_stack_bytes": 2280,
+                "static_frame_accesses": 623
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 376,
+                "max_stack_bytes": 376,
+                "static_frame_accesses": 110
+              }
+            },
+            ".Lska_native_callable_48": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 40
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 12
+              }
+            },
+            ".Lska_native_callable_51": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 63
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 16
+              }
+            },
+            ".Lska_native_callable_52": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1576,
+                "max_stack_bytes": 1576,
+                "static_frame_accesses": 447
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 248,
+                "max_stack_bytes": 248,
+                "static_frame_accesses": 87
+              }
+            },
+            ".Lska_native_callable_69": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 936,
+                "max_stack_bytes": 936,
+                "static_frame_accesses": 290
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 62
+              }
+            },
+            ".Lska_native_callable_72": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 74
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_73": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1048,
+                "max_stack_bytes": 1048,
+                "static_frame_accesses": 367
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 184,
+                "max_stack_bytes": 184,
+                "static_frame_accesses": 79
+              }
+            },
+            ".Lska_native_callable_74": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 73
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 12
+              }
+            },
+            ".Lska_native_callable_76": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 38
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 40,
+                "max_stack_bytes": 40,
+                "static_frame_accesses": 6
+              }
+            },
+            ".Lska_native_callable_77": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 200,
+                "max_stack_bytes": 200,
+                "static_frame_accesses": 51
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 13
+              }
+            },
+            ".Lska_native_callable_94": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_95": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 824,
+                "max_stack_bytes": 824,
+                "static_frame_accesses": 241
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 52
+              }
+            },
+            ".Lska_native_callable_96": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 920,
+                "max_stack_bytes": 920,
+                "static_frame_accesses": 282
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 63
+              }
+            }
+          }
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 412808,
+          "candidate": 235788
+        },
+        {
+          "baseline": 412808,
+          "candidate": 235788
+        }
+      ],
+      "outcome": "within-review-limits"
+    },
+    {
+      "id": "native/register-allocation-pilot",
+      "metrics": {
+        "compile_wall_ms": {
+          "outcome": "inconclusive",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 36.51103,
+                "median_absolute_deviation": 0.24539000000000044,
+                "min": 35.725824,
+                "max": 36.75642
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 38.383916,
+                "median_absolute_deviation": 0.6387530000000012,
+                "min": 37.505954,
+                "max": 39.33852
+              },
+              "increase_fraction": 0.05129644384176511,
+              "twice_larger_mad": 1.2775060000000025
+            },
+            {
+              "outcome": "inconclusive",
+              "baseline": {
+                "samples": 5,
+                "median": 36.259819,
+                "median_absolute_deviation": 0.3292059999999992,
+                "min": 35.424785,
+                "max": 36.589025
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 39.251264,
+                "median_absolute_deviation": 0.023391000000003714,
+                "min": 38.015284,
+                "max": 39.274655
+              },
+              "increase_fraction": 0.08250027392580196,
+              "twice_larger_mad": 0.6584119999999984
+            }
+          ]
+        },
+        "compile_peak_rss_kib": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 14556,
+                "median_absolute_deviation": 48,
+                "min": 14496,
+                "max": 14676
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 14512,
+                "median_absolute_deviation": 28,
+                "min": 14340,
+                "max": 14540
+              },
+              "increase_fraction": -0.003022808463863699,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 5,
+                "median": 14524,
+                "median_absolute_deviation": 72,
+                "min": 14440,
+                "max": 14672
+              },
+              "candidate": {
+                "samples": 5,
+                "median": 14504,
+                "median_absolute_deviation": 44,
+                "min": 14440,
+                "max": 14588
+              },
+              "increase_fraction": -0.0013770311209033324,
+              "twice_larger_mad": 0
+            }
+          ]
+        },
+        "native_wall_ms": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 1.478251,
+                "median_absolute_deviation": 0.005360000000000031,
+                "min": 1.471981,
+                "max": 1.500632
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 1.487502,
+                "median_absolute_deviation": 0.013339999999999907,
+                "min": 1.469681,
+                "max": 1.625967
+              },
+              "increase_fraction": 0.00625807119359305,
+              "twice_larger_mad": 0.026679999999999815
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 9,
+                "median": 1.478559,
+                "median_absolute_deviation": 0.005244000000000026,
+                "min": 1.46958,
+                "max": 1.635246
+              },
+              "candidate": {
+                "samples": 9,
+                "median": 1.478579,
+                "median_absolute_deviation": 0.007361000000000173,
+                "min": 1.471218,
+                "max": 1.575769
+              },
+              "increase_fraction": 1.352668375095686e-05,
+              "twice_larger_mad": 0.014722000000000346
+            }
+          ]
+        },
+        "native_text_bytes": {
+          "outcome": "within-review-limits",
+          "pairs": [
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 14551,
+                "median_absolute_deviation": 0,
+                "min": 14551,
+                "max": 14551
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 6807,
+                "median_absolute_deviation": 0,
+                "min": 6807,
+                "max": 6807
+              },
+              "increase_fraction": -0.53219709985568,
+              "twice_larger_mad": 0
+            },
+            {
+              "outcome": "within-review-limits",
+              "baseline": {
+                "samples": 1,
+                "median": 14551,
+                "median_absolute_deviation": 0,
+                "min": 14551,
+                "max": 14551
+              },
+              "candidate": {
+                "samples": 1,
+                "median": 6807,
+                "median_absolute_deviation": 0,
+                "min": 6807,
+                "max": 6807
+              },
+              "increase_fraction": -0.53219709985568,
+              "twice_larger_mad": 0
+            }
+          ]
+        }
+      },
+      "frames": [
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska_native_callable_0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1288,
+                "max_stack_bytes": 1288,
+                "static_frame_accesses": 318
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 64
+              }
+            },
+            ".Lska_native_callable_1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1048,
+                "max_stack_bytes": 1048,
+                "static_frame_accesses": 264
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 216,
+                "max_stack_bytes": 216,
+                "static_frame_accesses": 52
+              }
+            },
+            ".Lska_native_callable_10": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_11": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_12": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_13": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_14": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_15": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_17": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_19": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 584,
+                "max_stack_bytes": 584,
+                "static_frame_accesses": 175
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 30
+              }
+            },
+            ".Lska_native_callable_20": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_21": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_22": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_23": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_24": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_25": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_26": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_27": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_28": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_29": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_3": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 616,
+                "max_stack_bytes": 616,
+                "static_frame_accesses": 158
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 40
+              }
+            },
+            ".Lska_native_callable_30": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_31": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_32": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_33": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_34": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_35": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_36": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_37": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_38": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_39": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_4": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_40": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_41": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_42": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_43": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_44": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_45": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_46": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_47": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_48": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_49": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_5": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 14
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              }
+            },
+            ".Lska_native_callable_50": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_51": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_52": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_53": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_54": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_55": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_56": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_57": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_58": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_59": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_6": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 344,
+                "max_stack_bytes": 344,
+                "static_frame_accesses": 80
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 14
+              }
+            },
+            ".Lska_native_callable_60": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_61": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_62": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_63": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_64": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_68": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 472,
+                "max_stack_bytes": 472,
+                "static_frame_accesses": 57
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_69": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 472,
+                "max_stack_bytes": 472,
+                "static_frame_accesses": 57
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_7": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 34
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_8": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_9": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            }
+          }
+        },
+        {
+          "outcome": "recorded",
+          "changes": {
+            ".Lska_native_callable_0": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1288,
+                "max_stack_bytes": 1288,
+                "static_frame_accesses": 318
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 264,
+                "max_stack_bytes": 264,
+                "static_frame_accesses": 64
+              }
+            },
+            ".Lska_native_callable_1": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 1048,
+                "max_stack_bytes": 1048,
+                "static_frame_accesses": 264
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 216,
+                "max_stack_bytes": 216,
+                "static_frame_accesses": 52
+              }
+            },
+            ".Lska_native_callable_10": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_11": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_12": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_13": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_14": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_15": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_16": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_17": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_18": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_19": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_2": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 584,
+                "max_stack_bytes": 584,
+                "static_frame_accesses": 175
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 30
+              }
+            },
+            ".Lska_native_callable_20": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_21": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_22": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_23": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_24": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_25": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_26": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_27": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_28": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_29": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_3": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 616,
+                "max_stack_bytes": 616,
+                "static_frame_accesses": 158
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 168,
+                "max_stack_bytes": 168,
+                "static_frame_accesses": 40
+              }
+            },
+            ".Lska_native_callable_30": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_31": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_32": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_33": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_34": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_35": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_36": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_37": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_38": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_39": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_4": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 56,
+                "max_stack_bytes": 56,
+                "static_frame_accesses": 10
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 2
+              }
+            },
+            ".Lska_native_callable_40": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_41": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_42": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_43": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_44": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_45": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_46": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_47": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_48": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_49": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_5": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 14
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              }
+            },
+            ".Lska_native_callable_50": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_51": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_52": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_53": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_54": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_55": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_56": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_57": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_58": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_59": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_6": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 344,
+                "max_stack_bytes": 344,
+                "static_frame_accesses": 80
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 72,
+                "max_stack_bytes": 72,
+                "static_frame_accesses": 14
+              }
+            },
+            ".Lska_native_callable_60": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_61": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_62": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_63": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_64": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_68": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 472,
+                "max_stack_bytes": 472,
+                "static_frame_accesses": 57
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_69": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 472,
+                "max_stack_bytes": 472,
+                "static_frame_accesses": 57
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_7": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 152,
+                "max_stack_bytes": 152,
+                "static_frame_accesses": 34
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_8": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            },
+            ".Lska_native_callable_9": {
+              "baseline": {
+                "status": "supported",
+                "frame_bytes": 24,
+                "max_stack_bytes": 24,
+                "static_frame_accesses": 4
+              },
+              "candidate": {
+                "status": "supported",
+                "frame_bytes": 8,
+                "max_stack_bytes": 8,
+                "static_frame_accesses": 0
+              }
+            }
+          }
+        }
+      ],
+      "assembly_bytes": [
+        {
+          "baseline": 118762,
+          "candidate": 82801
+        },
+        {
+          "baseline": 118762,
+          "candidate": 82801
+        }
+      ],
+      "outcome": "inconclusive"
+    }
+  ],
+  "captures": [
+    "/home/eka/git/skald/build/measurements/low-level-compiler/ra09-retained/pair-sw054nuh/report.json",
+    "/home/eka/git/skald/build/measurements/low-level-compiler/ra09-retained/pair-11m6fnpv/report.json"
+  ]
+}

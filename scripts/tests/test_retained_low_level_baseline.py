@@ -14,12 +14,14 @@ from cleanup_measurements.comparison import compare_runs
 from measurement_support import MeasurementFailure, sha256_bytes
 from verify_low_level_baseline import read_json, verify_bundle
 from verify_address_mode_formation import verify_bundle as verify_address_mode_bundle
+from verify_register_allocation_pilot import verify_bundle as verify_allocation_bundle
 
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/pre_migration_9e3cebb1"
 ADOPTION_NO_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06_no_go_ab1b6f41"
 ADOPTION_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e"
 ADDRESS_MODE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6"
+REGISTER_ALLOCATION = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/register_allocation_ra09_192d768d"
 
 
 class RetainedBaselineTests(unittest.TestCase):
@@ -229,6 +231,28 @@ class RetainedAddressModeFormationTests(unittest.TestCase):
                 output.write("corrupted")
             with self.assertRaisesRegex(MeasurementFailure, "hash mismatch: checkpoint.json"):
                 verify_address_mode_bundle(bundle)
+
+
+class RetainedRegisterAllocationPilotTests(unittest.TestCase):
+    def test_bundle_replays_and_freezes_ra11_thresholds(self):
+        checkpoint = verify_allocation_bundle(REGISTER_ALLOCATION)
+        self.assertEqual(checkpoint["decision"], "proceed-to-ra10")
+        self.assertFalse(checkpoint["tuning"]["justified_before_ra10"])
+        for capture in checkpoint["captures"]:
+            scalar = capture["workloads"]["native/scalar-calls-omitted"]
+            self.assertLess(scalar["candidate"]["instructions"], scalar["baseline"]["instructions"])
+            self.assertLess(scalar["candidate"]["maximum_frame_bytes"],
+                            scalar["baseline"]["maximum_frame_bytes"])
+
+    def test_bundle_hashes_reject_threshold_corruption(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = Path(temporary) / "evidence"
+            shutil.copytree(REGISTER_ALLOCATION, bundle)
+            thresholds = read_json(bundle / "thresholds.json")
+            thresholds["requirements"]["native/scalar-calls-omitted"]["instructions_max"] += 1
+            (bundle / "thresholds.json").write_text(json.dumps(thresholds) + "\n")
+            with self.assertRaisesRegex(MeasurementFailure, "hash mismatch: thresholds.json"):
+                verify_allocation_bundle(bundle)
 
 
 if __name__ == "__main__":

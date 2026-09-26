@@ -1,0 +1,101 @@
+diff --git a/crates/skald-compiler/Cargo.toml b/crates/skald-compiler/Cargo.toml
+index 2d9e78a8..9ebf9de3 100644
+--- a/crates/skald-compiler/Cargo.toml
++++ b/crates/skald-compiler/Cargo.toml
+@@ -5,6 +5,11 @@ edition.workspace = true
+ rust-version.workspace = true
+ publish = false
+ 
++[features]
++# Temporary roadmap-only switch used to build the private register-allocation
++# candidate. It is intentionally absent from the public CLI and default build.
++register-allocation-pilot = []
++
+ [dependencies]
+ regalloc2 = { version = "=0.15.2", features = ["checker"] }
+ skald-binary64 = { path = "../skald-binary64" }
+diff --git a/crates/skald-compiler/src/backend/allocation/pilot/identity.rs b/crates/skald-compiler/src/backend/allocation/pilot/identity.rs
+index 70732cc0..f4691cb3 100644
+--- a/crates/skald-compiler/src/backend/allocation/pilot/identity.rs
++++ b/crates/skald-compiler/src/backend/allocation/pilot/identity.rs
+@@ -104,6 +104,13 @@ pub(super) fn resolve(
+             if candidates.is_empty() {
+                 candidates = identities_starting_at(output, identities, point, to);
+             }
++            if candidates.is_empty() {
++                // regalloc2 debug locations describe the value's post-edit
++                // allocation at an instruction boundary. A value evicted from
++                // a fixed register can therefore be identifiable only by the
++                // destination covering this point.
++                candidates = state.get(&to).cloned().unwrap_or_default();
++            }
+             if candidates.len() != 1 {
+                 let expected = expected_tokens(facts, view, point);
+                 if !expected.is_empty() {
+diff --git a/crates/skald-compiler/src/backend/allocation/pilot/mod.rs b/crates/skald-compiler/src/backend/allocation/pilot/mod.rs
+index 08086722..ff86e9e3 100644
+--- a/crates/skald-compiler/src/backend/allocation/pilot/mod.rs
++++ b/crates/skald-compiler/src/backend/allocation/pilot/mod.rs
+@@ -284,7 +284,8 @@ fn corrupt_identity_metadata(output: &mut regalloc2::Output, corruption: Identit
+                 .retain(|&(_, start, end, allocation)| {
+                     let identifies_source =
+                         allocation == from && (end == point || start <= point && point < end);
+-                    let identifies_destination = allocation == to && start == point;
++                    let identifies_destination =
++                        allocation == to && (start == point || start <= point && point < end);
+                     !identifies_source && !identifies_destination
+                 });
+         }
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs
+index e2f72ca0..474896f7 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/pipeline/orchestrate.rs
+@@ -29,7 +29,12 @@ pub(in crate::backend) fn compile_native_pipeline(
+     input: BackendInput<'_>,
+ ) -> Result<String, NativePipelineError> {
+     let mut observer = Unobserved;
+-    compile(input, &mut observer, None, NativePlacementPolicy::Baseline)
++    compile(
++        input,
++        &mut observer,
++        None,
++        NativePlacementPolicy::production(),
++    )
+ }
+ 
+ pub(in crate::backend) fn compile_native_pipeline_observed(
+@@ -37,7 +42,12 @@ pub(in crate::backend) fn compile_native_pipeline_observed(
+     observer: &mut dyn BackendObserver,
+     inspection: Option<LowLevelInspectionRequest<'_>>,
+ ) -> Result<String, NativePipelineError> {
+-    compile(input, observer, inspection, NativePlacementPolicy::Baseline)
++    compile(
++        input,
++        observer,
++        inspection,
++        NativePlacementPolicy::production(),
++    )
+ }
+ 
+ fn compile(
+diff --git a/crates/skald-compiler/src/backend/x86_64_sysv/native/placement.rs b/crates/skald-compiler/src/backend/x86_64_sysv/native/placement.rs
+index 6c70d157..ca8fd907 100644
+--- a/crates/skald-compiler/src/backend/x86_64_sysv/native/placement.rs
++++ b/crates/skald-compiler/src/backend/x86_64_sysv/native/placement.rs
+@@ -46,6 +46,16 @@ pub(super) enum NativePlacementPolicy {
+     AllocationPilot,
+ }
+ 
++impl NativePlacementPolicy {
++    pub(super) const fn production() -> Self {
++        if cfg!(feature = "register-allocation-pilot") {
++            Self::AllocationPilot
++        } else {
++            Self::Baseline
++        }
++    }
++}
++
+ pub(super) fn produce_native_allocation<'s, 'p>(
+     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
+     evidence: bool,

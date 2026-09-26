@@ -46,6 +46,16 @@ pub(super) enum NativePlacementPolicy {
     AllocationPilot,
 }
 
+impl NativePlacementPolicy {
+    pub(super) const fn production() -> Self {
+        if cfg!(feature = "register-allocation-pilot") {
+            Self::AllocationPilot
+        } else {
+            Self::Baseline
+        }
+    }
+}
+
 pub(super) fn produce_native_allocation<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, Instruction>,
     evidence: bool,

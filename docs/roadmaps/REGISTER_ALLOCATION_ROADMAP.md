@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA08 are complete and RA09 is next.
+Status: active; RA01–RA09 are complete and RA10 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -74,7 +74,7 @@ code already hidden by intermediate commits.
 - [x] RA06 — Reconstruct allocator edit identity and decide pilot viability
 - [x] RA07 — Complete ABI, scratch, call, and preservation handling
 - [x] RA08 — Integrate allocation errors, inspection, and observations
-- [ ] RA09 — Qualify the representative pilot and freeze quality thresholds
+- [x] RA09 — Qualify the representative pilot and freeze quality thresholds
 - [ ] RA10 — Complete private language and policy coverage
 - [ ] RA11 — Measure and decide production adoption
 - [ ] RA12 — Apply the measured adoption decision
@@ -522,21 +522,21 @@ whole-program aggregation without parsing dumps.
 set the stronger acceptance policy before tuning or broad migration can move
 the goalposts.
 
-- [ ] Define a retained pilot manifest spanning the u64 non-regression witness,
+- [x] Define a retained pilot manifest spanning the u64 non-regression witness,
   scalar/calls allocation witness, straight-line arithmetic, branches, loops,
   joins, calls, integer/float pressure, spills, preservation, and transfer
   cycles.
-- [ ] Capture the private allocator and baseline producers from one artifact-
+- [x] Capture the private allocator and baseline producers from one artifact-
   free committed endpoint with identical final MIR, selected LIR, policy,
   tracing, runtime, host controls, sample counts, and reversed starting order.
-- [ ] Verify exact semantics, ABI, trace, artifact set, phase observations,
+- [x] Verify exact semantics, ABI, trace, artifact set, phase observations,
   deterministic dumps/hashes, and allocation accounting before interpreting
   performance.
-- [ ] Attribute instructions, moves, frame traffic/bytes, text, native time,
+- [x] Attribute instructions, moves, frame traffic/bytes, text, native time,
   compile time, RSS, residency, spills, reloads, coalescing, and preservation.
-- [ ] Freeze stronger fixed go/no-go thresholds for RA11. They may exceed but
+- [x] Freeze stronger fixed go/no-go thresholds for RA11. They may exceed but
   never weaken the design's half-gap floor or u64 non-regression requirement.
-- [ ] Decide whether allocator-native tuning is justified by named residuals.
+- [x] Decide whether allocator-native tuning is justified by named residuals.
   Do not add generic coalescing, promotion, scheduling, or combining work to
   this roadmap from speculation.
 
@@ -549,6 +549,38 @@ allocator path, the roadmap records immutable RA11 thresholds and attributed
 residuals, and any required bounded correction is scheduled explicitly before
 RA10. Incompatible or ineffective evidence blocks broad coverage and triggers
 an explicit design/roadmap revision.
+
+**Implementation record and decision (2026-09-26):** the retained
+[RA09 evidence](../../tests/measurements/low_level_compiler/register_allocation_ra09_192d768d/README.md)
+contains an exact base-plus-patch source identity, attested baseline and private
+allocator binaries, the reviewed three-workload manifest, two qualifying
+reversed-order captures, raw samples, comparison replay, and fixed thresholds.
+The private Cargo feature selects allocation only for the candidate build; no
+CLI or default production policy changed. The collector now accepts separately
+attested build flags while still requiring one profile and toolchain.
+
+A fixed-register-boundary correction teaches edit attribution to use the sole
+post-edit destination identity when regalloc2 exposes no source-side identity;
+the missing/ambiguous corruption oracles remain strict. Exact native semantics,
+final-MIR/selection observations, assembly and executable hashes, allocation
+accounting, and artifact behavior repeat across captures. Scalar/calls falls
+from 9,925 to 4,883 instructions, 6,304 to 1,207 direct frame accesses, a 3,752
+to 648 byte maximum frame, and 55,448 to 22,216 text bytes, with native time at
+about 0.32 times baseline. The u64 witness improves every structural measure;
+the representative pilot drops from 2,563 to 1,319 instructions and from a
+1,288 to 264 byte maximum frame. Compile time and RSS stay within the frozen
+1.15 ratio in both captures.
+
+The checkpoint is **proceed to RA10**. RA11 must use `thresholds.json`: legacy
+ceilings for the mandatory witnesses, scalar ceilings stricter than the AM07
+half-gap floor, zero general value homes, full selected-value register
+residency, and explicit representative/operational limits. No allocator-native
+tuning is justified before coverage; remaining scalar semantic storage and
+ordinary timing variance are named residuals rather than speculative work.
+The replay verifier and measurement-support tests enforce hashes, provenance,
+semantic/phase parity, determinism, allocation accounting, threshold strength,
+and the recorded decision. The user-managed commit after this task supplies the
+normal PR boundary without changing the measured base-plus-patch content.
 
 ### RA10 — Complete private language and policy coverage
 
@@ -728,7 +760,8 @@ roadmap and design are archived with accurate indexes.
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Implemented privately with stable typed evidence, request-local inspection, and zero detail traversal in quiet/phase-only modes |
 | Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |
-| Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | Pending |
+| Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | RA09 pilot manifest, source, captures, fixed thresholds, decision, and replay verifier retained; RA11 adoption evidence remains pending |
+| Private `register-allocation-pilot` build feature | RA09 | Keep only through RA11 measurement; remove on both RA12 decision branches | Implemented without CLI/default exposure; selects the private whole-program candidate for attested measurement builds |
 | Temporary lint allowances, aliases, gates, or comparison helpers not listed above | Any task that needs one | Add a row when introduced and remove in its named owner task, no later than RA14 | None introduced |
 
 ## Ordering and dependencies

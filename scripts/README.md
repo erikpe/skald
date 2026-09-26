@@ -113,3 +113,10 @@ are the correctness gates. Artifacts remain in unique run directories under
 the ignored `build/measurements/range-loop/` directory. Paired variants
 alternate order, child processes have watchdogs, and timing output includes
 median absolute deviation.
+
+`verify_register_allocation_pilot.py` verifies the retained RA09 register-
+allocation pilot without executing timed work. It checks bundle hashes, build
+and source attestations, reversed-order capture provenance, semantic and phase
+parity, deterministic artifacts, allocation accounting, comparison replay,
+and the immutable RA11 thresholds. The retained bundle and invocation are
+owned by the low-level compiler measurement guide.

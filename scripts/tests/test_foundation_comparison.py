@@ -112,11 +112,15 @@ class FoundationComparisonTests(unittest.TestCase):
         self.first.pop("compatibility")
         self.second.pop("compatibility")
         self.assertEqual(compare_runs(self.first, self.second)["outcome"], "incompatible")
-        for field, value in (("build_flags", "-C opt-level=0"), ("build_toolchain", "other rustc")):
-            first, second = capture(), capture("second")
-            for run in (first, second):
-                run["variants"]["candidate"]["compiler"][field] = value
-            self.assertEqual(compare_runs(first, second)["outcome"], "incompatible")
+        first, second = capture(), capture("second")
+        for run in (first, second):
+            run["variants"]["candidate"]["compiler"]["build_flags"] = "-C opt-level=0"
+        self.assertNotEqual(compare_runs(first, second)["outcome"], "incompatible")
+
+        first, second = capture(), capture("second")
+        for run in (first, second):
+            run["variants"]["candidate"]["compiler"]["build_toolchain"] = "other rustc"
+        self.assertEqual(compare_runs(first, second)["outcome"], "incompatible")
         for run in (first, second):
             run["compatibility"]["configuration"]["mir_profile"] = "none"
         self.assertEqual(compare_runs(first, second)["outcome"], "incompatible")

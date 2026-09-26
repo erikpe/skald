@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "register-allocation-ra09-evidence",
+  "files": {
+    "README.md": "a38b879b2b4c9a186bfdc5a9f298f8ee958997ca9dde614642495b5641e770b3",
+    "build-record.json": "c32e5dd79fd80faf90a6c0a9643a3fcf116104eaaf2ae63bdf63620f2d158d08",
+    "candidate.patch": "ffd4763c66d2f040390d68f34ca7662fc1a8ac515c635d5b01423a5005847741",
+    "checkpoint.json": "6f91c0a75eb302d00b4037245c467e2928eddc43f35a5181285e73638ca149a2",
+    "comparison.json": "4b009ebe63dc25cbe1e97813011aec18017cceb7141f7b92ce9a3f379df64ea9",
+    "manifest.json": "54deb0a6e88389e88d1e50c62b1a3e0477d0a66438a84ce209bdbb59ef108e95",
+    "pair-1.json.gz": "455bdc8c769bb40a2a588b5c9a94343c9e45dde1d4a1ca151481923f80c4a2b8",
+    "pair-2.json.gz": "dd79aef775348fa272be3adf07278a6a981f7fd89dce0fb58063199285499dec",
+    "thresholds.json": "bdc2f2ec874d0e7f4a96ada019126a2f3502dbb81802f3fb9fabcc9b46ee1e7d"
+  }
+}

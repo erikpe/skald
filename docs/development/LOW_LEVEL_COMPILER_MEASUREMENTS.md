@@ -499,3 +499,44 @@ python3 scripts/verify_address_mode_formation.py \
 AM07 is intentionally a two-workload decision subset, so it does not claim a
 full foundation adoption result. Its structural target passes and its remaining
 material scalar/call cost is assigned to LA06 register allocation.
+
+## RA09 register-allocation pilot evidence
+
+The [retained RA09 bundle](../../tests/measurements/low_level_compiler/register_allocation_ra09_192d768d/README.md)
+qualifies the private checked register allocator on the AM07 u64 and
+scalar/calls witnesses plus a maintained representative program. The program
+covers straight-line arithmetic, branches, loops and joins, calls and function
+values, integer and floating pressure, and preservation. Focused allocator
+oracles own forced physical spills and transfer cycles because ordinary source
+lowering keeps semantic locals in separate storage and does not naturally
+force either shape before scalar-storage promotion.
+
+The candidate is built only with the private Cargo feature
+`skald-compiler/register-allocation-pilot`; the default compiler and public CLI
+remain on baseline placement. The measurement collector records distinct,
+explicitly attested baseline and candidate build flags while still requiring
+the same profile and Rust toolchain. The bundle fixes both binary hashes, the
+base revision and exact candidate patch, manifest, representative source,
+runtime inputs, host policy, sample counts, and reversed starting order.
+
+Both captures preserve exact native semantics and deterministic assembly,
+executable, phase, and allocation observations. On the scalar/calls witness,
+the candidate reduces instructions from 9,925 to 4,883, moves from 7,397 to
+2,563, direct frame accesses from 6,304 to 1,207, maximum frame size from 3,752
+to 648 bytes, and text from 55,448 to 22,216 bytes. Native time is about 0.32
+times baseline. The u64 witness improves every structural metric; the broader
+representative program reduces instructions from 2,563 to 1,319 and its maximum
+frame from 1,288 to 264 bytes without a material native-time regression.
+Compile-time and RSS ratios remain inside 1.15 in both captures.
+
+The evidence therefore records `proceed-to-ra10`. No allocator-native tuning is
+justified before language and policy coverage. `thresholds.json` freezes the
+RA11 requirements: preserved legacy ceilings for the mandatory witnesses,
+stronger-than-half-gap scalar limits, zero general value homes, full selected-
+value register residency, and explicit representative and operational limits.
+Replay the record without running benchmarks:
+
+```text
+python3 scripts/verify_register_allocation_pilot.py \
+  tests/measurements/low_level_compiler/register_allocation_ra09_192d768d
+```

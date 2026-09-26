@@ -284,7 +284,8 @@ fn corrupt_identity_metadata(output: &mut regalloc2::Output, corruption: Identit
                 .retain(|&(_, start, end, allocation)| {
                     let identifies_source =
                         allocation == from && (end == point || start <= point && point < end);
-                    let identifies_destination = allocation == to && start == point;
+                    let identifies_destination =
+                        allocation == to && (start == point || start <= point && point < end);
                     !identifies_source && !identifies_destination
                 });
         }

@@ -1,0 +1,187 @@
+class IntegerInputs {
+    init() {}
+    static a: i64 = 1;
+    static b: i64 = 2;
+    static c: i64 = 3;
+    static d: i64 = 4;
+    static e: i64 = 5;
+    static f: i64 = 6;
+    static g: i64 = 7;
+    static h: i64 = 8;
+    static i: i64 = 9;
+    static j: i64 = 10;
+    static k: i64 = 11;
+    static l: i64 = 12;
+    static m: i64 = 13;
+    static n: i64 = 14;
+    static o: i64 = 15;
+    static p: i64 = 16;
+    static q: i64 = 17;
+    static r: i64 = 18;
+    static s: i64 = 19;
+    static t: i64 = 20;
+    static u: i64 = 21;
+    static v: i64 = 22;
+    static w: i64 = 23;
+    static x: i64 = 24;
+    static y: i64 = 25;
+    static z: i64 = 26;
+    static aa: i64 = 27;
+    static ab: i64 = 28;
+    static ac: i64 = 29;
+    static ad: i64 = 30;
+    static ae: i64 = 31;
+    static af: i64 = 32;
+}
+
+class FloatInputs {
+    init() {}
+    static a: f64 = 1.0;
+    static b: f64 = 2.0;
+    static c: f64 = 3.0;
+    static d: f64 = 4.0;
+    static e: f64 = 5.0;
+    static f: f64 = 6.0;
+    static g: f64 = 7.0;
+    static h: f64 = 8.0;
+    static i: f64 = 9.0;
+    static j: f64 = 10.0;
+    static k: f64 = 11.0;
+    static l: f64 = 12.0;
+    static m: f64 = 13.0;
+    static n: f64 = 14.0;
+    static o: f64 = 15.0;
+    static p: f64 = 16.0;
+    static q: f64 = 17.0;
+    static r: f64 = 18.0;
+    static s: f64 = 19.0;
+    static t: f64 = 20.0;
+    static u: f64 = 21.0;
+    static v: f64 = 22.0;
+    static w: f64 = 23.0;
+    static x: f64 = 24.0;
+}
+
+class LoopInputs {
+    init() {}
+    static seed: i64 = 3;
+}
+
+fn integer_pressure() -> i64 {
+    var a: i64 = IntegerInputs.a;
+    var b: i64 = IntegerInputs.b;
+    var c: i64 = IntegerInputs.c;
+    var d: i64 = IntegerInputs.d;
+    var e: i64 = IntegerInputs.e;
+    var f: i64 = IntegerInputs.f;
+    var g: i64 = IntegerInputs.g;
+    var h: i64 = IntegerInputs.h;
+    var i: i64 = IntegerInputs.i;
+    var j: i64 = IntegerInputs.j;
+    var k: i64 = IntegerInputs.k;
+    var l: i64 = IntegerInputs.l;
+    var m: i64 = IntegerInputs.m;
+    var n: i64 = IntegerInputs.n;
+    var o: i64 = IntegerInputs.o;
+    var p: i64 = IntegerInputs.p;
+    var q: i64 = IntegerInputs.q;
+    var r: i64 = IntegerInputs.r;
+    var s: i64 = IntegerInputs.s;
+    var t: i64 = IntegerInputs.t;
+    var u: i64 = IntegerInputs.u;
+    var v: i64 = IntegerInputs.v;
+    var w: i64 = IntegerInputs.w;
+    var x: i64 = IntegerInputs.x;
+    var y: i64 = IntegerInputs.y;
+    var z: i64 = IntegerInputs.z;
+    var aa: i64 = IntegerInputs.aa;
+    var ab: i64 = IntegerInputs.ab;
+    var ac: i64 = IntegerInputs.ac;
+    var ad: i64 = IntegerInputs.ad;
+    var ae: i64 = IntegerInputs.ae;
+    var af: i64 = IntegerInputs.af;
+    return a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p
+        + q + r + s + t + u + v + w + x + y + z + aa + ab + ac + ad + ae + af;
+}
+
+fn floating_pressure() -> i64 {
+    var a: f64 = FloatInputs.a;
+    var b: f64 = FloatInputs.b;
+    var c: f64 = FloatInputs.c;
+    var d: f64 = FloatInputs.d;
+    var e: f64 = FloatInputs.e;
+    var f: f64 = FloatInputs.f;
+    var g: f64 = FloatInputs.g;
+    var h: f64 = FloatInputs.h;
+    var i: f64 = FloatInputs.i;
+    var j: f64 = FloatInputs.j;
+    var k: f64 = FloatInputs.k;
+    var l: f64 = FloatInputs.l;
+    var m: f64 = FloatInputs.m;
+    var n: f64 = FloatInputs.n;
+    var o: f64 = FloatInputs.o;
+    var p: f64 = FloatInputs.p;
+    var q: f64 = FloatInputs.q;
+    var r: f64 = FloatInputs.r;
+    var s: f64 = FloatInputs.s;
+    var t: f64 = FloatInputs.t;
+    var u: f64 = FloatInputs.u;
+    var v: f64 = FloatInputs.v;
+    var w: f64 = FloatInputs.w;
+    var x: f64 = FloatInputs.x;
+    return (i64)(a + b + c + d + e + f + g + h + i + j + k + l
+        + m + n + o + p + q + r + s + t + u + v + w + x);
+}
+
+fn loop_and_join() -> i64 {
+    var iteration: i64 = 0;
+    var a: i64 = LoopInputs.seed;
+    var b: i64 = LoopInputs.seed + 1;
+    var c: i64 = LoopInputs.seed + 2;
+    var d: i64 = LoopInputs.seed + 3;
+    while (iteration < 7) {
+        if (iteration % 2 == 0) {
+            a = a + b;
+            b = b + c;
+        } else {
+            c = c + d;
+            d = d + 1;
+        }
+        iteration = iteration + 1;
+    }
+    return a + b + c + d;
+}
+
+fn wide(
+    a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64,
+    x1: f64, x2: f64, x3: f64, x4: f64, x5: f64,
+    x6: f64, x7: f64, x8: f64, x9: f64
+) -> i64 {
+    return a + b + c + d + e + f + g + (i64)(x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9);
+}
+
+fn bump(value: i64) -> i64 {
+    return value + 1;
+}
+
+fn invoke(callback: fn(i64) -> i64, value: i64) -> i64 {
+    return callback(value);
+}
+
+fn calls_and_preservation() -> i64 {
+    var a: i64 = 3;
+    var b: i64 = 4;
+    var c: i64 = 5;
+    var d: i64 = 6;
+    var called: i64 = invoke(bump, 2);
+    return a + b + c + d + called
+        + wide(1, 2, 3, 4, 5, 6, 7, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0);
+}
+
+fn main() -> i64 {
+    if (integer_pressure() != 528) { return 1; }
+    if (floating_pressure() != 300) { return 2; }
+    if (loop_and_join() != 173) { return 3; }
+    if (calls_and_preservation() != 94) { return 4; }
+    return 0;
+}
