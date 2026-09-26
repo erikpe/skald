@@ -131,6 +131,15 @@ address expressions use spaced signed displacements and omit a zero
 displacement where legal. These are output-presentation rules over verified
 physical instructions and do not change their encoding or typed references.
 
+Before fragment streaming, target orchestration projects bounded, escaped
+display descriptions from verified final MIR and the closed typed catalog.
+The physical renderer receives only inert text: it prints source callable IDs
+and semantic names, generated callable families, and data categories as
+comments where available. Missing source descriptions use a compact fallback;
+trace policy does not affect source descriptions. Comments are not symbol,
+relocation, or verifier inputs, and current private symbol spelling is
+unchanged.
+
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references
 against the frozen catalog. Only then are fragments read in canonical callable

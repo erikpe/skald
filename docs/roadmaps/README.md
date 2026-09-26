@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md) | Active; NR01 complete | Make checked x86-64 assembly easier to inspect without changing executable behavior | NR02 — source and generated-callable display names | [Accepted design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md); checked physical renderer |
+| [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md) | Active; NR01–NR02 complete | Make checked x86-64 assembly easier to inspect without changing executable behavior | NR03 — readable private symbols and compact block labels | [Accepted design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md); checked physical renderer |
 
 Completed work is indexed in the [archive](../archive/README.md).
 

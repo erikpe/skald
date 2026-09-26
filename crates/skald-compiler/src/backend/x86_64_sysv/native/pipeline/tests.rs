@@ -820,6 +820,47 @@ fn post_planning_observation_failure_is_terminal() {
 }
 
 #[test]
+fn assembly_comments_describe_sources_without_trace_or_symbol_changes() {
+    let source = concat!(
+        "class Item { value:i64; init(value:i64){self.value=value;} ",
+        "fn read()->i64{return self.value;} }",
+        "fn helper()->i64{var item:Item=Item(3);return item.read();}",
+        "fn main()->i64{return helper();}",
+    );
+    let fixture = fixture(MirMode::Default, source);
+    let omitted = compile(&fixture, RuntimeTracePolicy::Omitted, false).unwrap();
+    let enabled = compile(&fixture, RuntimeTracePolicy::Enabled, false).unwrap();
+    let source_comments = |assembly: &str| {
+        assembly
+            .lines()
+            .filter(|line| line.starts_with("# source "))
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    let comments = source_comments(&omitted);
+    assert_eq!(comments, source_comments(&enabled));
+    assert!(
+        comments.iter().any(|line| line.contains("main::helper")),
+        "{comments:?}"
+    );
+    assert!(
+        comments.iter().any(|line| line.contains("Item.read")),
+        "{comments:?}"
+    );
+    assert!(
+        comments.iter().any(|line| line.contains("Item.init")),
+        "{comments:?}"
+    );
+    assert!(omitted.contains("# helper class finalizer"));
+    assert!(omitted.contains("# program entry"));
+    assert!(omitted.contains("# class dispatch"));
+    assert!(omitted.contains(".Lska_native_callable_"));
+    assert!(omitted.contains(".Lnative_"));
+    crate::test_support::assert_system_assembler_accepts(&omitted);
+    crate::test_support::assert_system_assembler_accepts(&enabled);
+}
+
+#[test]
 fn production_pipeline_artifact_and_checkpoints_are_deterministic_across_processes() {
     const CHILD: &str = "SKALD_NATIVE_PIPELINE_DETERMINISM_CHILD";
     const BEGIN: &str = "NATIVE-PIPELINE-BEGIN\n";
@@ -861,7 +902,9 @@ fn production_pipeline_artifact_and_checkpoints_are_deterministic_across_process
             .map(|(payload, _)| payload.to_owned())
             .expect("child emitted native pipeline evidence")
     };
-    assert_eq!(run(), run());
+    let first = run();
+    assert!(first.contains("# source f0: main::calculate"));
+    assert_eq!(first, run());
 }
 
 #[test]

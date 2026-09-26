@@ -1,7 +1,5 @@
 //! Deterministic runtime-trace facts for the checked native pipeline.
 
-mod names;
-
 use std::{collections::BTreeMap, path::Path};
 
 use crate::{
@@ -39,7 +37,7 @@ pub(in crate::backend) fn project_trace(
     let mut requests = Vec::new();
     for definition in program.executable_definitions() {
         let callable = definition.callable();
-        let module = names::module_for_callable(program, callable)?;
+        let module = super::callable_names::module_for_callable(program, callable)?;
         let provenance = program
             .modules
             .get(module)
@@ -85,7 +83,7 @@ pub(in crate::backend) fn project_trace(
             })?;
             if let std::collections::btree_map::Entry::Vacant(entry) = contexts.entry(callable) {
                 entry.insert(PendingContext {
-                    name: names::callable(program, callable)?.into_bytes(),
+                    name: super::callable_names::callable(program, callable)?.into_bytes(),
                     path: escape_path(provenance.source_location().trace_source_path()),
                 });
             }

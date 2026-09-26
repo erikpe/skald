@@ -1,4 +1,4 @@
-//! Semantic runtime-trace names derived only from final MIR declarations.
+//! Semantic callable names derived only from final MIR declarations.
 
 use std::collections::BTreeSet;
 
@@ -8,7 +8,10 @@ use crate::{
     mir::{MirParameter, MirParameterMode, MirProgram, MirSharedTarget, MirType},
 };
 
-pub(super) fn callable(program: &MirProgram, id: CallableId) -> Result<String, BackendError> {
+pub(in crate::backend::x86_64_sysv) fn callable(
+    program: &MirProgram,
+    id: CallableId,
+) -> Result<String, BackendError> {
     match id {
         CallableId::Function(function) => {
             let declaration = program.declarations.get(function).ok_or_else(|| {
@@ -68,7 +71,7 @@ pub(super) fn callable(program: &MirProgram, id: CallableId) -> Result<String, B
     }
 }
 
-pub(super) fn module_for_callable(
+pub(in crate::backend::x86_64_sysv) fn module_for_callable(
     program: &MirProgram,
     id: CallableId,
 ) -> Result<ModuleId, BackendError> {

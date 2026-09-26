@@ -1,6 +1,6 @@
 # Native Assembly Readability Roadmap
 
-Status: in progress; NR01 is complete and NR02 is next.
+Status: in progress; NR01–NR02 are complete and NR03 is next.
 Implementation baseline: `d6bce786` (accepted readability design and roadmap),
 the last commit before NR01 implementation. The user commits locally between
 most PR-sized tasks; inspect history as well as the working tree at each task.
@@ -40,7 +40,7 @@ recreate the retired direct emitter.
 ## Progress
 
 - [x] NR01 — Normalize physical assembly layout and operand spelling
-- [ ] NR02 — Project source and generated-callable display names
+- [x] NR02 — Project source and generated-callable display names
 - [ ] NR03 — Adopt readable private symbols and compact block labels
 - [ ] NR04 — Render printable data without changing bytes
 - [ ] NR05 — Review the cumulative output and close
@@ -83,14 +83,14 @@ and relocation output. No symbol spelling, data bytes, or section policy changed
 **Purpose:** give the naming owner useful checked descriptions without
 putting source traversal or renderer-only fields into physical IR.
 
-- [ ] Derive one read-only target-local display projection from verified
+- [x] Derive one read-only target-local display projection from verified
   final-MIR and closed-plan identities before callable fragments are written.
-- [ ] Cover functions, methods, overloads, generic applications, static
+- [x] Cover functions, methods, overloads, generic applications, static
   lifecycle, generated helpers, entry, and data categories where a checked
   description is already available.
-- [ ] Escape and bound display text; emit concise function comments only when
+- [x] Escape and bound display text; emit concise function comments only when
   they add information. Do not invent post-allocation register or slot names.
-- [ ] Prove that trace policy, missing source text, and reordered construction
+- [x] Prove that trace policy, missing source text, and reordered construction
   cannot change typed artifact selection or introduce duplicate descriptions.
 
 **Tests:** focused projection tests for collisions, punctuation, long names,
@@ -102,6 +102,21 @@ cross-process output; assembler acceptance; `make compiler-test`,
 fact or explicit compact fallback, and no backend source query or mutable
 product has been widened solely for rendering. If this boundary cannot meet
 those conditions, stop and revise the frozen design before NR03.
+
+**Implementation record (2026-09-26):** target orchestration now projects
+bounded, escaped source and generated descriptions from verified final MIR and
+closed catalog identities before streaming physical fragments. The renderer
+receives only descriptive text and emits comments for source callables,
+generated families, entry/coordinators, and data categories. Missing source
+context uses an explicit compact fallback; existing private and external
+symbols are unchanged. The source-name logic is shared with trace projection
+without making trace policy authoritative for assembly names. Focused tests
+cover collisions, punctuation, long names, fallback, generated/data comments,
+trace-policy independence, assembler acceptance, and cross-process output.
+Maintained generic-specialization and static-lifecycle witnesses also emit
+recognizable names and assemble. `make check` passed (650 golden cases),
+and stripping the new comments from the generic witness produced a
+byte-identical object. `git diff --check` passed.
 
 ### NR03 — Adopt readable private symbols and compact block labels
 

@@ -96,18 +96,24 @@ fn complete_with_policy(
             ))
         ));
     }
+    let display = super::super::super::assembly_display::AssemblyDisplayNames::project(
+        fixture.mir.program(),
+        &catalog,
+    );
     let mut selected_program = SelectedProgramBuilder::new(&context);
     let mut replacement_program = SelectedProgramBuilder::new(&context);
     let mut physical_program =
         super::super::PhysicalProgramBuilder::temporary_with_external_symbols(
             &context,
             external_symbols.clone(),
+            display,
         )
         .unwrap();
     let mut wrong_parent_program =
         super::super::PhysicalProgramBuilder::temporary_with_external_symbols(
             &context,
             external_symbols.clone(),
+            Default::default(),
         )
         .unwrap();
     let mut read_failure = super::program::PhysicalProgramBuilder::with_store(
@@ -325,6 +331,7 @@ fn complete_with_policy(
     let missing = super::super::PhysicalProgramBuilder::temporary_with_external_symbols(
         &context,
         external_symbols,
+        Default::default(),
     )
     .unwrap();
     assert!(matches!(

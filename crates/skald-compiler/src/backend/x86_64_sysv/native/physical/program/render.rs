@@ -9,11 +9,15 @@ use std::fmt::{self, Write};
 pub(super) fn callable(
     body: &VerifiedPhysicalCallable<'_, '_, '_, '_>,
     symbol: &impl Fn(ArtifactId) -> String,
+    comment: Option<&str>,
 ) -> Result<String, fmt::Error> {
     let draft = body.draft();
     let owner = body.receipt().parent().key();
     let name = symbol(ArtifactId::Callable(owner));
     let mut out = String::from("\n");
+    if let Some(comment) = comment {
+        writeln!(out, "# {comment}")?;
+    }
     if owner == LirCallableId::Entry {
         writeln!(out, ".globl {name}")?;
     }
@@ -70,10 +74,15 @@ pub(super) fn data(
     out: &mut String,
     definition: &DataDefinition,
     symbol: &impl Fn(ArtifactId) -> String,
+    comment: Option<&str>,
 ) -> fmt::Result {
     let id = ArtifactId::Data(definition.key);
     let name = symbol(id);
-    writeln!(out, "\n.p2align 3\n{name}:")?;
+    out.push('\n');
+    if let Some(comment) = comment {
+        writeln!(out, "# {comment}")?;
+    }
+    writeln!(out, ".p2align 3\n{name}:")?;
     for initializer in &definition.initializers {
         match initializer {
             DataInitializer::Bytes(bytes) => {

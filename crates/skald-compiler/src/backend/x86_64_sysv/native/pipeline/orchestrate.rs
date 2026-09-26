@@ -1,3 +1,4 @@
+use super::super::super::assembly_display::AssemblyDisplayNames;
 use super::super::selected::{discover_requests, select, selection_context};
 use super::{
     super::{
@@ -119,12 +120,13 @@ fn compile_planned_impl<'plan, 'inspection>(
         .iter()
         .map(|link| (link.id, link.symbol.clone()))
         .collect::<BTreeMap<_, _>>();
+    let display = AssemblyDisplayNames::project(planned.program(), &catalog);
     let mut selected_program = SelectedProgramBuilder::new(&context);
     let mut physical_program = super::reporting::phase(
         observer,
         BackendReportPhase::ProgramEmission,
         |_| {
-            PhysicalProgramBuilder::temporary_with_external_symbols(&context, symbols)
+            PhysicalProgramBuilder::temporary_with_external_symbols(&context, symbols, display)
                 .map_err(NativePipelineError::program_closure)
         },
         |_| Vec::new(),

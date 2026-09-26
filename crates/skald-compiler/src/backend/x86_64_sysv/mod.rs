@@ -2,6 +2,8 @@
 //!
 //! Target fact projection and the checked native pipeline are owned here.
 
+mod assembly_display;
+mod callable_names;
 mod dispatch;
 mod fact_projection;
 mod layout;

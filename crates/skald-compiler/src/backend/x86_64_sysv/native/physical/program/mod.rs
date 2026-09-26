@@ -5,6 +5,7 @@ mod store;
 #[cfg(test)]
 mod tests;
 
+use super::super::super::assembly_display::AssemblyDisplayNames;
 use super::verify::{PhysicalReceipt, VerifiedPhysicalCallable};
 use crate::backend::{
     lir::ProgramError as InventoryError,
@@ -71,6 +72,7 @@ pub(in crate::backend) struct PhysicalProgramBuilder<'p, S = TempFragmentStore> 
     completed: BTreeMap<LirCallableId, PhysicalReceipt<'p>>,
     store: S,
     symbols: Symbols,
+    display: AssemblyDisplayNames,
 }
 pub(in crate::backend) struct VerifiedAssembly {
     text: String,
@@ -81,13 +83,19 @@ impl<'p> PhysicalProgramBuilder<'p, TempFragmentStore> {
     pub(in crate::backend) fn temporary(
         context: &'p SelectionContext<'p>,
     ) -> Result<Self, ProgramError> {
-        Self::with_store_and_symbols(context, TempFragmentStore::create()?, BTreeMap::new())
+        Self::with_store_and_symbols(
+            context,
+            TempFragmentStore::create()?,
+            BTreeMap::new(),
+            AssemblyDisplayNames::default(),
+        )
     }
     pub(in crate::backend) fn temporary_with_external_symbols(
         context: &'p SelectionContext<'p>,
         symbols: BTreeMap<crate::identity::ExternalLinkId, String>,
+        display: AssemblyDisplayNames,
     ) -> Result<Self, ProgramError> {
-        Self::with_store_and_symbols(context, TempFragmentStore::create()?, symbols)
+        Self::with_store_and_symbols(context, TempFragmentStore::create()?, symbols, display)
     }
 }
 impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
@@ -97,13 +105,14 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
         store: S,
         external: BTreeMap<crate::identity::ExternalLinkId, String>,
     ) -> Self {
-        Self::with_store_and_symbols(context, store, external)
+        Self::with_store_and_symbols(context, store, external, AssemblyDisplayNames::default())
             .expect("test plans without externals have complete symbol facts")
     }
     fn with_store_and_symbols(
         context: &'p SelectionContext<'p>,
         store: S,
         external: BTreeMap<crate::identity::ExternalLinkId, String>,
+        display: AssemblyDisplayNames,
     ) -> Result<Self, ProgramError> {
         Ok(Self {
             context,
@@ -111,6 +120,7 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
             completed: BTreeMap::new(),
             store,
             symbols: Symbols::new(context, external)?,
+            display,
         })
     }
     pub(in crate::backend) fn complete(
@@ -130,7 +140,9 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
         if self.completed.contains_key(&key) {
             return Err(ProgramError::DuplicateDefinition);
         }
-        let fragment = render::callable(body, &|id| self.symbols.name(id))?;
+        let id = ArtifactId::Callable(key);
+        let comment = self.display.comment(id).or_else(|| self.display.stem(id));
+        let fragment = render::callable(body, &|id| self.symbols.name(id), comment)?;
         self.store.write(key, &fragment)?;
         self.completed.insert(key, receipt);
         Ok(())
@@ -191,7 +203,12 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
                 text.push_str(section);
                 data_section = Some(section);
             }
-            render::data(&mut text, definition, &|id| self.symbols.name(id))?;
+            render::data(
+                &mut text,
+                definition,
+                &|id| self.symbols.name(id),
+                self.display.stem(ArtifactId::Data(definition.key)),
+            )?;
         }
         text.push_str(".section .note.GNU-stack,\"\",@progbits\n");
         for key in self.completed.keys().copied().collect::<Vec<_>>() {
