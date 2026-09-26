@@ -141,19 +141,19 @@ pub(super) fn format_instruction(
             destination,
         } => write!(
             out,
-            "lea {}, [rip+{}]",
+            "lea {}, [rip + {}]",
             reg(*destination, 64)?,
             symbol(*artifact)
         ),
         Instruction::TlsBase { destination } => {
-            write!(out, "mov {}, QWORD PTR fs:0", reg(*destination, 64)?)
+            write!(out, "mov {}, qword ptr fs:0", reg(*destination, 64)?)
         }
         Instruction::TlsOffset {
             artifact,
             destination,
         } => write!(
             out,
-            "lea {}, [{}+{}@tpoff]",
+            "lea {}, [{} + {}@tpoff]",
             reg(*destination, 64)?,
             reg(*destination, 64)?,
             symbol(*artifact)
@@ -183,19 +183,23 @@ fn operand(o: Operand, bits: u16) -> Result<String, fmt::Error> {
     Ok(match o {
         Operand::Register(r) => register(r, bits)?,
         Operand::Immediate(value) => value.to_string(),
-        Operand::Memory { base, displacement } => format!(
-            "{}[{}{:+}]",
-            match bits {
+        Operand::Memory { base, displacement } => {
+            let size = match bits {
                 0 => "",
-                8 => "BYTE PTR ",
-                16 => "WORD PTR ",
-                32 => "DWORD PTR ",
-                64 => "QWORD PTR ",
+                8 => "byte ptr ",
+                16 => "word ptr ",
+                32 => "dword ptr ",
+                64 => "qword ptr ",
                 _ => return Err(fmt::Error),
-            },
-            register(Register::Gpr(base), 64)?,
-            displacement
-        ),
+            };
+            let base = register(Register::Gpr(base), 64)?;
+            let address = match displacement {
+                0 => format!("[{base}]"),
+                offset if offset > 0 => format!("[{base} + {offset}]"),
+                offset => format!("[{base} - {}]", offset.unsigned_abs()),
+            };
+            format!("{size}{address}")
+        }
     })
 }
 fn register(r: Register, bits: u16) -> Result<String, fmt::Error> {
@@ -244,5 +248,82 @@ fn condition_name(c: Condition) -> &'static str {
         Condition::AboveEqual => "ae",
         Condition::Parity => "p",
         Condition::NotParity => "np",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::super::Gpr;
+    use super::*;
+
+    #[test]
+    fn memory_operands_keep_width_and_signed_displacement_readable() {
+        let memory = |displacement| Operand::Memory {
+            base: Gpr::Rbp,
+            displacement,
+        };
+        for (bits, prefix) in [
+            (0, ""),
+            (8, "byte ptr "),
+            (16, "word ptr "),
+            (32, "dword ptr "),
+            (64, "qword ptr "),
+        ] {
+            assert_eq!(operand(memory(0), bits).unwrap(), format!("{prefix}[rbp]"));
+            assert_eq!(
+                operand(memory(24), bits).unwrap(),
+                format!("{prefix}[rbp + 24]")
+            );
+            assert_eq!(
+                operand(memory(-24), bits).unwrap(),
+                format!("{prefix}[rbp - 24]")
+            );
+        }
+        assert_eq!(
+            operand(memory(i32::MIN), 64).unwrap(),
+            "qword ptr [rbp - 2147483648]"
+        );
+        assert!(operand(memory(0), 128).is_err());
+    }
+
+    #[test]
+    fn symbolic_addresses_use_the_same_spacing() {
+        let symbol = |_| "ska_symbol".to_owned();
+        let block = |_| ".Lblock".to_owned();
+        let mut out = String::new();
+        format_instruction(
+            &mut out,
+            &Instruction::RipAddress {
+                artifact: ArtifactId::TraceTls,
+                destination: Register::Gpr(Gpr::Rax),
+            },
+            symbol,
+            block,
+        )
+        .unwrap();
+        assert_eq!(out, "lea rax, [rip + ska_symbol]");
+        out.clear();
+        format_instruction(
+            &mut out,
+            &Instruction::TlsOffset {
+                artifact: ArtifactId::TraceTls,
+                destination: Register::Gpr(Gpr::Rax),
+            },
+            symbol,
+            block,
+        )
+        .unwrap();
+        assert_eq!(out, "lea rax, [rax + ska_symbol@tpoff]");
+        out.clear();
+        format_instruction(
+            &mut out,
+            &Instruction::TlsBase {
+                destination: Register::Gpr(Gpr::Rax),
+            },
+            symbol,
+            block,
+        )
+        .unwrap();
+        assert_eq!(out, "mov rax, qword ptr fs:0");
     }
 }

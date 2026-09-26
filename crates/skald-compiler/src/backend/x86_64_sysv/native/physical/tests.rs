@@ -339,12 +339,22 @@ fn complete_with_policy(
     assembly
 }
 
+#[test]
+fn published_assembly_separates_labels_from_indented_instructions_and_data() {
+    let assembly = complete_with_policy("fn main() -> i64 { return 7; }", false, false, |_| {});
+    assert!(assembly.starts_with(".intel_syntax noprefix\n.text\n\n"));
+    assert!(assembly.contains(".type main, @function\nmain:\n.Lnative_"));
+    assert!(assembly.lines().any(|line| line.starts_with("    mov ")));
+    assert!(assembly.lines().any(|line| line.starts_with("    .byte ")));
+    assert!(!assembly.lines().any(|line| line.starts_with("mov ")));
+}
+
 fn rendered_bytes(bytes: &[u8]) -> String {
     bytes
         .chunks(24)
         .map(|chunk| {
             format!(
-                ".byte {}\n",
+                "    .byte {}\n",
                 chunk
                     .iter()
                     .map(u8::to_string)

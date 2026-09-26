@@ -124,6 +124,13 @@ following emitted block. Conditional jumps, nonterminal jumps, jumps to any
 other block, and all block labels remain explicit. This is solely an encoding
 choice over verified CFG structure; it does not reorder or rewrite that structure.
 
+The x86-64 assembly renderer keeps labels and section directives at the left
+margin, indents instructions and data initializers, and separates callable and
+data definitions with blank lines. Intel memory-size keywords are lowercase;
+address expressions use spaced signed displacements and omit a zero
+displacement where legal. These are output-presentation rules over verified
+physical instructions and do not change their encoding or typed references.
+
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references
 against the frozen catalog. Only then are fragments read in canonical callable

@@ -1,8 +1,8 @@
 # Native Assembly Readability Roadmap
 
-Status: planned; NR01 is next.
-Implementation baseline: record the latest commit containing the accepted design
-before NR01 begins (planning HEAD: `02d605a7`). The user commits locally between
+Status: in progress; NR01 is complete and NR02 is next.
+Implementation baseline: `d6bce786` (accepted readability design and roadmap),
+the last commit before NR01 implementation. The user commits locally between
 most PR-sized tasks; inspect history as well as the working tree at each task.
 Accepted and frozen design:
 [native assembly readability](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md).
@@ -39,7 +39,7 @@ recreate the retired direct emitter.
 
 ## Progress
 
-- [ ] NR01 — Normalize physical assembly layout and operand spelling
+- [x] NR01 — Normalize physical assembly layout and operand spelling
 - [ ] NR02 — Project source and generated-callable display names
 - [ ] NR03 — Adopt readable private symbols and compact block labels
 - [ ] NR04 — Render printable data without changing bytes
@@ -52,13 +52,13 @@ recreate the retired direct emitter.
 **Purpose:** make the local presentation rules consistent without changing
 symbol names, instruction selection, or data representation.
 
-- [ ] Indent instructions and data directives, separate callables and objects
+- [x] Indent instructions and data directives, separate callables and objects
   with blank lines, and retain unindented labels and section directives.
-- [ ] Use lowercase Intel size keywords, consistent address-expression spacing,
+- [x] Use lowercase Intel size keywords, consistent address-expression spacing,
   and omit zero displacements only where assembler syntax permits.
-- [ ] Update exact-text assertions to state intentional formatting contracts;
+- [x] Update exact-text assertions to state intentional formatting contracts;
   do not weaken assembler or native-behavior tests to accommodate string churn.
-- [ ] Update living assembly inspection guidance for the accepted style.
+- [x] Update living assembly inspection guidance for the accepted style.
 
 **Tests:** focused formatter/program tests for every size and address form,
 assembler acceptance and native execution of representative fixtures,
@@ -68,6 +68,15 @@ deterministic output, `make compiler-test`, `make static-check`,
 **Exit criteria:** emitted assembly has consistent layout and lowercase
 operands; fixed witnesses assemble to equivalent instructions and data, with
 unchanged names and relocation meaning.
+
+**Implementation record (2026-09-26):** the physical renderer now separates
+callables and data objects, indents instruction and initializer lines, prints
+lowercase Intel size keywords and spaced addresses, and omits legal zero
+displacements. Exact-text byte assertions follow the new indentation. Focused
+formatter and published-assembly tests, `make compiler-test`, `make static-check`,
+and `make check` pass (650 golden cases). Compiling the maintained AoC 2025
+day 10 part 2 source before and after NR01 produced byte-identical ELF objects
+and relocation output. No symbol spelling, data bytes, or section policy changed.
 
 ### NR02 — Project source and generated-callable display names
 

@@ -13,11 +13,11 @@ pub(super) fn callable(
     let draft = body.draft();
     let owner = body.receipt().parent().key();
     let name = symbol(ArtifactId::Callable(owner));
-    let mut out = String::new();
+    let mut out = String::from("\n");
     if owner == LirCallableId::Entry {
         writeln!(out, ".globl {name}")?;
     }
-    writeln!(out, ".type {name},@function")?;
+    writeln!(out, ".type {name}, @function")?;
     writeln!(out, "{name}:")?;
     debug_assert_eq!(draft.entry.0, 0);
     for (block_index, block) in draft.blocks.iter().enumerate() {
@@ -44,6 +44,7 @@ pub(super) fn callable(
                 ) {
                     continue;
                 }
+                out.push_str("    ");
                 format::format_instruction(&mut out, instruction, symbol, |id| {
                     format!(".Lnative_{}_{}", ordinal(owner), id.0)
                 })?;
@@ -72,12 +73,12 @@ pub(super) fn data(
 ) -> fmt::Result {
     let id = ArtifactId::Data(definition.key);
     let name = symbol(id);
-    writeln!(out, ".p2align 3\n{name}:")?;
+    writeln!(out, "\n.p2align 3\n{name}:")?;
     for initializer in &definition.initializers {
         match initializer {
             DataInitializer::Bytes(bytes) => {
                 for chunk in bytes.chunks(24) {
-                    write!(out, ".byte ")?;
+                    write!(out, "    .byte ")?;
                     for (index, byte) in chunk.iter().enumerate() {
                         if index != 0 {
                             out.push(',');
@@ -88,9 +89,9 @@ pub(super) fn data(
                 }
             }
             DataInitializer::Zero(0) => {}
-            DataInitializer::Zero(bytes) => writeln!(out, ".zero {bytes}")?,
+            DataInitializer::Zero(bytes) => writeln!(out, "    .zero {bytes}")?,
             DataInitializer::Address { target, addend, .. } => {
-                writeln!(out, ".quad {}{:+}", symbol(*target), addend)?;
+                writeln!(out, "    .quad {}{:+}", symbol(*target), addend)?;
             }
         }
     }
