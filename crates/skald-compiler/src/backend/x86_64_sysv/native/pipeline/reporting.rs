@@ -50,6 +50,44 @@ pub(super) fn phase<T, E>(
     result
 }
 
+/// Observe a streamed callable operation without presenting it as a
+/// whole-program phase. Structured observers still receive paired events.
+pub(super) fn callable_phase<T, E>(
+    observer: &mut dyn BackendObserver,
+    phase: BackendReportPhase,
+    callable: &str,
+    operation: impl FnOnce(&mut dyn BackendObserver) -> Result<T, E>,
+    metrics: impl FnOnce(&T) -> Vec<BackendMetric>,
+) -> Result<T, E> {
+    if !observer.phases_enabled() {
+        return operation(observer);
+    }
+
+    let started = Instant::now();
+    observer.observe(BackendReportEvent::CallableStarted {
+        phase,
+        callable: callable.to_owned(),
+    });
+    let result = operation(observer);
+    let outcome = if result.is_ok() {
+        BackendReportOutcome::Completed
+    } else {
+        BackendReportOutcome::Failed
+    };
+    let metrics = match &result {
+        Ok(product) if observer.details_enabled() => metrics(product),
+        _ => Vec::new(),
+    };
+    observer.observe(BackendReportEvent::CallableFinished {
+        phase,
+        callable: callable.to_owned(),
+        elapsed: started.elapsed(),
+        outcome,
+        metrics,
+    });
+    result
+}
+
 pub(super) fn planning(
     planned: &crate::backend::planning::PlannedProgram<'_>,
 ) -> Vec<BackendMetric> {

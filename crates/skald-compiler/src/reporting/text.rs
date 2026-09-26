@@ -44,6 +44,57 @@ pub fn render_event(event: &ReportEvent, detail: ReportDetail) -> String {
                 }
             }
         }
+        ReportEvent::BackendOperationStarted { .. }
+        | ReportEvent::BackendOperationFinished { .. } => {}
+        ReportEvent::BackendStageSummary {
+            phase,
+            callables,
+            elapsed,
+        } => {
+            if detail.includes(ReportDetail::Details) {
+                let _ = writeln!(
+                    rendered,
+                    "skac: backend: {}: {callables} callables in {}",
+                    phase.label(),
+                    DurationDisplay(*elapsed)
+                );
+            }
+        }
+        ReportEvent::BackendCallableSummary {
+            callable,
+            stages,
+            outcome,
+        } => {
+            if detail.includes(ReportDetail::Trace) {
+                let total: Duration = stages.iter().map(|(_, elapsed)| *elapsed).sum();
+                let _ = write!(
+                    rendered,
+                    "skac: backend callable: {callable} {} in {}",
+                    outcome.label(),
+                    DurationDisplay(total)
+                );
+                for (phase, elapsed) in stages {
+                    let _ = write!(
+                        rendered,
+                        ", {} {}",
+                        phase.label(),
+                        DurationDisplay(*elapsed)
+                    );
+                }
+                rendered.push('\n');
+            }
+        }
+        ReportEvent::BackendFailure { phase, callable } => {
+            let _ = if let Some(callable) = callable {
+                writeln!(
+                    rendered,
+                    "skac: backend failure: {} for {callable}",
+                    phase.label()
+                )
+            } else {
+                writeln!(rendered, "skac: backend failure: {}", phase.label())
+            };
+        }
         ReportEvent::ModuleParsed {
             module,
             stage,

@@ -450,12 +450,14 @@ fn finish_compilation(
                 input = input.with_reachable_artifacts_only();
             }
             let mut backend_observer = BackendReportAdapter::new(observer);
-            emit_assembly_observed(
+            let result = emit_assembly_observed(
                 backend.target,
                 input,
                 &mut backend_observer,
                 low_level_inspection,
-            )
+            );
+            backend_observer.finish();
+            result
         },
         result_outcome,
         |result, _| statistics::backend_metrics(result),

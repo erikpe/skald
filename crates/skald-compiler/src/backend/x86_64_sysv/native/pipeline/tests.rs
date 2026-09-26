@@ -102,6 +102,11 @@ fn count_metric(observer: &RecordingBackendObserver, phase: BackendReportPhase, 
                 phase: event_phase,
                 metrics,
                 ..
+            }
+            | BackendReportEvent::CallableFinished {
+                phase: event_phase,
+                metrics,
+                ..
             } if *event_phase == phase => Some(metrics),
             _ => None,
         })
@@ -123,6 +128,9 @@ fn stable_observation(observer: &RecordingBackendObserver) -> String {
             BackendReportEvent::PhaseStarted { phase } => {
                 stable.push_str(&format!("start {phase:?}\n"));
             }
+            BackendReportEvent::CallableStarted { phase, callable } => {
+                stable.push_str(&format!("start {phase:?} {callable}\n"));
+            }
             BackendReportEvent::PhaseFinished {
                 phase,
                 outcome,
@@ -134,6 +142,24 @@ fn stable_observation(observer: &RecordingBackendObserver) -> String {
                     match metric.value {
                         BackendMetricValue::Nanoseconds(_) => {
                             stable.push_str(&format!(" {}=Nanoseconds", metric.name));
+                        }
+                        value => stable.push_str(&format!(" {}={value:?}", metric.name)),
+                    }
+                }
+                stable.push('\n');
+            }
+            BackendReportEvent::CallableFinished {
+                phase,
+                callable,
+                outcome,
+                metrics,
+                ..
+            } => {
+                stable.push_str(&format!("finish {phase:?} {callable} {outcome:?}"));
+                for metric in metrics {
+                    match metric.value {
+                        BackendMetricValue::Nanoseconds(_) => {
+                            stable.push_str(&format!(" {}=Nanoseconds", metric.name))
                         }
                         value => stable.push_str(&format!(" {}={value:?}", metric.name)),
                     }
@@ -1558,7 +1584,7 @@ fn allocation_observation_modes_are_isolated_and_do_not_change_assembly() {
     assert_eq!(collection_count(), 0);
     assert!(phases.events().iter().any(|event| matches!(
         event,
-        BackendReportEvent::PhaseFinished {
+        BackendReportEvent::CallableFinished {
             phase: BackendReportPhase::RegisterAllocation,
             outcome: BackendReportOutcome::Completed,
             metrics,
@@ -1583,7 +1609,7 @@ fn allocation_observation_modes_are_isolated_and_do_not_change_assembly() {
     );
     assert!(details.events().iter().any(|event| matches!(
         event,
-        BackendReportEvent::PhaseFinished {
+        BackendReportEvent::CallableFinished {
             phase: BackendReportPhase::RegisterAllocation,
             metrics,
             ..

@@ -48,30 +48,6 @@ const REQUEST_SUCCESS_PHASES: [ReportPhase; 11] = [
     ReportPhase::BackendEmission,
 ];
 
-const CHECKED_NATIVE_PHASES: [ReportPhase; 8] = [
-    ReportPhase::LowLevelPlanning,
-    ReportPhase::LirLowering,
-    ReportPhase::InstructionSelection,
-    ReportPhase::RegisterAllocation,
-    ReportPhase::PlacementChecking,
-    ReportPhase::FramePlanning,
-    ReportPhase::PhysicalRealization,
-    ReportPhase::ProgramEmission,
-];
-
-fn is_checked_native_phase(phase: ReportPhase) -> bool {
-    CHECKED_NATIVE_PHASES.contains(&phase)
-}
-
-pub(super) fn assert_checked_native_phases(events: &[ReportEvent]) {
-    for phase in CHECKED_NATIVE_PHASES {
-        assert!(events.iter().any(|event| matches!(event,
-            ReportEvent::PhaseFinished { phase: finished, outcome: ReportOutcome::Completed, .. }
-                if *finished == phase
-        )), "missing checked phase {phase:?}: {events:#?}");
-    }
-}
-
 #[test]
 fn singleton_success_observes_every_owned_phase_and_compilation_total() {
     let mut observer = RecordingObserver::new(ReportDetail::Phases);
@@ -93,7 +69,6 @@ fn singleton_success_observes_every_owned_phase_and_compilation_total() {
         &completed(&SINGLETON_SUCCESS_PHASES),
         ReportOutcome::Completed,
     );
-    assert_checked_native_phases(observer.events());
     assert!(observer.events().iter().all(|event| !matches!(
         event,
         ReportEvent::PhaseFinished { metrics, .. } if !metrics.is_empty()
@@ -151,7 +126,6 @@ fn request_success_observes_loading_and_the_shared_compiler_pipeline() {
         &completed(&REQUEST_SUCCESS_PHASES),
         ReportOutcome::Completed,
     );
-    assert_checked_native_phases(observer.events());
     assert_eq!(
         observer
             .events()
@@ -347,19 +321,9 @@ pub(super) fn assert_observation(
     for event in phase_events {
         match event {
             ReportEvent::PhaseStarted { phase } => {
-                if is_checked_native_phase(*phase) {
-                    assert!(
-                        active
-                            .iter()
-                            .any(|(parent, _)| *parent == ReportPhase::BackendEmission),
-                        "checked phase outside backend emission: {events:#?}"
-                    );
-                    active.push((*phase, ReportOutcome::Completed));
-                } else {
-                    let (next, outcome) = starts.next().expect("unexpected phase start");
-                    assert_eq!(*phase, next);
-                    active.push((next, outcome));
-                }
+                let (next, outcome) = starts.next().expect("unexpected phase start");
+                assert_eq!(*phase, next);
+                active.push((next, outcome));
             }
             ReportEvent::PhaseFinished { phase, outcome, .. } => {
                 let (started, expected_outcome) =

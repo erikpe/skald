@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(crate) enum BackendReportPhase {
     LowLevelPlanning,
     LirLowering,
@@ -61,8 +61,19 @@ pub(crate) enum BackendReportEvent {
     PhaseStarted {
         phase: BackendReportPhase,
     },
+    CallableStarted {
+        phase: BackendReportPhase,
+        callable: String,
+    },
     PhaseFinished {
         phase: BackendReportPhase,
+        elapsed: Duration,
+        outcome: BackendReportOutcome,
+        metrics: Vec<BackendMetric>,
+    },
+    CallableFinished {
+        phase: BackendReportPhase,
+        callable: String,
         elapsed: Duration,
         outcome: BackendReportOutcome,
         metrics: Vec<BackendMetric>,

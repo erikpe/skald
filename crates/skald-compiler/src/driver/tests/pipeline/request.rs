@@ -90,7 +90,7 @@ fn request_pipeline_compiles_the_reachable_multi_module_program() {
 }
 
 #[test]
-fn production_request_uses_checked_native_phases() {
+fn production_request_reports_backend_as_one_milestone() {
     let directory = TemporaryDirectory::new("checked-request-pipeline").unwrap();
     let root = directory.join("modules");
     fs::create_dir_all(&root).unwrap();
@@ -110,14 +110,14 @@ fn production_request_uses_checked_native_phases() {
     assert!(observer.events().iter().any(|event| matches!(
         event,
         ReportEvent::PhaseFinished {
-            phase: ReportPhase::LowLevelPlanning,
+            phase: ReportPhase::BackendEmission,
             ..
         }
     )));
 }
 
 #[test]
-fn production_reports_real_nested_phases_and_requested_metrics() {
+fn production_reports_backend_detail_at_requested_verbosity() {
     let directory = TemporaryDirectory::new("production-request-reporting").unwrap();
     let root = directory.join("modules");
     fs::create_dir_all(&root).unwrap();
@@ -147,160 +147,42 @@ fn production_reports_real_nested_phases_and_requested_metrics() {
             continue;
         }
 
-        let backend = [
-            ReportPhase::LowLevelPlanning,
-            ReportPhase::LirLowering,
-            ReportPhase::InstructionSelection,
-            ReportPhase::RegisterAllocation,
-            ReportPhase::PlacementChecking,
-            ReportPhase::FramePlanning,
-            ReportPhase::PhysicalRealization,
-            ReportPhase::ProgramEmission,
-        ];
-        for phase in backend {
-            assert!(
-                observer.events().iter().any(|event| matches!(
-                    event,
-                    ReportEvent::PhaseFinished {
-                        phase: finished,
-                        ..
-                    } if *finished == phase
-                )),
-                "missing {phase:?}: {:#?}",
-                observer.events()
-            );
-        }
-        assert_balanced_backend_phases(observer.events());
         assert_backend_emission_encloses_native_phases(observer.events());
-
-        let metric_count = observer
+        let stages = observer
             .events()
             .iter()
             .filter_map(|event| match event {
-                ReportEvent::PhaseFinished { phase, metrics, .. } if backend.contains(phase) => {
-                    Some(metrics.len())
-                }
+                ReportEvent::BackendStageSummary {
+                    phase, callables, ..
+                } => Some((*phase, *callables)),
                 _ => None,
             })
-            .sum::<usize>();
-        assert_eq!(metric_count > 0, detail >= ReportDetail::Details);
+            .collect::<Vec<_>>();
+        assert_eq!(stages.is_empty(), detail < ReportDetail::Details);
         if detail >= ReportDetail::Details {
-            let placement_metrics: &[&str] = &[
-                "assignments",
-                "storage locations",
-                "transfers",
-                "check reachable blocks",
-                "check block visits",
-                "check edge visits",
-                "check state updates",
-                "independent allocation checking",
-            ];
-            for (phase, names) in [
-                (
-                    ReportPhase::LowLevelPlanning,
-                    &["callables", "data artifacts", "artifacts"][..],
-                ),
-                (
-                    ReportPhase::LirLowering,
-                    &["callables", "values", "objects", "blocks", "instructions"][..],
-                ),
-                (
-                    ReportPhase::InstructionSelection,
-                    &[
-                        "values",
-                        "objects",
-                        "blocks",
-                        "instructions",
-                        "object address modes",
-                        "value address modes",
-                        "eligible object accesses",
-                        "formed object accesses",
-                        "retained value accesses",
-                        "retained static addresses",
-                        "retained unknown addresses",
-                        "retained trace-object addresses",
-                        "retained unsupported address graphs",
-                        "retained unrepresentable accesses",
-                        "object address values",
-                    ][..],
-                ),
-                (
-                    ReportPhase::RegisterAllocation,
-                    &[
-                        "selected values",
-                        "register-resident values",
-                        "split values",
-                        "spill slots",
-                        "spill bytes",
-                        "reused spill slots",
-                        "spills",
-                        "reloads",
-                        "allocator moves",
-                        "coalesced moves",
-                        "preserved resources",
-                        "preservation transfers",
-                        "allocation ranges",
-                        "peak live ranges",
-                        "adapter construction",
-                        "dependency allocation",
-                        "edit translation",
-                        "independent checking",
-                    ][..],
-                ),
-                (ReportPhase::PlacementChecking, placement_metrics),
-                (
-                    ReportPhase::FramePlanning,
-                    &["frame size", "outgoing argument area"][..],
-                ),
-                (
-                    ReportPhase::PhysicalRealization,
-                    &["blocks", "instructions", "object address lea instructions"][..],
-                ),
-                (ReportPhase::ProgramEmission, &["assembly"][..]),
-            ] {
-                assert!(
-                    observer.events().iter().any(|event| matches!(
-                        event,
-                        ReportEvent::PhaseFinished {
-                            phase: finished,
-                            metrics,
-                            ..
-                        } if *finished == phase
-                            && metrics.iter().map(|metric| metric.name()).eq(names.iter().copied())
-                    )),
-                    "missing {phase:?} metrics {names:?}: {:#?}",
-                    observer.events()
-                );
-            }
+            assert_eq!(stages.len(), 6);
+            assert!(stages.iter().all(|(_, callables)| *callables > 0));
         }
-    }
-}
-
-fn assert_balanced_backend_phases(events: &[ReportEvent]) {
-    let backend = |phase: ReportPhase| {
-        matches!(
-            phase,
-            ReportPhase::LowLevelPlanning
-                | ReportPhase::LirLowering
-                | ReportPhase::InstructionSelection
-                | ReportPhase::RegisterAllocation
-                | ReportPhase::PlacementChecking
-                | ReportPhase::FramePlanning
-                | ReportPhase::PhysicalRealization
-                | ReportPhase::ProgramEmission
-        )
-    };
-    let mut stack = Vec::new();
-    for event in events {
-        match event {
-            ReportEvent::PhaseStarted { phase } if backend(*phase) => stack.push(*phase),
-            ReportEvent::PhaseFinished { phase, .. } if backend(*phase) => {
-                assert_eq!(stack.pop(), Some(*phase), "unbalanced events: {events:#?}");
+        let callables = observer
+            .events()
+            .iter()
+            .filter(|event| matches!(event, ReportEvent::BackendCallableSummary { .. }))
+            .count();
+        assert_eq!(callables > 0, detail == ReportDetail::Trace);
+        assert!(!observer.events().iter().any(|event| matches!(
+            event,
+            ReportEvent::PhaseStarted {
+                phase: ReportPhase::LowLevelPlanning
+                    | ReportPhase::LirLowering
+                    | ReportPhase::InstructionSelection
+                    | ReportPhase::RegisterAllocation
+                    | ReportPhase::PlacementChecking
+                    | ReportPhase::FramePlanning
+                    | ReportPhase::PhysicalRealization
+                    | ReportPhase::ProgramEmission
             }
-            _ => {}
-        }
+        )));
     }
-    assert!(stack.is_empty(), "unfinished backend phases: {events:#?}");
 }
 
 fn assert_backend_emission_encloses_native_phases(events: &[ReportEvent]) {
@@ -328,25 +210,13 @@ fn assert_backend_emission_encloses_native_phases(events: &[ReportEvent]) {
         })
         .expect("backend emission must finish");
     for (index, event) in events.iter().enumerate() {
-        let native_phase = match event {
-            ReportEvent::PhaseStarted { phase } | ReportEvent::PhaseFinished { phase, .. } => {
-                matches!(
-                    phase,
-                    ReportPhase::LowLevelPlanning
-                        | ReportPhase::LirLowering
-                        | ReportPhase::InstructionSelection
-                        | ReportPhase::PlacementChecking
-                        | ReportPhase::FramePlanning
-                        | ReportPhase::PhysicalRealization
-                        | ReportPhase::ProgramEmission
-                )
-            }
-            _ => false,
-        };
-        if native_phase {
+        if matches!(
+            event,
+            ReportEvent::BackendStageSummary { .. } | ReportEvent::BackendCallableSummary { .. }
+        ) {
             assert!(
                 emission_start < index && index < emission_finish,
-                "native event escaped backend emission: {events:#?}"
+                "backend summary escaped backend emission: {events:#?}"
             );
         }
     }
@@ -382,11 +252,9 @@ fn production_observers_are_isolated_across_parallel_requests() {
         .map(|handle| handle.join().unwrap())
         .collect::<Vec<_>>();
     let (expected, events) = results.pop().unwrap();
-    assert_balanced_backend_phases(&events);
     assert_backend_emission_encloses_native_phases(&events);
     for (assembly, events) in results {
         assert_eq!(assembly, expected);
-        assert_balanced_backend_phases(&events);
         assert_backend_emission_encloses_native_phases(&events);
     }
 }

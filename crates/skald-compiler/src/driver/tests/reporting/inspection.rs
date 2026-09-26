@@ -384,6 +384,22 @@ fn without_elapsed(events: &[ReportEvent]) -> Vec<ReportEvent> {
                         }
                     }
                 }
+                ReportEvent::BackendOperationFinished {
+                    elapsed, metrics, ..
+                } => {
+                    *elapsed = Duration::ZERO;
+                    for metric in metrics {
+                        if matches!(metric.value(), MetricValue::Nanoseconds(_)) {
+                            *metric = ReportMetric::nanoseconds(metric.name(), 0);
+                        }
+                    }
+                }
+                ReportEvent::BackendStageSummary { elapsed, .. } => *elapsed = Duration::ZERO,
+                ReportEvent::BackendCallableSummary { stages, .. } => {
+                    for (_, elapsed) in stages {
+                        *elapsed = Duration::ZERO;
+                    }
+                }
                 ReportEvent::RunFinished { elapsed, .. } => *elapsed = Duration::ZERO,
                 _ => {}
             }

@@ -156,6 +156,36 @@ pub enum ReportEvent {
         outcome: ReportOutcome,
         metrics: Vec<ReportMetric>,
     },
+    /// Raw backend operation boundary. Text rendering suppresses these; recording
+    /// observers retain the exact stream for tools and diagnostics.
+    BackendOperationStarted {
+        phase: ReportPhase,
+        callable: Option<String>,
+    },
+    BackendOperationFinished {
+        phase: ReportPhase,
+        callable: Option<String>,
+        elapsed: Duration,
+        outcome: ReportOutcome,
+        metrics: Vec<ReportMetric>,
+    },
+    /// Aggregate of one backend stage across streamed callables.
+    BackendStageSummary {
+        phase: ReportPhase,
+        callables: u64,
+        elapsed: Duration,
+    },
+    /// Compact trace of one callable's completed backend stages.
+    BackendCallableSummary {
+        callable: String,
+        stages: Vec<(ReportPhase, Duration)>,
+        outcome: ReportOutcome,
+    },
+    /// Immediate diagnostic progress when a backend operation fails.
+    BackendFailure {
+        phase: ReportPhase,
+        callable: Option<String>,
+    },
     ModuleParsed {
         module: String,
         stage: ReportModuleStage,
@@ -179,8 +209,14 @@ pub enum ReportEvent {
 impl ReportEvent {
     pub(super) const fn detail(&self) -> ReportDetail {
         match self {
-            Self::ModuleParsed { .. } | Self::MirPassFinished { .. } => ReportDetail::Trace,
-            Self::PhaseStarted { .. }
+            Self::ModuleParsed { .. }
+            | Self::MirPassFinished { .. }
+            | Self::BackendCallableSummary { .. } => ReportDetail::Trace,
+            Self::BackendStageSummary { .. } => ReportDetail::Details,
+            Self::BackendFailure { .. }
+            | Self::BackendOperationStarted { .. }
+            | Self::BackendOperationFinished { .. }
+            | Self::PhaseStarted { .. }
             | Self::PhaseFinished { .. }
             | Self::ArtifactPublished { .. }
             | Self::RunFinished { .. } => ReportDetail::Phases,

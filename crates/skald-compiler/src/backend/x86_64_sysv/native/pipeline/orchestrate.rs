@@ -140,6 +140,18 @@ fn compile_planned_impl<'plan, 'inspection>(
             let mut lower_metrics = super::reporting::LoweredMetrics::default();
             let mut consume = |lower: crate::backend::lir::VerifiedCallable<'plan>| {
                 let callable = lower.receipt().owner().key();
+                let callable_name = if observer.phases_enabled() {
+                    match callable {
+                        crate::backend::plan::LirCallableId::Source(source) => {
+                            super::super::super::callable_names::callable(planned.program(), source)
+                                .map(|name| format!("{name} [{source}]"))
+                                .unwrap_or_else(|_| format!("{callable:?}"))
+                        }
+                        _ => format!("{callable:?}"),
+                    }
+                } else {
+                    String::new()
+                };
                 inspect(
                     inspection,
                     LowLevelCheckpointLabel::LoweredCallable,
@@ -148,9 +160,10 @@ fn compile_planned_impl<'plan, 'inspection>(
                 if lower_details {
                     lower_metrics.observe(&lower);
                 }
-                let selected = super::reporting::phase(
+                let selected = super::reporting::callable_phase(
                     observer,
                     BackendReportPhase::InstructionSelection,
+                    &callable_name,
                     |_| {
                         let selected = select(&context, &lower)
                             .map_err(|error| NativePipelineError::selection_for(error, callable))?;
@@ -173,9 +186,10 @@ fn compile_planned_impl<'plan, 'inspection>(
                 let allocation_inspection = inspection
                     .as_ref()
                     .is_some_and(|session| session.requests(LowLevelInspectionStage::Allocation));
-                let allocation = super::reporting::phase(
+                let allocation = super::reporting::callable_phase(
                     observer,
                     BackendReportPhase::RegisterAllocation,
+                    &callable_name,
                     |_| {
                         produce_native_allocation(
                             &selected,
@@ -196,9 +210,10 @@ fn compile_planned_impl<'plan, 'inspection>(
                         report.write_to(out)
                     })?;
                 }
-                let checked = super::reporting::phase(
+                let checked = super::reporting::callable_phase(
                     observer,
                     BackendReportPhase::PlacementChecking,
+                    &callable_name,
                     |_| {
                         check_native_allocation(allocation)
                             .map_err(|error| NativePipelineError::allocation_for(error, callable))
@@ -221,9 +236,10 @@ fn compile_planned_impl<'plan, 'inspection>(
                     |out, include_context| placement.dump_presentation(out, include_context),
                 )?;
 
-                let frame = super::reporting::phase(
+                let frame = super::reporting::callable_phase(
                     observer,
                     BackendReportPhase::FramePlanning,
+                    &callable_name,
                     |_| {
                         let frame = plan_native_frame(&placement)
                             .map_err(|error| NativePipelineError::frame_for(error, callable))?;
@@ -237,9 +253,10 @@ fn compile_planned_impl<'plan, 'inspection>(
                     super::reporting::frame,
                 )?;
 
-                let physical = super::reporting::phase(
+                let physical = super::reporting::callable_phase(
                     observer,
                     BackendReportPhase::PhysicalRealization,
+                    &callable_name,
                     |_| {
                         let physical = {
                             let draft =
@@ -260,9 +277,10 @@ fn compile_planned_impl<'plan, 'inspection>(
                     },
                     super::reporting::physical,
                 )?;
-                super::reporting::phase(
+                super::reporting::callable_phase(
                     observer,
                     BackendReportPhase::ProgramEmission,
+                    &callable_name,
                     |_| {
                         physical_program.complete(&physical).map_err(|error| {
                             NativePipelineError::program_closure_for(error, callable)

@@ -80,6 +80,28 @@ fn deterministic_event_signature(events: &[ReportEvent]) -> String {
                     .join(" ");
                 format!("phase-finished {phase:?} {outcome:?} [{metrics}]\n")
             }
+            ReportEvent::BackendOperationFinished {
+                phase,
+                callable,
+                outcome,
+                metrics,
+                ..
+            } => {
+                let metrics = metrics
+                    .iter()
+                    .map(|metric| match metric.value() {
+                        MetricValue::Nanoseconds(_) => format!("{}=Nanoseconds", metric.name()),
+                        value => format!("{}={value:?}", metric.name()),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                format!("backend-operation {phase:?} {callable:?} {outcome:?} [{metrics}]\n")
+            }
+            ReportEvent::BackendStageSummary {
+                phase, callables, ..
+            } => {
+                format!("backend-stage {phase:?} {callables}\n")
+            }
             ReportEvent::RunFinished { scope, outcome, .. } => {
                 format!("run-finished {scope:?} {outcome:?}\n")
             }

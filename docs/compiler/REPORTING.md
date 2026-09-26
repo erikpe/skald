@@ -70,8 +70,9 @@ renders the actual failure exactly once through its existing owner.
 ### Report events
 
 A report event is a small typed operational observation. Event families are
-phase start, phase completion, trace-level module parsing, artifact
-publication, and scoped run completion. Events may carry duration, outcome,
+phase start, phase completion, aggregated backend stage completion, compact
+backend callable trace, trace-level module parsing, artifact publication,
+and scoped run completion. Events may carry duration, outcome,
 and deterministically ordered metric values. They do not retain source text or
 large phase products.
 
@@ -213,16 +214,18 @@ Request compilation emits these boundaries in order:
 10. the target-independent MIR pass pipeline; and
 11. backend assembly emission.
 
-The production x86-64 pipeline nests stable low-level events inside backend
-assembly emission:
-low-level planning; LIR lowering and publication; instruction selection and
-selected closure; placement and independent checking; frame planning; physical
-realization and verification; and program closure and emission. The streaming
-pipeline can repeat a target phase for individual callables or closure work.
-Each event therefore describes one operation that actually ran; reporting does
-not pretend that callable-local work was reorganized into whole-program passes.
-Every started low-level event closes before its containing event, including on
-failure, and a failed operation produces no events for later work.
+The production x86-64 pipeline performs low-level planning, LIR lowering,
+selection, allocation, placement checking, frame planning, physical realization,
+and emission. Backend observations retain the actual whole-program and
+callable-local operation boundaries, including paired starts and finishes.
+Recording observers retain these raw typed operations and metrics; the text
+renderer omits them. The driver presents this streaming work according to verbosity: at phases level,
+backend emission is one whole-program milestone; at details level, it reports
+one count and total duration for each callable stage; at trace level, it also
+reports one identified summary per callable. A failed backend operation is
+reported immediately with its stage and, when available, callable identity.
+No later stage runs after a terminal failure. Stage totals are collected from
+completed callable operations, including the operation that failed.
 
 Singleton compilation emits lexing and parsing before the same resolution
 through backend sequence. Its `Lexing` and `Parsing` identities are explicit
@@ -692,9 +695,9 @@ Operational detail and diagnostic visibility use separate controls.
 | Selection | Operational output |
 |---|---|
 | default or `--report-level off` | No report events are rendered. |
-| `-v` or `--report-level phases` | Phase progress, final outcome, and artifact notices. |
-| `-vv` or `--report-level details` | Phase and total timings plus aggregate metrics. |
-| `-vvv` or `--report-level trace` | Details plus discovery and final module-parser records. |
+| `-v` or `--report-level phases` | Whole-program phase progress, one backend milestone, final outcome, and artifact notices. |
+| `-vv` or `--report-level details` | Phase and total timings, aggregate metrics, and one count/timing total per backend callable stage. |
+| `-vvv` or `--report-level trace` | Details plus module-parser records and one identified backend summary per callable. |
 
 Repeated `-q` subtracts from repeated `-v` and saturates at `off`. Combining an
 explicit `--report-level` with `-v` or `-q` is a usage error rather than an
