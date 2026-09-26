@@ -14,12 +14,10 @@ pub(in crate::backend::x86_64_sysv) fn callable(
 ) -> Result<String, BackendError> {
     match id {
         CallableId::Function(function) => {
-            let declaration = program.declarations.get(function).ok_or_else(|| {
-                error(
-                    Some(id),
-                    "runtime trace callable has no function declaration",
-                )
-            })?;
+            let declaration = program
+                .declarations
+                .get(function)
+                .ok_or_else(|| error(Some(id), "callable has no function declaration"))?;
             Ok(format!(
                 "{}::{}",
                 module_name(program, declaration.module, id)?,
@@ -30,7 +28,7 @@ pub(in crate::backend::x86_64_sysv) fn callable(
             let class = class(program, initializer.class(), id)?;
             let field = program
                 .static_field(initializer.field())
-                .ok_or_else(|| error(Some(id), "runtime trace static initializer has no field"))?;
+                .ok_or_else(|| error(Some(id), "static initializer has no field"))?;
             Ok(format!(
                 "{}.{}::<static-init>",
                 qualified_class_name(program, class, id)?,
@@ -41,7 +39,7 @@ pub(in crate::backend::x86_64_sysv) fn callable(
             let class = class(program, initializer.class(), id)?;
             let declaration = program
                 .initializer(initializer)
-                .ok_or_else(|| error(Some(id), "runtime trace initializer has no declaration"))?;
+                .ok_or_else(|| error(Some(id), "initializer has no declaration"))?;
             Ok(format!(
                 "{}.init({})",
                 qualified_class_name(program, class, id)?,
@@ -61,7 +59,7 @@ pub(in crate::backend::x86_64_sysv) fn callable(
             let class = class(program, method.class(), id)?;
             let declaration = program
                 .method(method)
-                .ok_or_else(|| error(Some(id), "runtime trace method has no declaration"))?;
+                .ok_or_else(|| error(Some(id), "method has no declaration"))?;
             Ok(format!(
                 "{}.{}",
                 qualified_class_name(program, class, id)?,
@@ -80,16 +78,11 @@ pub(in crate::backend::x86_64_sysv) fn module_for_callable(
             .declarations
             .get(function)
             .map(|declaration| declaration.module)
-            .ok_or_else(|| {
-                error(
-                    Some(id),
-                    "runtime trace callable has no function declaration",
-                )
-            }),
+            .ok_or_else(|| error(Some(id), "callable has no function declaration")),
         _ => {
             let class_id = id
                 .class()
-                .ok_or_else(|| error(Some(id), "runtime trace callable has no module owner"))?;
+                .ok_or_else(|| error(Some(id), "callable has no module owner"))?;
             Ok(class(program, class_id, id)?.module)
         }
     }
@@ -159,13 +152,13 @@ fn type_name(
             if !active_arrays.insert(array) {
                 return Err(error(
                     Some(callable),
-                    "runtime trace initializer signature contains a recursive array type",
+                    "initializer signature contains a recursive array type",
                 ));
             }
             let element = program.array_type(array).ok_or_else(|| {
                 error(
                     Some(callable),
-                    "runtime trace initializer signature has an unknown array type",
+                    "initializer signature has an unknown array type",
                 )
             })?;
             let name = format!(
@@ -183,7 +176,7 @@ fn type_name(
             let metadata = program.optional_type(optional).ok_or_else(|| {
                 error(
                     Some(callable),
-                    "runtime trace signature has an unknown optional type",
+                    "callable signature has an unknown optional type",
                 )
             })?;
             if let Some(target) = metadata.shared_owner() {
@@ -251,7 +244,7 @@ fn interface_name(
     let declaration = program.interface(interface).ok_or_else(|| {
         error(
             Some(callable),
-            "runtime trace initializer signature has an unknown interface type",
+            "initializer signature has an unknown interface type",
         )
     })?;
     Ok(format!(
@@ -266,12 +259,9 @@ fn class(
     class: ClassId,
     callable: CallableId,
 ) -> Result<&crate::mir::MirClassDeclaration, BackendError> {
-    program.class(class).ok_or_else(|| {
-        error(
-            Some(callable),
-            "runtime trace callable has no class declaration",
-        )
-    })
+    program
+        .class(class)
+        .ok_or_else(|| error(Some(callable), "callable has no class declaration"))
 }
 
 fn module_name(
@@ -283,12 +273,7 @@ fn module_name(
         .modules
         .get(module)
         .map(|provenance| provenance.module_path().to_string())
-        .ok_or_else(|| {
-            error(
-                Some(callable),
-                "runtime trace callable has no module provenance",
-            )
-        })
+        .ok_or_else(|| error(Some(callable), "callable has no module provenance"))
 }
 
 fn error(callable: Option<CallableId>, message: &str) -> BackendError {

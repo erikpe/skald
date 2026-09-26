@@ -1,7 +1,7 @@
 # Native Assembly Readability Design Proposal
 
-Status: accepted and frozen on 2026-09-26; implementation pending in the
-[native assembly readability roadmap](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md).
+Status: accepted and frozen on 2026-09-26; implemented in the
+[archived native assembly readability roadmap](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md).
 Source assessment: `02d605a7`. This proposal concerns the production x86-64
 checked backend after register allocation. The existing
 [backend contract](../compiler/BACKEND.md#symbols-and-process-entry) keeps

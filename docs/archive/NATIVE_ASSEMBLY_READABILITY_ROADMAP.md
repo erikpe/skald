@@ -1,6 +1,6 @@
 # Native Assembly Readability Roadmap
 
-Status: in progress; NR01–NR04 are complete and NR05 is next.
+Status: complete; NR01–NR05 delivered and cumulatively reviewed.
 Implementation baseline: `d6bce786` (accepted readability design and roadmap),
 the last commit before NR01 implementation. The user commits locally between
 most PR-sized tasks; inspect history as well as the working tree at each task.
@@ -31,11 +31,11 @@ recreate the retired direct emitter.
 - Update living backend/inspection guidance when emitted presentation changes.
   Leave historical measurement bundles frozen. Compare object sections and
   relocation targets after normalizing intentionally renamed local symbols.
-- Use maintained source fixtures and phase-owned tests; the two untracked
+- Use maintained source fixtures and phase-owned tests; user-provided
   `test_solver*.s` files are comparison examples, not roadmap-owned fixtures.
 - Record additional opportunities in
-  `NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md` only if a substantial independent
-  issue is found.
+  [native assembly readability discoveries](../roadmaps/NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md)
+  only if a substantial independent issue is found.
 
 ## Progress
 
@@ -43,7 +43,7 @@ recreate the retired direct emitter.
 - [x] NR02 — Project source and generated-callable display names
 - [x] NR03 — Adopt readable private symbols and compact block labels
 - [x] NR04 — Render printable data without changing bytes
-- [ ] NR05 — Review the cumulative output and close
+- [x] NR05 — Review the cumulative output and close
 
 ## PR-sized implementation sequence
 
@@ -194,16 +194,16 @@ and `git diff --check` passed.
 **Purpose:** assess the completed presentation as one change, remove
 intermediate scaffolding, and archive only a coherent contract.
 
-- [ ] Record the implementation baseline and review
+- [x] Record the implementation baseline and review
   `git diff <baseline>..HEAD` plus staged, unstaged, and untracked work.
   Inspect task commits for temporary aliases, adapters, duplicate formatting
   paths, stale numeric-name assumptions, and leftover test scaffolding.
-- [ ] Compare representative large generated assembly for source recognition,
+- [x] Compare representative large generated assembly for source recognition,
   block/data navigation, label length, and literal readability. Verify
   byte-exact assembly and relocation equivalence on maintained witnesses.
-- [ ] Reconcile accepted design, backend guidance, tests, discoveries, and
+- [x] Reconcile accepted design, backend guidance, tests, discoveries, and
   roadmap checkboxes; archive the roadmap and update both roadmap indexes.
-- [ ] Run the repository `make check` gate from an artifact-free snapshot or
+- [x] Run the repository `make check` gate from an artifact-free snapshot or
   clean checkout, then inspect the closing diff. Leave committing to the user.
 
 **Tests:** `make check`, focused independent-process determinism and
@@ -213,6 +213,28 @@ assembler/object comparisons, documentation links, and `git diff --check`.
 all planned readability improvements are observable, executable behavior is
 preserved, validation passes, and the roadmap is archived with its baseline
 and endpoint recorded.
+
+**Cumulative review (2026-09-26):** reviewed `d6bce786..aca48769` across
+NR01 `71090177`, NR02 `e9826417`, NR03 `25d6e344`, and NR04 `aca48769`,
+including their changed-file inventory and current untracked work. The six
+untracked `test_solver*.s` examples are user comparisons, not roadmap assets;
+none was changed. No temporary alias, duplicate renderer, or retained test
+scaffold remains. The only closing source fix makes diagnostic wording in the
+shared callable-name helper neutral to its trace and assembly consumers.
+The separate typed-integer initializer opportunity is recorded in the
+[discoveries](../roadmaps/NATIVE_ASSEMBLY_READABILITY_DISCOVERIES.md).
+
+The maintained AoC 2025 day 10 part 2 witness has recognizable source and
+helper names, 64-character maximum local labels, and 90 printable `.ascii`
+lines. Compiling and assembling that source and maintained string-values and
+static-initialization witnesses at both endpoints produced **byte-identical
+ELF objects**, including all sections and relocations.
+The independent-process assembly determinism test passed, as did
+`make msrv-check` on Rust 1.85.0. `make check` passed from a clean source
+snapshot (650 golden cases), followed by final documentation-link and diff
+checks. NR05 source and documentation changes remain uncommitted for the
+user's closing commit; `aca48769` is the last committed implementation
+endpoint.
 
 ## Ordering and dependencies
 
