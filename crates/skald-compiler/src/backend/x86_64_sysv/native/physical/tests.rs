@@ -352,24 +352,15 @@ fn published_assembly_separates_labels_from_indented_instructions_and_data() {
     assert!(assembly.starts_with(".intel_syntax noprefix\n.text\n\n"));
     assert!(assembly.contains(".type main, @function\nmain:\n.Lska_main_b0:"));
     assert!(assembly.lines().any(|line| line.starts_with("    mov ")));
-    assert!(assembly.lines().any(|line| line.starts_with("    .byte ")));
+    assert!(assembly.lines().any(|line| line.starts_with("    .ascii ")));
     assert!(!assembly.lines().any(|line| line.starts_with("mov ")));
+    assert!(!assembly.lines().any(|line| line.starts_with(".ascii ")));
 }
 
-fn rendered_bytes(bytes: &[u8]) -> String {
-    bytes
-        .chunks(24)
-        .map(|chunk| {
-            format!(
-                "    .byte {}\n",
-                chunk
-                    .iter()
-                    .map(u8::to_string)
-                    .collect::<Vec<_>>()
-                    .join(",")
-            )
-        })
-        .collect()
+fn rendered_failure_text(bytes: &[u8]) -> String {
+    let text = std::str::from_utf8(bytes).expect("failure messages are printable ASCII");
+    assert!(text.bytes().all(|byte| (b' '..=b'~').contains(&byte)));
+    format!("    .ascii \"{text}\"\n")
 }
 
 fn symbol_before(assembly: &str, rendered: &str) -> String {
@@ -394,8 +385,8 @@ fn physical_data_publication_obeys_artifact_policy_and_preserves_exact_bytes() {
 
     let source = "fn divide(value: i64) -> i64 { return 8 / value; }\n\
                   fn main() -> i64 { return divide(2); }";
-    let required = rendered_bytes(FailureMessage::IntegerDivisionByZero.bytes());
-    let unused = rendered_bytes(FailureMessage::ArrayIndexOutOfBounds.bytes());
+    let required = rendered_failure_text(FailureMessage::IntegerDivisionByZero.bytes());
+    let unused = rendered_failure_text(FailureMessage::ArrayIndexOutOfBounds.bytes());
     let complete = complete_with_policy(source, false, false, |_| {});
     assert!(complete.contains(&required));
     assert!(complete.contains(&unused));

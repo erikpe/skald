@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md) | Active; NR01–NR03 complete | Make checked x86-64 assembly easier to inspect without changing executable behavior | NR04 — printable byte rendering | [Accepted design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md); checked physical renderer |
+| [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md) | Active; NR01–NR04 complete | Make checked x86-64 assembly easier to inspect without changing executable behavior | NR05 — cumulative review and closure | [Accepted design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md); checked physical renderer |
 
 Completed work is indexed in the [archive](../archive/README.md).
 

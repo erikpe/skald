@@ -1,6 +1,6 @@
 # Native Assembly Readability Roadmap
 
-Status: in progress; NR01–NR03 are complete and NR04 is next.
+Status: in progress; NR01–NR04 are complete and NR05 is next.
 Implementation baseline: `d6bce786` (accepted readability design and roadmap),
 the last commit before NR01 implementation. The user commits locally between
 most PR-sized tasks; inspect history as well as the working tree at each task.
@@ -42,7 +42,7 @@ recreate the retired direct emitter.
 - [x] NR01 — Normalize physical assembly layout and operand spelling
 - [x] NR02 — Project source and generated-callable display names
 - [x] NR03 — Adopt readable private symbols and compact block labels
-- [ ] NR04 — Render printable data without changing bytes
+- [x] NR04 — Render printable data without changing bytes
 - [ ] NR05 — Review the cumulative output and close
 
 ## PR-sized implementation sequence
@@ -160,13 +160,13 @@ its longest local label fell from 199 to 64 characters. `make check` passed
 **Purpose:** make literal strings inspectable while retaining arbitrary binary
 and relocation correctness.
 
-- [ ] Implement one byte-exact quoted-run renderer with conservative `.ascii`
+- [x] Implement one byte-exact quoted-run renderer with conservative `.ascii`
   use and `.byte` fallback for unsafe runs; keep `.zero` and address
   initializers semantically unchanged.
-- [ ] Cover quote, backslash, controls, NUL, high bytes, escape/digit
+- [x] Cover quote, backslash, controls, NUL, high bytes, escape/digit
   boundaries, empty and long literals, mixed binary/text, and adjacent
   initializers. Prevent implied terminators or accidental byte merging.
-- [ ] Update data-rendering guidance and any text-shape tests to distinguish
+- [x] Update data-rendering guidance and any text-shape tests to distinguish
   human-readable output from executable byte content.
 
 **Tests:** table-driven encoder fixtures plus assembler/object-byte and
@@ -177,6 +177,17 @@ and `git diff --check`.
 **Exit criteria:** printable bytes appear readably, every binary input still
 assembles to identical bytes, and data-object ELF metadata and section policy
 remain unchanged.
+
+**Implementation record (2026-09-26):** byte initializers now emit quoted
+`.ascii` for printable runs of at least four bytes, with only quote and
+backslash escaping; shorter or binary runs retain `.byte`. Runs are bounded
+for readable lines. The renderer adds no terminators and leaves `.zero`,
+address initializers, ordering, and section policy unchanged. Table-driven
+encoder tests and an assembler test compare full object bytes and relocations
+against all-`.byte` output. Maintained string and static-initialization
+witnesses also produced byte-identical objects before and after this task.
+`make check` passed (650 golden cases), `make msrv-check` passed on Rust 1.85.0,
+and `git diff --check` passed.
 
 ### NR05 — Review the cumulative output and close
 

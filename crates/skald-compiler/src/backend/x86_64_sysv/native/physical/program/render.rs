@@ -85,18 +85,7 @@ pub(super) fn data(
     writeln!(out, ".p2align 3\n{name}:")?;
     for initializer in &definition.initializers {
         match initializer {
-            DataInitializer::Bytes(bytes) => {
-                for chunk in bytes.chunks(24) {
-                    write!(out, "    .byte ")?;
-                    for (index, byte) in chunk.iter().enumerate() {
-                        if index != 0 {
-                            out.push(',');
-                        }
-                        write!(out, "{byte}")?;
-                    }
-                    out.push('\n');
-                }
-            }
+            DataInitializer::Bytes(bytes) => super::printable_bytes::render(out, bytes)?,
             DataInitializer::Zero(0) => {}
             DataInitializer::Zero(bytes) => writeln!(out, "    .zero {bytes}")?,
             DataInitializer::Address { target, addend, .. } => {

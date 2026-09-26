@@ -144,6 +144,14 @@ a target-local entry block label. A single formatter supplies definitions and
 branch references. Comments and stems are never symbol, relocation, or verifier
 authority.
 
+Data initializers use `.ascii` for runs of at least four printable ASCII bytes,
+split at 64 source bytes per directive. Quote and backslash are escaped inside
+those runs; controls, NUL, high bytes, and short printable spans stay in
+numeric `.byte` directives. The renderer never appends a terminator or uses
+numeric string escapes, so adjacent digits cannot change a byte's meaning.
+`.zero`, address initializers, object order, section choice, and relocations
+retain their checked meaning.
+
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references
 against the frozen catalog. Only then are fragments read in canonical callable

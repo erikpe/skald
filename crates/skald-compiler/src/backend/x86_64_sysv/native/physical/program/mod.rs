@@ -1,5 +1,6 @@
 //! Whole-program physical closure and temporary fragment ownership.
 mod data;
+mod printable_bytes;
 mod render;
 mod store;
 mod symbols;
