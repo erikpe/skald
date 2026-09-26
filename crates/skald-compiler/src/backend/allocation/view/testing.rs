@@ -259,6 +259,13 @@ fn instruction_origin(origin: InstructionOrigin) -> String {
             format!("selected:{block}:{ordinal}")
         }
         InstructionOrigin::SelectedTerminal { block } => format!("terminal:{block}"),
+        InstructionOrigin::AbiProxy {
+            block,
+            instruction,
+            slot,
+            value,
+            kind,
+        } => format!("abi-{kind:?}:{block}:{instruction:?}:{slot}:{value}"),
         InstructionOrigin::EntryRouteValue { target, parameter } => {
             format!("entry-route-value:{target}:{parameter}")
         }
@@ -282,6 +289,15 @@ fn operand_origin(origin: OperandOrigin) -> String {
         OperandOrigin::EntryRouteParameter { target, parameter } => {
             format!("EntryRouteParameter {{ target: {target}, parameter: {parameter} }}")
         }
+        OperandOrigin::AbiProxy {
+            block,
+            instruction,
+            slot,
+            value,
+            kind,
+        } => format!(
+            "AbiProxy {{ block: {block}, instruction: {instruction:?}, slot: {slot}, value: {value}, kind: {kind:?} }}"
+        ),
         OperandOrigin::Scratch {
             block,
             instruction,

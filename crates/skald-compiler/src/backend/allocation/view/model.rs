@@ -18,12 +18,38 @@ pub(in crate::backend::allocation) enum BlockOrigin {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::backend::allocation) enum AbiProxyKind {
+    Export,
+    Import,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend::allocation) enum InstructionOrigin {
-    EntryImport { input: usize, value: usize },
-    Selected { block: usize, ordinal: usize },
-    SelectedTerminal { block: usize },
-    EntryRouteValue { target: usize, parameter: usize },
-    EntryRoute { target: usize },
+    EntryImport {
+        input: usize,
+        value: usize,
+    },
+    Selected {
+        block: usize,
+        ordinal: usize,
+    },
+    SelectedTerminal {
+        block: usize,
+    },
+    AbiProxy {
+        block: usize,
+        instruction: Option<usize>,
+        slot: usize,
+        value: usize,
+        kind: AbiProxyKind,
+    },
+    EntryRouteValue {
+        target: usize,
+        parameter: usize,
+    },
+    EntryRoute {
+        target: usize,
+    },
     Edge(SelectedEdge),
 }
 
@@ -41,6 +67,13 @@ pub(in crate::backend::allocation) enum OperandOrigin {
     EntryRouteParameter {
         target: usize,
         parameter: usize,
+    },
+    AbiProxy {
+        block: usize,
+        instruction: Option<usize>,
+        slot: usize,
+        value: usize,
+        kind: AbiProxyKind,
     },
     Scratch {
         block: usize,

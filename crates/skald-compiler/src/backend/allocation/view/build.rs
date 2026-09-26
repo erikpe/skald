@@ -1,7 +1,7 @@
 use super::{
     model::{
-        AllocationView, BlockData, BlockOrigin, InstructionData, InstructionOrigin, OperandOrigin,
-        SelectedEdge, ViewBuildError,
+        AbiProxyKind, AllocationView, BlockData, BlockOrigin, InstructionData, InstructionOrigin,
+        OperandOrigin, SelectedEdge, ViewBuildError,
     },
     order,
     target::{MappedInstruction, Neutral, Target},
@@ -175,7 +175,7 @@ fn build_description<'p>(
         for (ordinal, _) in source.instructions.iter().enumerate() {
             blocks[adapter_block]
                 .instructions
-                .push(selected_instruction_data(
+                .extend(selected_instruction_data(
                     &selected_operands.instructions[selected_block][ordinal],
                     &selected_values,
                     &mut next_vreg,
@@ -190,7 +190,7 @@ fn build_description<'p>(
         }
         blocks[adapter_block]
             .instructions
-            .push(selected_instruction_data(
+            .extend(selected_instruction_data(
                 &selected_operands.terminals[selected_block],
                 &selected_values,
                 &mut next_vreg,
@@ -366,20 +366,68 @@ fn selected_instruction_data(
     instruction: Option<usize>,
     branch: bool,
     ret: bool,
-) -> Result<InstructionData, ViewBuildError> {
+) -> Result<Vec<InstructionData>, ViewBuildError> {
     let block = match origin {
         InstructionOrigin::Selected { block, .. }
         | InstructionOrigin::SelectedTerminal { block } => block,
         _ => unreachable!("selected operand mapping requires a selected coordinate"),
     };
+    let mut before = Vec::new();
     let mut operands = Vec::with_capacity(selected.operands.len() + selected.scratches.len());
     let mut origins = Vec::with_capacity(operands.capacity());
+    let mut after = Vec::new();
     for operand in &selected.operands {
         let value = *values
             .get(operand.value)
             .ok_or(ViewBuildError::InvalidValue {
                 value: operand.value,
             })?;
+        if operand.abi_slot.is_some() {
+            let kind = match operand.role {
+                OperandRole::Use => AbiProxyKind::Export,
+                OperandRole::Definition => AbiProxyKind::Import,
+            };
+            let proxy = mapped_instruction_data(
+                vec![Operand::new(
+                    value,
+                    OperandConstraint::Reg,
+                    match operand.role {
+                        OperandRole::Use => OperandKind::Use,
+                        OperandRole::Definition => OperandKind::Def,
+                    },
+                    match operand.role {
+                        OperandRole::Use => OperandPos::Early,
+                        OperandRole::Definition => OperandPos::Late,
+                    },
+                )],
+                vec![OperandOrigin::AbiProxy {
+                    block,
+                    instruction,
+                    slot: operand.slot,
+                    value: operand.value,
+                    kind,
+                }],
+                InstructionOrigin::AbiProxy {
+                    block,
+                    instruction,
+                    slot: operand.slot,
+                    value: operand.value,
+                    kind,
+                },
+                PRegSet::empty(),
+                Some(match kind {
+                    AbiProxyKind::Export => "abi-export",
+                    AbiProxyKind::Import => "abi-import",
+                }),
+                false,
+                false,
+            )?;
+            match kind {
+                AbiProxyKind::Export => before.push(proxy),
+                AbiProxyKind::Import => after.push(proxy),
+            }
+            continue;
+        }
         operands.push(Operand::new(
             value,
             operand.constraint,
@@ -410,7 +458,7 @@ fn selected_instruction_data(
             slot: scratch.slot,
         });
     }
-    mapped_instruction_data(
+    before.push(mapped_instruction_data(
         operands,
         origins,
         origin,
@@ -418,7 +466,9 @@ fn selected_instruction_data(
         selected.family,
         branch,
         ret,
-    )
+    )?);
+    before.extend(after);
+    Ok(before)
 }
 
 fn validate(graph: &GraphDescription<Representation>) -> Result<(), ViewBuildError> {

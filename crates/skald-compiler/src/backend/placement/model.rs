@@ -246,6 +246,14 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
         self.transfers.entry(point).or_default().push(transfer);
     }
     #[cfg(test)]
+    pub(in crate::backend) fn assignment(&self, assignment: Assignment) -> Option<Location> {
+        self.assignments.get(&assignment).copied()
+    }
+    #[cfg(test)]
+    pub(in crate::backend) fn storage_requirements(&self) -> &[Storage] {
+        &self.storage
+    }
+    #[cfg(test)]
     pub(in crate::backend) fn transfers(&self, point: TransferPoint) -> &[Transfer] {
         self.transfers.get(&point).map_or(&[], Vec::as_slice)
     }

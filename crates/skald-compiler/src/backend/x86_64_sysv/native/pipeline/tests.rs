@@ -1395,6 +1395,104 @@ fn allocation_pilot_executes_floating_pressure_and_loop_edges() {
 }
 
 #[test]
+fn allocation_pilot_executes_stack_abi_and_live_across_call_pressure() {
+    let source = concat!(
+        "fn wide(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,",
+        "x1:f64,x2:f64,x3:f64,x4:f64,x5:f64,x6:f64,x7:f64,x8:f64,x9:f64)->i64{",
+        "return a+b+c+d+e+f+g+(i64)(x1+x2+x3+x4+x5+x6+x7+x8+x9);}",
+        "fn bump(value:i64)->i64{return value+1;}",
+        "fn preserve(callback:fn(i64)->i64,value:i64)->i64{",
+        "var a:i64=value+1;var b:i64=value+2;var c:i64=value+3;var d:i64=value+4;",
+        "var called:i64=callback(value);return a+b+c+d+called;}",
+        "fn main()->i64{return wide(1,2,3,4,5,6,7,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0)",
+        "+preserve(bump,2);}",
+    );
+    let fixture = fixture(MirMode::Minimal, source);
+    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+    )
+    .unwrap();
+    assert_exit(&assembly, RuntimeTracePolicy::Omitted, 94);
+}
+
+#[test]
+fn allocation_pilot_executes_aggregate_call_pressure_and_generated_helpers() {
+    let source = concat!(
+        "class Result{integer:i64;floating:f64;init(integer:i64,floating:f64){",
+        "self.integer=integer;self.floating=floating;}}",
+        "interface Builder{fn build(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,",
+        "x1:f64,x2:f64,x3:f64,x4:f64,x5:f64,x6:f64,x7:f64,x8:f64,x9:f64)->Result;}",
+        "class Factory implements Builder{bias:i64;init(bias:i64){self.bias=bias;}",
+        "fn build(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,",
+        "x1:f64,x2:f64,x3:f64,x4:f64,x5:f64,x6:f64,x7:f64,x8:f64,x9:f64)->Result{",
+        "return Result(self.bias+a+b*10+c*100+d*1000+e*10000+f*100000+g*1000000,",
+        "x1+x2*2.0+x3*3.0+x4*4.0+x5*5.0+x6*6.0+x7*7.0+x8*8.0+x9*9.0);}}",
+        "fn indirect(ref builder:Builder)->Result{return builder.build(1,2,3,4,5,6,7,",
+        "1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0);}",
+        "fn main()->i64{var factory:Factory=Factory(1000);",
+        "var direct:Result=factory.build(1,2,3,4,5,6,7,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0);",
+        "if(direct.integer!=7655321||direct.floating!=285.0){return 1;}",
+        "var dynamic:Result=indirect(factory);",
+        "if(dynamic.integer!=7655321||dynamic.floating!=285.0){return 2;}return 0;}",
+    );
+    let fixture = fixture(MirMode::Default, source);
+    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+    )
+    .unwrap();
+    assert_exit(&assembly, RuntimeTracePolicy::Omitted, 0);
+}
+
+#[test]
+fn allocation_pilot_executes_scratch_bundles_traces_and_multiple_returns() {
+    let source = concat!(
+        "fn exercise(byte:u8,bits:u64,count:u64,value:f64)->i64{",
+        "var product:u8=byte*3u8;var shifted:u64=bits<<count;",
+        "var quotient:i64=(i64)shifted/2;var negative:f64=-value;",
+        "if(negative<0.0){return quotient+(i64)product+(i64)negative;}return 0;}",
+        "fn main()->i64{return exercise(8u8,10u,1u,2.5);}",
+    );
+    for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
+        let fixture = fixture(MirMode::Minimal, source);
+        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+            fixture.backend_input(trace),
+        )
+        .unwrap_or_else(|error| panic!("{trace:?}: {error}"));
+        assert_exit(&assembly, trace, 32);
+    }
+}
+
+#[test]
+fn allocation_pilot_preserves_checked_failure_reporting() {
+    let source = concat!(
+        "fn divide(value:i64,divisor:i64)->i64{return value/divisor;}",
+        "fn main()->i64{return divide(7,0);}",
+    );
+    for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
+        let fixture = fixture(MirMode::Minimal, source);
+        let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot(
+            fixture.backend_input(trace),
+        )
+        .unwrap_or_else(|error| panic!("{trace:?}: {error}"));
+        let output = match trace {
+            RuntimeTracePolicy::Enabled => run_native_assembly_with_runtime_trace_probe(&assembly),
+            RuntimeTracePolicy::Omitted => run_native_assembly_with_c_probe(&assembly, ""),
+        };
+        assert!(!output.status.success(), "{output:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(
+            stderr.contains("panic: integer division by zero"),
+            "{stderr}"
+        );
+        assert_eq!(
+            stderr.contains("stacktrace:"),
+            trace == RuntimeTracePolicy::Enabled,
+            "{stderr}"
+        );
+    }
+}
+
+#[test]
 fn allocation_pilot_is_deterministic_across_processes() {
     const CHILD: &str = "SKALD_ALLOCATION_PILOT_DETERMINISM_CHILD";
     const BEGIN: &str = "ALLOCATION-PILOT-BEGIN\n";

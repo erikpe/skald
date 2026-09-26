@@ -186,7 +186,7 @@ fn corrupt_identity_metadata(output: &mut regalloc2::Output, corruption: Identit
     let Some(&(point, ref edit)) = candidate else {
         return;
     };
-    let regalloc2::Edit::Move { from, .. } = *edit;
+    let regalloc2::Edit::Move { from, to } = *edit;
     let Some(index) = output
         .debug_locations
         .iter()
@@ -201,7 +201,10 @@ fn corrupt_identity_metadata(output: &mut regalloc2::Output, corruption: Identit
             output
                 .debug_locations
                 .retain(|&(_, start, end, allocation)| {
-                    allocation != from || !(end == point || start <= point && point < end)
+                    let identifies_source =
+                        allocation == from && (end == point || start <= point && point < end);
+                    let identifies_destination = allocation == to && start == point;
+                    !identifies_source && !identifies_destination
                 });
         }
         IdentityCorruption::Ambiguous => {

@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA06 are complete and RA07 is next.
+Status: active; RA01–RA07 are complete and RA08 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -72,7 +72,7 @@ code already hidden by intermediate commits.
 - [x] RA04 — Add checked typed physical spill-slot ownership
 - [x] RA05 — Publish a checked no-pressure allocation pilot
 - [x] RA06 — Reconstruct allocator edit identity and decide pilot viability
-- [ ] RA07 — Complete ABI, scratch, call, and preservation handling
+- [x] RA07 — Complete ABI, scratch, call, and preservation handling
 - [ ] RA08 — Integrate allocation errors, inspection, and observations
 - [ ] RA09 — Qualify the representative pilot and freeze quality thresholds
 - [ ] RA10 — Complete private language and policy coverage
@@ -408,21 +408,21 @@ next-task obligation rather than evidence against the identity contract.
 **Purpose:** cover the remaining allocation-boundary cases that cross ABI or
 physical resource obligations before claiming a representative pilot.
 
-- [ ] Implement one synthetic entry import per callable input. Register inputs
+- [x] Implement one synthetic entry import per callable input. Register inputs
   use fixed definitions; stack inputs use register-constrained definitions and
   exact checked `Entry` transfers from ABI locations.
-- [ ] Implement outgoing stack-argument proxies immediately before calls and
+- [x] Implement outgoing stack-argument proxies immediately before calls and
   stack-result imports immediately after calls, retaining original selected ABI
   assignments and call-slot invalidation semantics.
-- [ ] Reserve each selected bounded-scratch coordinate with one fixed early
+- [x] Reserve each selected bounded-scratch coordinate with one fixed early
   definition chosen by deterministic target-approved search. Keep allocator
   move resolution separate and start with no dedicated machine scratch.
-- [ ] Complete fixed results, caller-clobber splitting, live-across-call
+- [x] Complete fixed results, caller-clobber splitting, live-across-call
   placement, indirect targets, failure paths, multiple returns, and generated
   callable behavior.
-- [ ] Save and restore only actually used callee-preserved units through the
+- [x] Save and restore only actually used callee-preserved units through the
   existing preservation finalizer and verify promised widths at every return.
-- [ ] Prove trace and late-expansion bundles retain atomicity, ordering, origin,
+- [x] Prove trace and late-expansion bundles retain atomicity, ordering, origin,
   and declared scratch without hidden physical temporaries.
 
 **Tests:** register/stack input, argument, and result pressure; variadic-shaped
@@ -437,6 +437,30 @@ helpers; ABI/native and corruption suites; `make compiler-test`,
 walkthroughs execute through the checked allocator path, no hidden scratch or
 ABI-as-spill representation exists, and every corruption is independently
 rejected.
+
+**Implementation record (2026-09-26):** selected ABI-slot operands now gain
+private ordered export/import proxy instructions while their published
+placement assignments remain the exact signature-local ABI locations. Entry
+stack inputs and call stack arguments/results use explicit checked transfers;
+register inputs/results, fixed operands, caller clobbers, indirect targets, and
+live-across-call splits remain allocator constraints. Translation collects
+selected operand, signature, and scratch facts once, merges ABI bridges and
+allocator edits in adapter program-point order, and derives preservation only
+for written promised units through the existing finalizer. Boundary edit
+identity now also recognizes exact debug ranges beginning at a move destination,
+and edge arguments use the resolved pre-move residence while successor
+parameters use the post-move residence.
+
+Focused execution covers mixed register/stack pressure, direct and indirect
+calls, aggregate results and generated helpers, checked failure reporting,
+trace-enabled late expansion, division, shifts, byte multiplication, multiple
+returns, and live-across-call values. Placement tests prove exact ABI
+assignments and bridges, distinct physical resources for every declared bounded
+scratch coordinate, selective callee preservation, edge identity, and
+independent rejection when a required ABI transfer or identity record is
+removed. The allocation-pilot suite, compiler tests, golden tests, formatting,
+workspace checks, Clippy with warnings denied, documentation checks, and diff
+whitespace checks pass.
 
 ### RA08 — Integrate allocation errors, inspection, and observations
 

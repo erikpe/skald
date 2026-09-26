@@ -10,7 +10,8 @@ mod x86_64;
 use crate::backend::selected::{Payload, VerifiedSelectedCallable};
 
 pub(super) use model::{
-    AllocationView, BlockOrigin, InstructionOrigin, OperandOrigin, SelectedEdge, ViewBuildError,
+    AbiProxyKind, AllocationView, BlockOrigin, InstructionOrigin, OperandOrigin, SelectedEdge,
+    ViewBuildError,
 };
 pub(super) use target::TargetView;
 

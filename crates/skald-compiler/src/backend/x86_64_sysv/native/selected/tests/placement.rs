@@ -396,6 +396,216 @@ fn allocation_edit_corruption_has_no_authority_over_checked_placement() {
 }
 
 #[test]
+fn allocation_pilot_bridges_exact_abi_slots_and_derives_preservation() {
+    use crate::backend::{
+        placement::{StoragePurpose, TransferValue},
+        selected::{AbiLocation, Constraint, OperandRole},
+        x86_64_sysv::native::produce_native_allocation_pilot,
+    };
+
+    let source = concat!(
+        "fn wide(a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,g:i64,",
+        "x1:f64,x2:f64,x3:f64,x4:f64,x5:f64,x6:f64,x7:f64,x8:f64,x9:f64)->i64{",
+        "return a+b+c+d+e+f+g+(i64)(x1+x2+x3+x4+x5+x6+x7+x8+x9);}",
+        "fn bump(value:i64)->i64{return value+1;}",
+        "fn preserve(callback:fn(i64)->i64,value:i64)->i64{",
+        "var a:i64=value+1;var b:i64=value+2;var c:i64=value+3;var d:i64=value+4;",
+        "var called:i64=callback(value);return a+b+c+d+called;}",
+        "fn main()->i64{return wide(1,2,3,4,5,6,7,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0)",
+        "+preserve(bump,2);}",
+    );
+    let mut stack_inputs = 0;
+    let mut stack_operands = 0;
+    let mut selective_preservation = false;
+    let mut rejected_missing_bridge = false;
+    for_sources(source, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        let callable_signature = selected
+            .draft()
+            .context()
+            .binding(selected.receipt().key())
+            .unwrap()
+            .signature_id();
+        let abi = selected.draft().abi().unwrap();
+        for (slot, binding) in abi.inputs().iter().enumerate() {
+            if let AbiLocation::Slot { area, index } = binding.location {
+                stack_inputs += 1;
+                assert_eq!(
+                    draft.assignment(Assignment::Input(slot)),
+                    Some(Location::Abi {
+                        signature: callable_signature,
+                        area,
+                        index,
+                    })
+                );
+            }
+        }
+        selected
+            .visit::<()>(|fact| {
+                let (site, payload) = match fact {
+                    SelectedFact::Instruction {
+                        block,
+                        ordinal,
+                        payload,
+                    } => (PlacementSite::Instruction { block, ordinal }, payload),
+                    SelectedFact::Terminal {
+                        block,
+                        payload: Some(payload),
+                        ..
+                    } => (PlacementSite::Terminal(block), payload),
+                    _ => return Ok(()),
+                };
+                let description = payload.describe();
+                let signature = description.call_signature.unwrap_or(callable_signature);
+                for (slot, operand) in description.operands.iter().enumerate() {
+                    let Constraint::AbiSlot { area, index } = operand.constraint else {
+                        continue;
+                    };
+                    stack_operands += 1;
+                    let abi = Location::Abi {
+                        signature,
+                        area,
+                        index,
+                    };
+                    assert_eq!(
+                        draft.assignment(Assignment::Operand { site, slot }),
+                        Some(abi)
+                    );
+                    let point = match operand.role {
+                        OperandRole::Use => TransferPoint::Before(site),
+                        OperandRole::Definition => TransferPoint::After(site),
+                    };
+                    assert!(draft.transfers(point).iter().any(|transfer| {
+                        transfer.value == TransferValue::Selected(operand.value)
+                            && match operand.role {
+                                OperandRole::Use => transfer.destination == abi,
+                                OperandRole::Definition => transfer.source == abi,
+                            }
+                    }));
+                }
+                Ok(())
+            })
+            .unwrap();
+        let saved = draft
+            .storage_requirements()
+            .iter()
+            .filter(|storage| matches!(storage.purpose, StoragePurpose::CalleeSave(_)))
+            .count();
+        let promised = NativeResources::new().unwrap().preserved_units().len();
+        selective_preservation |= saved > 0 && saved < promised;
+
+        if !rejected_missing_bridge {
+            let mut corrupt = draft.clone_for_test();
+            let mut removed = false;
+            selected
+                .visit::<()>(|fact| {
+                    if removed {
+                        return Ok(());
+                    }
+                    let (site, payload) = match fact {
+                        SelectedFact::Instruction {
+                            block,
+                            ordinal,
+                            payload,
+                        } => (PlacementSite::Instruction { block, ordinal }, payload),
+                        SelectedFact::Terminal {
+                            block,
+                            payload: Some(payload),
+                            ..
+                        } => (PlacementSite::Terminal(block), payload),
+                        _ => return Ok(()),
+                    };
+                    if let Some(operand) =
+                        payload.describe().operands.iter().find(|operand| {
+                            matches!(operand.constraint, Constraint::AbiSlot { .. })
+                        })
+                    {
+                        let point = match operand.role {
+                            OperandRole::Use => TransferPoint::Before(site),
+                            OperandRole::Definition => TransferPoint::After(site),
+                        };
+                        if let Some(index) = corrupt.transfers(point).iter().position(|transfer| {
+                            transfer.value == TransferValue::Selected(operand.value)
+                        }) {
+                            corrupt.remove_transfer(point, index).unwrap();
+                            removed = true;
+                        }
+                    }
+                    Ok(())
+                })
+                .unwrap();
+            if removed {
+                assert!(check_native_placement(corrupt).is_err());
+                rejected_missing_bridge = true;
+            }
+        }
+        check_native_placement(draft).unwrap();
+    });
+    assert!(stack_inputs > 0);
+    assert!(stack_operands > 0);
+    assert!(selective_preservation);
+    assert!(rejected_missing_bridge);
+}
+
+#[test]
+fn allocation_pilot_places_traced_scratch_bundles() {
+    use crate::backend::x86_64_sysv::native::produce_native_allocation_pilot;
+
+    let source = concat!(
+        "fn exercise(byte:u8,bits:u64,count:u64,value:f64)->i64{",
+        "var product:u8=byte*3u8;var shifted:u64=bits<<count;",
+        "var quotient:i64=(i64)shifted/2;var negative:f64=-value;",
+        "if(negative<0.0){return quotient+(i64)product+(i64)negative;}return 0;}",
+        "fn main()->i64{return exercise(8u8,10u,1u,2.5);}",
+    );
+    let mut scratch_assignments = 0;
+    super::calls::complete(source, true, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let draft = produce_native_allocation_pilot(&selected)
+            .unwrap_or_else(|error| panic!("{:?}: {error}", lower.receipt().owner().key()));
+        selected
+            .visit::<()>(|fact| {
+                let (site, payload) = match fact {
+                    SelectedFact::Instruction {
+                        block,
+                        ordinal,
+                        payload,
+                    } => (PlacementSite::Instruction { block, ordinal }, payload),
+                    SelectedFact::Terminal {
+                        block,
+                        payload: Some(payload),
+                        ..
+                    } => (PlacementSite::Terminal(block), payload),
+                    _ => return Ok(()),
+                };
+                if let Some(Bundle::Bounded { scratch, .. }) = payload.describe().bundle {
+                    let mut resources = std::collections::BTreeSet::new();
+                    for (group, request) in scratch.iter().enumerate() {
+                        for slot in 0..usize::from(request.count.get()) {
+                            let Some(Location::Resource(view)) =
+                                draft.assignment(Assignment::Scratch { site, group, slot })
+                            else {
+                                panic!("bounded scratch must have a physical resource");
+                            };
+                            assert!(
+                                resources.insert(view),
+                                "scratch coordinates must be distinct"
+                            );
+                            scratch_assignments += 1;
+                        }
+                    }
+                }
+                Ok(())
+            })
+            .unwrap();
+        check_native_placement(draft)
+            .unwrap_or_else(|error| panic!("{:?}: {error:?}", lower.receipt().owner().key()));
+    });
+    assert!(scratch_assignments > 0);
+}
+
+#[test]
 fn allocation_pilot_publishes_only_independently_checked_register_residences() {
     use crate::backend::x86_64_sysv::native::{
         check_native_physical, plan_native_frame, produce_native_allocation_pilot, realize_native,

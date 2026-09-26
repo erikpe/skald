@@ -1,6 +1,6 @@
 use super::{facts::Facts, AllocationPilotError};
 use crate::backend::{
-    allocation::view::{BlockOrigin, InstructionOrigin, SelectedEdge, TargetView},
+    allocation::view::{AbiProxyKind, BlockOrigin, InstructionOrigin, SelectedEdge, TargetView},
     graph::SelectedValueId,
     placement::{Site, TransferPoint},
     selected::Representation,
@@ -51,6 +51,9 @@ impl IdentityMap {
                         .get(target)
                         .and_then(|parameters| parameters.get(parameter))
                         .map(|value| (*value, facts.values[value.index()].1)),
+                    super::super::view::OperandOrigin::AbiProxy { .. } => {
+                        (label < facts.values.len()).then_some(facts.values[label])
+                    }
                     super::super::view::OperandOrigin::Scratch { .. } => None,
                 };
                 if let Some(identity) = identity {
@@ -89,6 +92,9 @@ pub(super) fn resolve(
         for (_, edit) in &output.edits[cursor..end] {
             let Edit::Move { from, to } = *edit;
             let mut candidates = state.get(&from).cloned().unwrap_or_default();
+            if candidates.is_empty() {
+                candidates = identities_starting_at(output, identities, point, to);
+            }
             if candidates.len() != 1 {
                 let expected = expected_tokens(facts, view, point);
                 if !expected.is_empty() {
@@ -141,6 +147,23 @@ fn state_before(
     ending
 }
 
+fn identities_starting_at(
+    output: &Output,
+    identities: &IdentityMap,
+    point: ProgPoint,
+    allocation: Allocation,
+) -> BTreeSet<(SelectedValueId, Representation)> {
+    output
+        .debug_locations
+        .iter()
+        .filter_map(|&(label, from, _, candidate)| {
+            (from == point && candidate == allocation)
+                .then(|| identities.label(label))
+                .flatten()
+        })
+        .collect()
+}
+
 fn expected_tokens(
     facts: &Facts,
     view: &TargetView<'_>,
@@ -159,6 +182,7 @@ fn expected_tokens(
         InstructionOrigin::SelectedTerminal { block } => {
             facts.edges[block].iter().flatten().copied().collect()
         }
+        InstructionOrigin::AbiProxy { value, .. } => BTreeSet::from([facts.values[value].0]),
         InstructionOrigin::Edge(edge) => edge_values(facts, edge).into_iter().collect(),
         _ => BTreeSet::new(),
     }
@@ -180,6 +204,24 @@ fn transfer_point(
         InstructionOrigin::EntryImport { .. }
         | InstructionOrigin::EntryRouteValue { .. }
         | InstructionOrigin::EntryRoute { .. } => Ok(TransferPoint::Entry),
+        InstructionOrigin::AbiProxy {
+            block,
+            instruction,
+            kind,
+            ..
+        } => {
+            let site = match instruction {
+                Some(ordinal) => Site::Instruction {
+                    block: facts.blocks[block],
+                    ordinal,
+                },
+                None => Site::Terminal(facts.blocks[block]),
+            };
+            Ok(match kind {
+                AbiProxyKind::Export => TransferPoint::Before(site),
+                AbiProxyKind::Import => TransferPoint::After(site),
+            })
+        }
         InstructionOrigin::Selected { block, ordinal } => {
             let site = Site::Instruction {
                 block: facts.blocks[block],

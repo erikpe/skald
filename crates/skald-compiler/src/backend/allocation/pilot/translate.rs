@@ -3,21 +3,26 @@ use super::{
     identity::{self, IdentityMap, ResolvedEdit},
     AllocationPilotError,
 };
-use crate::backend::allocation::view::{BlockOrigin, OperandOrigin, TargetView};
+use crate::backend::allocation::view::{AbiProxyKind, BlockOrigin, OperandOrigin, TargetView};
 use crate::backend::{
     graph::SelectedValueId,
     placement::{
         finalize_preservation, Assignment, Location, PlacementDraft, PlacementTarget, Site,
         Transfer, TransferKind, TransferPoint, TransferValue,
     },
-    selected::{
-        AbiLocation, Bundle, Payload, Representation, SelectedFact, VerifiedSelectedCallable,
-        ViewId,
-    },
+    selected::{AbiLocation, Payload, Representation, VerifiedSelectedCallable, ViewId},
     x86_64_sysv::SelectedInstruction,
 };
 use regalloc2::{Allocation, Output, PReg, ProgPoint};
 use std::collections::BTreeMap;
+
+struct OrderedTransfer {
+    point: TransferPoint,
+    adapter_point: ProgPoint,
+    priority: u8,
+    order: usize,
+    transfer: Transfer,
+}
 
 pub(super) fn draft<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, SelectedInstruction>,
@@ -31,46 +36,70 @@ pub(super) fn draft<'s, 'p>(
     let mut draft = PlacementDraft::new(selected);
     let spills = SpillCatalog::build(&mut draft, output, &identities, &edits)?;
 
-    assign_operands(&mut draft, selected, target_view, output, &facts, &spills)?;
-    let mut entry_transfers =
-        assign_inputs(&mut draft, selected, target_view, output, &facts, &spills)?;
-    assign_parameters_and_edges(&mut draft, selected, target_view, output, &facts, &spills)?;
+    let mut transfers =
+        assign_operands(&mut draft, selected, target_view, output, &facts, &spills)?;
+    transfers.extend(assign_inputs(
+        &mut draft,
+        selected,
+        target_view,
+        output,
+        &facts,
+        &spills,
+    )?);
+    assign_parameters_and_edges(
+        &mut draft,
+        selected,
+        target_view,
+        output,
+        &edits,
+        &facts,
+        &spills,
+    )?;
     for edit in edits {
         if edit.omit {
             continue;
         }
-        let transfer = Transfer {
-            value: TransferValue::Selected(edit.value),
-            source: location(
-                selected,
-                target_view,
-                &spills,
-                edit.from,
-                edit.representation,
-                edit.value,
-            )?,
-            destination: location(
-                selected,
-                target_view,
-                &spills,
-                edit.to,
-                edit.representation,
-                edit.value,
-            )?,
-            source_representation: edit.representation,
-            destination_representation: edit.representation,
-            kind: TransferKind::Copy,
-            scratch: vec![],
-        };
-        if edit.point == TransferPoint::Entry {
-            entry_transfers.push((edit.adapter_point, transfer));
-        } else {
-            draft.transfer(edit.point, transfer);
-        }
+        let order = transfers.len();
+        transfers.push(OrderedTransfer {
+            point: edit.point,
+            adapter_point: edit.adapter_point,
+            priority: 1,
+            order,
+            transfer: Transfer {
+                value: TransferValue::Selected(edit.value),
+                source: location(
+                    selected,
+                    target_view,
+                    &spills,
+                    edit.from,
+                    edit.representation,
+                    edit.value,
+                )?,
+                destination: location(
+                    selected,
+                    target_view,
+                    &spills,
+                    edit.to,
+                    edit.representation,
+                    edit.value,
+                )?,
+                source_representation: edit.representation,
+                destination_representation: edit.representation,
+                kind: TransferKind::Copy,
+                scratch: vec![],
+            },
+        });
     }
-    entry_transfers.sort_by_key(|(point, _)| *point);
-    for (_, transfer) in entry_transfers {
-        draft.transfer(TransferPoint::Entry, transfer);
+    transfers.sort_by_key(|transfer| {
+        (
+            transfer.point,
+            transfer.adapter_point,
+            transfer.priority,
+            transfer.order,
+        )
+    });
+    for ordered in transfers {
+        draft.transfer(ordered.point, ordered.transfer);
     }
     finalize_preservation(draft, target).map_err(AllocationPilotError::Check)
 }
@@ -154,9 +183,11 @@ fn assign_operands<'s, 'p>(
     output: &Output,
     facts: &Facts,
     spills: &SpillCatalog,
-) -> Result<(), AllocationPilotError> {
+) -> Result<Vec<OrderedTransfer>, AllocationPilotError> {
+    let mut transfers = Vec::new();
     for (index, instruction) in target_view.view.instructions.iter().enumerate() {
-        let allocations = output.inst_allocs(regalloc2::Inst::new(index));
+        let adapter_instruction = regalloc2::Inst::new(index);
+        let allocations = output.inst_allocs(adapter_instruction);
         if allocations.len() != instruction.operands.len()
             || allocations.len() != instruction.operand_origins.len()
         {
@@ -176,8 +207,11 @@ fn assign_operands<'s, 'p>(
                     slot,
                 } => {
                     let site = site(facts, block, instruction);
-                    let representation = operand_representation(selected, site, slot)?;
+                    let fact = operand_fact(facts, site, slot)?;
                     let value = facts.values[operand.vreg().vreg()].0;
+                    if fact.value != value || fact.abi_slot.is_some() {
+                        return Err(AllocationPilotError::InvalidOrigin);
+                    }
                     draft
                         .assign(
                             Assignment::Operand { site, slot },
@@ -186,11 +220,88 @@ fn assign_operands<'s, 'p>(
                                 target_view,
                                 spills,
                                 allocation,
-                                representation,
+                                fact.representation,
                                 value,
                             )?,
                         )
                         .map_err(|_| AllocationPilotError::Draft)?;
+                }
+                OperandOrigin::AbiProxy {
+                    block,
+                    instruction,
+                    slot,
+                    value,
+                    kind,
+                } => {
+                    let site = site(facts, block, instruction);
+                    let fact = operand_fact(facts, site, slot)?;
+                    let selected_value = facts.values[value].0;
+                    let Some((area, abi_index)) = fact.abi_slot else {
+                        return Err(AllocationPilotError::InvalidOrigin);
+                    };
+                    if fact.value != selected_value
+                        || kind
+                            != match fact.role {
+                                crate::backend::selected::OperandRole::Use => AbiProxyKind::Export,
+                                crate::backend::selected::OperandRole::Definition => {
+                                    AbiProxyKind::Import
+                                }
+                            }
+                    {
+                        return Err(AllocationPilotError::InvalidOrigin);
+                    }
+                    let abi = Location::Abi {
+                        signature: facts
+                            .nodes
+                            .get(&site)
+                            .ok_or(AllocationPilotError::InvalidOrigin)?
+                            .signature,
+                        area,
+                        index: abi_index,
+                    };
+                    draft
+                        .assign(Assignment::Operand { site, slot }, abi)
+                        .map_err(|_| AllocationPilotError::Draft)?;
+                    let residence = location(
+                        selected,
+                        target_view,
+                        spills,
+                        allocation,
+                        fact.representation,
+                        selected_value,
+                    )?;
+                    let (point, adapter_point, priority, source, destination) = match kind {
+                        AbiProxyKind::Export => (
+                            TransferPoint::Before(site),
+                            ProgPoint::after(adapter_instruction),
+                            2,
+                            residence,
+                            abi,
+                        ),
+                        AbiProxyKind::Import => (
+                            TransferPoint::After(site),
+                            ProgPoint::before(adapter_instruction),
+                            0,
+                            abi,
+                            residence,
+                        ),
+                    };
+                    let order = transfers.len();
+                    transfers.push(OrderedTransfer {
+                        point,
+                        adapter_point,
+                        priority,
+                        order,
+                        transfer: Transfer {
+                            value: TransferValue::Selected(selected_value),
+                            source,
+                            destination,
+                            source_representation: fact.representation,
+                            destination_representation: fact.representation,
+                            kind: TransferKind::Copy,
+                            scratch: vec![],
+                        },
+                    });
                 }
                 OperandOrigin::Scratch {
                     block,
@@ -198,8 +309,11 @@ fn assign_operands<'s, 'p>(
                     slot,
                 } => {
                     let site = site(facts, block, instruction);
-                    let (group, group_slot, representation) =
-                        scratch_coordinate(selected, site, slot)?;
+                    let scratch = facts
+                        .nodes
+                        .get(&site)
+                        .and_then(|node| node.scratches.get(slot))
+                        .ok_or(AllocationPilotError::InvalidOrigin)?;
                     let register =
                         allocation
                             .as_reg()
@@ -211,14 +325,14 @@ fn assign_operands<'s, 'p>(
                         .assign(
                             Assignment::Scratch {
                                 site,
-                                group,
-                                slot: group_slot,
+                                group: scratch.group,
+                                slot: scratch.slot,
                             },
                             Location::Resource(exact_view(
                                 selected,
                                 &target_view.views,
                                 register,
-                                representation,
+                                scratch.representation,
                                 operand.vreg().vreg(),
                             )?),
                         )
@@ -228,7 +342,20 @@ fn assign_operands<'s, 'p>(
             }
         }
     }
-    Ok(())
+    Ok(transfers)
+}
+
+fn operand_fact(
+    facts: &Facts,
+    site: Site,
+    slot: usize,
+) -> Result<super::facts::OperandFact, AllocationPilotError> {
+    facts
+        .nodes
+        .get(&site)
+        .and_then(|node| node.operands.get(slot))
+        .copied()
+        .ok_or(AllocationPilotError::InvalidOrigin)
 }
 
 fn assign_inputs<'s, 'p>(
@@ -238,7 +365,7 @@ fn assign_inputs<'s, 'p>(
     output: &Output,
     facts: &Facts,
     spills: &SpillCatalog,
-) -> Result<Vec<(ProgPoint, Transfer)>, AllocationPilotError> {
+) -> Result<Vec<OrderedTransfer>, AllocationPilotError> {
     let mut transfers = Vec::new();
     let signature = selected
         .draft()
@@ -285,9 +412,13 @@ fn assign_inputs<'s, 'p>(
             value,
         )?;
         if abi_location != residence {
-            transfers.push((
-                ProgPoint::after(regalloc2::Inst::new(instruction)),
-                Transfer {
+            let order = transfers.len();
+            transfers.push(OrderedTransfer {
+                point: TransferPoint::Entry,
+                adapter_point: ProgPoint::after(regalloc2::Inst::new(instruction)),
+                priority: 0,
+                order,
+                transfer: Transfer {
                     value: TransferValue::Selected(value),
                     source: abi_location,
                     destination: residence,
@@ -296,7 +427,7 @@ fn assign_inputs<'s, 'p>(
                     kind: TransferKind::Copy,
                     scratch: vec![],
                 },
-            ));
+            });
         }
     }
     Ok(transfers)
@@ -307,6 +438,7 @@ fn assign_parameters_and_edges<'s, 'p>(
     selected: &'s VerifiedSelectedCallable<'p, SelectedInstruction>,
     target_view: &TargetView<'p>,
     output: &Output,
+    edits: &[ResolvedEdit],
     facts: &Facts,
     spills: &SpillCatalog,
 ) -> Result<(), AllocationPilotError> {
@@ -345,7 +477,13 @@ fn assign_parameters_and_edges<'s, 'p>(
             for (slot, &value) in arguments.iter().enumerate() {
                 let representation = facts.values[value.index()].1;
                 let allocation = if edges.len() == 1 {
-                    identity::allocation_before(output, value.index() as u32, point)
+                    edits
+                        .iter()
+                        .find(|edit| edit.adapter_point == point && edit.value == value)
+                        .map(|edit| edit.from)
+                        .or_else(|| {
+                            identity::allocation_before(output, value.index() as u32, point)
+                        })
                 } else {
                     identity::allocation_after(output, value.index() as u32, point)
                 }
@@ -422,79 +560,4 @@ fn exact_view<P: Payload>(
                 .then_some(view)
         })
         .ok_or(AllocationPilotError::UnknownRegisterView { value })
-}
-
-fn operand_representation(
-    selected: &VerifiedSelectedCallable<'_, SelectedInstruction>,
-    site: Site,
-    slot: usize,
-) -> Result<Representation, AllocationPilotError> {
-    let mut result = None;
-    selected
-        .visit::<()>(|fact| {
-            match fact {
-                SelectedFact::Instruction {
-                    block,
-                    ordinal,
-                    payload,
-                } if site == (Site::Instruction { block, ordinal }) => {
-                    result = payload
-                        .describe()
-                        .operands
-                        .get(slot)
-                        .map(|operand| operand.representation);
-                }
-                SelectedFact::Terminal { block, payload, .. } if site == Site::Terminal(block) => {
-                    result = payload.and_then(|payload| {
-                        payload
-                            .describe()
-                            .operands
-                            .get(slot)
-                            .map(|operand| operand.representation)
-                    });
-                }
-                _ => {}
-            }
-            Ok(())
-        })
-        .expect("infallible selected visitor");
-    result.ok_or(AllocationPilotError::InvalidOrigin)
-}
-
-fn scratch_coordinate(
-    selected: &VerifiedSelectedCallable<'_, SelectedInstruction>,
-    site: Site,
-    flattened: usize,
-) -> Result<(usize, usize, Representation), AllocationPilotError> {
-    let mut result = None;
-    selected
-        .visit::<()>(|fact| {
-            let payload = match fact {
-                SelectedFact::Instruction {
-                    block,
-                    ordinal,
-                    payload,
-                } if site == (Site::Instruction { block, ordinal }) => Some(payload),
-                SelectedFact::Terminal { block, payload, .. } if site == Site::Terminal(block) => {
-                    payload
-                }
-                _ => None,
-            };
-            if let Some(payload) = payload {
-                if let Some(Bundle::Bounded { scratch, .. }) = payload.describe().bundle {
-                    let mut cursor = 0;
-                    for (group, request) in scratch.iter().enumerate() {
-                        for slot in 0..usize::from(request.count.get()) {
-                            if cursor == flattened {
-                                result = Some((group, slot, request.representation));
-                            }
-                            cursor += 1;
-                        }
-                    }
-                }
-            }
-            Ok(())
-        })
-        .expect("infallible selected visitor");
-    result.ok_or(AllocationPilotError::InvalidOrigin)
 }

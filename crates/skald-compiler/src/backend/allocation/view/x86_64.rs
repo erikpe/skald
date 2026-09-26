@@ -287,6 +287,10 @@ impl Target<SelectedInstruction> for X86_64 {
                     slot,
                     constraint: self.constraint(operand, &fixed)?,
                     position: operand_position(payload.opcode(), slot, operand.role),
+                    abi_slot: match operand.constraint {
+                        Constraint::AbiSlot { area, index } => Some((area, index)),
+                        _ => None,
+                    },
                 })
             })
             .collect::<Result<Vec<_>, ViewBuildError>>()?;

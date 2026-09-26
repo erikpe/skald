@@ -1,5 +1,7 @@
 use super::model::ViewBuildError;
-use crate::backend::selected::{AbiBinding, OperandRole, Payload, Representation};
+use crate::backend::selected::{
+    AbiArea, AbiBinding, Constraint, OperandRole, Payload, Representation,
+};
 use regalloc2::{MachineEnv, OperandConstraint, OperandPos, PReg, PRegSet, RegClass};
 
 #[derive(Clone, Copy)]
@@ -9,6 +11,7 @@ pub(super) struct MappedOperand {
     pub(super) slot: usize,
     pub(super) constraint: OperandConstraint,
     pub(super) position: OperandPos,
+    pub(super) abi_slot: Option<(AbiArea, usize)>,
 }
 
 #[derive(Clone, Copy)]
@@ -60,6 +63,10 @@ impl<P: Payload> Target<P> for Neutral {
                 position: match operand.role {
                     OperandRole::Use => OperandPos::Early,
                     OperandRole::Definition => OperandPos::Late,
+                },
+                abi_slot: match operand.constraint {
+                    Constraint::AbiSlot { area, index } => Some((area, index)),
+                    _ => None,
                 },
             })
             .collect();
