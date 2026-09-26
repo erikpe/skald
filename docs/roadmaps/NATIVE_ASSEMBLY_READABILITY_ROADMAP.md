@@ -1,6 +1,6 @@
 # Native Assembly Readability Roadmap
 
-Status: in progress; NR01–NR02 are complete and NR03 is next.
+Status: in progress; NR01–NR03 are complete and NR04 is next.
 Implementation baseline: `d6bce786` (accepted readability design and roadmap),
 the last commit before NR01 implementation. The user commits locally between
 most PR-sized tasks; inspect history as well as the working tree at each task.
@@ -41,7 +41,7 @@ recreate the retired direct emitter.
 
 - [x] NR01 — Normalize physical assembly layout and operand spelling
 - [x] NR02 — Project source and generated-callable display names
-- [ ] NR03 — Adopt readable private symbols and compact block labels
+- [x] NR03 — Adopt readable private symbols and compact block labels
 - [ ] NR04 — Render printable data without changing bytes
 - [ ] NR05 — Review the cumulative output and close
 
@@ -123,14 +123,14 @@ byte-identical object. `git diff --check` passed.
 **Purpose:** use the accepted display facts for inspectable labels while
 retaining exact typed-reference and local-symbol behavior.
 
-- [ ] Assign private callable/data symbols from bounded semantic or category
+- [x] Assign private callable/data symbols from bounded semantic or category
   stems plus canonical unique suffixes. Keep external/runtime names and
   `main` unchanged.
-- [ ] Derive block labels from the unique callable symbol and physical block ID;
+- [x] Derive block labels from the unique callable symbol and physical block ID;
   use one formatter for definitions and every branch reference.
-- [ ] Check assembler-safe escaping, namespace collisions, label-length bounds,
+- [x] Check assembler-safe escaping, namespace collisions, label-length bounds,
   direct/indirect calls, data relocations, and helper references.
-- [ ] Update backend symbol guidance and exact-text tests to assert uniqueness,
+- [x] Update backend symbol guidance and exact-text tests to assert uniqueness,
   identity, and readability rather than the retired numeric spelling.
 
 **Tests:** symbol collision and determinism tests across reordered and
@@ -141,6 +141,19 @@ relocation fixtures, golden corpus, `make compiler-test`,
 **Exit criteria:** all private references resolve to the same typed artifacts,
 labels are compact and recognizable, and assembled code/data plus relocation
 targets match the pre-naming behavior after local-symbol normalization.
+
+**Implementation record (2026-09-26):** private callable and data symbols now
+combine bounded assembler-safe display stems with tagged suffixes from typed
+artifact IDs. Block definitions and branch references share one formatter
+based on the callable symbol and physical block ID; `main`, runtime, and
+external names retain their spelling. Symbol construction rejects private
+namespace collisions. Focused tests cover equal stems, punctuation, long
+labels, identity families, references, helper/data relocations, trace policy,
+assembler acceptance, and cross-process determinism. A maintained generic
+specialization produced a byte-identical ELF object before and after renaming;
+its longest local label fell from 199 to 64 characters. `make check` passed
+(650 golden cases), as did `make msrv-check` on Rust 1.85.0 and
+`git diff --check`.
 
 ### NR04 — Render printable data without changing bytes
 

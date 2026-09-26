@@ -1065,7 +1065,12 @@ spelling is a debugging detail, not a compatibility contract and not an input
 to semantic lookup. Instance and static methods intentionally share the same
 collision-proof class-owned method symbol family because their `MethodId`
 identities are already distinct; static methods do not create a parallel
-symbol namespace.
+symbol namespace. In checked x86-64 assembly, private callable and data
+labels use bounded assembler-safe display stems plus tagged suffixes from
+typed artifact identities. Block labels derive from the unique callable label
+and physical block ID. Display text cannot select or merge artifacts; all
+references still use typed keys. Runtime symbols, external linker names, and
+the exported `main` name retain their existing spelling.
 
 Static-field symbols are deterministic target-private object symbols derived
 from canonical module, class, and field identities. Source visibility does not

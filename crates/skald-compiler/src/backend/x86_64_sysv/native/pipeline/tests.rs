@@ -820,7 +820,7 @@ fn post_planning_observation_failure_is_terminal() {
 }
 
 #[test]
-fn assembly_comments_describe_sources_without_trace_or_symbol_changes() {
+fn assembly_symbols_describe_sources_without_trace_policy_changes() {
     let source = concat!(
         "class Item { value:i64; init(value:i64){self.value=value;} ",
         "fn read()->i64{return self.value;} }",
@@ -854,8 +854,15 @@ fn assembly_comments_describe_sources_without_trace_or_symbol_changes() {
     assert!(omitted.contains("# helper class finalizer"));
     assert!(omitted.contains("# program entry"));
     assert!(omitted.contains("# class dispatch"));
-    assert!(omitted.contains(".Lska_native_callable_"));
-    assert!(omitted.contains(".Lnative_"));
+    assert!(omitted.contains(".Lska_fn_main_helper_f0:"));
+    assert!(omitted.contains(".Lska_main_b0:"));
+    assert!(omitted.contains(".Lska_data_class_dispatch_cd0:"));
+    assert!(omitted.contains("call .Lska_fn_main_helper_f0"));
+    assert!(omitted.contains("call .Lska_fn_main_Item_read_m_c0_i0"));
+    assert!(omitted.contains("rip + .Lska_data_class_dispatch_cd0"));
+    assert!(omitted.contains(".quad .Lska_fn_class_finalizer_"));
+    assert!(!omitted.contains(".Lska_native_callable_"));
+    assert!(!omitted.contains(".Lnative_"));
     crate::test_support::assert_system_assembler_accepts(&omitted);
     crate::test_support::assert_system_assembler_accepts(&enabled);
 }

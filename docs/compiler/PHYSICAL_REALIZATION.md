@@ -136,9 +136,13 @@ display descriptions from verified final MIR and the closed typed catalog.
 The physical renderer receives only inert text: it prints source callable IDs
 and semantic names, generated callable families, and data categories as
 comments where available. Missing source descriptions use a compact fallback;
-trace policy does not affect source descriptions. Comments are not symbol,
-relocation, or verifier inputs, and current private symbol spelling is
-unchanged.
+trace policy does not affect source descriptions. Private callable and data
+symbols combine an assembler-safe bounded semantic or category stem with a
+tagged suffix from the typed artifact identity. Physical block labels append
+the block ID to their unique callable symbol; the exported `main` wrapper uses
+a target-local entry block label. A single formatter supplies definitions and
+branch references. Comments and stems are never symbol, relocation, or verifier
+authority.
 
 Finalization requires every retained callable exactly once, reconciles every
 physical receipt with the finalized selected program, and checks typed references

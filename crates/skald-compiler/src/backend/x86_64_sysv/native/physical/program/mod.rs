@@ -2,11 +2,12 @@
 mod data;
 mod render;
 mod store;
+mod symbols;
 #[cfg(test)]
 mod tests;
 
-use super::super::super::assembly_display::AssemblyDisplayNames;
 use super::verify::{PhysicalReceipt, VerifiedPhysicalCallable};
+use crate::backend::x86_64_sysv::assembly_display::AssemblyDisplayNames;
 use crate::backend::{
     lir::ProgramError as InventoryError,
     plan::{ArtifactId, LirCallableId, PlanError},
@@ -18,6 +19,7 @@ use std::{
 };
 pub(super) use store::FragmentStore;
 pub(in crate::backend) use store::TempFragmentStore;
+use symbols::Symbols;
 
 #[derive(Debug)]
 pub(in crate::backend) enum ProgramError {
@@ -25,6 +27,7 @@ pub(in crate::backend) enum ProgramError {
     DuplicateDefinition,
     DuplicateDataDefinition(ArtifactId),
     MissingDefinition(ArtifactId),
+    SymbolCollision(String),
     StaleReceipt,
     Render,
     Store(io::Error),
@@ -38,6 +41,7 @@ impl std::fmt::Display for ProgramError {
                 write!(f, "duplicate physical data definition: {id:?}")
             }
             Self::MissingDefinition(id) => write!(f, "missing physical definition: {id:?}"),
+            Self::SymbolCollision(name) => write!(f, "colliding physical symbol: {name}"),
             Self::StaleReceipt => f.write_str("stale physical receipt"),
             Self::Render => f.write_str("physical rendering failed"),
             Self::Store(error) => write!(f, "physical fragment storage: {error}"),
@@ -119,7 +123,7 @@ impl<'p, S: FragmentStore> PhysicalProgramBuilder<'p, S> {
             expected: BTreeSet::new(),
             completed: BTreeMap::new(),
             store,
-            symbols: Symbols::new(context, external)?,
+            symbols: Symbols::new(context, external, &display)?,
             display,
         })
     }
@@ -224,75 +228,5 @@ impl VerifiedAssembly {
     }
     pub(in crate::backend) fn into_string(self) -> String {
         self.text
-    }
-}
-
-struct Symbols {
-    names: BTreeMap<ArtifactId, String>,
-}
-impl Symbols {
-    fn new(
-        context: &SelectionContext<'_>,
-        mut external: BTreeMap<crate::identity::ExternalLinkId, String>,
-    ) -> Result<Self, ProgramError> {
-        let mut ids = context
-            .catalog()
-            .plan()
-            .artifacts()
-            .map(|d| d.key)
-            .collect::<BTreeSet<_>>();
-        ids.extend(context.catalog().declarations().map(|d| d.key));
-        ids.extend(
-            context
-                .catalog()
-                .plan()
-                .callables()
-                .map(|d| ArtifactId::Callable(d.key)),
-        );
-        let names = ids
-            .into_iter()
-            .enumerate()
-            .map(|(i, id)| -> Result<_, ProgramError> {
-                Ok((
-                    id,
-                    match id {
-                        ArtifactId::Runtime(service) => runtime_symbol(service).to_owned(),
-                        ArtifactId::TraceTls => crate::backend::RUNTIME_TRACE_TOP_SYMBOL.to_owned(),
-                        ArtifactId::Callable(LirCallableId::Entry) => "main".to_owned(),
-                        ArtifactId::External(key) => external
-                            .remove(&key)
-                            .filter(|name| !name.is_empty())
-                            .ok_or(ProgramError::MissingDefinition(id))?,
-                        ArtifactId::Callable(_) => format!(".Lska_native_callable_{i}"),
-                        ArtifactId::Data(_) => format!(".Lska_native_data_{i}"),
-                    },
-                ))
-            })
-            .collect::<Result<_, _>>()?;
-        if !external.is_empty() {
-            return Err(PlanError::UnknownDeclaration.into());
-        }
-        Ok(Self { names })
-    }
-    fn name(&self, id: ArtifactId) -> String {
-        self.names
-            .get(&id)
-            .cloned()
-            .expect("closed typed dependency must have a symbol")
-    }
-}
-
-fn runtime_symbol(service: crate::backend::plan::RuntimeService) -> &'static str {
-    use crate::backend::plan::RuntimeService::*;
-    match service {
-        Allocate => "ska_rt_alloc",
-        Free => "ska_rt_free",
-        Panic => "ska_rt_panic",
-        IoStandardHandle => "ska_rt_io_standard_handle",
-        IoOpen => "ska_rt_io_open",
-        IoRead => "ska_rt_io_read",
-        IoWrite => "ska_rt_io_write",
-        IoClose => "ska_rt_io_close",
-        AbiMarker => crate::backend::RUNTIME_ABI_MARKER_SYMBOL,
     }
 }

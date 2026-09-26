@@ -350,7 +350,7 @@ fn complete_with_policy(
 fn published_assembly_separates_labels_from_indented_instructions_and_data() {
     let assembly = complete_with_policy("fn main() -> i64 { return 7; }", false, false, |_| {});
     assert!(assembly.starts_with(".intel_syntax noprefix\n.text\n\n"));
-    assert!(assembly.contains(".type main, @function\nmain:\n.Lnative_"));
+    assert!(assembly.contains(".type main, @function\nmain:\n.Lska_main_b0:"));
     assert!(assembly.lines().any(|line| line.starts_with("    mov ")));
     assert!(assembly.lines().any(|line| line.starts_with("    .byte ")));
     assert!(!assembly.lines().any(|line| line.starts_with("mov ")));
@@ -382,7 +382,7 @@ fn symbol_before(assembly: &str, rendered: &str) -> String {
         .rev()
         .find_map(|line| {
             line.strip_suffix(':')
-                .filter(|line| line.starts_with(".Lska_native_data_"))
+                .filter(|line| line.starts_with(".Lska_data_"))
         })
         .expect("data initializer must follow its private symbol")
         .to_owned()
@@ -474,8 +474,8 @@ fn entry_first_layout_keeps_explicit_cfg_and_encodes_only_next_jumps_as_fallthro
         .position(|line| line == "main:")
         .expect("entry callable symbol must be present");
     let lines = assembly.lines().collect::<Vec<_>>();
-    assert!(lines[main + 1].starts_with(".Lnative_"));
-    assert!(lines[main + 1].ends_with("_0:"));
+    assert!(lines[main + 1].starts_with(".Lska_main_b"));
+    assert!(lines[main + 1] == ".Lska_main_b0:");
 }
 #[test]
 fn concrete_scalar_calls_loops_transfers_and_frames_preserve_derivation() {

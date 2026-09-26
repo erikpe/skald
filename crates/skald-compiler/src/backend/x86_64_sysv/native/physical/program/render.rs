@@ -25,7 +25,7 @@ pub(super) fn callable(
     writeln!(out, "{name}:")?;
     debug_assert_eq!(draft.entry.0, 0);
     for (block_index, block) in draft.blocks.iter().enumerate() {
-        writeln!(out, ".Lnative_{}_{}:", ordinal(owner), block.id.0)?;
+        writeln!(out, "{}:", block_label(owner, &name, block.id))?;
         let terminal = block
             .groups
             .iter()
@@ -50,7 +50,7 @@ pub(super) fn callable(
                 }
                 out.push_str("    ");
                 format::format_instruction(&mut out, instruction, symbol, |id| {
-                    format!(".Lnative_{}_{}", ordinal(owner), id.0)
+                    block_label(owner, &name, id)
                 })?;
                 out.push('\n');
             }
@@ -122,17 +122,37 @@ pub(super) fn data_section(definition: &DataDefinition) -> &'static str {
     }
 }
 
-fn ordinal(key: LirCallableId) -> String {
-    format!("{:?}", key)
-        .bytes()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+fn block_label(owner: LirCallableId, symbol: &str, block: super::super::model::BlockId) -> String {
+    let prefix = if owner == LirCallableId::Entry {
+        ".Lska_main"
+    } else {
+        symbol
+    };
+    format!("{prefix}_b{}", block.0)
 }
 
 #[cfg(test)]
 mod tests {
     use super::super::super::model::{BlockId, Condition, Instruction};
-    use super::is_fallthrough;
+    use super::{block_label, is_fallthrough};
+    use crate::backend::plan::LirCallableId;
+    use crate::identity::{CallableId, FunctionId};
+
+    #[test]
+    fn block_labels_use_the_unique_callable_symbol_and_physical_id() {
+        assert_eq!(
+            block_label(
+                LirCallableId::Source(CallableId::Function(FunctionId::new(0))),
+                ".Lska_fn_example_f0",
+                BlockId(2),
+            ),
+            ".Lska_fn_example_f0_b2"
+        );
+        assert_eq!(
+            block_label(LirCallableId::Entry, "main", BlockId(0)),
+            ".Lska_main_b0"
+        );
+    }
 
     #[test]
     fn only_a_terminal_unconditional_jump_to_the_next_block_falls_through() {
