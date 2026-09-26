@@ -120,3 +120,10 @@ and source attestations, reversed-order capture provenance, semantic and phase
 parity, deterministic artifacts, allocation accounting, comparison replay,
 and the immutable RA11 thresholds. The retained bundle and invocation are
 owned by the low-level compiler measurement guide.
+
+`verify_register_allocation_adoption.py` verifies the retained RA11 full-corpus
+adoption decision without executing timed work. It replays raw event ordering
+and comparison, requires exact policy/semantic/artifact/observation parity,
+applies the immutable RA09 gates, classifies every allocator-path stack slot,
+and reproduces the recorded go decision. The retained bundle and invocation
+are owned by the same guide.

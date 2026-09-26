@@ -1,0 +1,2640 @@
+{
+  "schema": 1,
+  "kind": "register-allocation-ra11-decision",
+  "decision": "go",
+  "compiler_revision": "87351860972fa6ddb9366843231c7cb1c36601e5",
+  "captures": [
+    {
+      "run_id": "pair-psep380o",
+      "order_start": 0,
+      "workloads": {
+        "compile/small-source": {
+          "baseline": {
+            "assembly_sha256": "530a973ae7d91eaec90a5d54f3a1350fdf001a9a747f031f220f62dc4f51547c",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 19,
+            "moves": 9,
+            "frame_traffic": 4,
+            "maximum_frame_bytes": 24,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 2.514357,
+            "compile_peak_rss_kib_median": 11416,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "b3843e8622c50699c5866c4591e0535d4939710b4cb9a457b0de779e16b3ad54",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 13,
+            "moves": 5,
+            "frame_traffic": 0,
+            "maximum_frame_bytes": 8,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 2.675267,
+            "compile_peak_rss_kib_median": 11604,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 2,
+              "register-resident values": 2,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 2,
+              "peak live ranges": 2
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "compile/many-modules-large-cfg": {
+          "baseline": {
+            "assembly_sha256": "4170789a122d3f5618200ef2d332e6d11af897fc67a371723dd55f8dd5aff55e",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 366996,
+            "moves": 292932,
+            "frame_traffic": 243612,
+            "maximum_frame_bytes": 114984,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 9551.180655,
+            "compile_peak_rss_kib_median": 165484,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "91717fe7f2d6d6c889fa65bd7ca7fa614ada8ead27f401d8c504893eedbc89b9",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 159513,
+            "moves": 89078,
+            "frame_traffic": 31851,
+            "maximum_frame_bytes": 4776,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 6101.084927,
+            "compile_peak_rss_kib_median": 134252,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 102478,
+              "register-resident values": 102478,
+              "split values": 2382,
+              "spill slots": 98,
+              "spill bytes": 784,
+              "reused spill slots": 1,
+              "spills": 27,
+              "reloads": 45,
+              "allocator moves": 6792,
+              "coalesced moves": 0,
+              "preserved resources": 698,
+              "preservation transfers": 1730,
+              "allocation ranges": 108927,
+              "peak live ranges": 109067
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 98,
+            "physical_spill_bytes": 784,
+            "callee_preservation_slots": 698,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "compile/many-generic-applications": {
+          "baseline": {
+            "assembly_sha256": "2e306c01c3c572b0059e7c62edb78ea655e1519c8e4851b6841e9975cee466a5",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 901,
+            "moves": 581,
+            "frame_traffic": 461,
+            "maximum_frame_bytes": 744,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 15.517868,
+            "compile_peak_rss_kib_median": 13392,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "0e08466bbf7e6edf1e01aba0ed769de1c42295d2e0cdb77a6c288777d5deaea7",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 474,
+            "moves": 190,
+            "frame_traffic": 16,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 17.040373,
+            "compile_peak_rss_kib_median": 13476,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 259,
+              "register-resident values": 259,
+              "split values": 27,
+              "spill slots": 1,
+              "spill bytes": 8,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 35,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 4,
+              "allocation ranges": 308,
+              "peak live ranges": 319
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 1,
+            "physical_spill_bytes": 8,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "compile/nested-ownership": {
+          "baseline": {
+            "assembly_sha256": "fd9e6939c7c9fc604ae96154e6e1e895a0d41b9dc35e31a0adb4c9fcc0f60ead",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 96141,
+            "moves": 71552,
+            "frame_traffic": 59841,
+            "maximum_frame_bytes": 4664,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 1583.036437,
+            "compile_peak_rss_kib_median": 63744,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "ee4cda5a7670aed65ec5422f5b43a8b54e528f895b8e700cc4666f0c985818d0",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 45486,
+            "moves": 22566,
+            "frame_traffic": 8285,
+            "maximum_frame_bytes": 1416,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 1497.303566,
+            "compile_peak_rss_kib_median": 59192,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 24540,
+              "register-resident values": 24540,
+              "split values": 483,
+              "spill slots": 15,
+              "spill bytes": 120,
+              "reused spill slots": 0,
+              "spills": 3,
+              "reloads": 4,
+              "allocator moves": 2335,
+              "coalesced moves": 0,
+              "preserved resources": 549,
+              "preservation transfers": 1158,
+              "allocation ranges": 26844,
+              "peak live ranges": 26865
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 15,
+            "physical_spill_bytes": 120,
+            "callee_preservation_slots": 549,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/generic-vector-growth": {
+          "baseline": {
+            "assembly_sha256": "9cc48282b17a758df50f8bf4ec779d3f58291e7156146092eb83e32d4fa5df5a",
+            "executable_sha256": "a3412ca4da891d83b199cb17a0fbf8c3e0166ec52b53c8639d4fd4a7e9d204f0",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 4999,
+            "moves": 3687,
+            "frame_traffic": 2986,
+            "maximum_frame_bytes": 3304,
+            "native_text_bytes": 27991,
+            "compile_wall_ms_median": 358.557615,
+            "compile_peak_rss_kib_median": 31672,
+            "native_wall_ms_median": 2.39274,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "eb4ad83acc4e7dd760b8899d7a73ba7b7933253502397ae23b28aae962c948d4",
+            "executable_sha256": "7336b9743edc30fb40fa0d9f846474b01abb198cc4d67a349931b5cab15dd4fe",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 2383,
+            "moves": 1169,
+            "frame_traffic": 329,
+            "maximum_frame_bytes": 264,
+            "native_text_bytes": 10999,
+            "compile_wall_ms_median": 358.290217,
+            "compile_peak_rss_kib_median": 31680,
+            "native_wall_ms_median": 1.854934,
+            "allocation": {
+              "selected values": 1261,
+              "register-resident values": 1261,
+              "split values": 26,
+              "spill slots": 1,
+              "spill bytes": 8,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 133,
+              "coalesced moves": 0,
+              "preserved resources": 37,
+              "preservation transfers": 77,
+              "allocation ranges": 1379,
+              "peak live ranges": 1380
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 1,
+            "physical_spill_bytes": 8,
+            "callee_preservation_slots": 37,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u8-range": {
+          "baseline": {
+            "assembly_sha256": "aa4bcf541b261966758eda46974905ae0aeb4c939848e040697e72f9d025f254",
+            "executable_sha256": "bd1d3563575fd5fae9a732c62acd704af81481258962334d5365091e842ca3b6",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 120,
+            "moves": 87,
+            "frame_traffic": 71,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1463,
+            "compile_wall_ms_median": 5.045232,
+            "compile_peak_rss_kib_median": 12284,
+            "native_wall_ms_median": 293.912191,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "088dcfa30a406f2d57b79c02a196abd5010a2b56d8253fecd91087f58f44fcfd",
+            "executable_sha256": "bf3dfec639d186228aa74707a6c427861107a891289cbd86b6ce05fac53ef4ba",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 65,
+            "moves": 33,
+            "frame_traffic": 17,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1223,
+            "compile_wall_ms_median": 5.333675,
+            "compile_peak_rss_kib_median": 12464,
+            "native_wall_ms_median": 80.075065,
+            "allocation": {
+              "selected values": 27,
+              "register-resident values": 27,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 27,
+              "peak live ranges": 27
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u8-while": {
+          "baseline": {
+            "assembly_sha256": "83e3f7a2cdc40b261dbcf4cdc4138fdc735bd148acf49daddfbe8d0016ca9846",
+            "executable_sha256": "9ec1cd2b5842276cdf9f097db3411cd0d97cb33476c3d81d59cb6b0bc68a8715",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 120,
+            "moves": 87,
+            "frame_traffic": 71,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1463,
+            "compile_wall_ms_median": 4.05307,
+            "compile_peak_rss_kib_median": 12020,
+            "native_wall_ms_median": 293.103427,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "ecf3b786a43d401d9549a3c6e1282b2e2ef054374095195e9d3a8799088aca8e",
+            "executable_sha256": "e2c4c610a9530e4986e861b4b2ab68482d7ef321c9677b34ca81424ec0f7dfa9",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 65,
+            "moves": 33,
+            "frame_traffic": 17,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1223,
+            "compile_wall_ms_median": 4.126143,
+            "compile_peak_rss_kib_median": 12200,
+            "native_wall_ms_median": 80.473561,
+            "allocation": {
+              "selected values": 27,
+              "register-resident values": 27,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 27,
+              "peak live ranges": 27
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u64-range": {
+          "baseline": {
+            "assembly_sha256": "f333122fbe3a322b58fcb0ddc69f321b87677922ce25f7e2261096abf847d507",
+            "executable_sha256": "987865274bc41ea2aa3e7b3b26e5c57989384c79a40ed5a6b80542f9afc32d90",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 4.60457,
+            "compile_peak_rss_kib_median": 12196,
+            "native_wall_ms_median": 55.773215,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "f1502bf4be4d8cfda0f14aec4fe7fedbef4eff98f740caba8f4346a4328b1a3b",
+            "executable_sha256": "3ece6f3141a8e2335503340235be00e75c6924b3cf305547810baa483baab423",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 4.570037,
+            "compile_peak_rss_kib_median": 12352,
+            "native_wall_ms_median": 16.256298,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u64-while": {
+          "baseline": {
+            "assembly_sha256": "19a98391bc146599d44240db775e516752ea83ea90b8e0fb86d46ba0ea16c401",
+            "executable_sha256": "4e43aa210cb2ce4dbd5a5f2648982d713916e447964419181d308f1930feca4e",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 3.588005,
+            "compile_peak_rss_kib_median": 11988,
+            "native_wall_ms_median": 55.77562,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "928d50e3bda4e4581fe9e070225e256cd1f71eac529fa45f3734e49e30e02134",
+            "executable_sha256": "25304d4787c943b2ddf18e56d5c6f238472b1a56191f624cba20703840e24c9f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 3.747536,
+            "compile_peak_rss_kib_median": 12116,
+            "native_wall_ms_median": 16.41456,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-i64-range": {
+          "baseline": {
+            "assembly_sha256": "a2e20a242ee038acde7207df8c98db02bfb999c8f869b98fe184218e594ee8cb",
+            "executable_sha256": "7170e3379d69df2c4db380e7522f884cfbdef13f9934babb735452a50ad7234f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 4.911907,
+            "compile_peak_rss_kib_median": 12252,
+            "native_wall_ms_median": 55.715605,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "166ba7d59f5b61af8388471e9d8909c4b3cc78eab4b4e12172d814f99f638b75",
+            "executable_sha256": "2450ed25e0b920730e64c512ac8e271bf836bcc45f5858541556d61616f2eb02",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 4.933292,
+            "compile_peak_rss_kib_median": 12304,
+            "native_wall_ms_median": 15.875179,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-i64-while": {
+          "baseline": {
+            "assembly_sha256": "8a15ef3b6d68d7f969e031fa046d76aba5a8403dc7e341a509ed56f627dbc546",
+            "executable_sha256": "b9f82c1352fbb88b01396d7e5dbc94e228d94730493d3ea7fe6132723ba66bb8",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 3.588636,
+            "compile_peak_rss_kib_median": 11948,
+            "native_wall_ms_median": 55.697566,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "63efec2a8b6ea9fd30986be810cb305a9108f729143b1e2c548b3802f1a21514",
+            "executable_sha256": "32741a22a1d100bb1b74946d43a3078b451f0bfd9798cd6718b725b238a944b4",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 3.976877,
+            "compile_peak_rss_kib_median": 12164,
+            "native_wall_ms_median": 15.964331,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-call-recursion-enabled": {
+          "baseline": {
+            "assembly_sha256": "5dc46dfd4afa364ddf59126972a760d9bcdbf9262fe272491b4c08f50056645c",
+            "executable_sha256": "372c7beb036fc24f7475ac4188ccb56696151cdf97f228f16bdd107aa9358fb2",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 249,
+            "moves": 187,
+            "frame_traffic": 139,
+            "maximum_frame_bytes": 312,
+            "native_text_bytes": 2263,
+            "compile_wall_ms_median": 4.880966,
+            "compile_peak_rss_kib_median": 12536,
+            "native_wall_ms_median": 122.181139,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "0368e08fedea67dc1657d1a4f351d233a9410e9d12ae1b957c5300d11467fb68",
+            "executable_sha256": "1b31aff1f15c6a52e9fa66ff3da6fc385fc7653485813e70d7b4a4dd47c0ef2f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 125,
+            "moves": 64,
+            "frame_traffic": 14,
+            "maximum_frame_bytes": 56,
+            "native_text_bytes": 1527,
+            "compile_wall_ms_median": 4.992472,
+            "compile_peak_rss_kib_median": 12564,
+            "native_wall_ms_median": 36.722826,
+            "allocation": {
+              "selected values": 61,
+              "register-resident values": 61,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 2,
+              "coalesced moves": 0,
+              "preserved resources": 1,
+              "preservation transfers": 3,
+              "allocation ranges": 61,
+              "peak live ranges": 61
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 1,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-call-recursion-omitted": {
+          "baseline": {
+            "assembly_sha256": "489b972cab7489329610572829503f856c6096c1963485ab877d956dfc4a1d28",
+            "executable_sha256": "db4ffa3d4ea50d01af5e27733e326b0412e581c568745e3369cd6613adcd50f3",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 129,
+            "moves": 89,
+            "frame_traffic": 69,
+            "maximum_frame_bytes": 168,
+            "native_text_bytes": 1511,
+            "compile_wall_ms_median": 3.798902,
+            "compile_peak_rss_kib_median": 12080,
+            "native_wall_ms_median": 63.976554,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "afb883e4973a053fb2172d5e625f2dfd29586dfd260a521f0434648e8e1bb22b",
+            "executable_sha256": "58e6d7bb45f37548b53a18f8f3773142ec0301589765789a0baa401bf45cf5f3",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 73,
+            "moves": 34,
+            "frame_traffic": 14,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1271,
+            "compile_wall_ms_median": 4.034189,
+            "compile_peak_rss_kib_median": 12216,
+            "native_wall_ms_median": 26.877412,
+            "allocation": {
+              "selected values": 29,
+              "register-resident values": 29,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 1,
+              "preservation transfers": 3,
+              "allocation ranges": 29,
+              "peak live ranges": 29
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 1,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-tight-loop-enabled": {
+          "baseline": {
+            "assembly_sha256": "a836f35d1d0a003ef28bc38c7d12f983ff904fb989accc2d3e0a0f63d3ee7b12",
+            "executable_sha256": "66d6cc220a45b9d83996c091b40e29b8c08eae37b3b5ced22fb78cca3b9fa117",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 232,
+            "moves": 175,
+            "frame_traffic": 141,
+            "maximum_frame_bytes": 472,
+            "native_text_bytes": 2215,
+            "compile_wall_ms_median": 5.488456,
+            "compile_peak_rss_kib_median": 12656,
+            "native_wall_ms_median": 109.795388,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "d57508c19b6d600d1a487905ea75f9d818469b98ed732ded7dc3845d7452533e",
+            "executable_sha256": "8fddb7c3b20e38410ae6ccad7979262dfc9d4d067326639f103877b05da41498",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 118,
+            "moves": 62,
+            "frame_traffic": 27,
+            "maximum_frame_bytes": 88,
+            "native_text_bytes": 1479,
+            "compile_wall_ms_median": 5.81404,
+            "compile_peak_rss_kib_median": 12688,
+            "native_wall_ms_median": 29.838296,
+            "allocation": {
+              "selected values": 55,
+              "register-resident values": 55,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 1,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 56,
+              "peak live ranges": 56
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-tight-loop-omitted": {
+          "baseline": {
+            "assembly_sha256": "345dd39b6c122feccf31bd5629e17be33d337b475bd0a6a1354fa0fb7bcac1d1",
+            "executable_sha256": "e3d1cd58203550940ee8202b5d078ca9bf26209a09708c610350d04f10f46c69",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 172,
+            "moves": 126,
+            "frame_traffic": 106,
+            "maximum_frame_bytes": 312,
+            "native_text_bytes": 1831,
+            "compile_wall_ms_median": 4.955594,
+            "compile_peak_rss_kib_median": 12220,
+            "native_wall_ms_median": 109.934529,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "2929419a502102dda45c98c1f51d837a11f72c3839fc59cd986b7e0adec6cb9b",
+            "executable_sha256": "b57ad4ce538832bfea7b27a57df177d3074fe55d2a754863ebb69350ebc51cb4",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 92,
+            "moves": 47,
+            "frame_traffic": 27,
+            "maximum_frame_bytes": 72,
+            "native_text_bytes": 1335,
+            "compile_wall_ms_median": 5.061328,
+            "compile_peak_rss_kib_median": 12424,
+            "native_wall_ms_median": 30.571652,
+            "allocation": {
+              "selected values": 39,
+              "register-resident values": 39,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 40,
+              "peak live ranges": 40
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-allocation-enabled": {
+          "baseline": {
+            "assembly_sha256": "13206ae1d8efaf8c53772fc5856cfa7cf5101758fe2928643e0c424877b79051",
+            "executable_sha256": "b0840b2aadac1329b704608782c31adfee2b4bf63a3930be7da290b2cd8f41a5",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 384,
+            "moves": 285,
+            "frame_traffic": 219,
+            "maximum_frame_bytes": 520,
+            "native_text_bytes": 2871,
+            "compile_wall_ms_median": 5.962111,
+            "compile_peak_rss_kib_median": 12764,
+            "native_wall_ms_median": 75.006217,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "e8a286522483f938dce2540fbf7efb8df2320d74e6e7d3af292b19fd77201ccc",
+            "executable_sha256": "be2531b85ba81069238cfc95f32ff8ed2ede517ffe106258982beda7860776b6",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 197,
+            "moves": 100,
+            "frame_traffic": 23,
+            "maximum_frame_bytes": 72,
+            "native_text_bytes": 1783,
+            "compile_wall_ms_median": 6.249467,
+            "compile_peak_rss_kib_median": 12936,
+            "native_wall_ms_median": 38.96624,
+            "allocation": {
+              "selected values": 92,
+              "register-resident values": 92,
+              "split values": 3,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 9,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 5,
+              "allocation ranges": 107,
+              "peak live ranges": 107
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-allocation-omitted": {
+          "baseline": {
+            "assembly_sha256": "9b472066e48b17bf24f1a19769ab5a65f69a0365b0d9df63f0e8de0ab8af3083",
+            "executable_sha256": "e1d682a69d341a4acad53337ecd7b2e3142f9fd990c2fb14cd56f857a28c50d3",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 262,
+            "moves": 186,
+            "frame_traffic": 147,
+            "maximum_frame_bytes": 312,
+            "native_text_bytes": 2151,
+            "compile_wall_ms_median": 5.191921,
+            "compile_peak_rss_kib_median": 12224,
+            "native_wall_ms_median": 62.211241,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "0f33c2a490d758939b597e36d1482f544497c038ead99009a7b33b7251001cfa",
+            "executable_sha256": "9e938476d8c6dc40d92cd789acf4ddbcdacd59a9dea1ee871b4135ce16da7c60",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 145,
+            "moves": 71,
+            "frame_traffic": 23,
+            "maximum_frame_bytes": 56,
+            "native_text_bytes": 1527,
+            "compile_wall_ms_median": 5.496725,
+            "compile_peak_rss_kib_median": 12524,
+            "native_wall_ms_median": 35.510124,
+            "allocation": {
+              "selected values": 59,
+              "register-resident values": 59,
+              "split values": 3,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 7,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 5,
+              "allocation ranges": 74,
+              "peak live ranges": 74
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-representative-golden-enabled": {
+          "baseline": {
+            "assembly_sha256": "b31a28263b3f64fdbfb4cdb33bd6ef3c4951f4f63d0dc91ca98ea7e1ba58c830",
+            "executable_sha256": "104d60b27b7e0039a2b8ec2c1edded7c426027925576d129fcdc90318c018737",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 71269,
+            "moves": 59903,
+            "frame_traffic": 50181,
+            "maximum_frame_bytes": 60600,
+            "native_text_bytes": 431032,
+            "compile_wall_ms_median": 2061.007507,
+            "compile_peak_rss_kib_median": 69808,
+            "native_wall_ms_median": 1.864417,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "8aba1ea34f3dbf455fc695f0ca1807c2a32427da1ede7558aabb0191dc30e69f",
+            "executable_sha256": "276aeae96f84836d302d74f3ac65bc44bcb2fa849bb1add299e23c702bc6ce5a",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 28721,
+            "moves": 17711,
+            "frame_traffic": 7628,
+            "maximum_frame_bytes": 936,
+            "native_text_bytes": 136664,
+            "compile_wall_ms_median": 1556.968445,
+            "compile_peak_rss_kib_median": 61112,
+            "native_wall_ms_median": 1.833781,
+            "allocation": {
+              "selected values": 20989,
+              "register-resident values": 20989,
+              "split values": 46,
+              "spill slots": 9,
+              "spill bytes": 72,
+              "reused spill slots": 1,
+              "spills": 3,
+              "reloads": 3,
+              "allocator moves": 361,
+              "coalesced moves": 0,
+              "preserved resources": 61,
+              "preservation transfers": 139,
+              "allocation ranges": 21265,
+              "peak live ranges": 21313
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 9,
+            "physical_spill_bytes": 72,
+            "callee_preservation_slots": 61,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-representative-golden-omitted": {
+          "baseline": {
+            "assembly_sha256": "cde9b9c97fe326ac2bd7909c59701607abafd75fbde1e8b734bd27d2e42c1e4a",
+            "executable_sha256": "a4cd64a2769b80ea62a61fe90cee430084c984ef8764eac2b0f26fb43dbf918f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 64804,
+            "moves": 54807,
+            "frame_traffic": 46271,
+            "maximum_frame_bytes": 60440,
+            "native_text_bytes": 389896,
+            "compile_wall_ms_median": 1905.281488,
+            "compile_peak_rss_kib_median": 64004,
+            "native_wall_ms_median": 1.8568,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "56c5c929125bd31bad5b9b91c399618e54060d16984355f7265d9294e2e197d6",
+            "executable_sha256": "935896fc5e5605e335272840dd131a4084cb1a2e48ee3aff1c080ed18ad8d543",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 26095,
+            "moves": 16456,
+            "frame_traffic": 7616,
+            "maximum_frame_bytes": 920,
+            "native_text_bytes": 122920,
+            "compile_wall_ms_median": 1406.801335,
+            "compile_peak_rss_kib_median": 55840,
+            "native_wall_ms_median": 1.83099,
+            "allocation": {
+              "selected values": 19109,
+              "register-resident values": 19109,
+              "split values": 45,
+              "spill slots": 9,
+              "spill bytes": 72,
+              "reused spill slots": 1,
+              "spills": 3,
+              "reloads": 3,
+              "allocator moves": 304,
+              "coalesced moves": 0,
+              "preserved resources": 56,
+              "preservation transfers": 127,
+              "allocation ranges": 19381,
+              "peak live ranges": 19429
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 9,
+            "physical_spill_bytes": 72,
+            "callee_preservation_slots": 56,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/scalar-calls-enabled": {
+          "baseline": {
+            "assembly_sha256": "3fc2b0c333e0bf81db04cf3599ac6dea35e1af38b955a8fd085fae0509489bdd",
+            "executable_sha256": "6727919cbce576f6d41e93dbe09b5a6dea6ea385801ad2e8b91abc6bedaad19a",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 13178,
+            "moves": 9967,
+            "frame_traffic": 8267,
+            "maximum_frame_bytes": 4840,
+            "native_text_bytes": 76136,
+            "compile_wall_ms_median": 491.638172,
+            "compile_peak_rss_kib_median": 31552,
+            "native_wall_ms_median": 39.857729,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "5c392ea2b83376b1a7b5ae70cc1305dc22cc83d933a9d92aa0a384f967e3316a",
+            "executable_sha256": "4a9a137bafae161ed104fe4f657c1ea46fe8cb74c2f126fea6e34abe5e45ae90",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 6178,
+            "moves": 3185,
+            "frame_traffic": 1217,
+            "maximum_frame_bytes": 664,
+            "native_text_bytes": 29032,
+            "compile_wall_ms_median": 483.912467,
+            "compile_peak_rss_kib_median": 31640,
+            "native_wall_ms_median": 11.936357,
+            "allocation": {
+              "selected values": 3347,
+              "register-resident values": 3347,
+              "split values": 47,
+              "spill slots": 3,
+              "spill bytes": 24,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 258,
+              "coalesced moves": 0,
+              "preserved resources": 62,
+              "preservation transfers": 136,
+              "allocation ranges": 3581,
+              "peak live ranges": 3583
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 3,
+            "physical_spill_bytes": 24,
+            "callee_preservation_slots": 62,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/scalar-calls-omitted": {
+          "baseline": {
+            "assembly_sha256": "42026bc19e81d69f95067d3ddc3e6576d3a220b4c37d51d8117e851e27ce7010",
+            "executable_sha256": "8e52f9e4e6569c06e1f53f58217add2c464729169a5e6f6ce1ee1fa9237c6934",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 9925,
+            "moves": 7397,
+            "frame_traffic": 6304,
+            "maximum_frame_bytes": 3752,
+            "native_text_bytes": 55448,
+            "compile_wall_ms_median": 468.355517,
+            "compile_peak_rss_kib_median": 31504,
+            "native_wall_ms_median": 33.152954,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "bf69165f78d036f4804fc82ecf815cd2a340f96ec6273459d7d76d100051fd81",
+            "executable_sha256": "496dbd79c2c18d201f5984909959b2d4f0b9d00be5af8e9fa59a955315dea0f1",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 4850,
+            "moves": 2541,
+            "frame_traffic": 1208,
+            "maximum_frame_bytes": 648,
+            "native_text_bytes": 22072,
+            "compile_wall_ms_median": 466.197985,
+            "compile_peak_rss_kib_median": 31616,
+            "native_wall_ms_median": 10.782856,
+            "allocation": {
+              "selected values": 2406,
+              "register-resident values": 2406,
+              "split values": 47,
+              "spill slots": 3,
+              "spill bytes": 24,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 230,
+              "coalesced moves": 0,
+              "preserved resources": 59,
+              "preservation transfers": 127,
+              "allocation ranges": 2639,
+              "peak live ranges": 2641
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 3,
+            "physical_spill_bytes": 24,
+            "callee_preservation_slots": 59,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/register-allocation-pilot": {
+          "baseline": {
+            "assembly_sha256": "8a958ca95ed2ca28043b609d208379f67aef9e64225a681f4bbd1df04dc52ccc",
+            "executable_sha256": "c2649792252a382ae6beb4b87dbd0af32930532a0715ffc0c41249b1539999bc",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 2563,
+            "moves": 1800,
+            "frame_traffic": 1397,
+            "maximum_frame_bytes": 1288,
+            "native_text_bytes": 14551,
+            "compile_wall_ms_median": 37.324107,
+            "compile_peak_rss_kib_median": 14584,
+            "native_wall_ms_median": 1.517565,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "afb4ac915c3864abd412795bd526417a4c90c8d76458c4afe0b476c7d3c71262",
+            "executable_sha256": "38815d26ed924f84f2405408e2b4509c06f0de8ebb9131ee6a61cfd3350c0a26",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 1318,
+            "moves": 618,
+            "frame_traffic": 208,
+            "maximum_frame_bytes": 264,
+            "native_text_bytes": 6807,
+            "compile_wall_ms_median": 39.513123,
+            "compile_peak_rss_kib_median": 14600,
+            "native_wall_ms_median": 1.523766,
+            "allocation": {
+              "selected values": 646,
+              "register-resident values": 646,
+              "split values": 4,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 7,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 4,
+              "allocation ranges": 656,
+              "peak live ranges": 695
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        }
+      }
+    },
+    {
+      "run_id": "pair-fpbykcrq",
+      "order_start": 1,
+      "workloads": {
+        "compile/small-source": {
+          "baseline": {
+            "assembly_sha256": "530a973ae7d91eaec90a5d54f3a1350fdf001a9a747f031f220f62dc4f51547c",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 19,
+            "moves": 9,
+            "frame_traffic": 4,
+            "maximum_frame_bytes": 24,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 2.491342,
+            "compile_peak_rss_kib_median": 11380,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "b3843e8622c50699c5866c4591e0535d4939710b4cb9a457b0de779e16b3ad54",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 13,
+            "moves": 5,
+            "frame_traffic": 0,
+            "maximum_frame_bytes": 8,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 2.667062,
+            "compile_peak_rss_kib_median": 11860,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 2,
+              "register-resident values": 2,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 2,
+              "peak live ranges": 2
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "compile/many-modules-large-cfg": {
+          "baseline": {
+            "assembly_sha256": "4170789a122d3f5618200ef2d332e6d11af897fc67a371723dd55f8dd5aff55e",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 366996,
+            "moves": 292932,
+            "frame_traffic": 243612,
+            "maximum_frame_bytes": 114984,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 9520.66494,
+            "compile_peak_rss_kib_median": 164828,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "91717fe7f2d6d6c889fa65bd7ca7fa614ada8ead27f401d8c504893eedbc89b9",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 159513,
+            "moves": 89078,
+            "frame_traffic": 31851,
+            "maximum_frame_bytes": 4776,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 6085.3027,
+            "compile_peak_rss_kib_median": 134612,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 102478,
+              "register-resident values": 102478,
+              "split values": 2382,
+              "spill slots": 98,
+              "spill bytes": 784,
+              "reused spill slots": 1,
+              "spills": 27,
+              "reloads": 45,
+              "allocator moves": 6792,
+              "coalesced moves": 0,
+              "preserved resources": 698,
+              "preservation transfers": 1730,
+              "allocation ranges": 108927,
+              "peak live ranges": 109067
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 98,
+            "physical_spill_bytes": 784,
+            "callee_preservation_slots": 698,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "compile/many-generic-applications": {
+          "baseline": {
+            "assembly_sha256": "2e306c01c3c572b0059e7c62edb78ea655e1519c8e4851b6841e9975cee466a5",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 901,
+            "moves": 581,
+            "frame_traffic": 461,
+            "maximum_frame_bytes": 744,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 15.466831,
+            "compile_peak_rss_kib_median": 13420,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "0e08466bbf7e6edf1e01aba0ed769de1c42295d2e0cdb77a6c288777d5deaea7",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 474,
+            "moves": 190,
+            "frame_traffic": 16,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 17.096639,
+            "compile_peak_rss_kib_median": 13472,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 259,
+              "register-resident values": 259,
+              "split values": 27,
+              "spill slots": 1,
+              "spill bytes": 8,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 35,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 4,
+              "allocation ranges": 308,
+              "peak live ranges": 319
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 1,
+            "physical_spill_bytes": 8,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "compile/nested-ownership": {
+          "baseline": {
+            "assembly_sha256": "fd9e6939c7c9fc604ae96154e6e1e895a0d41b9dc35e31a0adb4c9fcc0f60ead",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 96141,
+            "moves": 71552,
+            "frame_traffic": 59841,
+            "maximum_frame_bytes": 4664,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 1569.034519,
+            "compile_peak_rss_kib_median": 63704,
+            "native_wall_ms_median": null,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "ee4cda5a7670aed65ec5422f5b43a8b54e528f895b8e700cc4666f0c985818d0",
+            "executable_sha256": null,
+            "native_semantics": null,
+            "instructions": 45486,
+            "moves": 22566,
+            "frame_traffic": 8285,
+            "maximum_frame_bytes": 1416,
+            "native_text_bytes": null,
+            "compile_wall_ms_median": 1489.322302,
+            "compile_peak_rss_kib_median": 62300,
+            "native_wall_ms_median": null,
+            "allocation": {
+              "selected values": 24540,
+              "register-resident values": 24540,
+              "split values": 483,
+              "spill slots": 15,
+              "spill bytes": 120,
+              "reused spill slots": 0,
+              "spills": 3,
+              "reloads": 4,
+              "allocator moves": 2335,
+              "coalesced moves": 0,
+              "preserved resources": 549,
+              "preservation transfers": 1158,
+              "allocation ranges": 26844,
+              "peak live ranges": 26865
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 15,
+            "physical_spill_bytes": 120,
+            "callee_preservation_slots": 549,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/generic-vector-growth": {
+          "baseline": {
+            "assembly_sha256": "9cc48282b17a758df50f8bf4ec779d3f58291e7156146092eb83e32d4fa5df5a",
+            "executable_sha256": "a3412ca4da891d83b199cb17a0fbf8c3e0166ec52b53c8639d4fd4a7e9d204f0",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 4999,
+            "moves": 3687,
+            "frame_traffic": 2986,
+            "maximum_frame_bytes": 3304,
+            "native_text_bytes": 27991,
+            "compile_wall_ms_median": 362.623267,
+            "compile_peak_rss_kib_median": 31696,
+            "native_wall_ms_median": 2.382832,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "eb4ad83acc4e7dd760b8899d7a73ba7b7933253502397ae23b28aae962c948d4",
+            "executable_sha256": "7336b9743edc30fb40fa0d9f846474b01abb198cc4d67a349931b5cab15dd4fe",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 2383,
+            "moves": 1169,
+            "frame_traffic": 329,
+            "maximum_frame_bytes": 264,
+            "native_text_bytes": 10999,
+            "compile_wall_ms_median": 359.50346,
+            "compile_peak_rss_kib_median": 31848,
+            "native_wall_ms_median": 1.861433,
+            "allocation": {
+              "selected values": 1261,
+              "register-resident values": 1261,
+              "split values": 26,
+              "spill slots": 1,
+              "spill bytes": 8,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 133,
+              "coalesced moves": 0,
+              "preserved resources": 37,
+              "preservation transfers": 77,
+              "allocation ranges": 1379,
+              "peak live ranges": 1380
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 1,
+            "physical_spill_bytes": 8,
+            "callee_preservation_slots": 37,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u8-range": {
+          "baseline": {
+            "assembly_sha256": "aa4bcf541b261966758eda46974905ae0aeb4c939848e040697e72f9d025f254",
+            "executable_sha256": "bd1d3563575fd5fae9a732c62acd704af81481258962334d5365091e842ca3b6",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 120,
+            "moves": 87,
+            "frame_traffic": 71,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1463,
+            "compile_wall_ms_median": 5.043557,
+            "compile_peak_rss_kib_median": 12256,
+            "native_wall_ms_median": 294.531334,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "088dcfa30a406f2d57b79c02a196abd5010a2b56d8253fecd91087f58f44fcfd",
+            "executable_sha256": "bf3dfec639d186228aa74707a6c427861107a891289cbd86b6ce05fac53ef4ba",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 65,
+            "moves": 33,
+            "frame_traffic": 17,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1223,
+            "compile_wall_ms_median": 5.13808,
+            "compile_peak_rss_kib_median": 12468,
+            "native_wall_ms_median": 80.136825,
+            "allocation": {
+              "selected values": 27,
+              "register-resident values": 27,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 27,
+              "peak live ranges": 27
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u8-while": {
+          "baseline": {
+            "assembly_sha256": "83e3f7a2cdc40b261dbcf4cdc4138fdc735bd148acf49daddfbe8d0016ca9846",
+            "executable_sha256": "9ec1cd2b5842276cdf9f097db3411cd0d97cb33476c3d81d59cb6b0bc68a8715",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 120,
+            "moves": 87,
+            "frame_traffic": 71,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1463,
+            "compile_wall_ms_median": 3.970092,
+            "compile_peak_rss_kib_median": 12060,
+            "native_wall_ms_median": 294.578095,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "ecf3b786a43d401d9549a3c6e1282b2e2ef054374095195e9d3a8799088aca8e",
+            "executable_sha256": "e2c4c610a9530e4986e861b4b2ab68482d7ef321c9677b34ca81424ec0f7dfa9",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 65,
+            "moves": 33,
+            "frame_traffic": 17,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1223,
+            "compile_wall_ms_median": 4.135856,
+            "compile_peak_rss_kib_median": 12156,
+            "native_wall_ms_median": 80.318109,
+            "allocation": {
+              "selected values": 27,
+              "register-resident values": 27,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 27,
+              "peak live ranges": 27
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u64-range": {
+          "baseline": {
+            "assembly_sha256": "f333122fbe3a322b58fcb0ddc69f321b87677922ce25f7e2261096abf847d507",
+            "executable_sha256": "987865274bc41ea2aa3e7b3b26e5c57989384c79a40ed5a6b80542f9afc32d90",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 4.453528,
+            "compile_peak_rss_kib_median": 12192,
+            "native_wall_ms_median": 55.805506,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "f1502bf4be4d8cfda0f14aec4fe7fedbef4eff98f740caba8f4346a4328b1a3b",
+            "executable_sha256": "3ece6f3141a8e2335503340235be00e75c6924b3cf305547810baa483baab423",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 4.635371,
+            "compile_peak_rss_kib_median": 12412,
+            "native_wall_ms_median": 15.91512,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-u64-while": {
+          "baseline": {
+            "assembly_sha256": "19a98391bc146599d44240db775e516752ea83ea90b8e0fb86d46ba0ea16c401",
+            "executable_sha256": "4e43aa210cb2ce4dbd5a5f2648982d713916e447964419181d308f1930feca4e",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 3.522896,
+            "compile_peak_rss_kib_median": 11892,
+            "native_wall_ms_median": 55.77435,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "928d50e3bda4e4581fe9e070225e256cd1f71eac529fa45f3734e49e30e02134",
+            "executable_sha256": "25304d4787c943b2ddf18e56d5c6f238472b1a56191f624cba20703840e24c9f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 3.637155,
+            "compile_peak_rss_kib_median": 12128,
+            "native_wall_ms_median": 16.261884,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-i64-range": {
+          "baseline": {
+            "assembly_sha256": "a2e20a242ee038acde7207df8c98db02bfb999c8f869b98fe184218e594ee8cb",
+            "executable_sha256": "7170e3379d69df2c4db380e7522f884cfbdef13f9934babb735452a50ad7234f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 4.999091,
+            "compile_peak_rss_kib_median": 12232,
+            "native_wall_ms_median": 55.947207,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "166ba7d59f5b61af8388471e9d8909c4b3cc78eab4b4e12172d814f99f638b75",
+            "executable_sha256": "2450ed25e0b920730e64c512ac8e271bf836bcc45f5858541556d61616f2eb02",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 4.985566,
+            "compile_peak_rss_kib_median": 12444,
+            "native_wall_ms_median": 16.107883,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/range-i64-while": {
+          "baseline": {
+            "assembly_sha256": "8a15ef3b6d68d7f969e031fa046d76aba5a8403dc7e341a509ed56f627dbc546",
+            "executable_sha256": "b9f82c1352fbb88b01396d7e5dbc94e228d94730493d3ea7fe6132723ba66bb8",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 88,
+            "moves": 63,
+            "frame_traffic": 51,
+            "maximum_frame_bytes": 184,
+            "native_text_bytes": 1383,
+            "compile_wall_ms_median": 3.90897,
+            "compile_peak_rss_kib_median": 11944,
+            "native_wall_ms_median": 55.780796,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "63efec2a8b6ea9fd30986be810cb305a9108f729143b1e2c548b3802f1a21514",
+            "executable_sha256": "32741a22a1d100bb1b74946d43a3078b451f0bfd9798cd6718b725b238a944b4",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 49,
+            "moves": 25,
+            "frame_traffic": 13,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1191,
+            "compile_wall_ms_median": 3.892244,
+            "compile_peak_rss_kib_median": 12108,
+            "native_wall_ms_median": 16.004649,
+            "allocation": {
+              "selected values": 19,
+              "register-resident values": 19,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 19,
+              "peak live ranges": 19
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-call-recursion-enabled": {
+          "baseline": {
+            "assembly_sha256": "5dc46dfd4afa364ddf59126972a760d9bcdbf9262fe272491b4c08f50056645c",
+            "executable_sha256": "372c7beb036fc24f7475ac4188ccb56696151cdf97f228f16bdd107aa9358fb2",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 249,
+            "moves": 187,
+            "frame_traffic": 139,
+            "maximum_frame_bytes": 312,
+            "native_text_bytes": 2263,
+            "compile_wall_ms_median": 4.986651,
+            "compile_peak_rss_kib_median": 12496,
+            "native_wall_ms_median": 122.48865,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "0368e08fedea67dc1657d1a4f351d233a9410e9d12ae1b957c5300d11467fb68",
+            "executable_sha256": "1b31aff1f15c6a52e9fa66ff3da6fc385fc7653485813e70d7b4a4dd47c0ef2f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 125,
+            "moves": 64,
+            "frame_traffic": 14,
+            "maximum_frame_bytes": 56,
+            "native_text_bytes": 1527,
+            "compile_wall_ms_median": 5.001837,
+            "compile_peak_rss_kib_median": 12560,
+            "native_wall_ms_median": 36.913733,
+            "allocation": {
+              "selected values": 61,
+              "register-resident values": 61,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 2,
+              "coalesced moves": 0,
+              "preserved resources": 1,
+              "preservation transfers": 3,
+              "allocation ranges": 61,
+              "peak live ranges": 61
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 1,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-call-recursion-omitted": {
+          "baseline": {
+            "assembly_sha256": "489b972cab7489329610572829503f856c6096c1963485ab877d956dfc4a1d28",
+            "executable_sha256": "db4ffa3d4ea50d01af5e27733e326b0412e581c568745e3369cd6613adcd50f3",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 129,
+            "moves": 89,
+            "frame_traffic": 69,
+            "maximum_frame_bytes": 168,
+            "native_text_bytes": 1511,
+            "compile_wall_ms_median": 4.123923,
+            "compile_peak_rss_kib_median": 12080,
+            "native_wall_ms_median": 63.49485,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "afb883e4973a053fb2172d5e625f2dfd29586dfd260a521f0434648e8e1bb22b",
+            "executable_sha256": "58e6d7bb45f37548b53a18f8f3773142ec0301589765789a0baa401bf45cf5f3",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 73,
+            "moves": 34,
+            "frame_traffic": 14,
+            "maximum_frame_bytes": 40,
+            "native_text_bytes": 1271,
+            "compile_wall_ms_median": 4.261675,
+            "compile_peak_rss_kib_median": 12220,
+            "native_wall_ms_median": 27.058637,
+            "allocation": {
+              "selected values": 29,
+              "register-resident values": 29,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 1,
+              "preservation transfers": 3,
+              "allocation ranges": 29,
+              "peak live ranges": 29
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 1,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-tight-loop-enabled": {
+          "baseline": {
+            "assembly_sha256": "a836f35d1d0a003ef28bc38c7d12f983ff904fb989accc2d3e0a0f63d3ee7b12",
+            "executable_sha256": "66d6cc220a45b9d83996c091b40e29b8c08eae37b3b5ced22fb78cca3b9fa117",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 232,
+            "moves": 175,
+            "frame_traffic": 141,
+            "maximum_frame_bytes": 472,
+            "native_text_bytes": 2215,
+            "compile_wall_ms_median": 5.59097,
+            "compile_peak_rss_kib_median": 12644,
+            "native_wall_ms_median": 110.029806,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "d57508c19b6d600d1a487905ea75f9d818469b98ed732ded7dc3845d7452533e",
+            "executable_sha256": "8fddb7c3b20e38410ae6ccad7979262dfc9d4d067326639f103877b05da41498",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 118,
+            "moves": 62,
+            "frame_traffic": 27,
+            "maximum_frame_bytes": 88,
+            "native_text_bytes": 1479,
+            "compile_wall_ms_median": 5.518726,
+            "compile_peak_rss_kib_median": 12808,
+            "native_wall_ms_median": 30.138303,
+            "allocation": {
+              "selected values": 55,
+              "register-resident values": 55,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 1,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 56,
+              "peak live ranges": 56
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-tight-loop-omitted": {
+          "baseline": {
+            "assembly_sha256": "345dd39b6c122feccf31bd5629e17be33d337b475bd0a6a1354fa0fb7bcac1d1",
+            "executable_sha256": "e3d1cd58203550940ee8202b5d078ca9bf26209a09708c610350d04f10f46c69",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 172,
+            "moves": 126,
+            "frame_traffic": 106,
+            "maximum_frame_bytes": 312,
+            "native_text_bytes": 1831,
+            "compile_wall_ms_median": 5.054861,
+            "compile_peak_rss_kib_median": 12184,
+            "native_wall_ms_median": 110.040258,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "2929419a502102dda45c98c1f51d837a11f72c3839fc59cd986b7e0adec6cb9b",
+            "executable_sha256": "b57ad4ce538832bfea7b27a57df177d3074fe55d2a754863ebb69350ebc51cb4",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 92,
+            "moves": 47,
+            "frame_traffic": 27,
+            "maximum_frame_bytes": 72,
+            "native_text_bytes": 1335,
+            "compile_wall_ms_median": 4.932502,
+            "compile_peak_rss_kib_median": 12364,
+            "native_wall_ms_median": 31.028297,
+            "allocation": {
+              "selected values": 39,
+              "register-resident values": 39,
+              "split values": 0,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 0,
+              "coalesced moves": 0,
+              "preserved resources": 0,
+              "preservation transfers": 0,
+              "allocation ranges": 40,
+              "peak live ranges": 40
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 0,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-allocation-enabled": {
+          "baseline": {
+            "assembly_sha256": "13206ae1d8efaf8c53772fc5856cfa7cf5101758fe2928643e0c424877b79051",
+            "executable_sha256": "b0840b2aadac1329b704608782c31adfee2b4bf63a3930be7da290b2cd8f41a5",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 384,
+            "moves": 285,
+            "frame_traffic": 219,
+            "maximum_frame_bytes": 520,
+            "native_text_bytes": 2871,
+            "compile_wall_ms_median": 6.069713,
+            "compile_peak_rss_kib_median": 12840,
+            "native_wall_ms_median": 75.11671,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "e8a286522483f938dce2540fbf7efb8df2320d74e6e7d3af292b19fd77201ccc",
+            "executable_sha256": "be2531b85ba81069238cfc95f32ff8ed2ede517ffe106258982beda7860776b6",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 197,
+            "moves": 100,
+            "frame_traffic": 23,
+            "maximum_frame_bytes": 72,
+            "native_text_bytes": 1783,
+            "compile_wall_ms_median": 6.325519,
+            "compile_peak_rss_kib_median": 12876,
+            "native_wall_ms_median": 38.729981,
+            "allocation": {
+              "selected values": 92,
+              "register-resident values": 92,
+              "split values": 3,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 9,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 5,
+              "allocation ranges": 107,
+              "peak live ranges": 107
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-allocation-omitted": {
+          "baseline": {
+            "assembly_sha256": "9b472066e48b17bf24f1a19769ab5a65f69a0365b0d9df63f0e8de0ab8af3083",
+            "executable_sha256": "e1d682a69d341a4acad53337ecd7b2e3142f9fd990c2fb14cd56f857a28c50d3",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 262,
+            "moves": 186,
+            "frame_traffic": 147,
+            "maximum_frame_bytes": 312,
+            "native_text_bytes": 2151,
+            "compile_wall_ms_median": 5.19251,
+            "compile_peak_rss_kib_median": 12212,
+            "native_wall_ms_median": 62.36069,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "0f33c2a490d758939b597e36d1482f544497c038ead99009a7b33b7251001cfa",
+            "executable_sha256": "9e938476d8c6dc40d92cd789acf4ddbcdacd59a9dea1ee871b4135ce16da7c60",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 145,
+            "moves": 71,
+            "frame_traffic": 23,
+            "maximum_frame_bytes": 56,
+            "native_text_bytes": 1527,
+            "compile_wall_ms_median": 5.47761,
+            "compile_peak_rss_kib_median": 12376,
+            "native_wall_ms_median": 35.494104,
+            "allocation": {
+              "selected values": 59,
+              "register-resident values": 59,
+              "split values": 3,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 7,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 5,
+              "allocation ranges": 74,
+              "peak live ranges": 74
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-representative-golden-enabled": {
+          "baseline": {
+            "assembly_sha256": "b31a28263b3f64fdbfb4cdb33bd6ef3c4951f4f63d0dc91ca98ea7e1ba58c830",
+            "executable_sha256": "104d60b27b7e0039a2b8ec2c1edded7c426027925576d129fcdc90318c018737",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 71269,
+            "moves": 59903,
+            "frame_traffic": 50181,
+            "maximum_frame_bytes": 60600,
+            "native_text_bytes": 431032,
+            "compile_wall_ms_median": 2078.842928,
+            "compile_peak_rss_kib_median": 69016,
+            "native_wall_ms_median": 1.892841,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "8aba1ea34f3dbf455fc695f0ca1807c2a32427da1ede7558aabb0191dc30e69f",
+            "executable_sha256": "276aeae96f84836d302d74f3ac65bc44bcb2fa849bb1add299e23c702bc6ce5a",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 28721,
+            "moves": 17711,
+            "frame_traffic": 7628,
+            "maximum_frame_bytes": 936,
+            "native_text_bytes": 136664,
+            "compile_wall_ms_median": 1578.565812,
+            "compile_peak_rss_kib_median": 61360,
+            "native_wall_ms_median": 1.823846,
+            "allocation": {
+              "selected values": 20989,
+              "register-resident values": 20989,
+              "split values": 46,
+              "spill slots": 9,
+              "spill bytes": 72,
+              "reused spill slots": 1,
+              "spills": 3,
+              "reloads": 3,
+              "allocator moves": 361,
+              "coalesced moves": 0,
+              "preserved resources": 61,
+              "preservation transfers": 139,
+              "allocation ranges": 21265,
+              "peak live ranges": 21313
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 9,
+            "physical_spill_bytes": 72,
+            "callee_preservation_slots": 61,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/runtime-trace-representative-golden-omitted": {
+          "baseline": {
+            "assembly_sha256": "cde9b9c97fe326ac2bd7909c59701607abafd75fbde1e8b734bd27d2e42c1e4a",
+            "executable_sha256": "a4cd64a2769b80ea62a61fe90cee430084c984ef8764eac2b0f26fb43dbf918f",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 64804,
+            "moves": 54807,
+            "frame_traffic": 46271,
+            "maximum_frame_bytes": 60440,
+            "native_text_bytes": 389896,
+            "compile_wall_ms_median": 1911.153289,
+            "compile_peak_rss_kib_median": 65608,
+            "native_wall_ms_median": 1.876939,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "56c5c929125bd31bad5b9b91c399618e54060d16984355f7265d9294e2e197d6",
+            "executable_sha256": "935896fc5e5605e335272840dd131a4084cb1a2e48ee3aff1c080ed18ad8d543",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "2b41a5fd20ec0e390f6fd79ca6aa993276c23bbb064f4281416713deb1a6bf2a",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 26095,
+            "moves": 16456,
+            "frame_traffic": 7616,
+            "maximum_frame_bytes": 920,
+            "native_text_bytes": 122920,
+            "compile_wall_ms_median": 1405.998141,
+            "compile_peak_rss_kib_median": 56160,
+            "native_wall_ms_median": 1.841056,
+            "allocation": {
+              "selected values": 19109,
+              "register-resident values": 19109,
+              "split values": 45,
+              "spill slots": 9,
+              "spill bytes": 72,
+              "reused spill slots": 1,
+              "spills": 3,
+              "reloads": 3,
+              "allocator moves": 304,
+              "coalesced moves": 0,
+              "preserved resources": 56,
+              "preservation transfers": 127,
+              "allocation ranges": 19381,
+              "peak live ranges": 19429
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 9,
+            "physical_spill_bytes": 72,
+            "callee_preservation_slots": 56,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/scalar-calls-enabled": {
+          "baseline": {
+            "assembly_sha256": "3fc2b0c333e0bf81db04cf3599ac6dea35e1af38b955a8fd085fae0509489bdd",
+            "executable_sha256": "6727919cbce576f6d41e93dbe09b5a6dea6ea385801ad2e8b91abc6bedaad19a",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 13178,
+            "moves": 9967,
+            "frame_traffic": 8267,
+            "maximum_frame_bytes": 4840,
+            "native_text_bytes": 76136,
+            "compile_wall_ms_median": 491.741376,
+            "compile_peak_rss_kib_median": 31720,
+            "native_wall_ms_median": 39.767168,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "5c392ea2b83376b1a7b5ae70cc1305dc22cc83d933a9d92aa0a384f967e3316a",
+            "executable_sha256": "4a9a137bafae161ed104fe4f657c1ea46fe8cb74c2f126fea6e34abe5e45ae90",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 6178,
+            "moves": 3185,
+            "frame_traffic": 1217,
+            "maximum_frame_bytes": 664,
+            "native_text_bytes": 29032,
+            "compile_wall_ms_median": 487.924882,
+            "compile_peak_rss_kib_median": 31664,
+            "native_wall_ms_median": 11.822262,
+            "allocation": {
+              "selected values": 3347,
+              "register-resident values": 3347,
+              "split values": 47,
+              "spill slots": 3,
+              "spill bytes": 24,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 258,
+              "coalesced moves": 0,
+              "preserved resources": 62,
+              "preservation transfers": 136,
+              "allocation ranges": 3581,
+              "peak live ranges": 3583
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 3,
+            "physical_spill_bytes": 24,
+            "callee_preservation_slots": 62,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/scalar-calls-omitted": {
+          "baseline": {
+            "assembly_sha256": "42026bc19e81d69f95067d3ddc3e6576d3a220b4c37d51d8117e851e27ce7010",
+            "executable_sha256": "8e52f9e4e6569c06e1f53f58217add2c464729169a5e6f6ce1ee1fa9237c6934",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 9925,
+            "moves": 7397,
+            "frame_traffic": 6304,
+            "maximum_frame_bytes": 3752,
+            "native_text_bytes": 55448,
+            "compile_wall_ms_median": 467.989664,
+            "compile_peak_rss_kib_median": 31560,
+            "native_wall_ms_median": 33.198541,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "bf69165f78d036f4804fc82ecf815cd2a340f96ec6273459d7d76d100051fd81",
+            "executable_sha256": "496dbd79c2c18d201f5984909959b2d4f0b9d00be5af8e9fa59a955315dea0f1",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "412550c3726c17baafc4337e42905c106aa9bcb6b8494b5484d05e8ce8ef1f18",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 4850,
+            "moves": 2541,
+            "frame_traffic": 1208,
+            "maximum_frame_bytes": 648,
+            "native_text_bytes": 22072,
+            "compile_wall_ms_median": 466.835269,
+            "compile_peak_rss_kib_median": 31848,
+            "native_wall_ms_median": 10.700545,
+            "allocation": {
+              "selected values": 2406,
+              "register-resident values": 2406,
+              "split values": 47,
+              "spill slots": 3,
+              "spill bytes": 24,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 230,
+              "coalesced moves": 0,
+              "preserved resources": 59,
+              "preservation transfers": 127,
+              "allocation ranges": 2639,
+              "peak live ranges": 2641
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 3,
+            "physical_spill_bytes": 24,
+            "callee_preservation_slots": 59,
+            "transfer_scratch_slots": 0
+          }
+        },
+        "native/register-allocation-pilot": {
+          "baseline": {
+            "assembly_sha256": "8a958ca95ed2ca28043b609d208379f67aef9e64225a681f4bbd1df04dc52ccc",
+            "executable_sha256": "c2649792252a382ae6beb4b87dbd0af32930532a0715ffc0c41249b1539999bc",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 2563,
+            "moves": 1800,
+            "frame_traffic": 1397,
+            "maximum_frame_bytes": 1288,
+            "native_text_bytes": 14551,
+            "compile_wall_ms_median": 37.360947,
+            "compile_peak_rss_kib_median": 14636,
+            "native_wall_ms_median": 1.531668,
+            "allocation": {}
+          },
+          "candidate": {
+            "assembly_sha256": "afb4ac915c3864abd412795bd526417a4c90c8d76458c4afe0b476c7d3c71262",
+            "executable_sha256": "38815d26ed924f84f2405408e2b4509c06f0de8ebb9131ee6a61cfd3350c0a26",
+            "native_semantics": {
+              "status": 0,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instructions": 1318,
+            "moves": 618,
+            "frame_traffic": 208,
+            "maximum_frame_bytes": 264,
+            "native_text_bytes": 6807,
+            "compile_wall_ms_median": 39.514774,
+            "compile_peak_rss_kib_median": 14644,
+            "native_wall_ms_median": 1.546261,
+            "allocation": {
+              "selected values": 646,
+              "register-resident values": 646,
+              "split values": 4,
+              "spill slots": 0,
+              "spill bytes": 0,
+              "reused spill slots": 0,
+              "spills": 0,
+              "reloads": 0,
+              "allocator moves": 7,
+              "coalesced moves": 0,
+              "preserved resources": 2,
+              "preservation transfers": 4,
+              "allocation ranges": 656,
+              "peak live ranges": 695
+            }
+          },
+          "stack": {
+            "general_homes": 0,
+            "physical_spill_slots": 0,
+            "physical_spill_bytes": 0,
+            "callee_preservation_slots": 2,
+            "transfer_scratch_slots": 0
+          }
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "generic_outcome": "inconclusive",
+    "issues": [],
+    "interpretation": "Six short compile-time comparisons are generically inconclusive, but both captures independently satisfy the immutable RA09 ratio ceilings; no compatibility or validity issue is present."
+  },
+  "thresholds": {
+    "source": "../register_allocation_ra09_192d768d/thresholds.json",
+    "immutable_copy_sha256": "bdc2f2ec874d0e7f4a96ada019126a2f3502dbb81802f3fb9fabcc9b46ee1e7d",
+    "all_pass": true,
+    "maximum_compile_wall_ratio": 1.108186230088535,
+    "maximum_compile_peak_rss_ratio": 1.0421792618629173,
+    "maximum_native_wall_ratio": 1.009527521630014,
+    "structural_regressions": []
+  },
+  "stack_classification": {
+    "general_value_homes": 0,
+    "physical_spills": "typed allocator spill slots",
+    "other_storage": "callee-save and fixed-copy preservation only"
+  },
+  "stack_totals": [
+    {
+      "general_homes": 0,
+      "physical_spill_slots": 139,
+      "physical_spill_bytes": 1112,
+      "callee_preservation_slots": 1532,
+      "transfer_scratch_slots": 0
+    },
+    {
+      "general_homes": 0,
+      "physical_spill_slots": 139,
+      "physical_spill_bytes": 1112,
+      "callee_preservation_slots": 1532,
+      "transfer_scratch_slots": 0
+    }
+  ],
+  "attribution": {
+    "structural_results": "Allocation improves instructions, moves, direct frame traffic, maximum frame size, and native text for every applicable corpus workload.",
+    "native_time": "All native ratios are within the frozen or manifest review limits; the representative pilot is the only near-neutral case and remains below 1.05.",
+    "compile_time": "The largest ratio is on a short workload and remains below the frozen 1.15 ceiling; large workloads benefit from substantially smaller emitted programs.",
+    "peak_rss": "All ratios remain below the frozen 1.15 ceiling; allocation introduces no material retained-corpus memory regression.",
+    "remaining_stack": "General homes are zero. Remaining value storage consists of typed physical spill slots; ordinary storage consists solely of ABI/callee preservation.",
+    "allocator_edits": "Residual moves are attributed to allocator splitting, fixed constraints, and preservation. They do not prevent any frozen structural or runtime gate."
+  },
+  "authorization": "RA12 may apply the go branch and make checked allocation production."
+}

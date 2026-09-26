@@ -62,6 +62,20 @@ jmp .Lnative_probe_1
             "unreferenced_private_data_definitions": 1,
         })
 
+    def test_private_data_reference_counting_distinguishes_symbol_prefixes(self):
+        assembly = """.type probe,@function
+probe:
+ret
+.size probe, .-probe
+.Lska_native_data_1:
+.byte 1
+.Lska_native_data_10:
+.quad .Lska_native_data_10
+"""
+        metrics = emission_metrics(assembly)
+        self.assertEqual(metrics["private_data_definitions"], 2)
+        self.assertEqual(metrics["unreferenced_private_data_definitions"], 1)
+
     def test_entry_alias_and_fallthrough_have_no_layout_trampolines(self):
         assembly = """.type probe, @function
 probe:

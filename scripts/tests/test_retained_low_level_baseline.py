@@ -15,6 +15,7 @@ from measurement_support import MeasurementFailure, sha256_bytes
 from verify_low_level_baseline import read_json, verify_bundle
 from verify_address_mode_formation import verify_bundle as verify_address_mode_bundle
 from verify_register_allocation_pilot import verify_bundle as verify_allocation_bundle
+from verify_register_allocation_adoption import verify_bundle as verify_adoption_bundle
 
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/pre_migration_9e3cebb1"
@@ -22,6 +23,7 @@ ADOPTION_NO_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_l
 ADOPTION_GO = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e"
 ADDRESS_MODE = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6"
 REGISTER_ALLOCATION = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/register_allocation_ra09_192d768d"
+REGISTER_ALLOCATION_ADOPTION = Path(__file__).resolve().parents[2] / "tests/measurements/low_level_compiler/register_allocation_ra11_87351860"
 
 
 class RetainedBaselineTests(unittest.TestCase):
@@ -253,6 +255,49 @@ class RetainedRegisterAllocationPilotTests(unittest.TestCase):
             (bundle / "thresholds.json").write_text(json.dumps(thresholds) + "\n")
             with self.assertRaisesRegex(MeasurementFailure, "hash mismatch: thresholds.json"):
                 verify_allocation_bundle(bundle)
+
+
+class RetainedRegisterAllocationAdoptionTests(unittest.TestCase):
+    def test_bundle_replays_and_authorizes_cutover(self):
+        decision = verify_adoption_bundle(REGISTER_ALLOCATION_ADOPTION)
+        self.assertEqual(decision["decision"], "go")
+        self.assertEqual(decision["thresholds"]["structural_regressions"], [])
+        self.assertLessEqual(decision["thresholds"]["maximum_compile_wall_ratio"], 1.15)
+        self.assertTrue(all(
+            capture["general_homes"] == 0
+            and capture["transfer_scratch_slots"] == 0
+            for capture in decision["stack_totals"]
+        ))
+
+    def test_bundle_hashes_reject_decision_corruption(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = Path(temporary) / "evidence"
+            shutil.copytree(REGISTER_ALLOCATION_ADOPTION, bundle)
+            decision = read_json(bundle / "decision.json")
+            decision["decision"] = "no-go"
+            (bundle / "decision.json").write_text(json.dumps(decision) + "\n")
+            with self.assertRaisesRegex(MeasurementFailure, "hash mismatch: decision.json"):
+                verify_adoption_bundle(bundle)
+
+    def test_bundle_recomputes_the_threshold_summary(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = Path(temporary) / "evidence"
+            shutil.copytree(REGISTER_ALLOCATION_ADOPTION, bundle)
+            decision_path = bundle / "decision.json"
+            decision = read_json(decision_path)
+            decision["thresholds"]["maximum_compile_wall_ratio"] = 0
+            decision_path.write_text(json.dumps(decision) + "\n")
+
+            index_path = bundle / "index.json"
+            index = read_json(index_path)
+            index["files"]["decision.json"] = sha256_bytes(decision_path.read_bytes())
+            index_path.write_text(json.dumps(index) + "\n")
+
+            with self.assertRaisesRegex(
+                MeasurementFailure,
+                "decision threshold summary does not reproduce",
+            ):
+                verify_adoption_bundle(bundle)
 
 
 if __name__ == "__main__":

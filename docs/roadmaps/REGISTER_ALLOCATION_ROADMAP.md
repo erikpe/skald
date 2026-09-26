@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA10 are complete and RA11 is next.
+Status: active; RA01–RA11 are complete and RA12 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -76,7 +76,7 @@ code already hidden by intermediate commits.
 - [x] RA08 — Integrate allocation errors, inspection, and observations
 - [x] RA09 — Qualify the representative pilot and freeze quality thresholds
 - [x] RA10 — Complete private language and policy coverage
-- [ ] RA11 — Measure and decide production adoption
+- [x] RA11 — Measure and decide production adoption
 - [ ] RA12 — Apply the measured adoption decision
 - [ ] RA13 — Resolve baseline placement and transition artifacts
 - [ ] RA14 — Review the cumulative change, clean artifacts, and close
@@ -672,21 +672,21 @@ RA11 is the next task.
 **Purpose:** apply the frozen AM07 boundary and RA09 thresholds to a complete
 candidate before production ownership changes.
 
-- [ ] Build baseline and allocator candidates from one artifact-free committed
+- [x] Build baseline and allocator candidates from one artifact-free committed
   endpoint and capture two compatible reversed-order runs over the frozen u64,
   scalar/calls, and wider retained adoption corpus.
-- [ ] Require exact semantic, ABI, trace, artifact, policy, phase-observation,
+- [x] Require exact semantic, ABI, trace, artifact, policy, phase-observation,
   deterministic dump, and executable/hash agreement appropriate to each role.
-- [ ] Require zero general every-value `Home` storage on the allocator path;
+- [x] Require zero general every-value `Home` storage on the allocator path;
   classify every stack value as an actual spill or a separately named existing
   obligation.
-- [ ] Apply the frozen RA09 thresholds and the design's half-gap/u64 floors to
+- [x] Apply the frozen RA09 thresholds and the design's half-gap/u64 floors to
   instructions, moves, frame traffic, maximum frame, text, native time, compile
   time, RSS, and allocation observations.
-- [ ] Attribute every material regression to allocation preference, splitting,
+- [x] Attribute every material regression to allocation preference, splitting,
   spill/reload, preservation, remaining semantic storage, or a separately
   scoped future transform. Do not relabel unexplained costs acceptable.
-- [ ] Record one decision: **go**, **bounded correction**, or **no-go**. A
+- [x] Record one decision: **go**, **bounded correction**, or **no-go**. A
   bounded correction adds reviewed PR-sized tasks before RA12 and repeats this
   exact evidence; no-go keeps baseline production and sends RA12 down its
   cleanup branch.
@@ -698,6 +698,38 @@ endpoint.
 
 **Exit criteria:** compatible retained evidence supports one explicit decision.
 Only **go** authorizes allocator cutover; an inconclusive capture is not a go.
+
+**Implementation record and decision (2026-09-26):** the retained
+[RA11 evidence](../../tests/measurements/low_level_compiler/register_allocation_ra11_87351860/README.md)
+contains baseline and private-allocator compilers built from committed endpoint
+`87351860`, the immutable RA09 thresholds, the full 21-configuration adoption
+corpus plus the representative pilot, and two qualifying CPU-pinned captures
+with reversed starting orders. Raw reports, exact compiler/runtime/source/harness
+provenance, comparison replay, stack classification, attribution and corruption
+tests are retained.
+
+All semantic, trace-policy, schedule, low-level input, assembly, executable,
+phase-observation and allocation observations agree where their roles require
+agreement. All 22 configurations improve instructions, moves, direct frame
+traffic and maximum frame size; every native workload also has smaller text.
+The maximum observed ratios are 1.108 for compile time, 1.042 for peak RSS and
+1.010 for native time. The u64, scalar/calls and representative workloads pass
+every immutable RA09 structural and operational ceiling in both captures.
+
+Selected-value register residency is complete and general value homes are zero.
+Each capture records 139 typed physical spill slots (1,112 bytes) and 1,532
+callee-save/fixed-copy preservation slots, with no transfer scratch or
+unclassified storage. Residual moves are attributable to splitting, fixed
+constraints and preservation; no material structural, runtime, compile-time or
+RSS regression remains unexplained.
+
+The generic comparator labels six short compile-time comparisons inconclusive
+because one of the paired noise checks crosses its general review boundary.
+Both captures independently satisfy the stronger fixed RA11 ceilings, and the
+comparator reports no compatibility or validity issue; this is therefore
+resolved evidence rather than an inconclusive adoption result. The RA11
+decision is **go**. RA12 is authorized to make checked allocation the sole
+production placement producer and remove the private rollout selection.
 
 ### RA12 — Apply the measured adoption decision
 
@@ -811,7 +843,7 @@ roadmap and design are archived with accurate indexes.
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
 | Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Implemented privately with stable typed evidence, request-local inspection, and zero detail traversal in quiet/phase-only modes |
 | Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |
-| Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | RA09 pilot manifest, source, captures, fixed thresholds, decision, and replay verifier retained; RA11 adoption evidence remains pending |
+| Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | RA09 pilot thresholds and RA11 full-corpus go evidence, raw captures, provenance, attribution, stack classification, and replay verifiers retained |
 | Private `register-allocation-pilot` build feature | RA09 | Keep only through RA11 measurement; remove on both RA12 decision branches | Implemented without CLI/default exposure; selects the private whole-program candidate for attested measurement builds |
 | Temporary lint allowances, aliases, gates, or comparison helpers not listed above | Any task that needs one | Add a row when introduced and remove in its named owner task, no later than RA14 | None introduced |
 

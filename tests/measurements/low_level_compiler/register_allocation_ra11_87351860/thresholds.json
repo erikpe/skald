@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "kind": "register-allocation-ra09-thresholds",
+  "applies_to": "RA11",
+  "decision": "proceed-to-ra10",
+  "requirements": {
+    "all": {
+      "compile_wall_ratio_max": 1.15,
+      "compile_peak_rss_ratio_max": 1.15,
+      "candidate_register_residency": "all-selected-values",
+      "general_home_storage_max": 0
+    },
+    "native/range-u64-while": {
+      "instructions_max": 85,
+      "moves_max": 60,
+      "frame_traffic_max": 49,
+      "maximum_frame_bytes_max": 184,
+      "native_text_bytes_max": 1383,
+      "native_wall_ratio_max": 1.0
+    },
+    "native/scalar-calls-omitted": {
+      "instructions_max": 6213,
+      "moves_max": 3813,
+      "frame_traffic_max": 2346,
+      "maximum_frame_bytes_max": 952,
+      "native_text_bytes_max": 30664,
+      "native_wall_ratio_max": 0.75
+    },
+    "native/register-allocation-pilot": {
+      "instructions_max": 1800,
+      "moves_max": 900,
+      "frame_traffic_max": 500,
+      "maximum_frame_bytes_max": 512,
+      "native_text_bytes_max": 9000,
+      "native_wall_ratio_max": 1.05,
+      "compile_wall_ratio_max": 1.1
+    }
+  },
+  "am07_floor_proof": {
+    "native/scalar-calls-omitted": {
+      "legacy": {
+        "instructions": 6213,
+        "moves": 3813,
+        "frame_traffic": 2346,
+        "maximum_frame_bytes": 952,
+        "native_text_bytes": 30664
+      },
+      "am07": {
+        "instructions": 9925,
+        "moves": 7397,
+        "frame_traffic": 6304,
+        "maximum_frame_bytes": 3752,
+        "native_text_bytes": 55448
+      },
+      "half_gap_ceilings": {
+        "instructions": 8069,
+        "moves": 5605,
+        "frame_traffic": 4325,
+        "maximum_frame_bytes": 2352,
+        "native_text_bytes": 43056
+      },
+      "frozen_ceilings_are_stronger": true
+    },
+    "native/range-u64-while": {
+      "legacy": {
+        "instructions": 85,
+        "moves": 60,
+        "frame_traffic": 49,
+        "maximum_frame_bytes": 184,
+        "native_text_bytes": 1383
+      },
+      "frozen_ceilings_do_not_exceed_legacy": true
+    }
+  }
+}

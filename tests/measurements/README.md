@@ -27,3 +27,9 @@ Their integrity and protocol replay are checked by `make measurement-support-tes
 retains the RA09 private register-allocation pilot. It contains the exact
 manifest and source/build attestations, two qualifying reversed-order reports,
 comparison replay, attributed checkpoint, and stronger fixed RA11 thresholds.
+
+[`low_level_compiler/register_allocation_ra11_87351860/`](low_level_compiler/register_allocation_ra11_87351860/README.md)
+retains the RA11 full-corpus adoption decision. It combines the 21-configuration
+foundation corpus with the representative allocator pilot, preserves both
+reversed-order reports and exact build/harness provenance, replays the immutable
+RA09 thresholds, classifies all stack storage, and authorizes the RA12 go branch.

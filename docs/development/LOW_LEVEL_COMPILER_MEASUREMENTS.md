@@ -540,3 +540,40 @@ Replay the record without running benchmarks:
 python3 scripts/verify_register_allocation_pilot.py \
   tests/measurements/low_level_compiler/register_allocation_ra09_192d768d
 ```
+
+## RA11 complete allocator adoption evidence
+
+The [retained RA11 bundle](../../tests/measurements/low_level_compiler/register_allocation_ra11_87351860/README.md)
+measures the complete 21-configuration adoption corpus plus the representative
+allocator pilot at committed compiler endpoint `87351860`. Baseline and
+allocator binaries have separate build directories and identical source,
+profile, toolchain, runtime and inputs; only the candidate enables the private
+allocator feature. Two CPU-pinned full captures use reversed starting orders,
+five compile samples and nine native samples after one warmup.
+
+Both captures pass the immutable RA09 gates. The u64 witness emits 49
+instructions with a 40-byte maximum frame; scalar/calls emits 4,850 instructions
+with a 648-byte maximum frame and runs at 0.322–0.325 times baseline. The
+representative pilot emits 1,318 instructions with a 264-byte maximum frame and
+remains within its compile/native limits. Across the full corpus, allocation
+improves every applicable structural measure; maximum observed ratios are 1.108
+for compile time, 1.042 for peak RSS and 1.010 for native time.
+
+Every selected value has register residency. General value homes and
+unclassified storage are zero. Remaining value storage is represented by typed
+physical spill slots, while ordinary storage is exclusively named
+callee-save/fixed-copy preservation. Six short compile comparisons remain
+generically inconclusive because of timing noise, but both independent captures
+satisfy the stronger fixed acceptance limits and have no compatibility or
+validity issue. RA11 therefore records **go** and authorizes RA12 to make checked
+allocation the sole production producer.
+
+The retained measurement-harness patch replaces quadratic private-symbol
+accounting with one prefix-safe counting pass. It changes collection cost only
+and is covered by a focused regression. Replay the complete decision without
+timed work:
+
+```text
+python3 scripts/verify_register_allocation_adoption.py \
+  tests/measurements/low_level_compiler/register_allocation_ra11_87351860
+```

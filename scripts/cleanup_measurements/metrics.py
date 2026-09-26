@@ -1,6 +1,7 @@
 """Target-specific static metrics, independent of semantic artifact retention."""
 
 import re
+from collections import Counter
 from pathlib import Path
 
 from measurement_support import MeasurementFailure, run_checked
@@ -146,9 +147,15 @@ def emission_metrics(assembly: str) -> dict[str, object]:
             if ("push rbp" in block and block and block[-1].startswith("jmp ")):
                 entry_block_exit_jumps += 1
 
-    private_symbols = re.findall(r"^(\.Lska_native_data_[^:]+):$", assembly, re.MULTILINE)
-    unreferenced = [symbol for symbol in private_symbols
-                    if len(re.findall(rf"(?<![\w.]){re.escape(symbol)}(?![\w.])", assembly)) == 1]
+    private_symbol_pattern = r"\.Lska_native_data_[A-Za-z0-9_.$]+"
+    private_symbols = re.findall(rf"^({private_symbol_pattern}):$", assembly, re.MULTILINE)
+    private_references = Counter(re.findall(
+        rf"(?<![\w.])({private_symbol_pattern})(?![\w.])",
+        assembly,
+    ))
+    unreferenced = [
+        symbol for symbol in private_symbols if private_references[symbol] == 1
+    ]
     return {
         "status": "supported",
         "instructions": len(instructions),
