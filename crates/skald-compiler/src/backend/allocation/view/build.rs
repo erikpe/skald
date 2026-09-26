@@ -98,6 +98,7 @@ fn build_description<'p>(
                 .map_err(ViewBuildError::from)
         })
         .collect::<Result<Vec<_>, _>>()?;
+    let fixed_copy_inputs = fixed_copy_inputs(&selected_operands, &graph);
     let routed_vregs =
         order
             .unreachable_roots
@@ -118,7 +119,10 @@ fn build_description<'p>(
         .flatten()
         .chain(&selected_operands.terminals)
         .try_fold(routed_vregs, |count, instruction| {
-            limits::expanded_virtual_register_count(count, instruction.scratches.len())
+            limits::expanded_virtual_register_count(
+                count,
+                instruction.scratches.len() + fixed_copy_count(instruction),
+            )
         })?;
     let mut next_vreg = selected_values.len();
 
@@ -178,14 +182,17 @@ fn build_description<'p>(
                 .extend(selected_instruction_data(
                     &selected_operands.instructions[selected_block][ordinal],
                     &selected_values,
+                    &fixed_copy_inputs,
                     &mut next_vreg,
-                    InstructionOrigin::Selected {
-                        block: selected_block,
-                        ordinal,
+                    SelectedInstructionSite {
+                        origin: InstructionOrigin::Selected {
+                            block: selected_block,
+                            ordinal,
+                        },
+                        instruction: Some(ordinal),
+                        branch: false,
+                        ret: false,
                     },
-                    Some(ordinal),
-                    false,
-                    false,
                 )?);
         }
         blocks[adapter_block]
@@ -193,13 +200,16 @@ fn build_description<'p>(
             .extend(selected_instruction_data(
                 &selected_operands.terminals[selected_block],
                 &selected_values,
+                &fixed_copy_inputs,
                 &mut next_vreg,
-                InstructionOrigin::SelectedTerminal {
-                    block: selected_block,
+                SelectedInstructionSite {
+                    origin: InstructionOrigin::SelectedTerminal {
+                        block: selected_block,
+                    },
+                    instruction: None,
+                    branch: !edges.is_empty(),
+                    ret: edges.is_empty(),
                 },
-                None,
-                !edges.is_empty(),
-                edges.is_empty(),
             )?);
         blocks[adapter_block].successors = edges
             .iter()
@@ -296,6 +306,7 @@ fn build_description<'p>(
         receipt,
         blocks,
         selected_values,
+        fixed_copy_inputs,
         selected_blocks,
         num_vregs,
         graph.blocks.len(),
@@ -305,6 +316,35 @@ fn build_description<'p>(
 struct SelectedOperands {
     instructions: Vec<Vec<MappedInstruction>>,
     terminals: Vec<MappedInstruction>,
+}
+
+fn fixed_copy_inputs(
+    selected: &SelectedOperands,
+    graph: &GraphDescription<Representation>,
+) -> Vec<usize> {
+    let mut inputs = selected
+        .instructions
+        .iter()
+        .flatten()
+        .chain(&selected.terminals)
+        .flat_map(|instruction| {
+            instruction
+                .operands
+                .iter()
+                .enumerate()
+                .filter(|(index, operand)| {
+                    requires_fixed_copy(instruction, *index)
+                        && matches!(
+                            graph.values[operand.value].definition,
+                            Some(DefinitionSite::EntryInput(_))
+                        )
+                })
+                .map(|(_, operand)| operand.value)
+        })
+        .collect::<Vec<_>>();
+    inputs.sort_unstable();
+    inputs.dedup();
+    inputs
 }
 
 fn collect_operands<P: Payload, T: Target<P>>(
@@ -358,15 +398,53 @@ fn collect_operands<P: Payload, T: Target<P>>(
     })
 }
 
-fn selected_instruction_data(
-    selected: &MappedInstruction,
-    values: &[VReg],
-    next_vreg: &mut usize,
+fn fixed_copy_count(selected: &MappedInstruction) -> usize {
+    selected
+        .operands
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| requires_fixed_copy(selected, *index))
+        .count()
+}
+
+fn requires_fixed_copy(selected: &MappedInstruction, index: usize) -> bool {
+    let operand = &selected.operands[index];
+    let OperandConstraint::FixedReg(register) = operand.constraint else {
+        return false;
+    };
+    operand.role == OperandRole::Use
+        && operand.abi_slot.is_none()
+        && selected.operands.iter().any(|other| {
+            other.role == OperandRole::Use
+                && other.abi_slot.is_none()
+                && other.value == operand.value
+                && matches!(
+                    other.constraint,
+                    OperandConstraint::FixedReg(other_register) if other_register != register
+                )
+        })
+}
+
+struct SelectedInstructionSite {
     origin: InstructionOrigin,
     instruction: Option<usize>,
     branch: bool,
     ret: bool,
+}
+
+fn selected_instruction_data(
+    selected: &MappedInstruction,
+    values: &[VReg],
+    fixed_copy_inputs: &[usize],
+    next_vreg: &mut usize,
+    site: SelectedInstructionSite,
 ) -> Result<Vec<InstructionData>, ViewBuildError> {
+    let SelectedInstructionSite {
+        origin,
+        instruction,
+        branch,
+        ret,
+    } = site;
     let block = match origin {
         InstructionOrigin::Selected { block, .. }
         | InstructionOrigin::SelectedTerminal { block } => block,
@@ -376,8 +454,8 @@ fn selected_instruction_data(
     let mut operands = Vec::with_capacity(selected.operands.len() + selected.scratches.len());
     let mut origins = Vec::with_capacity(operands.capacity());
     let mut after = Vec::new();
-    for operand in &selected.operands {
-        let value = *values
+    for (index, operand) in selected.operands.iter().enumerate() {
+        let selected_value = *values
             .get(operand.value)
             .ok_or(ViewBuildError::InvalidValue {
                 value: operand.value,
@@ -389,7 +467,7 @@ fn selected_instruction_data(
             };
             let proxy = mapped_instruction_data(
                 vec![Operand::new(
-                    value,
+                    selected_value,
                     OperandConstraint::Reg,
                     match operand.role {
                         OperandRole::Use => OperandKind::Use,
@@ -428,6 +506,65 @@ fn selected_instruction_data(
             }
             continue;
         }
+        let value = if requires_fixed_copy(selected, index) {
+            let OperandConstraint::FixedReg(register) = operand.constraint else {
+                unreachable!("fixed-copy predicate requires a fixed register")
+            };
+            let proxy = limits::virtual_register(*next_vreg, selected_value.class())?;
+            *next_vreg += 1;
+            let proxy_origin = OperandOrigin::FixedCopy {
+                block,
+                instruction,
+                slot: operand.slot,
+                value: operand.value,
+            };
+            let (proxy_operands, proxy_origins) = if fixed_copy_inputs.contains(&operand.value) {
+                (
+                    vec![Operand::new(
+                        proxy,
+                        OperandConstraint::FixedReg(register),
+                        OperandKind::Def,
+                        OperandPos::Late,
+                    )],
+                    vec![proxy_origin],
+                )
+            } else {
+                (
+                    vec![
+                        Operand::new(
+                            selected_value,
+                            OperandConstraint::Reg,
+                            OperandKind::Use,
+                            OperandPos::Early,
+                        ),
+                        Operand::new(
+                            proxy,
+                            OperandConstraint::FixedReg(register),
+                            OperandKind::Def,
+                            OperandPos::Late,
+                        ),
+                    ],
+                    vec![proxy_origin, proxy_origin],
+                )
+            };
+            before.push(mapped_instruction_data(
+                proxy_operands,
+                proxy_origins,
+                InstructionOrigin::FixedCopy {
+                    block,
+                    instruction,
+                    slot: operand.slot,
+                    value: operand.value,
+                },
+                PRegSet::empty(),
+                Some("fixed-copy"),
+                false,
+                false,
+            )?);
+            proxy
+        } else {
+            selected_value
+        };
         operands.push(Operand::new(
             value,
             operand.constraint,
@@ -723,6 +860,7 @@ fn finish<'p>(
     receipt: SelectedReceipt<'p>,
     pending: Vec<PendingBlock>,
     selected_values: Vec<VReg>,
+    fixed_copy_inputs: Vec<usize>,
     selected_blocks: Vec<Block>,
     num_vregs: usize,
     selected_block_count: usize,
@@ -815,6 +953,7 @@ fn finish<'p>(
         blocks,
         instructions,
         selected_values,
+        fixed_copy_inputs,
         selected_blocks,
         selected_instructions,
         selected_terminals,

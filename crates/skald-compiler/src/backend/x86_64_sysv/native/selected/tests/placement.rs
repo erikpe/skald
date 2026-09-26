@@ -837,3 +837,39 @@ fn allocation_pilot_ties_and_edges_remain_independently_checked() {
         .unwrap();
     assert!(check_native_placement(draft).is_err());
 }
+
+#[test]
+fn repeated_fixed_uses_are_materialized_and_independently_checked() {
+    use crate::backend::{
+        allocation::checked_x86_summary, x86_64_sysv::native::produce_native_allocation_pilot,
+    };
+
+    let source = concat!(
+        "class Counter{value:i64;init(value:i64){self.value=value;}}",
+        "fn mixed(ref source:Counter,a:i64,b:i64,c:i64,d:i64,e:i64,",
+        "x0:f64,x1:f64,x2:f64,x3:f64,x4:f64,x5:f64,x6:f64,x7:f64,",
+        "mut ref destination:Counter,x8:f64,amount:i64)->unit{",
+        "destination.value=destination.value+source.value+amount;}",
+        "fn main()->i64{var source:Counter=Counter(2);",
+        "var destination:Counter=Counter(3);",
+        "mixed(source,10,20,30,40,50,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,",
+        "destination,9.5,7);return destination.value;}"
+    );
+    let mut exercised = 0;
+    for_sources(source, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let summary = checked_x86_summary(&selected).unwrap();
+        if !summary
+            .view
+            .instructions
+            .iter()
+            .any(|instruction| instruction.family == Some("fixed-copy"))
+        {
+            return;
+        }
+        let draft = produce_native_allocation_pilot(&selected).unwrap();
+        check_native_placement(draft).unwrap();
+        exercised += 1;
+    });
+    assert!(exercised > 0);
+}

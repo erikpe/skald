@@ -4,7 +4,9 @@ use super::{
     report::{AllocationReport, AllocationTimings},
     AllocationPilotError,
 };
-use crate::backend::allocation::view::{AbiProxyKind, BlockOrigin, OperandOrigin, TargetView};
+use crate::backend::allocation::view::{
+    AbiProxyKind, BlockOrigin, InstructionOrigin, OperandOrigin, TargetView,
+};
 use crate::backend::{
     graph::SelectedValueId,
     placement::{
@@ -43,7 +45,7 @@ pub(super) fn draft<'s, 'p>(
     let identities = IdentityMap::new(&facts, target_view)?;
     let edits = identity::resolve(&facts, target_view, output, &identities)?;
     let mut draft = PlacementDraft::new(selected);
-    let spills = SpillCatalog::build(&mut draft, output, &identities, &edits)?;
+    let spills = SpillCatalog::build(&mut draft, output, &identities, &edits, &facts, target_view)?;
 
     let mut transfers =
         assign_operands(&mut draft, selected, target_view, output, &facts, &spills)?;
@@ -121,6 +123,7 @@ pub(super) fn draft<'s, 'p>(
 
 struct SpillCatalog {
     views: BTreeMap<(usize, Representation), Location>,
+    fixed_copy_homes: BTreeMap<SelectedValueId, Location>,
 }
 
 impl SpillCatalog {
@@ -129,6 +132,8 @@ impl SpillCatalog {
         output: &Output,
         identities: &IdentityMap,
         edits: &[ResolvedEdit],
+        facts: &Facts,
+        target_view: &TargetView<'_>,
     ) -> Result<Self, AllocationPilotError> {
         let mut contributors =
             vec![BTreeMap::<SelectedValueId, Representation>::new(); output.num_spillslots];
@@ -170,7 +175,26 @@ impl SpillCatalog {
                 );
             }
         }
-        Ok(Self { views })
+        let mut fixed_copy_homes = BTreeMap::new();
+        for &value_index in &target_view.view.fixed_copy_inputs {
+            let &(value, representation) = facts
+                .values
+                .get(value_index)
+                .ok_or(AllocationPilotError::InvalidOrigin)?;
+            let slot = draft.spill_slot(vec![representation], vec![value]);
+            let home = draft
+                .spill_view(slot, representation)
+                .map_err(|_| AllocationPilotError::Draft)?;
+            fixed_copy_homes.insert(value, home);
+        }
+        Ok(Self {
+            views,
+            fixed_copy_homes,
+        })
+    }
+
+    fn fixed_copy_home(&self, value: SelectedValueId) -> Option<Location> {
+        self.fixed_copy_homes.get(&value).copied()
     }
 
     fn location(
@@ -208,6 +232,73 @@ fn assign_operands<'s, 'p>(
         {
             return Err(AllocationPilotError::InvalidOrigin);
         }
+        if let InstructionOrigin::FixedCopy {
+            block,
+            instruction: selected_instruction,
+            slot,
+            value,
+        } = instruction.origin
+        {
+            let site = site(facts, block, selected_instruction);
+            let fact = operand_fact(facts, site, slot)?;
+            let selected_value = facts
+                .values
+                .get(value)
+                .map(|fact| fact.0)
+                .ok_or(AllocationPilotError::InvalidOrigin)?;
+            if fact.value != selected_value
+                || fact.role != crate::backend::selected::OperandRole::Use
+            {
+                return Err(AllocationPilotError::InvalidOrigin);
+            }
+            let (source, destination_allocation) = match allocations {
+                [destination] => (
+                    spills
+                        .fixed_copy_home(selected_value)
+                        .ok_or(AllocationPilotError::InvalidOrigin)?,
+                    *destination,
+                ),
+                [source, destination] => (
+                    location(
+                        selected,
+                        target_view,
+                        spills,
+                        *source,
+                        fact.representation,
+                        selected_value,
+                    )?,
+                    *destination,
+                ),
+                _ => return Err(AllocationPilotError::InvalidOrigin),
+            };
+            let destination = location(
+                selected,
+                target_view,
+                spills,
+                destination_allocation,
+                fact.representation,
+                selected_value,
+            )?;
+            if source != destination {
+                let order = transfers.len();
+                transfers.push(OrderedTransfer {
+                    point: TransferPoint::Before(site),
+                    adapter_point: ProgPoint::after(adapter_instruction),
+                    priority: 2,
+                    order,
+                    transfer: Transfer {
+                        value: TransferValue::Selected(selected_value),
+                        source,
+                        destination,
+                        source_representation: fact.representation,
+                        destination_representation: fact.representation,
+                        kind: TransferKind::Copy,
+                        scratch: vec![],
+                    },
+                });
+            }
+            continue;
+        }
         for (((operand, origin), &allocation), operand_index) in instruction
             .operands
             .iter()
@@ -223,8 +314,8 @@ fn assign_operands<'s, 'p>(
                 } => {
                     let site = site(facts, block, instruction);
                     let fact = operand_fact(facts, site, slot)?;
-                    let value = facts.values[operand.vreg().vreg()].0;
-                    if fact.value != value || fact.abi_slot.is_some() {
+                    let value = fact.value;
+                    if fact.abi_slot.is_some() {
                         return Err(AllocationPilotError::InvalidOrigin);
                     }
                     draft
@@ -353,6 +444,7 @@ fn assign_operands<'s, 'p>(
                         )
                         .map_err(|_| AllocationPilotError::Draft)?;
                 }
+                OperandOrigin::FixedCopy { .. } => return Err(AllocationPilotError::InvalidOrigin),
                 OperandOrigin::EntryInput { .. } | OperandOrigin::EntryRouteParameter { .. } => {}
             }
         }
@@ -437,6 +529,24 @@ fn assign_inputs<'s, 'p>(
                     value: TransferValue::Selected(value),
                     source: abi_location,
                     destination: residence,
+                    source_representation: binding.representation,
+                    destination_representation: binding.representation,
+                    kind: TransferKind::Copy,
+                    scratch: vec![],
+                },
+            });
+        }
+        if let Some(home) = spills.fixed_copy_home(value) {
+            let order = transfers.len();
+            transfers.push(OrderedTransfer {
+                point: TransferPoint::Entry,
+                adapter_point: ProgPoint::after(regalloc2::Inst::new(instruction)),
+                priority: 0,
+                order,
+                transfer: Transfer {
+                    value: TransferValue::Selected(value),
+                    source: abi_location,
+                    destination: home,
                     source_representation: binding.representation,
                     destination_representation: binding.representation,
                     kind: TransferKind::Copy,

@@ -36,6 +36,12 @@ pub(in crate::backend::allocation) enum InstructionOrigin {
     SelectedTerminal {
         block: usize,
     },
+    FixedCopy {
+        block: usize,
+        instruction: Option<usize>,
+        slot: usize,
+        value: usize,
+    },
     AbiProxy {
         block: usize,
         instruction: Option<usize>,
@@ -75,6 +81,12 @@ pub(in crate::backend::allocation) enum OperandOrigin {
         value: usize,
         kind: AbiProxyKind,
     },
+    FixedCopy {
+        block: usize,
+        instruction: Option<usize>,
+        slot: usize,
+        value: usize,
+    },
     Scratch {
         block: usize,
         instruction: Option<usize>,
@@ -109,6 +121,7 @@ pub(in crate::backend::allocation) struct AllocationView<'p> {
     pub(in crate::backend::allocation) blocks: Vec<BlockData>,
     pub(in crate::backend::allocation) instructions: Vec<InstructionData>,
     pub(super) selected_values: Vec<VReg>,
+    pub(in crate::backend::allocation) fixed_copy_inputs: Vec<usize>,
     pub(super) selected_blocks: Vec<Block>,
     pub(super) selected_instructions: Vec<Vec<Inst>>,
     pub(super) selected_terminals: Vec<Inst>,

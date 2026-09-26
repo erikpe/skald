@@ -292,6 +292,12 @@ fn coordinate(view: &TargetView<'_>, point: ProgPoint) -> String {
         Some(InstructionOrigin::SelectedTerminal { block }) => {
             format!("{side}:block{block}:terminal")
         }
+        Some(InstructionOrigin::FixedCopy {
+            block,
+            instruction,
+            slot,
+            ..
+        }) => format!("{side}:synthetic-fixed-copy:block{block}:{instruction:?}:slot{slot}"),
         Some(InstructionOrigin::EntryImport { input, .. }) => {
             format!("{side}:synthetic-entry-input{input}")
         }

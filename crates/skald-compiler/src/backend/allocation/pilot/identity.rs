@@ -53,9 +53,11 @@ impl IdentityMap {
                     super::super::view::OperandOrigin::EntryInput { value, .. } => {
                         Some(facts.values[value])
                     }
-                    super::super::view::OperandOrigin::Selected { .. } => {
-                        (label < facts.values.len()).then_some(facts.values[label])
-                    }
+                    super::super::view::OperandOrigin::Selected {
+                        block,
+                        instruction,
+                        slot,
+                    } => operand_identity(facts, block, instruction, slot),
                     super::super::view::OperandOrigin::EntryRouteParameter {
                         target,
                         parameter,
@@ -64,8 +66,9 @@ impl IdentityMap {
                         .get(target)
                         .and_then(|parameters| parameters.get(parameter))
                         .map(|value| (*value, facts.values[value.index()].1)),
-                    super::super::view::OperandOrigin::AbiProxy { .. } => {
-                        (label < facts.values.len()).then_some(facts.values[label])
+                    super::super::view::OperandOrigin::AbiProxy { value, .. }
+                    | super::super::view::OperandOrigin::FixedCopy { value, .. } => {
+                        facts.values.get(value).copied()
                     }
                     super::super::view::OperandOrigin::Scratch { .. } => None,
                 };
@@ -81,6 +84,23 @@ impl IdentityMap {
         }
         Ok(Self { labels })
     }
+}
+
+fn operand_identity(
+    facts: &Facts,
+    block: usize,
+    instruction: Option<usize>,
+    slot: usize,
+) -> Option<(SelectedValueId, Representation)> {
+    let site = match instruction {
+        Some(ordinal) => Site::Instruction {
+            block: *facts.blocks.get(block)?,
+            ordinal,
+        },
+        None => Site::Terminal(*facts.blocks.get(block)?),
+    };
+    let value = facts.nodes.get(&site)?.operands.get(slot)?.value;
+    facts.values.get(value.index()).copied()
 }
 
 pub(super) fn resolve(
@@ -209,6 +229,7 @@ fn expected_tokens(
         }
         InstructionOrigin::AbiProxy { value, .. } => BTreeSet::from([facts.values[value].0]),
         InstructionOrigin::Edge(edge) => edge_values(facts, edge).into_iter().collect(),
+        InstructionOrigin::FixedCopy { value, .. } => BTreeSet::from([facts.values[value].0]),
         _ => BTreeSet::new(),
     }
 }
@@ -257,6 +278,18 @@ fn transfer_point(
                 InstPosition::After => TransferPoint::After(site),
             })
         }
+        InstructionOrigin::FixedCopy {
+            block, instruction, ..
+        } => {
+            let site = match instruction {
+                Some(ordinal) => Site::Instruction {
+                    block: facts.blocks[block],
+                    ordinal,
+                },
+                None => Site::Terminal(facts.blocks[block]),
+            };
+            Ok(TransferPoint::Before(site))
+        }
         InstructionOrigin::SelectedTerminal { block } => {
             let matching = facts.edges[block]
                 .iter()
@@ -301,6 +334,12 @@ fn stable_point(view: &TargetView<'_>, point: ProgPoint) -> AllocationPoint {
         Some(InstructionOrigin::SelectedTerminal { block }) => {
             format!("{side}:block{block}:terminal")
         }
+        Some(InstructionOrigin::FixedCopy {
+            block,
+            instruction,
+            slot,
+            ..
+        }) => format!("{side}:synthetic-fixed-copy:block{block}:{instruction:?}:slot{slot}"),
         Some(InstructionOrigin::EntryImport { input, .. }) => {
             format!("{side}:synthetic-entry-input{input}")
         }

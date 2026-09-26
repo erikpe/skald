@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA09 are complete and RA10 is next.
+Status: active; RA01–RA09 are complete and RA10 is in progress.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -594,7 +594,7 @@ native callable and policy without changing the production producer.
 - [ ] Cover enabled/omitted runtime tracing, complete/reachable artifact policy,
   minimal/default MIR schedules, debug/inspection/report modes, and all
   supported CLI/library compilation routes.
-- [ ] Make new selected descriptor forms fail an exhaustive adapter guard until
+- [x] Make new selected descriptor forms fail an exhaustive adapter guard until
   their mapping is deliberately implemented and tested.
 - [ ] Add allocator-specific source fixtures only for pressure or failure
   shapes absent from existing owners. Keep general language behavior in its
@@ -615,6 +615,19 @@ artifact-policy coverage; `make check`, `make check-long`, `make msrv-check`,
 supported native surface through independent checking with no fallback,
 allowlist, unsupported production opcode, or hidden policy exception; baseline
 remains production.
+
+**Implementation checkpoint (2026-09-26):** the complete private inventory
+exposed repeated uses of one selected value in different fixed registers.
+The adapter now materializes exact private fixed-copy values; conflicting
+callable inputs receive one checked physical preservation spill seeded at
+entry, so each required register copy has a stable source. The existing
+mixed-ABI witness passes Ion's checker and Skald's independent placement
+checker, and the complete inventory improves from 511 to 522 passing leaves
+while baseline remains production. RA10 is not complete: retained whole-program
+coverage still has 71 compiler failures. The Ion merge-state failures and the
+remaining independent placement failures are recorded as D01 and D02 in
+[register-allocation discoveries](REGISTER_ALLOCATION_DISCOVERIES.md). The
+roadmap's no-fallback and checker requirements remain enforced.
 
 ### RA11 — Measure and decide production adoption
 

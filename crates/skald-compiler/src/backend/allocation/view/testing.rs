@@ -259,6 +259,12 @@ fn instruction_origin(origin: InstructionOrigin) -> String {
             format!("selected:{block}:{ordinal}")
         }
         InstructionOrigin::SelectedTerminal { block } => format!("terminal:{block}"),
+        InstructionOrigin::FixedCopy {
+            block,
+            instruction,
+            slot,
+            value,
+        } => format!("fixed-copy:{block}:{instruction:?}:{slot}:{value}"),
         InstructionOrigin::AbiProxy {
             block,
             instruction,
@@ -297,6 +303,14 @@ fn operand_origin(origin: OperandOrigin) -> String {
             kind,
         } => format!(
             "AbiProxy {{ block: {block}, instruction: {instruction:?}, slot: {slot}, value: {value}, kind: {kind:?} }}"
+        ),
+        OperandOrigin::FixedCopy {
+            block,
+            instruction,
+            slot,
+            value,
+        } => format!(
+            "FixedCopy {{ block: {block}, instruction: {instruction:?}, slot: {slot}, value: {value} }}"
         ),
         OperandOrigin::Scratch {
             block,
