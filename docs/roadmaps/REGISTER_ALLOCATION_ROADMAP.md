@@ -1,6 +1,6 @@
 # Checked Register Allocation Roadmap
 
-Status: active; RA01–RA07 are complete and RA08 is next.
+Status: active; RA01–RA08 are complete and RA09 is next.
 Implementation baseline: `8d92648b` (`Register allocation design proposal`),
 the committed compatibility-reviewed design and last commit before roadmap
 creation.
@@ -73,7 +73,7 @@ code already hidden by intermediate commits.
 - [x] RA05 — Publish a checked no-pressure allocation pilot
 - [x] RA06 — Reconstruct allocator edit identity and decide pilot viability
 - [x] RA07 — Complete ABI, scratch, call, and preservation handling
-- [ ] RA08 — Integrate allocation errors, inspection, and observations
+- [x] RA08 — Integrate allocation errors, inspection, and observations
 - [ ] RA09 — Qualify the representative pilot and freeze quality thresholds
 - [ ] RA10 — Complete private language and policy coverage
 - [ ] RA11 — Measure and decide production adoption
@@ -467,23 +467,23 @@ whitespace checks pass.
 **Purpose:** make allocation diagnosable and measurable through maintained
 phase services before using it for a performance decision.
 
-- [ ] Add typed errors for adapter preconditions, unsupported constraints,
+- [x] Add typed errors for adapter preconditions, unsupported constraints,
   dependency limits/failure/panic, scratch selection, edit attribution, and
   independent placement rejection, preserving callable and available origin
   context through the native pipeline boundary.
-- [ ] Add a stable allocation inspection checkpoint between selected LIR and
+- [x] Add a stable allocation inspection checkpoint between selected LIR and
   checked placement. Render Skald IDs, ranges/splits, resource or spill views,
   synthetic coordinates, ordered edits, and metrics without exposing unstable
   dependency indices.
-- [ ] Publish typed per-callable and whole-program observations for register
+- [x] Publish typed per-callable and whole-program observations for register
   residency, splits, spills/reloads, reused spill slots/bytes, allocator moves,
   coalescing, preservation, allocation/checking cost, and peak structures.
-- [ ] Keep detailed dependency tracing disabled by default. Off/phase-only
+- [x] Keep detailed dependency tracing disabled by default. Off/phase-only
   modes perform no inspection- or detail-only traversal.
-- [ ] Add profiling ownership for adapter construction, allocation, edit
+- [x] Add profiling ownership for adapter construction, allocation, edit
   translation, and independent checking without parsing dumps or changing
   assembly.
-- [ ] Prove errors, observations, and inspection are deterministic and isolated
+- [x] Prove errors, observations, and inspection are deterministic and isolated
   across repeated, parallel, and reversed callable-discovery runs.
 
 **Tests:** each error boundary, sink failure, quiet/phase/details/inspection
@@ -495,6 +495,26 @@ parallel request isolation, and assembly equality across observation modes;
 **Exit criteria:** the private allocator path has actionable structured failure
 and stable typed evidence, observation cannot affect compilation, and RA09 can
 set thresholds from products rather than debug text.
+
+**Implementation record (2026-09-26):** the private allocator path now
+publishes dependency-neutral typed failure categories for adapter validation,
+unsupported constraints, dependency limits and failures, isolated dependency
+panics, scratch selection, edit attribution, translation, and independent
+placement rejection. Native pipeline errors retain the exact callable and any
+placement-origin span; edit diagnostics use stable selected or synthetic
+coordinates rather than dependency program points.
+
+Allocation is a separately observed native phase. Optional evidence records
+stable selected values, split ranges, exact target views, physical spill IDs,
+ordered movements, synthetic coordinates, preservation, coalescing, spill
+reuse, peak live ranges, and adapter/allocation/translation/checking costs.
+`LowLevelInspectionSelection::with_allocation` streams this report after
+selection and before independent checking. Detailed dependency tracing is
+explicitly disabled. Quiet and phase-only requests do not traverse evidence;
+details and inspection remain request-local, deterministic under repetition
+and parallel compilation, terminate on sink failure, and produce byte-identical
+assembly. Repeated phase events provide per-callable metrics and deterministic
+whole-program aggregation without parsing dumps.
 
 ### RA09 — Qualify the representative pilot and freeze quality thresholds
 
@@ -706,7 +726,7 @@ roadmap and design are archived with accurate indexes.
 | Physical spill-slot identity and typed views | RA04 | Retain when independently useful and fully checked; never leave a dependency-shaped public abstraction | Implemented as dependency-neutral checked placement/frame ownership; final retention follows adoption decision |
 | Private whole-program allocator selection policy | RA05 | Remove in RA12 for both go and no-go outcomes | Implemented inside native orchestration; ordinary compilation remains fixed to baseline |
 | Edit-label/debug-location reconstruction support | RA06 | Retain privately only when exact identity is proven and allocation is retained | Retained after the RA06 GO decision; exact ordered identity reconstruction is proven by pressure and corruption coverage |
-| Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Pending |
+| Allocation inspection, metrics, and profiling | RA08 | Retain as ordinary production observation on go; remove rollout-only detail and task vocabulary by RA13 | Implemented privately with stable typed evidence, request-local inspection, and zero detail traversal in quiet/phase-only modes |
 | Baseline placement production producer | Existing at `8d92648b` | Keep through RA11; switch or retain in RA12; remove or justify as a narrow private oracle in RA13 | Pending |
 | Pilot and adoption measurement inputs/evidence | RA09/RA11 | Retain immutable evidence and replay instructions regardless of decision | Pending |
 | Temporary lint allowances, aliases, gates, or comparison helpers not listed above | Any task that needs one | Add a row when introduced and remove in its named owner task, no later than RA14 | None introduced |

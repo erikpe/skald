@@ -1,5 +1,6 @@
 use crate::{
     backend::{
+        allocation::AllocationPilotError,
         frame::FrameError,
         lir::ProgramError as InventoryError,
         lowering::LowerError,
@@ -26,6 +27,7 @@ pub(in crate::backend) enum NativeCompilationError {
     Lowering(LowerError),
     Selection(SelectionError),
     SelectedClosure(InventoryError),
+    RegisterAllocation(AllocationPilotError),
     Placement(CheckFailure),
     FramePlanning(FrameError),
     PhysicalRealization(RealizeError),
@@ -42,6 +44,7 @@ impl NativeCompilationError {
             Self::Lowering(_) => BackendPhase::Lowering,
             Self::Selection(_) => BackendPhase::Selection,
             Self::SelectedClosure(_) => BackendPhase::SelectedClosure,
+            Self::RegisterAllocation(_) => BackendPhase::RegisterAllocation,
             Self::Placement(_) => BackendPhase::Placement,
             Self::FramePlanning(_) => BackendPhase::FramePlanning,
             Self::PhysicalRealization(_) => BackendPhase::PhysicalRealization,
@@ -67,7 +70,8 @@ impl NativeCompilationError {
 
     fn inferred_source_span(&self) -> Option<Span> {
         match self {
-            Self::Placement(error) => error.origin,
+            Self::RegisterAllocation(AllocationPilotError::Check(error))
+            | Self::Placement(error) => error.origin,
             Self::PhysicalVerification(error) => error.source_origin,
             Self::Lowering(LowerError::Verification(errors)) => {
                 errors.iter().find_map(|error| error.origin)
@@ -87,6 +91,13 @@ impl std::fmt::Display for NativeCompilationError {
             Self::Selection(error) => write!(f, "selection failed: {error}"),
             Self::SelectedClosure(error) => {
                 write!(f, "selected-program closure failed: {error:?}")
+            }
+            Self::RegisterAllocation(error) => {
+                write!(
+                    f,
+                    "register allocation failed ({:?}): {error}",
+                    error.kind()
+                )
             }
             Self::Placement(error) => write!(f, "placement failed: {error:?}"),
             Self::FramePlanning(error) => write!(f, "frame planning failed: {error:?}"),
@@ -160,6 +171,10 @@ impl NativePipelineError {
 
     pub(super) fn selected_closure_for(error: InventoryError, callable: LirCallableId) -> Self {
         Self::compilation_for(NativeCompilationError::SelectedClosure(error), callable)
+    }
+
+    pub(super) fn allocation_for(error: AllocationPilotError, callable: LirCallableId) -> Self {
+        Self::compilation_for(NativeCompilationError::RegisterAllocation(error), callable)
     }
 
     pub(super) fn placement_for(error: CheckFailure, callable: LirCallableId) -> Self {

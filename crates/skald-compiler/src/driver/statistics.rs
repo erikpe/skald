@@ -506,7 +506,9 @@ mod tests {
         metrics.iter().find_map(|metric| {
             (metric.name() == name).then(|| match metric.value() {
                 MetricValue::Count(value) => value,
-                MetricValue::Bytes(_) => panic!("pipeline execution metrics are counts"),
+                MetricValue::Bytes(_) | MetricValue::Nanoseconds(_) => {
+                    panic!("pipeline execution metrics are counts")
+                }
             })
         })
     }

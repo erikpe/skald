@@ -7,6 +7,7 @@ pub(crate) enum BackendReportPhase {
     LowLevelPlanning,
     LirLowering,
     InstructionSelection,
+    RegisterAllocation,
     PlacementChecking,
     FramePlanning,
     PhysicalRealization,
@@ -23,6 +24,7 @@ pub(crate) enum BackendReportOutcome {
 pub(crate) enum BackendMetricValue {
     Count(u64),
     Bytes(u64),
+    Nanoseconds(u64),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -36,6 +38,13 @@ impl BackendMetric {
         Self {
             name,
             value: BackendMetricValue::Count(value.try_into().unwrap_or(u64::MAX)),
+        }
+    }
+
+    pub(crate) fn nanoseconds(name: &'static str, value: Duration) -> Self {
+        Self {
+            name,
+            value: BackendMetricValue::Nanoseconds(value.as_nanos().try_into().unwrap_or(u64::MAX)),
         }
     }
 

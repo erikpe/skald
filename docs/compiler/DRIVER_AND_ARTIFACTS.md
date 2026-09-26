@@ -217,10 +217,10 @@ compile adapters pass no inspector, while `CompilationRequest`, report detail,
 diagnostics, generated artifacts, backend inputs, and CLI options remain
 unchanged.
 
-Low-level inspection selects any combination of lowered, selected, placement,
-frame, and physical streams with `LowLevelInspectionSelection`. Each callback
+Low-level inspection selects any combination of lowered, selected, allocation,
+placement, frame, and physical streams with `LowLevelInspectionSelection`. Each callback
 receives a `LowLevelCheckpoint` that exposes only a stable label and fallible
-rendering to a caller-owned `fmt::Write` sink. Callable checkpoints stream while
+rendering to a caller-owned `fmt::Write` sink. The allocation checkpoint is dependency-neutral and appears after selected LIR but before the untrusted draft passes independent placement checking. It reports stable Skald values, resources, spill identities, synthetic coordinates, ordered edits, and metrics without exposing allocator indices. Callable checkpoints stream while
 their verified products are resident; lowered and selected program checkpoints
 follow their callable streams. Shared plan or target-catalog context is emitted
 once per selected stage. The checkpoint cannot escape its callback or expose

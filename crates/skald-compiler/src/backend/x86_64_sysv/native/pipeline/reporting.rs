@@ -3,6 +3,7 @@
 use std::time::Instant;
 
 use crate::backend::{
+    allocation::AllocationReport,
     frame::FramePlan,
     lir::{VerifiedCallable, VerifiedProgram},
     placement::{CheckedPlacement, PlacementCheckMetrics},
@@ -162,6 +163,37 @@ pub(super) fn selected(
     ]
 }
 
+pub(super) fn allocation(report: &AllocationReport) -> Vec<BackendMetric> {
+    let metrics = &report.metrics;
+    vec![
+        count("selected values", metrics.selected_values),
+        count("register-resident values", metrics.register_resident_values),
+        count("split values", metrics.split_values),
+        count("spill slots", metrics.spill_slots),
+        bytes("spill bytes", metrics.spill_bytes),
+        count("reused spill slots", metrics.reused_spill_slots),
+        count("spills", metrics.spills),
+        count("reloads", metrics.reloads),
+        count("allocator moves", metrics.allocator_moves),
+        count("coalesced moves", metrics.coalesced_moves),
+        count("preserved resources", metrics.preserved_resources),
+        count("preservation transfers", metrics.preservation_transfers),
+        count("allocation ranges", metrics.ranges),
+        count("peak live ranges", metrics.peak_live_ranges),
+        BackendMetric::nanoseconds("adapter construction", metrics.timings.adapter),
+        BackendMetric::nanoseconds("dependency allocation", metrics.timings.allocation),
+        BackendMetric::nanoseconds("edit translation", metrics.timings.translation),
+        BackendMetric::nanoseconds("independent checking", metrics.timings.checking),
+    ]
+}
+
+pub(super) fn allocation_checking(report: &AllocationReport) -> Vec<BackendMetric> {
+    vec![BackendMetric::nanoseconds(
+        "independent allocation checking",
+        report.metrics.timings.checking,
+    )]
+}
+
 pub(super) fn placement(
     placement: &CheckedPlacement<'_, '_, Instruction>,
     check: Option<&PlacementCheckMetrics>,
@@ -264,6 +296,7 @@ mod tests {
             BackendReportPhase::LowLevelPlanning,
             BackendReportPhase::LirLowering,
             BackendReportPhase::InstructionSelection,
+            BackendReportPhase::RegisterAllocation,
             BackendReportPhase::PlacementChecking,
             BackendReportPhase::FramePlanning,
             BackendReportPhase::PhysicalRealization,

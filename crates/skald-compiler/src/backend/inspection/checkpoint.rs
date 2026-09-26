@@ -10,6 +10,7 @@ use std::{
 pub enum LowLevelInspectionStage {
     Lowered,
     Selected,
+    Allocation,
     Placement,
     Frame,
     Physical,
@@ -22,6 +23,7 @@ pub enum LowLevelCheckpointLabel {
     LoweredProgram,
     SelectedCallable,
     SelectedProgram,
+    Allocation,
     Placement,
     Frame,
     Physical,
@@ -32,6 +34,7 @@ impl LowLevelCheckpointLabel {
         match self {
             Self::LoweredCallable | Self::LoweredProgram => LowLevelInspectionStage::Lowered,
             Self::SelectedCallable | Self::SelectedProgram => LowLevelInspectionStage::Selected,
+            Self::Allocation => LowLevelInspectionStage::Allocation,
             Self::Placement => LowLevelInspectionStage::Placement,
             Self::Frame => LowLevelInspectionStage::Frame,
             Self::Physical => LowLevelInspectionStage::Physical,
@@ -46,6 +49,7 @@ impl fmt::Display for LowLevelCheckpointLabel {
             Self::LoweredProgram => "lowered-program",
             Self::SelectedCallable => "selected-callable",
             Self::SelectedProgram => "selected-program",
+            Self::Allocation => "allocation",
             Self::Placement => "placement",
             Self::Frame => "frame",
             Self::Physical => "physical",
@@ -61,15 +65,23 @@ impl LowLevelInspectionSelection {
     const LOWERED: u8 = 1 << 0;
     const SELECTED: u8 = 1 << 1;
     const PLACEMENT: u8 = 1 << 2;
-    const FRAME: u8 = 1 << 3;
-    const PHYSICAL: u8 = 1 << 4;
+    const ALLOCATION: u8 = 1 << 3;
+    const FRAME: u8 = 1 << 4;
+    const PHYSICAL: u8 = 1 << 5;
 
     pub const fn new() -> Self {
         Self(0)
     }
 
     pub const fn all() -> Self {
-        Self(Self::LOWERED | Self::SELECTED | Self::PLACEMENT | Self::FRAME | Self::PHYSICAL)
+        Self(
+            Self::LOWERED
+                | Self::SELECTED
+                | Self::ALLOCATION
+                | Self::PLACEMENT
+                | Self::FRAME
+                | Self::PHYSICAL,
+        )
     }
 
     pub const fn with_lowered(self) -> Self {
@@ -78,6 +90,10 @@ impl LowLevelInspectionSelection {
 
     pub const fn with_selected(self) -> Self {
         Self(self.0 | Self::SELECTED)
+    }
+
+    pub const fn with_allocation(self) -> Self {
+        Self(self.0 | Self::ALLOCATION)
     }
 
     pub const fn with_placement(self) -> Self {
@@ -96,6 +112,7 @@ impl LowLevelInspectionSelection {
         let mask = match stage {
             LowLevelInspectionStage::Lowered => Self::LOWERED,
             LowLevelInspectionStage::Selected => Self::SELECTED,
+            LowLevelInspectionStage::Allocation => Self::ALLOCATION,
             LowLevelInspectionStage::Placement => Self::PLACEMENT,
             LowLevelInspectionStage::Frame => Self::FRAME,
             LowLevelInspectionStage::Physical => Self::PHYSICAL,
@@ -188,15 +205,19 @@ impl<'a> LowLevelInspectionRequest<'a> {
 
 pub(crate) struct LowLevelInspectionSession<'a> {
     request: LowLevelInspectionRequest<'a>,
-    emitted_context: [bool; 5],
+    emitted_context: [bool; 6],
 }
 
 impl<'a> LowLevelInspectionSession<'a> {
     pub(crate) fn new(request: LowLevelInspectionRequest<'a>) -> Self {
         Self {
             request,
-            emitted_context: [false; 5],
+            emitted_context: [false; 6],
         }
+    }
+
+    pub(crate) fn requests(&self, stage: LowLevelInspectionStage) -> bool {
+        self.request.selection.contains(stage)
     }
 
     pub(crate) fn inspect<F>(&mut self, label: LowLevelCheckpointLabel, render: F) -> fmt::Result
@@ -228,9 +249,10 @@ const fn stage_index(stage: LowLevelInspectionStage) -> usize {
     match stage {
         LowLevelInspectionStage::Lowered => 0,
         LowLevelInspectionStage::Selected => 1,
-        LowLevelInspectionStage::Placement => 2,
-        LowLevelInspectionStage::Frame => 3,
-        LowLevelInspectionStage::Physical => 4,
+        LowLevelInspectionStage::Allocation => 2,
+        LowLevelInspectionStage::Placement => 3,
+        LowLevelInspectionStage::Frame => 4,
+        LowLevelInspectionStage::Physical => 5,
     }
 }
 

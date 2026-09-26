@@ -1,6 +1,7 @@
 use super::{
     facts::Facts,
     identity::{self, IdentityMap, ResolvedEdit},
+    report::{AllocationReport, AllocationTimings},
     AllocationPilotError,
 };
 use crate::backend::allocation::view::{AbiProxyKind, BlockOrigin, OperandOrigin, TargetView};
@@ -29,7 +30,15 @@ pub(super) fn draft<'s, 'p>(
     target: &impl PlacementTarget,
     target_view: &TargetView<'p>,
     output: &Output,
-) -> Result<PlacementDraft<'s, 'p, SelectedInstruction>, AllocationPilotError> {
+    evidence: bool,
+    timings: AllocationTimings,
+) -> Result<
+    (
+        PlacementDraft<'s, 'p, SelectedInstruction>,
+        Option<AllocationReport>,
+    ),
+    AllocationPilotError,
+> {
     let facts = Facts::collect(selected);
     let identities = IdentityMap::new(&facts, target_view)?;
     let edits = identity::resolve(&facts, target_view, output, &identities)?;
@@ -55,7 +64,7 @@ pub(super) fn draft<'s, 'p>(
         &facts,
         &spills,
     )?;
-    for edit in edits {
+    for &edit in &edits {
         if edit.omit {
             continue;
         }
@@ -101,7 +110,13 @@ pub(super) fn draft<'s, 'p>(
     for ordered in transfers {
         draft.transfer(ordered.point, ordered.transfer);
     }
-    finalize_preservation(draft, target).map_err(AllocationPilotError::Check)
+    let draft = finalize_preservation(draft, target).map_err(AllocationPilotError::Check)?;
+    let report = evidence
+        .then(|| {
+            AllocationReport::collect(selected, target_view, output, &identities, &draft, timings)
+        })
+        .transpose()?;
+    Ok((draft, report))
 }
 
 struct SpillCatalog {

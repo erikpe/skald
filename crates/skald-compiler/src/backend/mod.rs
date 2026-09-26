@@ -286,6 +286,7 @@ pub enum BackendPhase {
     Lowering,
     Selection,
     SelectedClosure,
+    RegisterAllocation,
     Placement,
     FramePlanning,
     PhysicalRealization,

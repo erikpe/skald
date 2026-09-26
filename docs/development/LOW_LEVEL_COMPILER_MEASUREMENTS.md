@@ -304,7 +304,7 @@ evidence across both MIR schedules, both trace policies, both artifact policies,
 all callable/value families, success, reported failure, hard-defect negatives,
 recursive cleanup and ABI pressure. The exact witness matrix is maintained in
 the [migration coverage record](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#full-private-parity-checkpoint).
-Its requested checkpoints expose lowered, selected, placement, frame and
+Its requested checkpoints expose lowered, selected, allocation, placement, frame and
 physical structure; tests assert aggregate destination/receiver roles, nonzero
 outgoing areas, trace-policy resources, recursive helper closure and exact
 callable/data reconciliation.

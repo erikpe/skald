@@ -10,7 +10,7 @@ use std::{
 /// unwind cannot publish a partial placement product. The native pipeline will
 /// attach callable and phase context when it starts using this boundary.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(super) struct AllocatorPanic {
+pub(in crate::backend) struct AllocatorPanic {
     pub(super) message: Option<String>,
 }
 

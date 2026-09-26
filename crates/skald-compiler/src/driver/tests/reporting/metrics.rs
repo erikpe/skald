@@ -603,7 +603,9 @@ pub(super) fn count_metric(metrics: &[ReportMetric], name: &str) -> Option<u64> 
     metrics.iter().find_map(|metric| {
         (metric.name() == name).then(|| match metric.value() {
             MetricValue::Count(value) => value,
-            MetricValue::Bytes(_) => panic!("`{name}` must be a count metric"),
+            MetricValue::Bytes(_) | MetricValue::Nanoseconds(_) => {
+                panic!("`{name}` must be a count metric")
+            }
         })
     })
 }
@@ -614,7 +616,9 @@ fn pass_count_metric(metrics: &[ReportMetric], owner: &str, name: &str) -> u64 {
         .find_map(|metric| {
             (metric.owner() == Some(owner) && metric.name() == name).then(|| match metric.value() {
                 MetricValue::Count(value) => value,
-                MetricValue::Bytes(_) => panic!("`{owner}: {name}` must be a count metric"),
+                MetricValue::Bytes(_) | MetricValue::Nanoseconds(_) => {
+                    panic!("`{owner}: {name}` must be a count metric")
+                }
             })
         })
         .unwrap_or_else(|| panic!("missing `{owner}: {name}` pass metric"))

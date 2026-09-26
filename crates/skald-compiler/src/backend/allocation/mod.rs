@@ -9,10 +9,13 @@ mod limits;
 mod pilot;
 mod view;
 
-pub(in crate::backend) use pilot::produce_x86_64_pilot;
 #[cfg(test)]
 pub(in crate::backend) use pilot::{
-    produce_x86_64_pilot_with_identity_corruption, AllocationPilotError, IdentityCorruption,
+    collection_count, produce_x86_64_pilot, produce_x86_64_pilot_with_identity_corruption,
+    reset_collection_count, IdentityCorruption,
+};
+pub(in crate::backend) use pilot::{
+    produce_x86_64_pilot_observed, AllocationPilot, AllocationPilotError, AllocationReport,
 };
 
 #[cfg(test)]

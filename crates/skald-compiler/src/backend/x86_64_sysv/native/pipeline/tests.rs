@@ -116,7 +116,9 @@ fn count_metric(observer: &RecordingBackendObserver, phase: BackendReportPhase, 
         .filter(|metric| metric.name == name)
         .map(|metric| match metric.value {
             BackendMetricValue::Count(value) => value,
-            BackendMetricValue::Bytes(_) => panic!("{name} is not a count metric"),
+            BackendMetricValue::Bytes(_) | BackendMetricValue::Nanoseconds(_) => {
+                panic!("{name} is not a count metric")
+            }
         })
         .sum()
 }
@@ -1525,4 +1527,136 @@ fn allocation_pilot_is_deterministic_across_processes() {
             .expect("child emitted allocation-pilot evidence")
     };
     assert_eq!(run(), run());
+}
+
+fn inspect_allocation_pilot(
+    fixture: &FinalMirWithSources,
+    observer: &mut dyn crate::backend::BackendObserver,
+    selection: LowLevelInspectionSelection,
+) -> Result<(String, String), super::NativePipelineError> {
+    let mut inspection = String::new();
+    let mut inspector =
+        |checkpoint: crate::backend::LowLevelCheckpoint<'_>| checkpoint.write_to(&mut inspection);
+    let request = LowLevelInspectionRequest::new(selection, &mut inspector);
+    let assembly = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+        observer,
+        Some(request),
+    )?;
+    Ok((assembly, inspection))
+}
+
+#[test]
+fn allocation_observation_modes_are_isolated_and_do_not_change_assembly() {
+    use crate::backend::allocation::{collection_count, reset_collection_count};
+
+    let fixture = fixture(MirMode::Minimal, allocation_integer_pressure_source());
+    reset_collection_count();
+    let quiet = super::orchestrate::compile_native_pipeline_allocation_pilot(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+    )
+    .unwrap();
+    assert_eq!(collection_count(), 0);
+
+    let mut phases = RecordingBackendObserver::phases();
+    let phase_only = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+        &mut phases,
+        None,
+    )
+    .unwrap();
+    assert_eq!(collection_count(), 0);
+    assert!(phases.events().iter().any(|event| matches!(
+        event,
+        BackendReportEvent::PhaseFinished {
+            phase: BackendReportPhase::RegisterAllocation,
+            outcome: BackendReportOutcome::Completed,
+            metrics,
+            ..
+        } if metrics.is_empty()
+    )));
+
+    let mut details = RecordingBackendObserver::details();
+    let detailed = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+        &mut details,
+        None,
+    )
+    .unwrap();
+    assert!(collection_count() > 0);
+    assert!(
+        count_metric(
+            &details,
+            BackendReportPhase::RegisterAllocation,
+            "register-resident values"
+        ) > 0
+    );
+    assert!(details.events().iter().any(|event| matches!(
+        event,
+        BackendReportEvent::PhaseFinished {
+            phase: BackendReportPhase::RegisterAllocation,
+            metrics,
+            ..
+        } if metrics.iter().any(|metric| metric.name == "spill slots")
+    )));
+
+    let before_inspection = collection_count();
+    let (inspected, dump) = inspect_allocation_pilot(
+        &fixture,
+        &mut Unobserved,
+        LowLevelInspectionSelection::new().with_allocation(),
+    )
+    .unwrap();
+    assert!(collection_count() > before_inspection);
+    for marker in [
+        "skald-allocation schema=1",
+        "range value=",
+        "location=resource:",
+        "edit point=",
+        "synthetic-",
+        "metrics values=",
+    ] {
+        assert!(dump.contains(marker), "missing {marker}: {dump}");
+    }
+    assert_eq!(quiet, phase_only);
+    assert_eq!(quiet, detailed);
+    assert_eq!(quiet, inspected);
+}
+
+#[test]
+fn allocation_inspection_is_stable_and_request_local() {
+    let source = allocation_integer_pressure_source();
+    let capture = || {
+        let fixture = fixture(MirMode::Minimal, source);
+        inspect_allocation_pilot(
+            &fixture,
+            &mut Unobserved,
+            LowLevelInspectionSelection::new().with_allocation(),
+        )
+        .unwrap()
+    };
+    let first = capture();
+    let second = capture();
+    assert_eq!(first, second);
+
+    let left = std::thread::spawn(capture);
+    let right = std::thread::spawn(capture);
+    assert_eq!(left.join().unwrap(), right.join().unwrap());
+}
+
+#[test]
+fn allocation_inspection_sink_failure_is_terminal_and_typed() {
+    let fixture = fixture(MirMode::Minimal, "fn main()->i64{return 7;}");
+    let mut inspector = |_checkpoint: crate::backend::LowLevelCheckpoint<'_>| Err(fmt::Error);
+    let request = LowLevelInspectionRequest::new(
+        LowLevelInspectionSelection::new().with_allocation(),
+        &mut inspector,
+    );
+    let error = super::orchestrate::compile_native_pipeline_allocation_pilot_observed(
+        fixture.backend_input(RuntimeTracePolicy::Omitted),
+        &mut Unobserved,
+        Some(request),
+    )
+    .unwrap_err();
+    assert!(matches!(error, super::NativePipelineError::Observation(_)));
 }

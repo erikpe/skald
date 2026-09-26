@@ -15,7 +15,7 @@ borrowed request-local report observer and emits real nested low-level events
 and requested immutable-product metrics beneath backend emission. It stores no
 observer in compiler or target state, and quiet compilation performs no
 report-only structural traversal. The same request-local driver service may
-select borrowed lowered, selected, placement, frame, and physical checkpoints.
+select borrowed lowered, selected, allocation, placement, frame, and physical checkpoints.
 Those checkpoints expose only stable labels and streaming text rendering;
 fallible sinks stop compilation before assembly publication. At detail level,
 the native observer traverses verified products to report address formation,

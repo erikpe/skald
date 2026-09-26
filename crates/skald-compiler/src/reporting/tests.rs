@@ -11,7 +11,7 @@ use crate::passes::{
 
 use super::*;
 
-const ALL_PHASES: [ReportPhase; 22] = [
+const ALL_PHASES: [ReportPhase; 23] = [
     ReportPhase::ProviderNormalization,
     ReportPhase::ModuleLoading,
     ReportPhase::Lexing,
@@ -28,6 +28,7 @@ const ALL_PHASES: [ReportPhase; 22] = [
     ReportPhase::LowLevelPlanning,
     ReportPhase::LirLowering,
     ReportPhase::InstructionSelection,
+    ReportPhase::RegisterAllocation,
     ReportPhase::PlacementChecking,
     ReportPhase::FramePlanning,
     ReportPhase::PhysicalRealization,
@@ -103,11 +104,14 @@ fn metric_constructors_preserve_name_value_unit_and_owner_order() {
     let metrics = [
         ReportMetric::bytes("source bytes", 1),
         ReportMetric::count("modules", 3),
+        ReportMetric::nanoseconds("adapter", 17),
     ];
     assert_eq!(metrics[0].name(), "source bytes");
     assert_eq!(metrics[0].value(), MetricValue::Bytes(1));
     assert_eq!(metrics[1].name(), "modules");
     assert_eq!(metrics[1].value(), MetricValue::Count(3));
+    assert_eq!(metrics[2].name(), "adapter");
+    assert_eq!(metrics[2].value(), MetricValue::Nanoseconds(17));
 
     let event = ReportEvent::PhaseFinished {
         phase: ReportPhase::ModuleLoading,
@@ -121,6 +125,7 @@ fn metric_constructors_preserve_name_value_unit_and_owner_order() {
             "skac: phase: module loading completed in 0.000 ms\n",
             "skac: stats: source bytes: 1 byte\n",
             "skac: stats: modules: 3\n",
+            "skac: stats: adapter: 17 ns\n",
         )
     );
 }
@@ -190,6 +195,7 @@ fn native_pipeline_phase_labels_are_stable_and_semantic() {
             ReportPhase::InstructionSelection,
             "instruction selection and closure",
         ),
+        (ReportPhase::RegisterAllocation, "register allocation"),
         (ReportPhase::PlacementChecking, "placement and checking"),
         (ReportPhase::FramePlanning, "frame planning"),
         (

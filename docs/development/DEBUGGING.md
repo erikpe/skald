@@ -31,7 +31,7 @@ Start at the earliest incorrect product and move one boundary at a time.
 | Diagnostics | `diagnostics::render_diagnostics` | diagnostic model, wording, spans, and source lookup |
 | GNU assembly in Intel syntax | `backend::emit_assembly`, or `skac --emit asm` | selected backend |
 
-The production low-level pipeline also exposes requested lowered, selected,
+The production low-level pipeline also exposes requested lowered, selected, allocation,
 placement, frame and physical checkpoints through the request-local driver
 inspection service. See [low-level inspection](../compiler/LOW_LEVEL_IR.md#immutable-inspection-and-text-dumps).
 Their headers distinguish verified checkpoints from unverified construction
@@ -40,12 +40,12 @@ reconstructing released bodies. Select only the needed streams; an inspection
 writer failure stops compilation before assembly publication.
 
 Stable low-level labels are `lowered-callable`, `lowered-program`,
-`selected-callable`, `selected-program`, `placement`, `frame`, and `physical`.
+`selected-callable`, `selected-program`, `allocation`, `placement`, `frame`, and `physical`.
 Use `CompilationInspectors::with_low_level` with a
 `LowLevelInspectionSelection` built from the stage needed; there is no CLI
 low-level dump switch. For a native mismatch, compare the first incorrect
 verified checkpoint before reading the final assembly. Request-local phase
-reports can locate a planning, lowering, selection, placement, frame,
+reports can locate a planning, lowering, selection, allocation, placement, frame,
 realization or closure failure without granting the observer edit authority.
 
 The phase renderers are repository-internal Rust APIs. There are no CLI modes

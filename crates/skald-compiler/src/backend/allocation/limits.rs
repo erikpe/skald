@@ -27,7 +27,7 @@ pub(super) enum DependencyLimit {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct LimitError {
+pub(in crate::backend) struct LimitError {
     pub(super) limit: DependencyLimit,
     pub(super) value: usize,
     pub(super) maximum: usize,

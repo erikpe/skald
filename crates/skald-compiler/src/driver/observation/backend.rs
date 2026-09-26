@@ -55,6 +55,9 @@ impl BackendObserver for BackendReportAdapter<'_> {
                             match metric.value {
                                 BackendMetricValue::Count(value) => MetricValue::Count(value),
                                 BackendMetricValue::Bytes(value) => MetricValue::Bytes(value),
+                                BackendMetricValue::Nanoseconds(value) => {
+                                    MetricValue::Nanoseconds(value)
+                                }
                             },
                         )
                     })
@@ -69,6 +72,7 @@ fn report_phase(phase: BackendReportPhase) -> ReportPhase {
         BackendReportPhase::LowLevelPlanning => ReportPhase::LowLevelPlanning,
         BackendReportPhase::LirLowering => ReportPhase::LirLowering,
         BackendReportPhase::InstructionSelection => ReportPhase::InstructionSelection,
+        BackendReportPhase::RegisterAllocation => ReportPhase::RegisterAllocation,
         BackendReportPhase::PlacementChecking => ReportPhase::PlacementChecking,
         BackendReportPhase::FramePlanning => ReportPhase::FramePlanning,
         BackendReportPhase::PhysicalRealization => ReportPhase::PhysicalRealization,

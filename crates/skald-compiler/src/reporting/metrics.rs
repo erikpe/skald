@@ -5,6 +5,7 @@
 pub enum MetricValue {
     Count(u64),
     Bytes(u64),
+    Nanoseconds(u64),
 }
 
 /// One owner-named metric.
@@ -30,6 +31,10 @@ impl ReportMetric {
 
     pub const fn count(name: &'static str, value: u64) -> Self {
         Self::new(name, MetricValue::Count(value))
+    }
+
+    pub const fn nanoseconds(name: &'static str, value: u64) -> Self {
+        Self::new(name, MetricValue::Nanoseconds(value))
     }
 
     pub const fn bytes(name: &'static str, value: u64) -> Self {

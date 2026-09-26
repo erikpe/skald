@@ -544,11 +544,17 @@ fn intentional_driver_paths_compile() {
     let selection = LowLevelInspectionSelection::new()
         .with_lowered()
         .with_selected()
+        .with_allocation()
         .with_placement()
         .with_frame()
         .with_physical();
     assert_eq!(selection, LowLevelInspectionSelection::all());
     assert!(selection.contains(LowLevelInspectionStage::Lowered));
+    assert!(selection.contains(LowLevelInspectionStage::Allocation));
+    assert_eq!(
+        LowLevelCheckpointLabel::Allocation.stage(),
+        LowLevelInspectionStage::Allocation
+    );
     assert_eq!(
         LowLevelCheckpointLabel::SelectedProgram.stage(),
         LowLevelInspectionStage::Selected

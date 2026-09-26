@@ -49,7 +49,7 @@ correctness gates.
 
 Native pipeline tests under `backend::x86_64_sysv::native::pipeline` cross MIR
 schedules, complete/reachable artifact policy and enabled/omitted tracing.
-Phase-owned lowering, selected, placement, frame and physical tests supply
+Phase-owned lowering, selected, allocation, placement, frame and physical tests supply
 malformed-product and exact-parent negatives; driver inspection/reporting tests
 cover stable checkpoint labels, quiet execution and terminal writer failure.
 Feature goldens prove source-to-executable behavior. New backend behavior should

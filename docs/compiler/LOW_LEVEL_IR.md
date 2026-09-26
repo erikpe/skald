@@ -693,7 +693,7 @@ reservations; it does not follow potentially invalid references or certify the
 result. Writers receive streaming text and errors propagate normally. These are
 private debugging APIs, not a stable external wire format or importer.
 
-The driver inspection service can independently select lowered, selected,
+The driver inspection service can independently select lowered, selected, allocation,
 placement, frame, and physical streams from the checked native pipeline. It
 receives closed borrowed checkpoints with stable labels and render-only access;
 phase products, builders, and edit authority remain private. Callable content

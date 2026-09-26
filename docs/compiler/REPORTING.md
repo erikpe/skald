@@ -172,10 +172,11 @@ pub enum ReportEvent {
 pub enum MetricValue {
     Count(u64),
     Bytes(u64),
+    Nanoseconds(u64),
 }
 ```
 
-`ReportMetric::count` and `ReportMetric::bytes` construct named values, and
+`ReportMetric::count`, `ReportMetric::bytes`, and `ReportMetric::nanoseconds` construct named values, and
 `ReportMetric::new` accepts an explicit `MetricValue`. These repository-internal
 Rust names may evolve with reviewed compiler changes, but these properties do
 not change implicitly:

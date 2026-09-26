@@ -123,7 +123,7 @@ impl<'p> AllocationView<'p> {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(in crate::backend::allocation) enum ViewBuildError {
+pub(in crate::backend) enum ViewBuildError {
     InvalidSelectedGraph,
     MissingEntry,
     InvalidEntry,

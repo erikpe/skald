@@ -249,6 +249,18 @@ impl<'s, 'p, P> PlacementDraft<'s, 'p, P> {
     pub(in crate::backend) fn assignment(&self, assignment: Assignment) -> Option<Location> {
         self.assignments.get(&assignment).copied()
     }
+    pub(in crate::backend) fn storage_for_evidence(&self) -> impl Iterator<Item = &Storage> {
+        self.storage.iter()
+    }
+    pub(in crate::backend) fn spill_slots_for_evidence(
+        &self,
+    ) -> impl Iterator<Item = &PhysicalSpillSlot> {
+        self.spill_slots.iter()
+    }
+    pub(in crate::backend) fn transfers_for_evidence(&self) -> impl Iterator<Item = &Transfer> {
+        self.transfers.values().flatten()
+    }
+
     #[cfg(test)]
     pub(in crate::backend) fn storage_requirements(&self) -> &[Storage] {
         &self.storage

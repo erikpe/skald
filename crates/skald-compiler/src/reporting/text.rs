@@ -132,6 +132,12 @@ fn render_metric(rendered: &mut String, metric: &super::ReportMetric) {
             let unit = if value == 1 { "byte" } else { "bytes" };
             let _ = writeln!(rendered, "skac: stats: {name}: {value} {unit}");
         }
+        (Some(owner), MetricValue::Nanoseconds(value)) => {
+            let _ = writeln!(rendered, "skac: stats: {owner}: {name}: {value} ns");
+        }
+        (None, MetricValue::Nanoseconds(value)) => {
+            let _ = writeln!(rendered, "skac: stats: {name}: {value} ns");
+        }
     }
 }
 

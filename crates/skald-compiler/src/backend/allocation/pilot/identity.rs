@@ -1,4 +1,4 @@
-use super::{facts::Facts, AllocationPilotError};
+use super::{facts::Facts, AllocationPilotError, AllocationPoint};
 use crate::backend::{
     allocation::view::{AbiProxyKind, BlockOrigin, InstructionOrigin, SelectedEdge, TargetView},
     graph::SelectedValueId,
@@ -24,6 +24,19 @@ pub(super) struct IdentityMap {
 }
 
 impl IdentityMap {
+    pub(super) fn label(&self, label: u32) -> Option<(SelectedValueId, Representation)> {
+        self.labels.get(label as usize).copied().flatten()
+    }
+
+    pub(super) fn selected_value_count(&self) -> usize {
+        self.labels
+            .iter()
+            .flatten()
+            .map(|(value, _)| *value)
+            .collect::<BTreeSet<_>>()
+            .len()
+    }
+
     pub(super) fn new(facts: &Facts, view: &TargetView<'_>) -> Result<Self, AllocationPilotError> {
         let mut labels = vec![None; view.view.num_vregs()];
         for &(value, representation) in &facts.values {
@@ -68,10 +81,6 @@ impl IdentityMap {
         }
         Ok(Self { labels })
     }
-
-    pub(super) fn label(&self, label: u32) -> Option<(SelectedValueId, Representation)> {
-        self.labels.get(label as usize).copied().flatten()
-    }
 }
 
 pub(super) fn resolve(
@@ -102,9 +111,18 @@ pub(super) fn resolve(
                 }
             }
             let identity = match candidates.len() {
-                0 => return Err(AllocationPilotError::MissingEditIdentity(point)),
+                0 => {
+                    return Err(AllocationPilotError::MissingEditIdentity(stable_point(
+                        view, point,
+                    )))
+                }
                 1 => *candidates.iter().next().expect("one edit identity"),
-                count => return Err(AllocationPilotError::AmbiguousEditIdentity { point, count }),
+                count => {
+                    return Err(AllocationPilotError::AmbiguousEditIdentity {
+                        point: stable_point(view, point),
+                        count,
+                    })
+                }
             };
             let transfer_point = transfer_point(facts, view, point, identity.0)?;
             resolved.push(ResolvedEdit {
@@ -247,7 +265,9 @@ fn transfer_point(
             } else if position == InstPosition::Before {
                 Ok(TransferPoint::Before(Site::Terminal(facts.blocks[block])))
             } else {
-                Err(AllocationPilotError::InvalidEditPoint(point))
+                Err(AllocationPilotError::InvalidEditPoint(stable_point(
+                    view, point,
+                )))
             }
         }
         InstructionOrigin::Edge(edge) => Ok(TransferPoint::Edge {
@@ -255,6 +275,48 @@ fn transfer_point(
             slot: edge.slot,
         }),
     }
+}
+
+fn stable_point(view: &TargetView<'_>, point: ProgPoint) -> AllocationPoint {
+    let side = match point.pos() {
+        InstPosition::Before => "before",
+        InstPosition::After => "after",
+    };
+    let origin = view
+        .view
+        .instructions
+        .get(point.inst().index())
+        .map(|instruction| instruction.origin);
+    let coordinate = match origin {
+        Some(InstructionOrigin::Selected { block, ordinal }) => {
+            format!("{side}:block{block}:instruction{ordinal}")
+        }
+        Some(InstructionOrigin::SelectedTerminal { block }) => {
+            format!("{side}:block{block}:terminal")
+        }
+        Some(InstructionOrigin::EntryImport { input, .. }) => {
+            format!("{side}:synthetic-entry-input{input}")
+        }
+        Some(InstructionOrigin::AbiProxy {
+            block,
+            instruction,
+            slot,
+            kind,
+            ..
+        }) => format!("{side}:synthetic-abi:{kind:?}:block{block}:{instruction:?}:slot{slot}"),
+        Some(InstructionOrigin::EntryRouteValue { target, parameter }) => {
+            format!("{side}:synthetic-entry-route:block{target}:parameter{parameter}")
+        }
+        Some(InstructionOrigin::EntryRoute { target }) => {
+            format!("{side}:synthetic-entry-route:block{target}")
+        }
+        Some(InstructionOrigin::Edge(edge)) => format!(
+            "{side}:synthetic-edge:block{}:slot{}:block{}",
+            edge.source, edge.slot, edge.target
+        ),
+        None => format!("{side}:invalid"),
+    };
+    AllocationPoint::new(coordinate)
 }
 
 pub(super) fn edge_program_point(view: &TargetView<'_>, source: usize, slot: usize) -> ProgPoint {
