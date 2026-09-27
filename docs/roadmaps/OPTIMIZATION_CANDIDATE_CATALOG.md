@@ -267,6 +267,11 @@ reports better instruction, move, frame-traffic, and maximum-frame counts in
 all 22 compared configurations, with no general value homes. It also records
 139 physical spill slots and 1,532 preservation slots across each full capture;
 these totals identify costs to classify, not a proved hot-path opportunity.
+The current [bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md)
+counts emitted candidate patterns and typed per-callable metrics on eight
+maintained configurations. It favors a narrow x86 integer-immediate design,
+identifies a smaller true-successor fallthrough fix, and leaves copy/frame
+rewrites conditional on better attribution.
 The [address-mode delivery](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
 already forms the first object-address subset. The
 [compact trace delivery](../archive/COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md)
@@ -277,10 +282,10 @@ proposals.
 |---|---|---|---|---|---|
 | TLI-01 | [Checked shared and selected LIR with verification](../compiler/LOW_LEVEL_IR.md) | After verified optimized final MIR; before allocation and physical realization | Implemented / **Extra large** | Architectural foundation; no independent speedup claim | Keep ABI, effects, failure, tracing, identity, CFG, and target ownership explicit |
 | TLI-02 | [Checked register allocation with spilling](../compiler/PLACEMENT_CHECKING.md#production-register-allocation) | After target selection; before frame and physical realization | Implemented and cumulatively reviewed ([delivery](../archive/REGISTER_ALLOCATION_ROADMAP.md)) / **Extra large** | Demonstrated broad runtime, instruction, and frame-traffic recovery | Fixed ABI operands, calls, split ranges, spills, preservation, and independent placement verification remain binding |
-| TLI-03 | Residual copy and fixed-constraint transfer reduction | Around x86 selection and allocation, using allocation movement metrics before any rewrite | Follow-up / **Medium to large**; same-location edits are already omitted | Potential medium runtime and code size where moves remain hot | Distinguish useful split/spill moves from avoidable copies; respect interference, ties, calls, flags, and ABI preservation; never bypass placement checking |
-| TLI-04 | [Broader target instruction combining and addressing-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md) | x86 selection before allocation, with exact selected and physical checks | First object-address subset implemented; broader patterns are follow-up / **Medium to large** | Potential medium runtime and code size after candidate-frequency measurement | Memory/alias effects, flag lifetime, widths, immediate ranges, escaping addresses, and allocator constraints |
-| TLI-05 | Target-specific constant materialization and strength reduction | Target selection before allocation, for forms not already folded in final MIR | Follow-up / **Medium** | Potential medium runtime and code size in measured numeric kernels | Architecture-specific costs; wrapping, binary64 bits, flags, checked failure, and operand order |
-| TLI-06 | Machine CFG branch inversion, fallthrough and cold-block layout | Target-selected CFG before frame/physical emission | Follow-up / **Medium** | Potential medium code size and instruction-cache value | Preserve edge identity, trace/failure order, loop layout, deterministic labels, and branch encodings |
+| TLI-03 | Residual copy and fixed-constraint transfer reduction | Around x86 selection and allocation, using allocation movement metrics before any rewrite | Follow-up / **Medium to large**; same-location edits are already omitted, and current move totals need cause/hotness attribution | Potential medium runtime and code size where moves remain hot | Distinguish useful split/spill moves from avoidable copies; respect interference, ties, calls, flags, and ABI preservation; never bypass placement checking |
+| TLI-04 | [Broader target instruction combining and addressing-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md) | x86 selection before allocation, with exact selected and physical checks | First object-address subset implemented; integer compare-to-branch is a measured separate follow-up / **Medium to large** | Potential medium runtime and code size after selected-use and flags proof | Memory/alias effects, flag lifetime, widths, immediate ranges, escaping addresses, and allocator constraints |
+| TLI-05 | [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md) and later strength reduction | x86 selection before allocation, for forms not already folded in final MIR | Proposed; [roadmap](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md) starts with an eligibility go/no-go gate / **Medium** | Potential medium runtime and code size in measured numeric and VM code | Prove one-use values and exact immediate encodings; preserve wrapping, flags, checked failure, and operand order |
+| TLI-06 | Machine CFG branch inversion, fallthrough and cold-block layout | Verified physical rendering for a narrow adjacent-successor case; target-selected CFG for broader layout | Follow-up / **Small** for true-successor fallthrough; **Medium** for broader layout | Measured conditional-plus-unconditional jump pairs; runtime value still unknown | Preserve edge identity, trace/failure order, loop layout, deterministic labels, and branch encodings |
 | TLI-07 | Instruction scheduling | After selection, coordinated with allocation | Research / **Large** | Potential medium runtime on measured latency-bound kernels | Needs a justified target latency model and exact memory, flags, calls, failure, and trace barriers; compile-time cost may dominate |
 | TLI-08 | Semantic and preservation frame-slot compaction | After checked liveness/lifetime facts; before frame finalization | Physical spill-slot reuse is implemented; broader coloring needs a foundation / **Medium to large** | Potential medium frame-size and cache benefit; no automatic runtime gain | Never overlap address-taken or live semantic objects, ABI areas, trace records, or preservation with incompatible lifetimes/alignments |
 | TLI-09 | Bounded redundant machine-operation cleanup | At a reviewed selected or physical boundary, before final verified emission | Research / **Medium** | Potential medium code size and runtime if repeated patterns are measured | No unverified text peephole; retain typed effects, flags, relocations, trace operations, and independent physical checking |
@@ -329,13 +334,14 @@ instructions, text, frame bytes, allocator edits/spills/preservation, and
 compile time/RSS. Prefer a candidate only when its own cost appears materially
 in that evidence.
 
-1. **First bounded target studies:** classify residual transfers and fixed
-   constraints (TLI-03), inspect the frequency of unformed x86 address and
-   constant patterns (TLI-04/05), and count avoidable jumps or poor fallthrough
-   (TLI-06). Each can use the adopted checked pipeline without another IR.
-   Promote the strongest measured case into a focused design with an explicit
-   stop condition. Investigate frame coloring (TLI-08) only if frame-region
-   reports show live-size waste beyond already reused physical spill slots.
+1. **First bounded target work:** use the
+   [current investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) to
+   design one-use x86 integer-immediate formation (TLI-05), beginning with
+   exact eligibility and encoding counts. The smaller verified branch-rendering
+   improvement (TLI-06) can proceed independently. Compare-to-branch fusion
+   (TLI-04) requires a separate flags/use proof. Reassess transfer reduction
+   (TLI-03) and frame coloring (TLI-08) only after cause, lifetime, and hotness
+   measurements identify avoidable cost.
 2. **Next broad semantic opportunity:** design conservative whole-program
    effect summaries and alias regions (FMM-01/02), then test store-to-load
    forwarding and redundant semantic-load elimination (FMM-03/04). Register
