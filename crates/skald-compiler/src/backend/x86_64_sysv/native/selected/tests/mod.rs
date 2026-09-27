@@ -43,6 +43,7 @@ mod predicates;
 mod selection;
 
 mod frame;
+mod immediate_formation;
 mod immediates;
 mod placement;
 

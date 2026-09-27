@@ -165,6 +165,21 @@ pub(super) fn run(
                     };
                     results.push((out.value, v));
                 }
+                Opcode::AluImmediate {
+                    operation,
+                    left,
+                    immediate,
+                    out,
+                } => {
+                    let a = get(*left).bits();
+                    let b = immediate.bits();
+                    let bits = match operation {
+                        BinaryOperation::Add => a.wrapping_add(b),
+                        BinaryOperation::Subtract => a.wrapping_sub(b),
+                        _ => panic!("invalid immediate arithmetic cell"),
+                    };
+                    results.push((out.value, Value::Bits(mask(*out, bits))));
+                }
                 Opcode::IntegerCompare {
                     predicate,
                     signed,

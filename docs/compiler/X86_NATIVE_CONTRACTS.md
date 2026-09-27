@@ -90,7 +90,14 @@ extension of its low 32 bits. The add/subtract form ties its only input to its
 output; the comparison form has an atomic flags-consuming bundle and checks the
 predicate's signed condition. Target verification rejects malformed scalar,
 width, encoding, predicate, and flag fields independently. Production selection
-still emits ordinary value-operand forms. The immediate forms now pass
+forms add/subtract when a pure constant on the right is produced earlier in the
+same block, has exactly one use (including evidence and edge uses), and fits the
+exact x86 encoding. The constant result and its selected materialization are
+omitted from the shared target-local formation plan. Other arithmetic and all
+comparisons retain value operands; comparison formation is a later step. A
+separate derivation check verifies each formed opcode, absent producer, scalar,
+bits, site, and complete use inventory against the live verified lower body.
+The immediate forms pass
 allocation, placement and frame planning into typed physical instructions:
 add/subtract uses one integer ALU instruction, and comparison uses an atomic
 compare followed by the selected condition's SETcc. Physical checking

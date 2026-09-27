@@ -10,7 +10,7 @@ fn independent_native_verification_rejects_corrupt_fields_effects_flags_and_refe
             body.visit(|fact| {
                 if let SelectedFact::Instruction { payload, .. } = fact {
                     match payload.opcode {
-                        Opcode::Alu { .. } => {
+                        Opcode::Alu { .. } | Opcode::AluImmediate { .. } => {
                             let mut malformed = payload.clone();
                             malformed.clobbers.clear();
                             assert!(verifier.verify_payload(&malformed, false).is_err());

@@ -1,7 +1,7 @@
 //! Exact lower-LIR opportunities for target-owned right-hand integer immediates.
 //!
-//! This measurement does not change selection. Formation can reuse the same
-//! classifier once selected and physical immediate forms are independently checked.
+//! The structural-gate counters and production formation share this exact
+//! classifier; lower-to-selected derivation is checked separately.
 use super::{
     uses::{add_use, operation_uses, terminator_uses},
     EncodableInteger,
@@ -41,6 +41,25 @@ impl Metrics {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Kind {
+    Add,
+    Subtract,
+    Compare,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) struct Opportunity {
+    pub producer: LoweredValueId,
+    pub immediate: EncodableInteger,
+    pub kind: Kind,
+}
+
+pub(super) struct Analysis {
+    pub opportunities: BTreeMap<(LoweredBlockId, usize), Opportunity>,
+    pub metrics: Metrics,
+}
+
 #[derive(Clone, Copy)]
 struct Producer {
     block: LoweredBlockId,
@@ -49,6 +68,10 @@ struct Producer {
 }
 
 pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'_>) -> Metrics {
+    analyze(body).metrics
+}
+
+pub(super) fn analyze(body: &VerifiedCallable<'_>) -> Analysis {
     let lower = body.draft();
     let types: BTreeMap<_, _> = lower.values().map(|(id, fact)| (id, fact.ty)).collect();
     let mut producers = BTreeMap::<LoweredValueId, Producer>::new();
@@ -85,6 +108,7 @@ pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'
     }
 
     let mut metrics = Metrics::default();
+    let mut opportunities = BTreeMap::new();
     for (block_id, block) in lower.blocks() {
         for (ordinal, instruction) in block.instructions.iter().enumerate() {
             let (kind, left, right) = match instruction.operation {
@@ -92,13 +116,13 @@ pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'
                     operation: BinaryOperation::Add,
                     left,
                     right,
-                } => (0, left, right),
+                } => (Kind::Add, left, right),
                 Operation::Binary {
                     operation: BinaryOperation::Subtract,
                     left,
                     right,
-                } => (1, left, right),
-                Operation::Compare { left, right, .. } => (2, left, right),
+                } => (Kind::Subtract, left, right),
+                Operation::Compare { left, right, .. } => (Kind::Compare, left, right),
                 _ => continue,
             };
             let Some(producer) = producers.get(&right) else {
@@ -115,15 +139,30 @@ pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'
             } else if !encodable(producer.constant) {
                 metrics.retained_unencodable += 1;
             } else {
+                let representation = Representation::from_scalar(ty, 64)
+                    .expect("matched integer scalar has a selected representation");
+                let immediate = EncodableInteger::new(producer.constant, representation)
+                    .expect("encoding was checked above");
+                opportunities.insert(
+                    (block_id, ordinal),
+                    Opportunity {
+                        producer: right,
+                        immediate,
+                        kind,
+                    },
+                );
                 match kind {
-                    0 => metrics.add += 1,
-                    1 => metrics.subtract += 1,
-                    _ => metrics.compare += 1,
+                    Kind::Add => metrics.add += 1,
+                    Kind::Subtract => metrics.subtract += 1,
+                    Kind::Compare => metrics.compare += 1,
                 }
             }
         }
     }
-    metrics
+    Analysis {
+        opportunities,
+        metrics,
+    }
 }
 
 fn matches_integer(constant: Constant, ty: ScalarType) -> bool {

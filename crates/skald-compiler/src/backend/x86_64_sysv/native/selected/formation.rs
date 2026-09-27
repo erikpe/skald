@@ -1,10 +1,11 @@
-//! Bounded object-address formation and producer pruning before selection.
+//! Target-owned address and arithmetic-immediate decisions with one omission set.
 use super::{
+    immediate_eligibility::{self, Kind},
     uses::{add_use, operation_uses, terminator_uses},
-    Site,
+    EncodableInteger, Site,
 };
 use crate::backend::{
-    graph::{LoweredObjectId, LoweredValueId},
+    graph::{LoweredBlockId, LoweredObjectId, LoweredValueId},
     lir::{AddressProvenance, Constant, Conversion, Operation, VerifiedCallable},
     plan::LayoutDisposition,
 };
@@ -29,9 +30,13 @@ pub(super) enum AddressDecision {
 }
 
 pub(super) struct FormationPlan {
-    addresses: BTreeMap<(crate::backend::graph::LoweredBlockId, usize), AddressDecision>,
+    addresses: BTreeMap<(LoweredBlockId, usize), AddressDecision>,
+    immediates: BTreeMap<(LoweredBlockId, usize), EncodableInteger>,
     omitted_values: BTreeSet<LoweredValueId>,
     eligible_accesses: usize,
+    retained_immediate_conflicts: usize,
+    formed_add_immediates: usize,
+    formed_subtract_immediates: usize,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -44,6 +49,9 @@ pub(in crate::backend::x86_64_sysv::native) struct FormationMetrics {
     pub retained_trace_object: usize,
     pub retained_unsupported_graph: usize,
     pub retained_unrepresentable: usize,
+    pub formed_add_immediates: usize,
+    pub formed_subtract_immediates: usize,
+    pub retained_immediate_conflicts: usize,
 }
 
 impl FormationPlan {
@@ -58,6 +66,13 @@ impl FormationPlan {
         self.addresses[&(block, ordinal)]
     }
 
+    pub(super) fn immediate(&self, site: Site) -> Option<EncodableInteger> {
+        let Site::Instruction { block, ordinal } = site else {
+            return None;
+        };
+        self.immediates.get(&(block, ordinal)).copied()
+    }
+
     pub(super) fn omits(&self, value: LoweredValueId) -> bool {
         self.omitted_values.contains(&value)
     }
@@ -67,6 +82,9 @@ impl FormationPlan {
             eligible_accesses: self.eligible_accesses,
             ..FormationMetrics::default()
         };
+        metrics.formed_add_immediates = self.formed_add_immediates;
+        metrics.formed_subtract_immediates = self.formed_subtract_immediates;
+        metrics.retained_immediate_conflicts = self.retained_immediate_conflicts;
         for decision in self.addresses.values() {
             match decision {
                 AddressDecision::Object { .. } => metrics.formed_accesses += 1,
@@ -212,10 +230,36 @@ impl<'a, 'p> Analysis<'a, 'p> {
             });
         }
 
+        let opportunities = immediate_eligibility::analyze(self.body);
+        let mut immediates = BTreeMap::new();
+        let mut formed_add_immediates = 0;
+        let mut formed_subtract_immediates = 0;
+        let mut retained_immediate_conflicts = 0;
+        for (site, opportunity) in opportunities.opportunities {
+            if opportunity.kind == Kind::Compare {
+                continue; // Comparison formation belongs to the next task.
+            }
+            if omitted.contains(&opportunity.producer) {
+                retained_immediate_conflicts += 1;
+                continue;
+            }
+            omitted.insert(opportunity.producer);
+            immediates.insert(site, opportunity.immediate);
+            match opportunity.kind {
+                Kind::Add => formed_add_immediates += 1,
+                Kind::Subtract => formed_subtract_immediates += 1,
+                Kind::Compare => unreachable!(),
+            }
+        }
+
         FormationPlan {
             addresses: self.addresses,
+            immediates,
             omitted_values: omitted,
             eligible_accesses: self.eligible_accesses,
+            retained_immediate_conflicts,
+            formed_add_immediates,
+            formed_subtract_immediates,
         }
     }
 

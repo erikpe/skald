@@ -1,7 +1,7 @@
 # x86 Integer-Immediate Formation Roadmap
 
 Status: in progress; XI01 passed its structural gate, XI02–XI03 are complete,
-and XI04 is next. Accepted design:
+and XI04 is complete; XI05 is next. Accepted design:
 [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md).
 Implementation baseline: `b658552606fa429b8ce498749c18ed72c021b827`,
 the last committed compiler state before this roadmap was created. At
@@ -47,7 +47,7 @@ bounds in the investigation.
 - [x] XI01 — Capture exact eligibility and decide the structural gate
 - [x] XI02 — Add and verify selected immediate forms without production use
 - [x] XI03 — Realize and independently check physical immediate recipes
-- [ ] XI04 — Form one-use add/subtract immediates and verify derivation
+- [x] XI04 — Form one-use add/subtract immediates and verify derivation
 - [ ] XI05 — Extend formation to integer comparisons
 - [ ] XI06 — Measure, decide, and apply the adoption decision
 - [ ] XI07 — Review the cumulative change, clean artifacts, and close
@@ -162,20 +162,20 @@ with all 650 golden cases.
 **Purpose:** introduce production formation for the simplest arithmetic forms
 while preserving complete lower-to-selected provenance.
 
-- [ ] Build one deterministic target-local formation plan over the verified
+- [x] Build one deterministic target-local formation plan over the verified
   lower callable. Count all uses and compose omission decisions with existing
   object-address formation; omit only the pure, now-unused constant result.
-- [ ] Select add/subtract-immediate only for same-block, right-hand, one-use
+- [x] Select add/subtract-immediate only for same-block, right-hand, one-use
   integer constants meeting exact encoding rules. Retain the old operation and
   producer for every rejected case without a fallback flag or duplicate path.
-- [ ] Add an independently implemented local derivation check that compares
+- [x] Add an independently implemented local derivation check that compares
   each formed opcode and omitted constant with the actual lower consumer,
   producer, site, width, bit pattern, and complete use inventory while the
   lower callable is resident. Preserve source-origin mapping and checked
   selected publication.
-- [ ] Report eligible/formed/retained reasons as deterministic typed metrics
+- [x] Report eligible/formed/retained reasons as deterministic typed metrics
   and show the immediate in selected/physical dumps.
-- [ ] Update living x86/inspection documentation for production behavior.
+- [x] Update living x86/inspection documentation for production behavior.
 
 **Tests:** same-block and cross-block producers, one/multiple consumers,
 edge/evidence uses, trace and checked-failure boundaries, 8-bit wrapping,
@@ -186,6 +186,15 @@ checks, focused goldens; `make compiler-test`, `make check`, and `git diff
 **Exit criteria:** every formed add/subtract site has a disappearing producer,
 independent derivation proof, and legal verified physical instruction; every
 ineligible site retains the prior path and semantics.
+
+**Result:** Production selection now forms only exact one-use right-hand add/subtract
+constants through the shared target-local formation plan. An independent check
+compares each formed opcode and omitted producer with the live lower graph,
+including all lower uses and source origins. Structured metrics report formed
+add/subtract sites and plan conflicts; the existing selected and physical dumps
+show the immediate payload. Focused tests cover production formation, retained
+operations, and a forged literal; selected test verification and execution now
+handle the production form. `make check` passed, including 650 golden cases.
 
 ### XI05 — Extend formation to integer comparisons
 

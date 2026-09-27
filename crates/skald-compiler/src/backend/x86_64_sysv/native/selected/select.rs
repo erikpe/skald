@@ -22,6 +22,7 @@ pub(in crate::backend) enum SelectionError {
     Inventory(crate::backend::lir::ProgramError),
     Abi(AbiError),
     Build(SelectedBuildError),
+    Derivation(super::derivation::DerivationError),
     Verify(Vec<SelectedFailure>),
     Plan(PlanError),
 }
@@ -330,11 +331,19 @@ pub(in crate::backend) fn select<'p>(
                     operation,
                     left,
                     right,
-                } => Opcode::Alu {
-                    operation: *operation,
-                    left: value(left),
-                    right: value(right),
-                    out: out.expect("binary result"),
+                } => match formation.immediate(origin.site) {
+                    Some(immediate) => Opcode::AluImmediate {
+                        operation: *operation,
+                        left: value(left),
+                        immediate,
+                        out: out.expect("binary result"),
+                    },
+                    None => Opcode::Alu {
+                        operation: *operation,
+                        left: value(left),
+                        right: value(right),
+                        out: out.expect("binary result"),
+                    },
                 },
                 Operation::Compare {
                     predicate,
@@ -614,7 +623,9 @@ pub(in crate::backend) fn select<'p>(
             &edges,
         )?;
     }
-    let selected = verify_selected(builder.finish(), &verifier).map_err(SelectionError::Verify)?;
+    let draft = builder.finish();
+    super::derivation::check(body, &draft).map_err(SelectionError::Derivation)?;
+    let selected = verify_selected(draft, &verifier).map_err(SelectionError::Verify)?;
     super::requests::check_references(&requests, selected.receipt().references())?;
     Ok(selected)
 }
@@ -634,6 +645,7 @@ impl std::fmt::Display for SelectionError {
             Self::Unsupported(reason) => write!(f, "unsupported native selection: {reason}"),
             Self::Abi(error) => write!(f, "native ABI invariant: {error:?}"),
             Self::Build(error) => write!(f, "native selected construction: {error:?}"),
+            Self::Derivation(error) => write!(f, "native immediate derivation: {error}"),
             Self::Verify(errors) => write!(f, "native selected publication: {errors:?}"),
             Self::Plan(error) => write!(f, "native planning invariant: {error:?}"),
             Self::Inventory(error) => write!(f, "native inventory invariant: {error:?}"),

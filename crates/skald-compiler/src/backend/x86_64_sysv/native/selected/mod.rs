@@ -1,6 +1,7 @@
 //! Virtual x86 scalar instructions, bounded flag bundles and independent legality.
 mod calls;
 mod context;
+mod derivation;
 mod describe;
 mod edit;
 mod formation;

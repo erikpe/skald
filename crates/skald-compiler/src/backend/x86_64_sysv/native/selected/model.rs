@@ -126,7 +126,6 @@ pub(in crate::backend) enum Opcode {
         input: ValueRef,
         out: ValueRef,
     },
-    #[cfg_attr(not(test), allow(dead_code))]
     AluImmediate {
         operation: BinaryOperation,
         left: ValueRef,

@@ -398,6 +398,7 @@ fn dynamic_and_out_of_target_range_addresses_have_stable_fallback_reasons() {
             retained_accesses: 2,
             retained_unknown: 1,
             retained_unrepresentable: 1,
+            formed_add_immediates: 1,
             ..FormationMetrics::default()
         }
     );

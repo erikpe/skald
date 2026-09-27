@@ -208,6 +208,15 @@ pub(super) fn selected(
         count("eligible immediate sites", immediates.eligible()),
         count("eligible add immediates", immediates.add),
         count("eligible subtract immediates", immediates.subtract),
+        count("formed add immediates", formation.formed_add_immediates),
+        count(
+            "formed subtract immediates",
+            formation.formed_subtract_immediates,
+        ),
+        count(
+            "retained immediate plan conflicts",
+            formation.retained_immediate_conflicts,
+        ),
         count("eligible compare immediates", immediates.compare),
         count(
             "retained immediate nonconstants",
