@@ -26,6 +26,10 @@ impl Inputs<'_, '_, '_, '_> {
         let bits = |slot: usize| d.operands[slot].representation.bits();
         let mut code = vec![];
         match selected.opcode() {
+            // Selection can express these forms before XI03 supplies checked recipes.
+            Opcode::AluImmediate { .. } | Opcode::IntegerCompareImmediate { .. } => {
+                return Err(RealizeError::UnsupportedRecipe(site));
+            }
             Opcode::Constant { constant, .. } => match *constant {
                 Constant::F64(value) => {
                     code.push(mov(64, Operand::Immediate(value), Operand::Register(s(0)?)));

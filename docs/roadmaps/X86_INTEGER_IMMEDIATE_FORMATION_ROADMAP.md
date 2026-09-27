@@ -1,6 +1,6 @@
 # x86 Integer-Immediate Formation Roadmap
 
-Status: in progress; XI01 passed its structural gate; XI02 is next. Accepted design:
+Status: in progress; XI01 passed its structural gate, XI02 is complete, and XI03 is next. Accepted design:
 [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md).
 Implementation baseline: `b658552606fa429b8ce498749c18ed72c021b827`,
 the last committed compiler state before this roadmap was created. At
@@ -44,7 +44,7 @@ bounds in the investigation.
 ## Progress
 
 - [x] XI01 — Capture exact eligibility and decide the structural gate
-- [ ] XI02 — Add and verify selected immediate forms without production use
+- [x] XI02 — Add and verify selected immediate forms without production use
 - [ ] XI03 — Realize and independently check physical immediate recipes
 - [ ] XI04 — Form one-use add/subtract immediates and verify derivation
 - [ ] XI05 — Extend formation to integer comparisons
@@ -91,19 +91,19 @@ measurement-only closure; do not introduce an immediate opcode.
 **Purpose:** establish a closed, target-owned selected vocabulary before
 selection emits it.
 
-- [ ] Add checked exact-width integer-immediate construction for 8-bit `u8`
+- [x] Add checked exact-width integer-immediate construction for 8-bit `u8`
   and 64-bit `i64`/`u64`, including the sign-extended-32-bit rule and boundary
   patterns. Reject boolean, address, null, binary64, and malformed widths.
-- [ ] Add explicit x86 selected add/subtract-immediate and
+- [x] Add explicit x86 selected add/subtract-immediate and
   integer-compare-immediate variants. Keep ordinary variants unchanged and
   production selection on the old path.
-- [ ] Derive operands, output ties, flags, atomic compare bundle, editable use
+- [x] Derive operands, output ties, flags, atomic compare bundle, editable use
   remapping, and deterministic dump text from the concrete variants. The
   immediate must not become a selected value or allocator operand.
-- [ ] Make native target verification independently reject mismatched
+- [x] Make native target verification independently reject mismatched
   representation, predicate/condition, width, immediate encoding, cached
   description, and malformed draft without panics.
-- [ ] Document the selected form and fallback in the x86 native contract.
+- [x] Document the selected form and fallback in the x86 native contract.
 
 **Tests:** accepted hand-built selected forms, malformed payload/description,
 editing and remapping, dump stability, integer boundary and signedness tests;
@@ -113,6 +113,14 @@ editing and remapping, dump stability, integer boundary and signedness tests;
 production output remains unchanged; no x86 type enters common LIR or shared
 selected/placement contracts. Downstream unsupported realization must reject
 explicitly until XI03.
+
+**Result:** Target-owned selected add/subtract and integer-comparison immediate
+forms verify in a hand-built selected callable, including operand editing and
+remapping. Construction and independent verification enforce exact 8/64-bit
+payloads and x86 sign-extended-32-bit encoding. Production selection still
+uses ordinary value operands; physical realization explicitly rejects the new
+forms until XI03. `make compiler-test`, `make check`, `make docs-check`, and
+`make msrv-check` passed.
 
 ### XI03 — Realize and independently check physical immediate recipes
 
@@ -258,6 +266,8 @@ and living documentation agree with the measured go/no-go outcome.
 | Target-local `immediate_eligibility` classifier and detailed report metrics | XI01, awaiting user commit | Reuse for XI04 formation and XI06 attribution; remove measurement-only fields at XI06/07 if they have no continuing reporting value. |
 | Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, awaiting user commit | Reuse for XI06 paired comparison; retain only the method and evidence needed to reproduce the final decision at XI07. |
 | Shared target-local lower-use traversal | XI01, awaiting user commit | Durable owner for address and immediate formation; keep if both consumers still use it after XI07. |
+| Target-local `EncodableInteger` and synthetic selected-form tests | XI02, awaiting user commit | Retain the checked target vocabulary and verification tests; XI03 adds physical recipes and XI04/05 enable production formation. |
+| Explicit unsupported physical-recipe guard and unused production variants | XI02, awaiting user commit | Replace the guard with independently checked recipes and remove the temporary dead-code allowance in XI03–XI05. |
 
 ## Ordering and dependencies
 
@@ -273,4 +283,4 @@ only this roadmap's implementation while preserving unrelated user commits.
 
 | Artifact or exception | Introduced in task / commit | Due task | Final disposition |
 | --- | --- | --- | --- |
-| None yet | — | — | Update as each task introduces or retires temporary code, instrumentation, gates, or test fixtures. |
+| Immediate variants are not constructed by production selection; physical realization rejects them | XI02, awaiting user commit | XI03–XI05 | XI03 supplies checked recipes; XI04/05 enable production construction and retire the temporary dead-code allowance. |

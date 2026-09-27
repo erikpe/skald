@@ -82,6 +82,17 @@ fixed return bindings, ties and mandatory effects/references. Ordinary choices
 exclude RSP/RBP and have no memory alternative or value stack home. Placement
 must separately preserve any used callee-saved registers.
 
+The selected vocabulary also admits checked x86 integer-immediate add/subtract
+and comparison forms. They carry an exact source scalar (`u8`, `i64`, or `u64`)
+and bit pattern as an opcode field, never an allocated value operand. A byte
+immediate preserves its low eight bits; a 64-bit immediate must equal the sign
+extension of its low 32 bits. The add/subtract form ties its only input to its
+output; the comparison form has an atomic flags-consuming bundle and checks the
+predicate's signed condition. Target verification rejects malformed scalar,
+width, encoding, predicate, and flag fields independently. Production selection
+still emits ordinary value-operand forms, and physical realization explicitly
+rejects the new forms until their checked recipes are implemented.
+
 Integer arithmetic and byte offsets tie the first input to the result and declare
 late flags; complement preserves flags. Scalar floating arithmetic uses tied SIMD
 operands. Integer comparisons, boolean negation and branch testing consume flags

@@ -30,6 +30,10 @@ impl Instruction {
             | Opcode::FloatCompare {
                 left, right, out, ..
             } => vec![(left, false), (right, false), (out, true)],
+            Opcode::AluImmediate { left, out, .. }
+            | Opcode::IntegerCompareImmediate { left, out, .. } => {
+                vec![(left, false), (out, true)]
+            }
             Opcode::ByteOffset { base, offset, out } => {
                 vec![(base, false), (offset, false), (out, true)]
             }

@@ -2,11 +2,15 @@
 //!
 //! This measurement does not change selection. Formation can reuse the same
 //! classifier once selected and physical immediate forms are independently checked.
-use super::uses::{add_use, operation_uses, terminator_uses};
+use super::{
+    uses::{add_use, operation_uses, terminator_uses},
+    EncodableInteger,
+};
 use crate::backend::{
     graph::{LoweredBlockId, LoweredValueId},
     lir::{BinaryOperation, Constant, Operation, VerifiedCallable},
     plan::ScalarType,
+    selected::{Representation, RepresentationKind},
 };
 use std::collections::BTreeMap;
 
@@ -132,12 +136,14 @@ fn matches_integer(constant: Constant, ty: ScalarType) -> bool {
 }
 
 fn encodable(constant: Constant) -> bool {
-    match constant {
-        Constant::I64(value) => value == i64::from(value as i32),
-        Constant::U64(bits) => bits == (bits as i32 as i64 as u64),
-        Constant::U8(_) => true,
-        _ => false,
-    }
+    let width = match constant {
+        Constant::U8(_) => 8,
+        Constant::I64(_) | Constant::U64(_) => 64,
+        _ => return false,
+    };
+    let representation =
+        Representation::new(RepresentationKind::Bits, width).expect("known integer width");
+    EncodableInteger::new(constant, representation).is_some()
 }
 
 #[cfg(test)]

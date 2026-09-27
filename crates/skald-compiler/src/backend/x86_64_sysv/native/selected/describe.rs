@@ -137,6 +137,10 @@ impl Payload for Instruction {
                 input: 0,
                 output: 2,
             }][..],
+            Opcode::AluImmediate { .. } => &[Tie {
+                input: 0,
+                output: 1,
+            }][..],
             Opcode::Unary {
                 operation: UnaryOperation::Negate,
                 input,
@@ -189,6 +193,7 @@ impl Payload for Instruction {
                 scratch: Cow::Owned(vec![scratch(32, 2)]),
             }),
             Opcode::IntegerCompare { .. }
+            | Opcode::IntegerCompareImmediate { .. }
             | Opcode::FloatCompare { .. }
             | Opcode::Unary {
                 operation: UnaryOperation::LogicalNot,
@@ -278,6 +283,20 @@ impl InspectPayload for Instruction {
             } => write!(
                 out,
                 "Store {{ address: {address:?}, value: {value:?}, bytes: {bytes}, alignment: {alignment}, region: {region:?} }}",
+            )?,
+            Opcode::AluImmediate { operation, left, immediate, out: result } => write!(
+                out,
+                "AluImmediate {{ operation: {operation:?}, left: {left:?}, immediate: {:?}/{}:0x{:x}, out: {result:?} }}",
+                immediate.scalar(),
+                immediate.width(),
+                immediate.bits(),
+            )?,
+            Opcode::IntegerCompareImmediate { condition, predicate, signed, left, immediate, out: result } => write!(
+                out,
+                "IntegerCompareImmediate {{ condition: {condition:?}, predicate: {predicate:?}, signed: {signed}, left: {left:?}, immediate: {:?}/{}:0x{:x}, out: {result:?} }}",
+                immediate.scalar(),
+                immediate.width(),
+                immediate.bits(),
             )?,
             opcode => write!(out, "{opcode:?}")?,
         }

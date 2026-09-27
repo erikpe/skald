@@ -112,6 +112,31 @@ impl Verifier {
                     };
                 (valid, left.representation.bank() == BankKind::Integer)
             }
+            Opcode::AluImmediate {
+                operation,
+                left,
+                immediate,
+                out,
+            } => (
+                matches!(operation, BinaryOperation::Add | BinaryOperation::Subtract)
+                    && same(*left, *out)
+                    && valid_integer_immediate(*immediate, left.representation),
+                true,
+            ),
+            Opcode::IntegerCompareImmediate {
+                condition,
+                predicate,
+                signed,
+                left,
+                immediate,
+                out,
+            } => (
+                valid_integer_immediate(*immediate, left.representation)
+                    && out.representation == bool_rep
+                    && *condition == integer_condition(*predicate, *signed)
+                    && *signed == (immediate.scalar() == ScalarType::I64),
+                true,
+            ),
             Opcode::IntegerCompare {
                 condition,
                 predicate,
@@ -419,4 +444,21 @@ fn valid_memory(r: Representation, bytes: usize, alignment: usize) -> bool {
             RepresentationKind::DataAddress | RepresentationKind::CodeAddress(_)
         ) || r.bits() == 64)
         && (r.kind != RepresentationKind::Float || r.bits() == 64)
+}
+
+/// Independently reconstruct the immediate encoding contract from opcode fields.
+fn valid_integer_immediate(
+    immediate: super::super::EncodableInteger,
+    representation: Representation,
+) -> bool {
+    if representation.kind != RepresentationKind::Bits {
+        return false;
+    }
+    match (immediate.scalar(), representation.bits()) {
+        (ScalarType::U8, 8) => immediate.bits() <= u8::MAX as u64,
+        (ScalarType::I64 | ScalarType::U64, 64) => {
+            immediate.bits() == (immediate.bits() as i32 as i64 as u64)
+        }
+        _ => false,
+    }
 }
