@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md) | Planned; measurement gate first | Form one-use right-hand integer constants into checked x86 arithmetic and comparison immediates when measured eligibility justifies it | XI01 — exact eligible-site capture and go/no-go | [Frozen design](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md) and [bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) |
+| [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md) | In progress; structural gate passed | Form one-use right-hand integer constants into checked x86 arithmetic and comparison immediates when measured eligibility justifies it | XI02 — checked selected immediate forms | [Frozen design](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md) and [bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) |
 
 Completed work is indexed in the [archive](../archive/README.md).
 

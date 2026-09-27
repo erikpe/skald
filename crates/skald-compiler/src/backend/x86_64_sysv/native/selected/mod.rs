@@ -4,15 +4,18 @@ mod context;
 mod describe;
 mod edit;
 mod formation;
+mod immediate_eligibility;
 mod model;
 mod numeric;
 mod recipes;
 mod requests;
 mod select;
+mod uses;
 mod verify;
 
 pub(in crate::backend) use context::selection_context;
 pub(super) use formation::measure as measure_formation;
+pub(super) use immediate_eligibility::measure as measure_immediate_eligibility;
 pub(in crate::backend) use model::{AddressMode, Instruction, Opcode, Origin, Site, ValueRef};
 pub(in crate::backend) use model::{FloatCondition, IntegerCondition};
 pub(in crate::backend) use numeric::{Cell, Numeric};

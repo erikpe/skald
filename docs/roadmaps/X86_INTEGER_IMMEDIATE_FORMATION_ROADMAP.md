@@ -1,6 +1,6 @@
 # x86 Integer-Immediate Formation Roadmap
 
-Status: planned; XI01 is next. Accepted design:
+Status: in progress; XI01 passed its structural gate; XI02 is next. Accepted design:
 [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md).
 Implementation baseline: `b658552606fa429b8ce498749c18ed72c021b827`,
 the last committed compiler state before this roadmap was created. At
@@ -43,7 +43,7 @@ bounds in the investigation.
 
 ## Progress
 
-- [ ] XI01 — Capture exact eligibility and decide the structural gate
+- [x] XI01 — Capture exact eligibility and decide the structural gate
 - [ ] XI02 — Add and verify selected immediate forms without production use
 - [ ] XI03 — Realize and independently check physical immediate recipes
 - [ ] XI04 — Form one-use add/subtract immediates and verify derivation
@@ -58,20 +58,20 @@ bounds in the investigation.
 **Purpose:** replace assembly-pattern upper bounds with a reproducible count of
 legal source-to-selected opportunities before adding a new opcode.
 
-- [ ] Capture the current committed compiler and corpus/toolchain provenance.
+- [x] Capture the current committed compiler and corpus/toolchain provenance.
   Use the eight configurations and trace policies in the investigation;
   preserve per-callable selected and physical baseline counts and the current
   binary/runtime observations needed for a later matched comparison.
-- [ ] Analyze verified lower producers and *all* uses, including input, edge,
+- [x] Analyze verified lower producers and *all* uses, including input, edge,
   block-parameter, evidence, and metadata uses. Classify right-hand add,
   subtract, and integer compare sites by exact width, bit-pattern encoding,
   same-block origin, and reason for retention. Do not infer eligibility from
   adjacent assembly alone or count shared standard-library callables as
   independent workload families.
-- [ ] Retain a compact, repeatable measurement method and result under
+- [x] Retain a compact, repeatable measurement method and result under
   `tests/measurements/low_level_compiler/`; avoid a production-only profiling
   hook or permanent unused probe code.
-- [ ] Apply the accepted structural gate: at least 1% of baseline verified
+- [x] Apply the accepted structural gate: at least 1% of baseline verified
   physical instructions potentially removable in two distinct maintained
   workload families, or a smaller set with a measured hot runtime witness.
   Record an explicit go/no-go and the actual eligible counts.
@@ -83,6 +83,8 @@ legal source-to-selected opportunities before adding a new opcode.
 **Exit criteria:** the exact eligibility report is reviewable and replayable.
 On no-go, leave XI02–XI06 unimplemented, record why, and perform XI07 as a
 measurement-only closure; do not introduce an immediate opcode.
+
+**Result:** [exact eligibility capture](../../tests/measurements/low_level_compiler/integer_immediate_xi01_880ad06e/README.md) passed the structural gate. Source-only eligible/physical ratios are 1.90% for scalar calls, 1.74% for the primitive operator profile, and 1.32% for VM modules; shared standard-library callables are excluded from these family ratios. No opcode was added.
 
 ### XI02 — Add and verify selected immediate forms without production use
 
@@ -248,6 +250,14 @@ cleanup.
 **Exit criteria:** all accepted implementation work is verified, retained
 artifacts have a durable purpose, the cumulative diff is coherent, and archive
 and living documentation agree with the measured go/no-go outcome.
+
+## Artifact ledger
+
+| Artifact | Introduced | Review/disposition |
+|---|---|---|
+| Target-local `immediate_eligibility` classifier and detailed report metrics | XI01, awaiting user commit | Reuse for XI04 formation and XI06 attribution; remove measurement-only fields at XI06/07 if they have no continuing reporting value. |
+| Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, awaiting user commit | Reuse for XI06 paired comparison; retain only the method and evidence needed to reproduce the final decision at XI07. |
+| Shared target-local lower-use traversal | XI01, awaiting user commit | Durable owner for address and immediate formation; keep if both consumers still use it after XI07. |
 
 ## Ordering and dependencies
 

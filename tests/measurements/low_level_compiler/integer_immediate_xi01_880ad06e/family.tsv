@@ -1,0 +1,9 @@
+case	source_callables	eligible_sites	physical_instructions	eligible_percent
+u64_while	1	1	44	2.27
+u8_range	1	3	60	5.00
+scalar_omitted	3	9	474	1.90
+scalar_enabled	3	9	536	1.68
+allocation_pilot	65	12	1247	0.96
+vec_growth	1	4	186	2.15
+primitive_profile	8	29	1670	1.74
+vm_modules	228	1005	75962	1.32

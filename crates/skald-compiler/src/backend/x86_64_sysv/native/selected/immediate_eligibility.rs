@@ -1,0 +1,144 @@
+//! Exact lower-LIR opportunities for target-owned right-hand integer immediates.
+//!
+//! This measurement does not change selection. Formation can reuse the same
+//! classifier once selected and physical immediate forms are independently checked.
+use super::uses::{add_use, operation_uses, terminator_uses};
+use crate::backend::{
+    graph::{LoweredBlockId, LoweredValueId},
+    lir::{BinaryOperation, Constant, Operation, VerifiedCallable},
+    plan::ScalarType,
+};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(in crate::backend::x86_64_sysv::native) struct Metrics {
+    pub add: usize,
+    pub subtract: usize,
+    pub compare: usize,
+    pub retained_nonconstant: usize,
+    pub retained_type: usize,
+    pub retained_cross_block: usize,
+    pub retained_multiple_use: usize,
+    pub retained_unencodable: usize,
+}
+
+impl Metrics {
+    pub fn eligible(self) -> usize {
+        self.add + self.subtract + self.compare
+    }
+
+    pub fn candidates(self) -> usize {
+        self.eligible()
+            + self.retained_nonconstant
+            + self.retained_type
+            + self.retained_cross_block
+            + self.retained_multiple_use
+            + self.retained_unencodable
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Producer {
+    block: LoweredBlockId,
+    ordinal: usize,
+    constant: Constant,
+}
+
+pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'_>) -> Metrics {
+    let lower = body.draft();
+    let types: BTreeMap<_, _> = lower.values().map(|(id, fact)| (id, fact.ty)).collect();
+    let mut producers = BTreeMap::<LoweredValueId, Producer>::new();
+    let mut uses = types.keys().map(|id| (*id, 0usize)).collect();
+    for input in lower.inputs() {
+        add_use(&mut uses, *input);
+    }
+    for (block_id, block) in lower.blocks() {
+        for (ordinal, instruction) in block.instructions.iter().enumerate() {
+            if let (Operation::Constant(constant), [result]) =
+                (&instruction.operation, instruction.results.as_slice())
+            {
+                producers.insert(
+                    *result,
+                    Producer {
+                        block: block_id,
+                        ordinal,
+                        constant: *constant,
+                    },
+                );
+            }
+            operation_uses(&instruction.operation, false, |value| {
+                add_use(&mut uses, value)
+            });
+        }
+        terminator_uses(
+            block_id,
+            block
+                .terminator
+                .as_ref()
+                .expect("verified lower terminator"),
+            |value| add_use(&mut uses, value),
+        );
+    }
+
+    let mut metrics = Metrics::default();
+    for (block_id, block) in lower.blocks() {
+        for (ordinal, instruction) in block.instructions.iter().enumerate() {
+            let (kind, left, right) = match instruction.operation {
+                Operation::Binary {
+                    operation: BinaryOperation::Add,
+                    left,
+                    right,
+                } => (0, left, right),
+                Operation::Binary {
+                    operation: BinaryOperation::Subtract,
+                    left,
+                    right,
+                } => (1, left, right),
+                Operation::Compare { left, right, .. } => (2, left, right),
+                _ => continue,
+            };
+            let Some(producer) = producers.get(&right) else {
+                metrics.retained_nonconstant += 1;
+                continue;
+            };
+            let ty = types[&right];
+            if types[&left] != ty || !matches_integer(producer.constant, ty) {
+                metrics.retained_type += 1;
+            } else if producer.block != block_id || producer.ordinal >= ordinal {
+                metrics.retained_cross_block += 1;
+            } else if uses[&right] != 1 {
+                metrics.retained_multiple_use += 1;
+            } else if !encodable(producer.constant) {
+                metrics.retained_unencodable += 1;
+            } else {
+                match kind {
+                    0 => metrics.add += 1,
+                    1 => metrics.subtract += 1,
+                    _ => metrics.compare += 1,
+                }
+            }
+        }
+    }
+    metrics
+}
+
+fn matches_integer(constant: Constant, ty: ScalarType) -> bool {
+    matches!(
+        (constant, ty),
+        (Constant::I64(_), ScalarType::I64)
+            | (Constant::U64(_), ScalarType::U64)
+            | (Constant::U8(_), ScalarType::U8)
+    )
+}
+
+fn encodable(constant: Constant) -> bool {
+    match constant {
+        Constant::I64(value) => value == i64::from(value as i32),
+        Constant::U64(bits) => bits == (bits as i32 as i64 as u64),
+        Constant::U8(_) => true,
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests;

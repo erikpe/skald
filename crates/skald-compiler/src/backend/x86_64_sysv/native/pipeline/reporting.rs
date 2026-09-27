@@ -14,7 +14,9 @@ use crate::backend::{
 
 use super::super::{
     physical::{PhysicalFact, PhysicalInstruction, VerifiedPhysicalCallable},
-    selected::{measure_formation, AddressMode, Instruction, Opcode},
+    selected::{
+        measure_formation, measure_immediate_eligibility, AddressMode, Instruction, Opcode,
+    },
 };
 
 /// Observe one real operation. A started event is always paired, including on
@@ -175,6 +177,7 @@ pub(super) fn selected(
     })
     .expect("infallible selected metrics visitor");
     let formation = measure_formation(lower);
+    let immediates = measure_immediate_eligibility(lower);
     vec![
         count("values", values),
         count("objects", objects),
@@ -201,6 +204,28 @@ pub(super) fn selected(
             formation.retained_unrepresentable,
         ),
         count("object address values", object_address_values),
+        count("immediate candidates", immediates.candidates()),
+        count("eligible immediate sites", immediates.eligible()),
+        count("eligible add immediates", immediates.add),
+        count("eligible subtract immediates", immediates.subtract),
+        count("eligible compare immediates", immediates.compare),
+        count(
+            "retained immediate nonconstants",
+            immediates.retained_nonconstant,
+        ),
+        count("retained immediate types", immediates.retained_type),
+        count(
+            "retained immediate cross-block",
+            immediates.retained_cross_block,
+        ),
+        count(
+            "retained immediate multiple-use",
+            immediates.retained_multiple_use,
+        ),
+        count(
+            "retained immediate unencodable",
+            immediates.retained_unencodable,
+        ),
     ]
 }
 

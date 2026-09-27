@@ -1,0 +1,10 @@
+{
+  "baseline_commit": "880ad06e926afbf460872c8406803f9bb9920077",
+  "implementation_baseline": "b658552606fa429b8ce498749c18ed72c021b827",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "machine": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "capture_command": "cargo run -q -p skald-compiler --example immediate_eligibility -- \"$PWD\" /tmp/skald-immediate-eligibility > callable-metrics.tsv",
+  "metric_definition": "verified lower one-use right-hand integer constants, same block, exact scalar type, x86 immediate encodable; reported in InstructionSelection; denominator is verified PhysicalRealization instructions"
+}

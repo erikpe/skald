@@ -1,4 +1,5 @@
 use super::*;
+use crate::backend::lir::Terminator;
 use crate::backend::{
     lir::{
         verify_callable, AddressStride, DraftBuilder, Edge, LifetimeDisposition,
