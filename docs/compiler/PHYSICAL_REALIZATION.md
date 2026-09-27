@@ -118,11 +118,13 @@ and selected receipts plus typed dependencies. Fragment text is never parsed or
 used as verification evidence.
 
 Assembly rendering places each callable symbol immediately before its block-zero
-entry label, so both labels name the same address. It emits an unconditional
-terminal jump as fallthrough only when the verified target is the immediately
-following emitted block. Conditional jumps, nonterminal jumps, jumps to any
-other block, and all block labels remain explicit. This is solely an encoding
-choice over verified CFG structure; it does not reorder or rewrite that structure.
+entry label, so both labels name the same address. It omits an unconditional
+terminal jump when its verified target is the immediately following emitted
+block. For the verified terminal `JumpIf(NotEqual, true); Jump(false)` recipe,
+when `true` is the next block, it instead renders `JumpIf(Equal, false)` and
+lets the true edge fall through. Other conditional pairs, nonterminal jumps,
+and all block labels remain explicit. These encoding choices do not change the
+verified physical instructions, CFG edges, or block order.
 
 The x86-64 assembly renderer keeps labels and section directives at the left
 margin, indents instructions and data initializers, and separates callable and

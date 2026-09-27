@@ -1,5 +1,9 @@
 //! Rendering from checked typed products. No text is parsed back into authority.
-use super::super::{format, verify::VerifiedPhysicalCallable};
+use super::super::{
+    format,
+    model::{BlockId, Condition, Instruction},
+    verify::VerifiedPhysicalCallable,
+};
 use crate::backend::{
     lir::{DataDefinition, DataInitializer},
     plan::{ArtifactId, LirCallableId},
@@ -39,25 +43,68 @@ pub(super) fn callable(
             });
         let next = draft.blocks.get(block_index + 1).map(|next| next.id);
         for (group_index, group) in block.groups.iter().enumerate() {
-            for (instruction_index, instruction) in group.instructions.iter().enumerate() {
-                if is_fallthrough(
-                    instruction,
-                    (group_index, instruction_index),
+            let mut instruction_index = 0;
+            while let Some(instruction) = group.instructions.get(instruction_index) {
+                let inverted = inverted_fallthrough(
+                    &group.instructions,
+                    group_index,
+                    instruction_index,
                     terminal,
                     next,
-                ) {
+                );
+                if inverted.is_none()
+                    && is_fallthrough(
+                        instruction,
+                        (group_index, instruction_index),
+                        terminal,
+                        next,
+                    )
+                {
+                    instruction_index += 1;
                     continue;
                 }
                 out.push_str("    ");
-                format::format_instruction(&mut out, instruction, symbol, |id| {
-                    block_label(owner, &name, id)
-                })?;
+                format::format_instruction(
+                    &mut out,
+                    inverted.as_ref().unwrap_or(instruction),
+                    symbol,
+                    |id| block_label(owner, &name, id),
+                )?;
                 out.push('\n');
+                instruction_index += if inverted.is_some() { 2 } else { 1 };
             }
         }
     }
     writeln!(out, ".size {name}, .-{name}")?;
     Ok(out)
+}
+
+// Rendering may invert this verified two-edge recipe; the physical CFG and
+// its receipt remain unchanged. Both instructions must be the terminal pair.
+fn inverted_fallthrough(
+    instructions: &[Instruction],
+    group: usize,
+    index: usize,
+    terminal: Option<(usize, usize)>,
+    next: Option<BlockId>,
+) -> Option<Instruction> {
+    if Some((group, index.checked_add(1)?)) != terminal {
+        return None;
+    }
+    let (
+        Instruction::JumpIf {
+            condition: Condition::NotEqual,
+            destination: true_target,
+        },
+        Instruction::Jump(false_target),
+    ) = (instructions.get(index)?, instructions.get(index + 1)?)
+    else {
+        return None;
+    };
+    (Some(*true_target) == next && true_target != false_target).then_some(Instruction::JumpIf {
+        condition: Condition::Equal,
+        destination: *false_target,
+    })
 }
 
 fn is_fallthrough(
@@ -138,7 +185,7 @@ fn block_label(owner: LirCallableId, symbol: &str, block: super::super::model::B
 #[cfg(test)]
 mod tests {
     use super::super::super::model::{BlockId, Condition, Instruction};
-    use super::{block_label, is_fallthrough};
+    use super::{block_label, inverted_fallthrough, is_fallthrough};
     use crate::backend::plan::LirCallableId;
     use crate::identity::{CallableId, FunctionId};
 
@@ -255,6 +302,85 @@ mod tests {
             assembly.contains("    .quad .Ltarget\n    .quad .Ltarget+4\n    .quad .Ltarget-4\n")
         );
         crate::test_support::assert_system_assembler_accepts(&assembly);
+    }
+
+    #[test]
+    fn terminal_true_successor_falls_through_with_inverted_condition() {
+        let true_target = BlockId(4);
+        let false_target = BlockId(7);
+        let pair = [
+            Instruction::JumpIf {
+                condition: Condition::NotEqual,
+                destination: true_target,
+            },
+            Instruction::Jump(false_target),
+        ];
+        let inverted = inverted_fallthrough(&pair, 2, 0, Some((2, 1)), Some(true_target));
+        assert_eq!(
+            inverted,
+            Some(Instruction::JumpIf {
+                condition: Condition::Equal,
+                destination: false_target,
+            })
+        );
+        let mut assembly = String::new();
+        super::super::super::format::format_instruction(
+            &mut assembly,
+            &inverted.unwrap(),
+            &|_| String::new(),
+            |block| format!(".Lblock{}", block.0),
+        )
+        .unwrap();
+        assert_eq!(assembly, "je .Lblock7");
+    }
+
+    #[test]
+    fn fallthrough_inversion_requires_the_exact_terminal_pair_and_layout() {
+        let true_target = BlockId(4);
+        let false_target = BlockId(7);
+        let pair = [
+            Instruction::JumpIf {
+                condition: Condition::NotEqual,
+                destination: true_target,
+            },
+            Instruction::Jump(false_target),
+        ];
+        assert_eq!(
+            inverted_fallthrough(&pair, 0, 0, Some((0, 1)), Some(true_target)),
+            Some(Instruction::JumpIf {
+                condition: Condition::Equal,
+                destination: false_target,
+            })
+        );
+        for (group, terminal, next) in [
+            (0, Some((0, 0)), Some(true_target)),
+            (0, Some((1, 1)), Some(true_target)),
+            (0, Some((0, 1)), Some(false_target)),
+            (0, Some((0, 1)), None),
+        ] {
+            assert_eq!(inverted_fallthrough(&pair, group, 0, terminal, next), None);
+        }
+        let other_condition = [
+            Instruction::JumpIf {
+                condition: Condition::Equal,
+                destination: true_target,
+            },
+            Instruction::Jump(false_target),
+        ];
+        assert_eq!(
+            inverted_fallthrough(&other_condition, 0, 0, Some((0, 1)), Some(true_target)),
+            None
+        );
+        let intervening = [pair[0].clone(), Instruction::Return, pair[1].clone()];
+        assert_eq!(
+            inverted_fallthrough(&intervening, 0, 0, Some((0, 2)), Some(true_target)),
+            None
+        );
+        let same_target = [pair[0].clone(), Instruction::Jump(true_target)];
+        assert_eq!(
+            inverted_fallthrough(&same_target, 0, 0, Some((0, 1)), Some(true_target)),
+            None
+        );
     }
 
     #[test]

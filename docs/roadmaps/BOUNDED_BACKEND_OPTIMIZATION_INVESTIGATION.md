@@ -3,8 +3,10 @@
 Status: investigation complete. The [x86 integer-immediate experiment](../archive/X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md)
 passed its structural gate but the [paired adoption measurement](../../tests/measurements/low_level_compiler/integer_immediate_xi06_49738332/README.md)
 rejected production formation because of allocator and frame compensation.
-The backend was restored. Original opportunity counts below were measured at
-`b6585526` on x86-64 SysV after register allocation and compact trace emission.
+The backend was restored. The independent [true-successor fallthrough change](../../tests/measurements/low_level_compiler/true_successor_fallthrough_62ee8ba8/README.md)
+now removes verified adjacent branch pairs during rendering. Original
+opportunity counts below were measured at `b6585526` on x86-64 SysV after
+register allocation and compact trace emission.
 
 The adopted backend has several concrete local inefficiencies that can be
 addressed without another compiler IR. The most frequent observed pattern is
@@ -78,15 +80,15 @@ frequencies. No native runtime or machine-code byte measurement was made here.
    representative numeric and VM cases without a regression in runtime or
    compile cost. Floating constants and overflow/failure-sensitive rewrites
    are outside this first boundary.
-2. **True-successor fallthrough is a small independent x86 layout improvement.**
+2. **True-successor fallthrough is implemented as a checked rendering choice.**
    The [renderer](../../crates/skald-compiler/src/backend/x86_64_sysv/native/physical/program/render.rs)
-   already suppresses a verified terminal `Jump` to the next block. It could
-   render the checked `JumpIf(NotEqual, true); Jump(false)` pair as
-   `JumpIf(Equal, false)` when `true` is next. The physical receipt and edge
-   identities must remain authoritative; extend renderer tests for both arm
-   orders, edge-shim blocks, and trace/failure paths. This is worth a focused
-   small change, but the static upper bound is lower than immediate formation
-   and the runtime value depends on branch frequency and layout.
+   suppresses a verified terminal `Jump` to the next block. For the exact
+   terminal `JumpIf(NotEqual, true); Jump(false)` pair, it renders
+   `JumpIf(Equal, false)` when `true` is next. Physical receipts and edge
+   identities remain authoritative. The [paired capture](../../tests/measurements/low_level_compiler/true_successor_fallthrough_62ee8ba8/README.md)
+   found 2,054 inverted pairs in VM modules and 4,064 fewer ELF `.text` bytes;
+   verified physical instruction counts and native outputs remained unchanged.
+   No runtime speedup is claimed.
 3. **Compare-to-branch fusion is common but needs a separate contract.**
    [Selection](../../crates/skald-compiler/src/backend/x86_64_sysv/native/selected/recipes/emit.rs)
    makes a boolean from an integer comparison; physical recipes use `setcc`
@@ -116,8 +118,8 @@ The integer-immediate experiment passed its eligibility gate but failed the
 measured adoption rule: allocator transfers, spills, and frame bytes grew
 despite lower instruction counts and machine text. The production change was
 restored. A new immediate proposal needs allocator-cost attribution and its own
-acceptance rule. The small branch-fallthrough change can proceed independently;
-compare-branch fusion still needs a separate flags/use proof. Defer broad copy
+acceptance rule. The independent branch-fallthrough change is implemented; compare-branch
+fusion still needs a separate flags/use proof. Defer broad copy
 elimination, frame coloring, and scheduling until a witness identifies
 avoidable cost. Compare checked native behavior, physical instructions,
 machine text, and runtime on matched maintained workloads before claiming a

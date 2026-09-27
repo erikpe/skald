@@ -434,13 +434,14 @@ fn physical_data_publication_obeys_artifact_policy_and_preserves_exact_bytes() {
 }
 
 #[test]
-fn entry_first_layout_keeps_explicit_cfg_and_encodes_only_next_jumps_as_fallthrough() {
+fn entry_first_layout_preserves_cfg_and_elides_verified_fallthrough_branches() {
     let source = "fn numeric(a:i64,b:i64,c:u64,x:f64)->i64{\
                   var d:i64=a/b;if(a<b){return d;}\
                   var v:i64=a<<c;return d+v+(i64)x;}\
                   fn main()->i64{return numeric(-9,2,1u,3.5);}";
     let mut explicit_jumps = 0;
     let mut next_jumps = 0;
+    let mut inverted_pairs = 0;
     let mut non_next_jumps = 0;
     let mut forward_blocks = 0;
     let mut returns = 0;
@@ -462,6 +463,22 @@ fn entry_first_layout_keeps_explicit_cfg_and_encodes_only_next_jumps_as_fallthro
                         .map(|instruction| (group, instruction))
                 });
             let next = draft.blocks.get(block_index + 1).map(|next| next.id);
+            if let Some((group_index, instruction_index)) = terminal {
+                let instructions = &block.groups[group_index].instructions;
+                if let Some(Instruction::JumpIf {
+                    condition: Condition::NotEqual,
+                    destination: true_target,
+                }) = instruction_index
+                    .checked_sub(1)
+                    .and_then(|index| instructions.get(index))
+                {
+                    if let Instruction::Jump(false_target) = instructions[instruction_index] {
+                        if Some(*true_target) == next && *true_target != false_target {
+                            inverted_pairs += 1;
+                        }
+                    }
+                }
+            }
             for (group_index, group) in block.groups.iter().enumerate() {
                 for (instruction_index, instruction) in group.instructions.iter().enumerate() {
                     match instruction {
@@ -487,11 +504,17 @@ fn entry_first_layout_keeps_explicit_cfg_and_encodes_only_next_jumps_as_fallthro
         .lines()
         .filter(|line| line.trim_start().starts_with("jmp "))
         .count();
+    let encoded_equal_jumps = assembly
+        .lines()
+        .filter(|line| line.trim_start().starts_with("je "))
+        .count();
     assert!(next_jumps >= 2);
     assert!(non_next_jumps > 0);
+    assert!(inverted_pairs > 0);
     assert!(forward_blocks > 0);
     assert!(returns >= 3);
-    assert_eq!(encoded_jumps, explicit_jumps - next_jumps);
+    assert_eq!(encoded_jumps, explicit_jumps - next_jumps - inverted_pairs);
+    assert_eq!(encoded_equal_jumps, inverted_pairs);
     let main = assembly
         .lines()
         .position(|line| line == "main:")

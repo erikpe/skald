@@ -15,8 +15,7 @@ The experiment was restored to the reporting-only baseline; changing the
 acceptance rule within the same rollout would hide this cost.
 
 **Likely owner and priority.** Target-local x86 selection and allocation
-measurement, after an independent small backend improvement such as branch
-fallthrough. Medium priority: static size gains are substantial, but no consistent
+measurement, after the independent branch-fallthrough improvement. Medium priority: static size gains are substantial, but no consistent
 runtime win across the corpus was established and the existing no-compensation
 gate failed.
 
