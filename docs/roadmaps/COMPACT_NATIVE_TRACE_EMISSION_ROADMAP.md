@@ -1,0 +1,108 @@
+# Compact Native Trace Emission Roadmap
+
+Status: planned; CT01 is next.
+Implementation baseline: `a8e7f42aa51a7cf19fa013f709573b71b1a66e5e`, the last commit before roadmap creation. The user normally commits between PR-sized tasks; inspect history as well as the working tree before each task and at closure.
+
+Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. Preliminary checked-emitter inspection found roughly 11/5/5 and deltas of 52, 26, and 52; CT01 must retain a reproducible current capture before these preliminary numbers become acceptance evidence.
+
+The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundary) and [phase boundary](../compiler/PHASES_AND_IR.md#runtime-trace-phase-boundary) own behavior. The [x86 native contract](../compiler/X86_NATIVE_CONTRACTS.md#concrete-call-and-trace-publication) owns selected and physical details.
+
+## Scope and invariants
+
+- Preserve one 16-byte record per eligible source activation: previous link at offset zero, location at offset eight. Save the previous TLS head and initial location before publishing the record; restore the previous head on every normal return; replace the location immediately before its attributed operation.
+- Keep each trace read/write visible as a selected operation with exact memory region, `TraceState` effect, object/frame access where applicable, and typed artifact dependency. Selected verification independently reconstructs transitions and CFG balance; physical verification independently checks selected-to-machine recipes.
+- Use direct checked frame-field accesses for record words and direct local-exec ELF TLS loads/stores for the hidden head. Preserve relocation, frame-layout, register-state, and encoding checks. Add no helper call, allocation, permanent register reservation, hidden scratch, or source-level failure.
+- Preserve source-callable eligibility, generated-helper omission, panic order and stderr, call/return ABI, register preservation, deterministic dumps and assembly, and zero trace code, TLS references, frame homes, and metadata under `--omit-runtime-trace`.
+- Aim for 6/2/2 physical instructions per event on no-pressure fixtures and historical 24/12/24 enabled-minus-omitted fixture deltas. Account for allocator transfers and prologue changes separately. If exact recovery requires opaque actions, unverified late rewriting, or general placement redesign, retain the best checked result and document the measured gap.
+- Limit work to Linux x86-64 trace maintenance. Shared LIR semantics, general address formation, runtime ABI, frame eligibility, metadata format, broad register allocation, and AArch64 implementation remain unchanged.
+- Gate deterministic instruction counts after establishing the accepted implementation; treat runtime timing and linked size as repeated, non-gating measurements.
+
+## Progress
+
+- [ ] CT01 — Freeze checked trace cost and verification witnesses
+- [ ] CT02 — Select and realize direct trace-record cells
+- [ ] CT03 — Select and realize direct TLS-head cells
+- [ ] CT04 — Resolve measured allocator transfers and set the compactness decision
+- [ ] CT05 — Review the cumulative change, clean artifacts, and close
+
+## PR-sized implementation sequence
+
+### CT01 — Freeze checked trace cost and verification witnesses
+
+**Purpose:** make current overhead and event counts reproducible before changing representation.
+
+- [ ] Retain enabled/omitted captures for recursion, tight loop, allocation, and the representative golden, identifying compiler commit, runtime archive, toolchain, environment, instruction deltas, executable size, and repeated runtime samples. Separate maintenance instructions from whole-program code and metadata.
+- [ ] Add deterministic compiler-owned observation of push, pop, and location-update physical instruction groups, including allocator transfers attributable to those sites. Derive event identity from checked origins/trace facts, not assembly labels or assumed 6/2/2 spelling; keep the benchmark script's old direct-emitter parser historical.
+- [ ] Cover entry push, normal-return pop, pre-call and taken-failure location replacement, nested source frames, generated helpers, and omitted policy with focused fixtures.
+- [ ] Correct living backend/debugging text that still presents historical 6/2/2 as current. Describe the checked recipe and link its measured baseline; leave frozen historical documents intact.
+
+**Tests:** event-count support tests, selected/physical trace tests, focused native trace tests, `make compiler-test`, `make docs-check`, and `git diff --check`.
+
+**Exit criteria:** a retained checked baseline distinguishes selected trace work, allocator edits, and ordinary code; trace behavior and omission are witnessed before codegen changes.
+
+### CT02 — Select and realize direct trace-record cells
+
+**Purpose:** remove record-base and `+8` address arithmetic while keeping the existing TLS path working.
+
+- [ ] Introduce a closed x86 trace-address form for `Previous` and `Location` fields of a selected trace record alongside the temporary value-address form. Use fixed offsets, not an unchecked arbitrary displacement.
+- [ ] Derive exact object references, read/write and `TraceState` effects, ordered operands, and eight-byte symbolic frame accesses from concrete fields. Independently check the 16-byte trace layout, field extent/alignment, object role, and descriptor correspondence.
+- [ ] Select direct record-field operations for push, pop, and replacement. Prune dead address and offset values only after their last use disappears; leave TLS construction unchanged.
+- [ ] Realize each record-field access from the checked frame receipt as one typed memory operation. Update independent physical recipe, encoding, state, and provenance checks; reject wrong field, base, displacement, width, or invented access.
+- [ ] Keep editing/remapping, allocation view, dumps, and living x86 trace documentation exhaustive over the temporary dual form.
+
+**Tests:** accepted/malformed selected cells, frame-access and placement fixtures, physical mutation tests, trace goldens and omission checks, `make compiler-test`, `make check`, and `git diff --check`.
+
+**Exit criteria:** production record fields use checked direct frame operands; no trace-record `ByteOffset` remains; the existing TLS path and trace behavior remain valid. Unsupported direct frame recipes fail structurally.
+
+### CT03 — Select and realize direct TLS-head cells
+
+**Purpose:** remove TLS-address construction and complete the direct trace-cell vocabulary.
+
+- [ ] Add direct `TlsHead` read/write cells with exact unknown-memory read/write, `TraceState`, and `TraceTls` dependency requirements. Remove the temporary trace value-address path and obsolete `TlsAddress` once no consumer needs them.
+- [ ] Add typed physical TLS load/store instructions using local-exec `fs:...@tpoff` relocation. Extend formatting, encoding, dependency, register-state, and independent recipe checks for one machine instruction per cell; add no general unverified TLS operand or hidden scratch.
+- [ ] Reconstruct push, pop, and replacement from direct cells and values in independent selected verification. Check publication order, allowed locations, record identity, call adjacency, CFG joins, and omission without trusting producer annotations.
+- [ ] Update allocation constraints/editing for new operands without reserving a register or moving x86 TLS details into shared placement. Update living x86/debugging documentation.
+
+**Tests:** malformed selected sequences/effects, wrong TLS artifact/relocation, malformed physical instructions/recipes, register pressure around cells, native stderr and omission, `make compiler-test`, `make check`, and `git diff --check`.
+
+**Exit criteria:** production trace maintenance has neither TLS-address materialization nor record-field address chains; independent verifiers reject incorrect memory/relocation behavior; native traces and omitted output are unchanged.
+
+### CT04 — Resolve measured allocator transfers and set the compactness decision
+
+**Purpose:** approach the historical budget where the checked allocator permits it without hiding a register policy.
+
+- [ ] Repeat CT01 event-level and enabled/omitted measurements at the same fixture boundary. Attribute each remaining instruction above 6/2/2 to a recipe, allocator transfer, frame/prologue difference, or unrelated codegen change.
+- [ ] If one repeated trace-local transfer family remains, make only a narrowly justified constraint/tie or recipe change and prove liveness, ABI arguments/results, caller clobbers, flags, and spills under pressure. Do not add unverified late peepholes or permanently fix `r11`.
+- [ ] Freeze deterministic no-pressure event counts and three enabled/omitted fixture thresholds from the accepted implementation. Explain any justified gap from 6/2/2 and 24/12/24 and why further compaction is outside this roadmap.
+- [ ] Compare repeated runtime, text/linked size, metadata, and omission with CT01. Keep timing non-gating and update the maintained [trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) with the checked-emitter result.
+
+**Tests:** event-count and allocation-pressure cases, enabled/omitted count assertions, `make runtime-trace-benchmark`, focused goldens, `make compiler-test`, `make check`, and `git diff --check`.
+
+**Exit criteria:** every residual instruction has an owner; deterministic counts are regression-gated at the best checked result; any unmet historical target has a measured stop decision.
+
+### CT05 — Review the cumulative change, clean artifacts, and close
+
+**Purpose:** leave one maintainable checked trace path rather than accumulated migration scaffolding.
+
+- [ ] Review `git diff a8e7f42aa51a7cf19fa013f709573b71b1a66e5e..HEAD`, staged/unstaged work, and intervening task commits as one change. Reconcile the ledger, trace-opcode searches, allocator edits, physical verifier, dumps, and living docs.
+- [ ] Remove obsolete value-address trace recipes, temporary aliases and bridges, unused TLS-address vocabulary, and stale count claims. Keep shared LIR and target-neutral placement free of x86 trace encoding details.
+- [ ] Re-run retained measurement from an artifact-free build, complete correctness/documentation gates, native omission and deterministic assembly. Record baseline, endpoint, measured result, residual discoveries, and validation here.
+- [ ] Mark completed results, archive this roadmap, repair links and indexes, and leave committing to the user.
+
+**Tests:** `make check-long`, `make runtime-trace-benchmark`, `make docs-check`, `git diff --check`, and final status/diff review.
+
+**Exit criteria:** no temporary trace path remains; current contracts match implementation and tests; accepted count and behavior gates pass; the archive records any justified gap from the old budget.
+
+## Ordering and dependencies
+
+CT01 freezes cost and semantics. CT02 introduces direct record cells while retaining the TLS path; CT03 removes the temporary trace value-address form after direct TLS access is verified. CT04 tunes only demonstrated residual costs. CT05 reviews the cumulative diff, including work hidden by the user's intervening commits.
+
+## Transition artifact ledger
+
+| Artifact | Introduced | Removal or retention criterion |
+| --- | --- | --- |
+| Temporary trace value-address form beside direct record cells | CT02 | Remove in CT03 when all trace loads/stores use direct cells; retain ordinary non-trace value addressing. |
+| Old `TlsAddress` selected/physical recipe | Predates roadmap | Remove in CT03 if no non-trace consumer remains; otherwise identify and document its continuing owner. |
+| Event-count measurement and focused fixtures | CT01 | Retain after CT05 if they guard the accepted budget without depending on historical assembly labels. |
+
+Record any further bridge, exploratory gate, or retained workaround here when introduced, including its implementing commit and intended disposition.
