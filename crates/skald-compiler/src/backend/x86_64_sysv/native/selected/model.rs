@@ -138,7 +138,6 @@ pub(in crate::backend) enum Opcode {
         right: ValueRef,
         out: ValueRef,
     },
-    #[cfg_attr(not(test), allow(dead_code))]
     IntegerCompareImmediate {
         condition: IntegerCondition,
         predicate: PrimitiveComparisonPredicate,

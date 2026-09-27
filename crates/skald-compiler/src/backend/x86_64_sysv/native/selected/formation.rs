@@ -37,6 +37,7 @@ pub(super) struct FormationPlan {
     retained_immediate_conflicts: usize,
     formed_add_immediates: usize,
     formed_subtract_immediates: usize,
+    formed_compare_immediates: usize,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -51,6 +52,7 @@ pub(in crate::backend::x86_64_sysv::native) struct FormationMetrics {
     pub retained_unrepresentable: usize,
     pub formed_add_immediates: usize,
     pub formed_subtract_immediates: usize,
+    pub formed_compare_immediates: usize,
     pub retained_immediate_conflicts: usize,
 }
 
@@ -84,6 +86,7 @@ impl FormationPlan {
         };
         metrics.formed_add_immediates = self.formed_add_immediates;
         metrics.formed_subtract_immediates = self.formed_subtract_immediates;
+        metrics.formed_compare_immediates = self.formed_compare_immediates;
         metrics.retained_immediate_conflicts = self.retained_immediate_conflicts;
         for decision in self.addresses.values() {
             match decision {
@@ -234,11 +237,9 @@ impl<'a, 'p> Analysis<'a, 'p> {
         let mut immediates = BTreeMap::new();
         let mut formed_add_immediates = 0;
         let mut formed_subtract_immediates = 0;
+        let mut formed_compare_immediates = 0;
         let mut retained_immediate_conflicts = 0;
         for (site, opportunity) in opportunities.opportunities {
-            if opportunity.kind == Kind::Compare {
-                continue; // Comparison formation belongs to the next task.
-            }
             if omitted.contains(&opportunity.producer) {
                 retained_immediate_conflicts += 1;
                 continue;
@@ -248,7 +249,7 @@ impl<'a, 'p> Analysis<'a, 'p> {
             match opportunity.kind {
                 Kind::Add => formed_add_immediates += 1,
                 Kind::Subtract => formed_subtract_immediates += 1,
-                Kind::Compare => unreachable!(),
+                Kind::Compare => formed_compare_immediates += 1,
             }
         }
 
@@ -260,6 +261,7 @@ impl<'a, 'p> Analysis<'a, 'p> {
             retained_immediate_conflicts,
             formed_add_immediates,
             formed_subtract_immediates,
+            formed_compare_immediates,
         }
     }
 

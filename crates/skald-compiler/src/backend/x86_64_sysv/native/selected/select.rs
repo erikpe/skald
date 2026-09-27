@@ -360,13 +360,24 @@ pub(in crate::backend) fn select<'p>(
                         }
                     } else {
                         let signed = types[left] == ScalarType::I64;
-                        Opcode::IntegerCompare {
-                            condition: integer_condition(*predicate, signed),
-                            predicate: *predicate,
-                            signed,
-                            left: value(left),
-                            right: value(right),
-                            out: out.expect("comparison result"),
+                        let condition = integer_condition(*predicate, signed);
+                        match formation.immediate(origin.site) {
+                            Some(immediate) => Opcode::IntegerCompareImmediate {
+                                condition,
+                                predicate: *predicate,
+                                signed,
+                                left: value(left),
+                                immediate,
+                                out: out.expect("comparison result"),
+                            },
+                            None => Opcode::IntegerCompare {
+                                condition,
+                                predicate: *predicate,
+                                signed,
+                                left: value(left),
+                                right: value(right),
+                                out: out.expect("comparison result"),
+                            },
                         }
                     }
                 }

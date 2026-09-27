@@ -219,6 +219,10 @@ pub(super) fn selected(
         ),
         count("eligible compare immediates", immediates.compare),
         count(
+            "formed compare immediates",
+            formation.formed_compare_immediates,
+        ),
+        count(
             "retained immediate nonconstants",
             immediates.retained_nonconstant,
         ),

@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md) | In progress; structural gate passed, physical recipes verified | Form one-use right-hand integer constants into checked x86 arithmetic and comparison immediates when measured eligibility justifies it | XI04 — arithmetic formation and derivation | [Frozen design](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md) and [bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) |
+| [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md) | In progress; arithmetic and comparison formation verified | Form one-use right-hand integer constants into checked x86 arithmetic and comparison immediates when measured eligibility justifies it | XI06 — matched measurement and adoption decision | [Frozen design](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md) and [bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) |
 
 Completed work is indexed in the [archive](../archive/README.md).
 

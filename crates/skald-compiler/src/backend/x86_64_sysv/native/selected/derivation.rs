@@ -1,16 +1,16 @@
-//! Prove formed arithmetic literals against the live verified lower body.
+//! Prove formed integer literals against the live verified lower body.
 //!
 //! This check reads the lower graph's independent use description. It does not
 //! consult the formation plan or its use counter.
-use super::{EncodableInteger, Instruction, Opcode, Site, ValueRef};
+use super::{EncodableInteger, Instruction, IntegerCondition, Opcode, Site, ValueRef};
 use crate::backend::{
     graph::{GraphView, LoweredBlockId, SelectedBlockId},
     lir::{BinaryOperation, Constant, Operation, VerifiedCallable},
     plan::ScalarType,
     selected::{Representation, SelectedDraft, SelectedFact},
 };
-use crate::source::Span;
-use std::collections::BTreeMap;
+use crate::{primitive_comparison::PrimitiveComparisonPredicate, source::Span};
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug)]
 pub(in crate::backend) struct DerivationError {
@@ -32,10 +32,20 @@ struct Form {
     block: SelectedBlockId,
     site: Site,
     span: Option<Span>,
-    operation: BinaryOperation,
+    kind: FormKind,
     left: ValueRef,
     immediate: EncodableInteger,
     out: ValueRef,
+}
+
+#[derive(Clone, Copy)]
+enum FormKind {
+    Arithmetic(BinaryOperation),
+    Compare {
+        predicate: PrimitiveComparisonPredicate,
+        signed: bool,
+        condition: IntegerCondition,
+    },
 }
 
 pub(super) fn check(
@@ -71,6 +81,8 @@ pub(super) fn check(
     let mut values = BTreeMap::new();
     let mut blocks = BTreeMap::new();
     let mut sites = BTreeMap::<(LoweredBlockId, usize), usize>::new();
+    let mut semantic_sites = BTreeMap::<(LoweredBlockId, usize), usize>::new();
+    let mut continuations = BTreeMap::<SelectedBlockId, (Site, Vec<SelectedBlockId>)>::new();
     let mut forms = Vec::new();
     selected.visit::<DerivationError>(|fact| {
         match fact {
@@ -86,24 +98,64 @@ pub(super) fn check(
                 let origin = payload.origin();
                 if let Site::Instruction { block, ordinal } = origin.site {
                     *sites.entry((block, ordinal)).or_default() += 1;
+                    if matches!(
+                        payload.opcode(),
+                        Opcode::Alu { .. }
+                            | Opcode::AluImmediate { .. }
+                            | Opcode::IntegerCompare { .. }
+                            | Opcode::IntegerCompareImmediate { .. }
+                    ) {
+                        *semantic_sites.entry((block, ordinal)).or_default() += 1;
+                    }
                 }
-                if let Opcode::AluImmediate {
-                    operation,
+                let (kind, left, immediate, out) = match payload.opcode() {
+                    Opcode::AluImmediate {
+                        operation,
+                        left,
+                        immediate,
+                        out,
+                    } => (FormKind::Arithmetic(*operation), *left, *immediate, *out),
+                    Opcode::IntegerCompareImmediate {
+                        predicate,
+                        signed,
+                        condition,
+                        left,
+                        immediate,
+                        out,
+                    } => (
+                        FormKind::Compare {
+                            predicate: *predicate,
+                            signed: *signed,
+                            condition: *condition,
+                        },
+                        *left,
+                        *immediate,
+                        *out,
+                    ),
+                    _ => return Ok(()),
+                };
+                forms.push(Form {
+                    block,
+                    site: origin.site,
+                    span: origin.span,
+                    kind,
                     left,
                     immediate,
                     out,
-                } = payload.opcode()
-                {
-                    forms.push(Form {
-                        block,
-                        site: origin.site,
-                        span: origin.span,
-                        operation: *operation,
-                        left: *left,
-                        immediate: *immediate,
-                        out: *out,
-                    });
-                }
+                });
+            }
+            SelectedFact::Terminal {
+                block,
+                payload: Some(payload),
+                edges,
+            } => {
+                continuations.insert(
+                    block,
+                    (
+                        payload.origin().site,
+                        edges.iter().map(|(target, _)| *target).collect(),
+                    ),
+                );
             }
             _ => {}
         }
@@ -126,20 +178,62 @@ pub(super) fn check(
             .instructions
             .get(ordinal)
             .ok_or_else(|| fail("missing lower consumer"))?;
-        let Operation::Binary {
-            operation,
-            left,
-            right,
-        } = consumer.operation
-        else {
-            return Err(fail("immediate does not derive from lower arithmetic"));
+        let (left, right, comparison) = match (form.kind, &consumer.operation) {
+            (
+                FormKind::Arithmetic(expected),
+                Operation::Binary {
+                    operation,
+                    left,
+                    right,
+                },
+            ) if matches!(expected, BinaryOperation::Add | BinaryOperation::Subtract)
+                && expected == *operation =>
+            {
+                (*left, *right, false)
+            }
+            (
+                FormKind::Compare {
+                    predicate,
+                    signed,
+                    condition,
+                },
+                Operation::Compare {
+                    predicate: actual,
+                    left,
+                    right,
+                },
+            ) if predicate == *actual => {
+                let scalar = lower
+                    .draft()
+                    .value_by_id(*left)
+                    .map_err(|_| fail("missing comparison left value"))?
+                    .ty;
+                if !matches!(scalar, ScalarType::I64 | ScalarType::U64 | ScalarType::U8)
+                    || signed != (scalar == ScalarType::I64)
+                    || condition != expected_condition(predicate, signed)
+                {
+                    return Err(fail(
+                        "comparison condition or signedness differs from lower",
+                    ));
+                }
+                (*left, *right, true)
+            }
+            _ => return Err(fail("immediate operation or predicate differs from lower")),
         };
-        if !matches!(operation, BinaryOperation::Add | BinaryOperation::Subtract)
-            || form.operation != operation
-            || blocks.get(&block) != Some(&form.block)
-            || sites.get(&(block, ordinal)) != Some(&1)
-        {
-            return Err(fail("immediate operation or site differs from lower"));
+        let Some(&first_selected_block) = blocks.get(&block) else {
+            return Err(fail("missing selected lower block mapping"));
+        };
+        if !same_lower_continuation(
+            first_selected_block,
+            form.block,
+            block,
+            ordinal,
+            &continuations,
+        ) {
+            return Err(fail("immediate selected block differs from lower"));
+        }
+        if semantic_sites.get(&(block, ordinal)) != Some(&1) {
+            return Err(fail("immediate semantic site is duplicated"));
         }
         let &[result] = consumer.results.as_slice() else {
             return Err(fail("arithmetic result shape differs from lower"));
@@ -156,12 +250,19 @@ pub(super) fn check(
             .draft()
             .value_by_id(result)
             .map_err(|_| fail("missing result"))?;
-        let expected = Representation::from_scalar(right_fact.ty, 64)
+        let expected_input = Representation::from_scalar(right_fact.ty, 64)
             .ok_or_else(|| fail("unsupported immediate scalar"))?;
+        let expected_result_ty = if comparison {
+            ScalarType::Bool
+        } else {
+            right_fact.ty
+        };
+        let expected_result = Representation::from_scalar(expected_result_ty, 64)
+            .ok_or_else(|| fail("unsupported immediate result"))?;
         if left_fact.ty != right_fact.ty
-            || result_fact.ty != right_fact.ty
-            || form.left.representation != expected
-            || form.out.representation != expected
+            || result_fact.ty != expected_result_ty
+            || form.left.representation != expected_input
+            || form.out.representation != expected_result
             || values.get(&left) != Some(&form.left.value)
             || values.get(&result) != Some(&form.out.value)
             || values.contains_key(&right)
@@ -190,6 +291,58 @@ pub(super) fn check(
         }
     }
     Ok(())
+}
+
+/// An expanded selected recipe may split one lower block before its next operation.
+/// Follow only recipe continuations attributed to an earlier instruction of that
+/// same lower block; ordinary lower CFG edges cannot justify relocating a form.
+fn same_lower_continuation(
+    start: SelectedBlockId,
+    target: SelectedBlockId,
+    lower_block: LoweredBlockId,
+    consumer_ordinal: usize,
+    continuations: &BTreeMap<SelectedBlockId, (Site, Vec<SelectedBlockId>)>,
+) -> bool {
+    let mut pending = vec![start];
+    let mut seen = BTreeSet::new();
+    while let Some(block) = pending.pop() {
+        if !seen.insert(block) {
+            continue;
+        }
+        if block == target {
+            return true;
+        }
+        if let Some((
+            Site::Instruction {
+                block: source,
+                ordinal,
+            },
+            edges,
+        )) = continuations.get(&block)
+        {
+            if *source == lower_block && *ordinal < consumer_ordinal {
+                pending.extend(edges.iter().copied());
+            }
+        }
+    }
+    false
+}
+
+/// Independently reconstruct x86 integer comparison conditions from the lower predicate.
+fn expected_condition(predicate: PrimitiveComparisonPredicate, signed: bool) -> IntegerCondition {
+    use PrimitiveComparisonPredicate as P;
+    match (predicate, signed) {
+        (P::Equal, _) => IntegerCondition::Equal,
+        (P::NotEqual, _) => IntegerCondition::NotEqual,
+        (P::LessThan, true) => IntegerCondition::Less,
+        (P::LessEqual, true) => IntegerCondition::LessEqual,
+        (P::GreaterThan, true) => IntegerCondition::Greater,
+        (P::GreaterEqual, true) => IntegerCondition::GreaterEqual,
+        (P::LessThan, false) => IntegerCondition::Below,
+        (P::LessEqual, false) => IntegerCondition::BelowEqual,
+        (P::GreaterThan, false) => IntegerCondition::Above,
+        (P::GreaterEqual, false) => IntegerCondition::AboveEqual,
+    }
 }
 
 /// Independently reconstruct the scalar identity, bits, and x86 encoding.

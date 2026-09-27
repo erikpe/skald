@@ -1,7 +1,7 @@
 # x86 Integer-Immediate Formation Roadmap
 
-Status: in progress; XI01 passed its structural gate, XI02–XI03 are complete,
-and XI04 is complete; XI05 is next. Accepted design:
+Status: in progress; XI01 passed its structural gate, XI02–XI05 are complete,
+and XI06 is next. Accepted design:
 [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md).
 Implementation baseline: `b658552606fa429b8ce498749c18ed72c021b827`,
 the last committed compiler state before this roadmap was created. At
@@ -48,7 +48,7 @@ bounds in the investigation.
 - [x] XI02 — Add and verify selected immediate forms without production use
 - [x] XI03 — Realize and independently check physical immediate recipes
 - [x] XI04 — Form one-use add/subtract immediates and verify derivation
-- [ ] XI05 — Extend formation to integer comparisons
+- [x] XI05 — Extend formation to integer comparisons
 - [ ] XI06 — Measure, decide, and apply the adoption decision
 - [ ] XI07 — Review the cumulative change, clean artifacts, and close
 
@@ -201,14 +201,14 @@ handle the production form. `make check` passed, including 650 golden cases.
 **Purpose:** use the same bounded analysis and checked representation for
 integer comparison without changing predicate behavior or branch selection.
 
-- [ ] Form only same-block, right-hand, one-use integer constants. Preserve
+- [x] Form only same-block, right-hand, one-use integer constants. Preserve
   signed/unsigned predicate mapping and left/right order; do not commute a
   comparison or fuse it with a branch.
-- [ ] Extend the independent derivation check, retained-reason metrics, and
+- [x] Extend the independent derivation check, retained-reason metrics, and
   selected/physical dumps to comparison forms.
-- [ ] Prove `cmp` plus the existing `setcc` has unchanged flags, boolean
+- [x] Prove `cmp` plus the existing `setcc` has unchanged flags, boolean
   result, atomicity, and downstream placement behavior.
-- [ ] Update living x86 documentation and source-level expectations where
+- [x] Update living x86 documentation and source-level expectations where
   emitted assembly intentionally changes.
 
 **Tests:** signed and unsigned ordered/equality predicates, `u8` width,
@@ -219,6 +219,16 @@ malformed condition and recipe cases, trace-enabled/omitted goldens;
 **Exit criteria:** all accepted comparison sites have exact lower derivation
 and verified physical encoding; ordinary comparisons, floating predicates,
 checked guards, and branch behavior are unchanged.
+
+**Result:** The same target-local plan now forms eligible integer comparisons
+and omits their one-use constant producers. Selection preserves operand order,
+predicate, signedness, and condition; an independent live-lower derivation check
+proves these fields and permits only recipe-created continuations of the same
+lower block. Typed metrics report formed comparison sites. Source-level tests
+cover signed/unsigned and byte predicates, retained cases, and malformed
+predicate/condition/literal drafts. The selected oracle handles both comparison
+forms. `make check` passed, including all 650 golden cases; `make msrv-check`
+passed with Rust 1.85.0.
 
 ### XI06 — Measure, decide, and apply the adoption decision
 
@@ -286,7 +296,7 @@ and living documentation agree with the measured go/no-go outcome.
 | Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, `366aa649` | Reuse for XI06 paired comparison; retain only the method and evidence needed to reproduce the final decision at XI07. |
 | Shared target-local lower-use traversal | XI01, `366aa649` | Durable owner for address and immediate formation; keep if both consumers still use it after XI07. |
 | Target-local `EncodableInteger` and synthetic selected-form tests | XI02, `5e0aa859` | Retain the checked target vocabulary and verification tests; XI03 added physical recipes, and XI04/05 enable production formation. |
-| Checked immediate physical recipes and unused production variants | XI02, `5e0aa859`; XI03, awaiting user commit | Independent recipe checks replaced the unsupported guard in XI03; remove the temporary dead-code allowance when XI04/05 enable production selection. |
+| Checked immediate physical recipes and production variants | XI02, `5e0aa859`; XI03, `6cc71c96` | Independent recipe checks replaced the unsupported guard in XI03; both variants are now used by production selection and their temporary dead-code allowances are removed. |
 
 ## Ordering and dependencies
 
@@ -302,4 +312,4 @@ only this roadmap's implementation while preserving unrelated user commits.
 
 | Artifact or exception | Introduced in task / commit | Due task | Final disposition |
 | --- | --- | --- | --- |
-| Immediate variants are not constructed by production selection | XI02, `5e0aa859`; physical guard removed in XI03, awaiting user commit | XI04–XI05 | Checked physical recipes now accept synthetic forms. Enable production construction and retire the temporary dead-code allowance in XI04/05. |
+| Immediate variants are not constructed by production selection | XI02, `5e0aa859`; physical guard removed in XI03, `6cc71c96` | XI04–XI05 | Checked physical recipes now accept synthetic forms. Resolved in XI04 (`85436eec`) and XI05: both forms are selected in production and the temporary allowances are removed. |
