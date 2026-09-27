@@ -38,8 +38,8 @@ The accepted, frozen and implemented
 [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
 and [archived implementation roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
 deliver complete native parity without per-operation fallback.
-The LA05 public boundary, foundation-cost checkpoint, production cutover and
-direct-backend retirement are accepted; allocation remains pending. The retained
+The LA05 public boundary, foundation-cost checkpoint, production cutover,
+direct-backend retirement, and checked allocation are complete. The retained
 [AD06R evidence](../../tests/measurements/low_level_compiler/adoption_ad06r_go_7c837d6e/README.md)
 accepts explicit baseline-placement and checked-phase costs for that cutover.
 Repository assessment baseline:
@@ -120,16 +120,15 @@ currently places frame planning before instruction selection:
 | `crates/skald-compiler/src/backend/x86_64_sysv/machine.rs` (retired in AD08; source at `f7e9bb29`) | Typed physical assembly with implicit instruction constraints | Selected virtual operands and constraints, followed by physical instructions |
 | `crates/skald-compiler/src/backend/x86_64_sysv/lower/call.rs` (retired in AD08; source at `f7e9bb29`) | ABI classification, argument movement, calls, and result storage | Call contracts and constrained operands before physical movement |
 
-The [architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-baseline-stack-placement-after-checked-low-level-lowering)
+The [architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-checked-low-level-placement-and-emission)
 and [optimization catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph)
-identify the missing low-level transformation boundary. Register allocation is
-one consequence: values are assigned homes before a placement algorithm can
-choose otherwise. Target instruction combining, branch layout, and other
-transformations also lack a suitable explicit phase today.
+record the former low-level transformation gap. Checked register allocation now
+chooses value residences through that boundary, and target instruction combining
+and branch layout have explicit owners for future measured work.
 
-The new architecture should provide that phase without making the successful
-delivery of any one optimization its acceptance test. No new speedup has been
-measured for this proposal.
+The architecture's acceptance test was independent of any one optimization's
+speedup. The diagram below records the original staged implementation route;
+production now uses checked register allocation at the placement boundary.
 
 ## Proposed phases and products
 

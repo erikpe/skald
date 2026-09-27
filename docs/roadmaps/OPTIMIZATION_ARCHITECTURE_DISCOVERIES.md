@@ -2,8 +2,8 @@
 
 Status: checked low-level architecture is adopted. The measured
 [native baseline recovery tranche](../archive/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md)
-has reached its bounded stop condition and selects register allocation; other
-optimization opportunities remain.
+reached its bounded stop condition and led to completed register allocation;
+other optimization opportunities remain.
 Proof-provenance normalization
 is implemented and archived. The native backend direction has an accepted
 [overarching design proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
@@ -428,85 +428,40 @@ composition and observation, and source-to-native equivalence coverage.
 toward extra-large effort and should be coordinated with, rather than
 duplicated by, any later SSA work.
 
-## 5. Baseline stack placement after checked low-level lowering
+## 5. Checked low-level placement and emission
 
-### Resolved constraint
+### Implemented state
 
-The checked x86-64 backend has shared LIR, selected target operations, explicit
-CFG/value/resource facts, checked callable-local register allocation, independent
-placement checking, frame planning and physical verification. RA13 removed the
-bootstrap producer that gave every selected value a unique stack home. The
-current ordering is specified in
-[Backend input and legality](../compiler/BACKEND.md#input-and-legality-boundary).
+The production x86-64 path lowers verified final MIR through shared and
+selected LIR, checked register allocation, independent placement checking,
+frame planning, physical verification, and artifact closure. RA13 removed the
+bootstrap producer that assigned every selected value a stack home. The
+[backend contract](../compiler/BACKEND.md#input-and-legality-boundary) and
+[placement contract](../compiler/PLACEMENT_CHECKING.md#production-register-allocation)
+own the current behavior. The [completed allocation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md)
+retains its adoption decision and cumulative review; bootstrap costs remain
+historical comparison evidence.
 
-The selected representation proved sufficient for allocator liveness,
-constraints, coalescing, splitting and spills without exposing allocator types
-outside the private adapter. Local assembly cleanup remains complementary to
-allocation rather than a substitute for it.
+The selected representation supports liveness, fixed constraints, splitting,
+spills, and checked allocator edits without exposing dependency types to the
+shared model. Target-owned address formation and compact trace recipes are
+also implemented. General value homes are gone, but semantic storage, ABI
+preservation, residual transfers, and target instruction choices are distinct
+remaining costs. Instruction scheduling, broader combining, frame compaction,
+and machine CFG layout are possible follow-ups, not missing prerequisites for
+adoption. Scalar storage promotion and semantic MIR SSA remain separate
+upstream investments.
 
-### Implemented direction
-
-The checked LIR and selected target representation provide the phase boundary.
-The separate allocation workstream should add:
-
-- liveness and live intervals or interference information over selected values;
-- register allocation, coalescing, and spilling;
-- stack homes only for addressable values and actual spills; and
-- post-allocation peepholes and branch cleanup.
-
-Runtime-trace updates, failure attribution, ABI constraints, ownership calls,
-and hard-trap behavior should be represented as ordered pseudo-instructions or
-explicit effects so target passes cannot move across them accidentally.
-
-The accepted
-[low-level compiler architecture proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
-develops this direction into separate design workstreams. It proposes explicit
-LIR phases, shared structural contracts with target-specific instructions, and
-early AArch64 review. Complete migration and consolidation use baseline stack
-placement; register allocation follows through the same placement boundary.
-Scalar-storage promotion and semantic MIR SSA remain separate follow-ups.
-The first [phase architecture design](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_DESIGN_PROPOSAL.md)
-freezes the shared lowering and target ownership contracts. Its
-[archived roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) records qualified
-coverage, regressions and durable baseline inputs. The
-[handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
-informs the accepted, frozen and promoted
-[LIR model design](../archive/LOW_LEVEL_IR_MODEL_DESIGN_PROPOSAL.md).
-The [model implementation roadmap](../archive/LOW_LEVEL_IR_MODEL_ROADMAP.md) is complete.
-Checked lowered/selected models, independent verification and immutable
-publication, inventories/receipts, consuming edits, snapshot-bound analyses and
-deterministic inspection are delivered. The active
-[migration handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#common-model-readiness)
-records executable-model evidence and retained-artifact removal obligations.
-The [archived native target design](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_DESIGN_PROPOSAL.md)
-and [completed roadmap](../archive/TARGET_SELECTION_PHYSICAL_REALIZATION_ROADMAP.md)
-deliver concrete native selection, ABI handling, checked baseline placement,
-symbolic frames, independently verified physical realization and a private
-whole-program pipeline. The implemented
-[complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
-and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md)
-deliver full-language checked parity. Public readiness and foundation cost are
-accepted through AD06R; production cutover and direct-backend retirement are
-complete. Cumulative foundation adoption review is complete. Allocation is adopted and cumulatively reviewed through RA14 of the archived
-[LA06 design](../archive/REGISTER_ALLOCATION_DESIGN_PROPOSAL.md) and
-[implementation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md). The measured bootstrap-placement costs now serve
-as retained comparison evidence rather than current production behavior.
-### Optimization possibilities unlocked
-
-- register allocation and copy coalescing;
-- elimination of most transient stack traffic;
-- target-aware instruction combining and addressing-mode selection;
-- instruction scheduling;
-- better call argument/result placement;
-- spill-cost decisions informed by loops; and
-- effective machine-level peepholes after allocation.
+The [candidate catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph)
+tracks current placement, effort, and evidence requirements for those
+follow-ups. AArch64 should share the lower-LIR and placement contracts while
+owning its own selection, constraints, and physical recipes.
 
 ### Effort
 
-**Extra large.** This is a new maintained backend layer with lowering,
-verification, analyses, allocation, ABI integration, tracing integration,
-dumps, and native tests. It likely offers the largest eventual runtime payoff,
-but it should build on a stable target-independent optimization contract.
+**Completed (extra large)** for the maintained low-level architecture and
+allocator. Subsequent target improvements should be bounded and measured
+individually; their total benefit is not implied by the architectural work.
 
 ## 6. Implemented target-independent reachability
 
@@ -731,28 +686,18 @@ representation with measured optimization value.
 
 ## Expected return on effort
 
-The likely qualitative ranking is:
-
-1. **Largest architectural unlock:** lifecycle-certificate relaxation plus the
-   MIR rewrite boundary. These do not directly make programs faster, but nearly
-   every safe final-MIR optimization depends on them.
-2. **Best early delivered value:** earlier whole-world reachability followed by
-   simple final-MIR passes. They improve code quality and size while exercising
-   the complete framework at manageable risk.
-3. **Largest eventual runtime impact:** a virtual-register backend with
-   register allocation, because it removes the systematic stack traffic in the
-   current bootstrap target.
-4. **Largest advanced whole-world opportunity:** shared alias, effect, escape,
-   and ownership analysis. Closed-world, single-threaded execution makes this
-   substantially more tractable than in an open-world concurrent language.
-5. **Most deferrable high-cost change:** SSA. It enables powerful global and
-   loop transformations, but is unnecessary for validating the initial pass
-   framework and basic MIR optimizer.
-
-These rankings are architectural expectations, not benchmark results. A future
-roadmap should establish representative compile-time, assembly-size, stack-use,
-and native-runtime measurements before committing to the extra-large backend or
-SSA programs.
+The lifecycle, MIR rewrite, reachability, proof-normalization, low-level
+pipeline, and register-allocation foundations are delivered. Retained
+[allocation evidence](../../tests/measurements/low_level_compiler/register_allocation_ra11_87351860/README.md)
+shows broad instruction, move, frame-traffic, and frame-size recovery. The
+remaining near-term native opportunities are measured residual copies,
+instruction forms, and block layout, with frame compaction conditional on
+actual frame waste. The larger semantic ceiling lies in conservative
+whole-world effect/alias analysis and the memory and call transformations it
+can certify. Scalar SSA is a later high-cost decision, justified by evidence
+that cross-block semantic storage is the dominant remaining barrier. The
+[catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#suggested-evaluation-order) owns
+the current candidate order and stop conditions.
 
 ## Dependencies and open design decisions
 
@@ -766,8 +711,9 @@ SSA programs.
   stage contract rather than reintroduce a parallel proof-consumption path.
 - Whole-program roots are frozen by the target-independent reachability design
   and must remain explicit as the roadmap moves retention ahead of the backend.
-- The target LIR must retain explicit ABI, runtime-trace, failure, and ownership
-  barriers before register allocation or instruction scheduling is implemented.
+- Checked lower and selected LIR retain explicit ABI, runtime-trace, failure,
+  and ownership barriers. Any later scheduling or machine rewrite must preserve
+  and independently verify them.
 - Alias and effect analysis should preserve current permissive language
   semantics and infer facts at program points; source annotations and language
   restrictions are out of scope for this discovery record.

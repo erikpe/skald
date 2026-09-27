@@ -64,7 +64,7 @@ contracts.
 | **In progress** | A concrete roadmap is actively being implemented |
 | **Proposed** | A frozen design or concrete planned roadmap defines the optimization, but implementation is not complete |
 | **Draft design** | An unfrozen design proposal gives the candidate a concrete boundary that may still change |
-| **Follow-up** | Can be designed against implemented architecture, including the local-simplification layer |
+| **Follow-up** | Can be designed against implemented MIR or checked low-level architecture without a new prerequisite IR |
 | **Foundation needed** | Valuable, but a named analysis or representation must land first |
 | **Contract decision** | Sound implementation depends on a language or observable-runtime decision |
 | **Research** | Placement or benefit remains uncertain enough to require measurement or prototyping |
@@ -113,6 +113,17 @@ It makes proof-rich and normalized final MIR distinct sealed products,
 consumes path/logical proof under every profile, and provides the final-stage
 CFG capability used by the first post-proof cleanup pass.
 
+Production now continues from verified final MIR through shared lowered LIR,
+x86 selected LIR, checked register allocation and placement, frame planning,
+independently verified physical instructions, and artifact closure. The
+[low-level contract](../compiler/LOW_LEVEL_IR.md),
+[placement contract](../compiler/PLACEMENT_CHECKING.md), and
+[register-allocation review](../archive/REGISTER_ALLOCATION_ROADMAP.md)
+are the current baseline. General per-value stack homes are gone. Remaining
+semantic storage, allocator edits/spills, ABI preservation, frame layout, and
+instruction choices have distinct owners; future passes should measure the
+relevant one rather than treating all stack traffic as an allocation failure.
+
 ## HIR and MIR-lowering boundary
 
 HIR should not become a second general optimizer. It is the right owner only
@@ -150,7 +161,7 @@ and before CFG cleanup, dead-pure cleanup, and whole-world retention.
 | FMV-06 | Deterministic constant floating arithmetic | After an exact target-independent IEEE evaluator; before algebraic simplification | Implemented for non-NaN add/subtract/multiply/divide; [design](../archive/TARGET_INDEPENDENT_BINARY64_EVALUATION_DESIGN_PROPOSAL.md), [roadmap](../archive/TARGET_INDEPENDENT_BINARY64_EVALUATION_ROADMAP.md) / **Large** | Medium runtime and code size in numeric programs | Retains NaN-producing operations while preserving infinities, subnormals, signed zero, host independence, and compile-time cost |
 | FMV-07 | Exact constant integer-to-floating conversion | With the IEEE evaluator; before floating arithmetic folding | Implemented for `i64`, `u64`, `u8`, and `bool`; [design](../archive/TARGET_INDEPENDENT_BINARY64_EVALUATION_DESIGN_PROPOSAL.md), [roadmap](../archive/TARGET_INDEPENDENT_BINARY64_EVALUATION_ROADMAP.md) / **Medium to large** | Low to medium runtime | Preserves source signedness and exact target bits without inheriting host or target quirks |
 | FMV-08 | Stronger dead-definition elimination using callable effect facts | After effect summaries; repeated after inlining and CFG cleanup | Foundation needed / **Large** | High code size and medium runtime | Calls, queries, loads, allocation, failure, cleanup, destruction, and ownership cannot be classified by result use alone |
-| FMV-09 | Scalar promotion of eligible local storage to transient values or block parameters | Before global scalar optimization; after alias and lifetime facts | Foundation needed / **Large to extra large** | High runtime and large architectural unlock | Mutable aliases, address-taken storage, initialization, joins, loops, storage epochs, proof records, and debug/runtime identity |
+| FMV-09 | Scalar promotion of eligible local storage to transient values or block parameters | Before global scalar optimization; after alias and lifetime facts | Foundation needed / **Large to extra large** | Potential high runtime where semantic storage is hot; large architectural unlock, distinct from the completed register allocator | Mutable aliases, address-taken storage, initialization, joins, loops, storage epochs, proof records, and debug/runtime identity |
 | FMV-10 | Sparse conditional constant propagation | On an SSA-capable MIR or normalized optimization IR; before CFG cleanup | Foundation needed / **Large** after SSA, **extra large** including it | High runtime and code size | Current values are block-local and cross-block state is storage; lattice must include executable edges, checked failure, and semantic barriers |
 | FMV-11 | Global value numbering and global common-subexpression elimination | After scalar SSA/promotion and effect analysis; before loop passes | Foundation needed / **Large** after foundations | High runtime | Memory versions, calls, failure, dominance, floating semantics, ownership, and proof-bearing operations |
 
@@ -191,8 +202,8 @@ precision, but do not themselves prove two aliases distinct or a load stable.
 |---|---|---|---|---|---|
 | FMM-01 | Whole-program callable effect summaries | Seal-scoped analysis after reachability target resolution; before memory and call transformations | Foundation needed / **Large** | Very high architectural value | Must conservatively summarize reads, writes, capture, failure, allocation, ownership, destruction, external calls, recursion, and dynamic targets |
 | FMM-02 | Abstract memory-region and `may_alias` queries | After basic effect summaries; consumed by memory optimizations | Foundation needed / **Large** | Very high architectural value | Local, static, field, array, allocation-site, shared-pointee, and unknown regions; projections and call-scoped aliases; deterministic widening |
-| FMM-03 | Store-to-load forwarding | After FMM-01/FMM-02; before redundant-load elimination | Foundation needed / **Medium to large** | High runtime and stack-traffic reduction | Intervening aliases, calls, mutable shared pointees, initialization, type/view projections, and failure paths |
-| FMM-04 | Redundant-load elimination | After region/effect facts; before local CSE | Foundation needed / **Medium to large** | High runtime with current storage-heavy MIR | Same barriers as forwarding plus storage epochs and path joins |
+| FMM-03 | Store-to-load forwarding | After FMM-01/FMM-02; before redundant-load elimination | Foundation needed / **Medium to large** | Potential high runtime and semantic-storage traffic reduction; general value homes have already been removed | Intervening aliases, calls, mutable shared pointees, initialization, type/view projections, and failure paths |
+| FMM-04 | Redundant-load elimination | After region/effect facts; before local CSE | Foundation needed / **Medium to large** | Potential high runtime where repeated semantic loads remain after allocation | Same barriers as forwarding plus storage epochs and path joins |
 | FMM-05 | Dead-store elimination | After region/effect and liveness facts; repeated after inlining | Foundation needed / **Large** | High runtime and code size | Stores may be observed through aliases, calls, cleanup, destructors, statics, I/O, failure paths, or later partial projections |
 | FMM-06 | Loop-invariant load motion | After loop canonicalization and effect/alias facts | Foundation needed / **Large** | High runtime | Zero-trip loops, failure timing, calls, aliases, mutable shared pointees, array backing stability, and lifetime anchors |
 | FMM-07 | Scalar replacement of eligible aggregates or addressable locals | After escape, alias, initialization, and lifecycle analysis | Foundation needed / **Large to extra large** | High runtime and enables SSA | Partial initialization, projections, address exposure, copying, destruction, optional payloads, arrays, and exact object identity |
@@ -241,43 +252,41 @@ active statics or their dependency schedule.
 
 ## Low-level value and control-flow graph
 
-Skald now lowers verified MIR into shared LIR, selects target operations, applies
-checked register allocation, and checks placement before producing physical
-x86-64 instructions. The checked LIR foundation provides the placement boundary
-for a large family of optimizations; allocation now keeps values in resources and
-uses checked physical spill slots when pressure requires memory.
+Production already has checked shared lowered LIR, x86 selected LIR, one
+register allocator, independent placement checking, frame planning, and typed
+physical realization. Target-independent semantic transformations still belong
+in final MIR unless lower LIR introduces a measured new redundancy. The
+selected x86 representation is the owner for x86 instruction forms; allocator
+preferences and physical spills stay in placement, and concrete frame regions
+stay in frame planning. A future AArch64 target should reuse the shared
+semantic and placement contracts while owning its own instruction selection,
+constraints, layout, and recipes.
 
-The accepted
-[low-level compiler architecture proposal](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md)
-coordinates explicit LIR phases, backend ownership, complete migration, and the
-now-adopted register-allocation workstream. Scalar promotion remains a follow-up.
-Architecture completion has
-its own criteria, independent of allocation speedups. The candidates below
-remain unimplemented. The frozen phase architecture design's
-[preparation roadmap](../archive/LOW_LEVEL_PHASE_ARCHITECTURE_ROADMAP.md) is complete:
-existing-boundary witnesses and durable pre-migration inputs are qualified.
-The [handoff](../archive/LOW_LEVEL_COMPILER_MIGRATION_COVERAGE.md#preparation-handoff-and-next-designs)
-records the executable LIR model and complete native pipeline from
-the implemented [complete lowering migration design](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_DESIGN_PROPOSAL.md)
-and [archived roadmap](../archive/COMPLETE_LOW_LEVEL_LOWERING_MIGRATION_ROADMAP.md).
-Production adoption and cumulative foundation review are complete. Bounded
-native-baseline recovery has formed the measured object-address subset and its
-AM07 checkpoint assigned the residual general value-home traffic to LA06. Checked
-allocation is adopted and cumulatively reviewed through RA14.
+The [adoption evidence](../../tests/measurements/low_level_compiler/register_allocation_ra11_87351860/README.md)
+reports better instruction, move, frame-traffic, and maximum-frame counts in
+all 22 compared configurations, with no general value homes. It also records
+139 physical spill slots and 1,532 preservation slots across each full capture;
+these totals identify costs to classify, not a proved hot-path opportunity.
+The [address-mode delivery](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md)
+already forms the first object-address subset. The
+[compact trace delivery](../archive/COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md)
+recovers its focused 6/2/2 recipes. These are implemented baselines, not open
+proposals.
 
 | ID | Candidate | Placement and ordering | Status / effort | Potential value | Main pitfalls |
 |---|---|---|---|---|---|
-| TLI-01 | Checked shared/target LIR with verification | After verified optimized final MIR; before physical assembly | Implemented; cumulative review pending | Architectural foundation; does not itself promise native speedup | ABI, calls, clobbers, failure/reporting operations, ownership calls, traces, typed integer/floating resources, CFG, dumps, and lowering parity |
-| TLI-02 | Register allocation with spilling | After target selection; before physical encoding | **Implemented, adopted and reviewed** through RA14 of the [archived LA06 roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md) / **Large to extra large** | Very high runtime; removes systematic stack traffic | Register classes, fixed ABI operands, calls, loops, spill insertion, exceptional termination, deterministic allocation, and future rematerialization tuning |
-| TLI-03 | Copy coalescing and redundant move elimination | Around register allocation | Foundation needed / **Medium to large** | High runtime and code quality | Interference, register classes, fixed operands, debug/runtime identity, and spill interactions |
-| TLI-04 | [Target instruction combining and addressing-mode selection](../archive/X86_ADDRESS_MODE_FORMATION_DESIGN_PROPOSAL.md) | After target lowering; before allocation when profitable, finalized afterward | First object-address subset implemented and measured; 1,072/1,072 scalar candidates form / **Large** | High runtime and code size | Flag dependencies, signedness/width, memory effects, immediate ranges, call boundaries, and interaction with allocation |
-| TLI-05 | Target-specific constant materialization and strength reduction | After target lowering; before allocation | Foundation needed / **Medium** | Medium runtime and code size | Cost is architecture-specific; must preserve wrapping, floating, flag, and checked-failure semantics |
-| TLI-06 | Machine CFG branch inversion, fallthrough selection, and block layout | After target CFG construction; before emission | Foundation needed / **Medium** | Medium runtime and code size | Runtime traces, cold failure blocks, loop layout, deterministic output, and branch-distance constraints |
-| TLI-07 | Instruction scheduling | After instruction selection; before or integrated with allocation | Foundation needed / **Large** | Medium to high runtime on suitable targets | Memory/alias dependencies, calls, flags, failure and trace barriers, target latency model, and compile-time cost |
-| TLI-08 | Stack-slot coloring and frame compaction | After liveness and spill placement; before frame finalization | Foundation needed / **Medium to large** | Medium runtime and frame-size reduction | Address-taken storage, lifetime epochs, alignment, arrays/aggregates, outgoing calls, trace state, and cleanup |
-| TLI-09 | Post-allocation peephole optimization | After allocation and frame layout; before rendering | Foundation needed / **Medium** | Medium code size and runtime | Must use a closed instruction-effect model; flags, stack maps/traces, branch targets, and unwind-like failure sequences are barriers |
-| TLI-10 | SIMD/vectorization of eligible array loops | After loop, alias, alignment, and target-feature analysis | Research / **Extra large** | Potentially very high numeric runtime | Array bounds/failure semantics, aliasing, tails, alignment, floating behavior, ownership, target features, and code-size policy |
-| TLI-11 | Tail-call and sibling-call lowering | After final call-target selection and frame/liveness planning | Contract decision / **Large** | Medium runtime and stack use | Cleanup/destruction, static shutdown, ABI compatibility, runtime stack traces, panic traces, and tail-recursive source observability |
+| TLI-01 | [Checked shared and selected LIR with verification](../compiler/LOW_LEVEL_IR.md) | After verified optimized final MIR; before allocation and physical realization | Implemented / **Extra large** | Architectural foundation; no independent speedup claim | Keep ABI, effects, failure, tracing, identity, CFG, and target ownership explicit |
+| TLI-02 | [Checked register allocation with spilling](../compiler/PLACEMENT_CHECKING.md#production-register-allocation) | After target selection; before frame and physical realization | Implemented and cumulatively reviewed ([delivery](../archive/REGISTER_ALLOCATION_ROADMAP.md)) / **Extra large** | Demonstrated broad runtime, instruction, and frame-traffic recovery | Fixed ABI operands, calls, split ranges, spills, preservation, and independent placement verification remain binding |
+| TLI-03 | Residual copy and fixed-constraint transfer reduction | Around x86 selection and allocation, using allocation movement metrics before any rewrite | Follow-up / **Medium to large**; same-location edits are already omitted | Potential medium runtime and code size where moves remain hot | Distinguish useful split/spill moves from avoidable copies; respect interference, ties, calls, flags, and ABI preservation; never bypass placement checking |
+| TLI-04 | [Broader target instruction combining and addressing-mode formation](../archive/X86_ADDRESS_MODE_FORMATION_ROADMAP.md) | x86 selection before allocation, with exact selected and physical checks | First object-address subset implemented; broader patterns are follow-up / **Medium to large** | Potential medium runtime and code size after candidate-frequency measurement | Memory/alias effects, flag lifetime, widths, immediate ranges, escaping addresses, and allocator constraints |
+| TLI-05 | Target-specific constant materialization and strength reduction | Target selection before allocation, for forms not already folded in final MIR | Follow-up / **Medium** | Potential medium runtime and code size in measured numeric kernels | Architecture-specific costs; wrapping, binary64 bits, flags, checked failure, and operand order |
+| TLI-06 | Machine CFG branch inversion, fallthrough and cold-block layout | Target-selected CFG before frame/physical emission | Follow-up / **Medium** | Potential medium code size and instruction-cache value | Preserve edge identity, trace/failure order, loop layout, deterministic labels, and branch encodings |
+| TLI-07 | Instruction scheduling | After selection, coordinated with allocation | Research / **Large** | Potential medium runtime on measured latency-bound kernels | Needs a justified target latency model and exact memory, flags, calls, failure, and trace barriers; compile-time cost may dominate |
+| TLI-08 | Semantic and preservation frame-slot compaction | After checked liveness/lifetime facts; before frame finalization | Physical spill-slot reuse is implemented; broader coloring needs a foundation / **Medium to large** | Potential medium frame-size and cache benefit; no automatic runtime gain | Never overlap address-taken or live semantic objects, ABI areas, trace records, or preservation with incompatible lifetimes/alignments |
+| TLI-09 | Bounded redundant machine-operation cleanup | At a reviewed selected or physical boundary, before final verified emission | Research / **Medium** | Potential medium code size and runtime if repeated patterns are measured | No unverified text peephole; retain typed effects, flags, relocations, trace operations, and independent physical checking |
+| TLI-10 | SIMD/vectorization of eligible array loops | After loop, alias, alignment, and target-feature analysis | Research / **Extra large** | Potentially very high numeric runtime | Array bounds/failure semantics, aliasing, tails, floating behavior, ownership, target features, and code-size policy |
+| TLI-11 | Tail-call and sibling-call lowering | After call-target selection and frame/liveness planning | Contract decision / **Large** | Medium runtime and stack use | Cleanup/destruction, static shutdown, ABI compatibility, runtime and panic traces, and tail-recursive observability |
+| TLI-12 | Pure lowered-LIR redundancy cleanup | Shared lower LIR before target selection, only where lowering creates redundancy absent from optimized MIR | Research / **Medium** | Potential medium code size/compile time and cross-target benefit | First measure unique lower-LIR opportunities; preserve exact effects, failure/trace sites, origins, block arguments, and independent verification |
 
 ## Final machine-artifact dependency graph
 
@@ -291,7 +300,8 @@ been lowered and should remain target-private.
 | ART-01 | Deduplicate identical immutable literal and metadata payloads | After target metadata construction; before symbol emission | Follow-up / **Medium** | Medium output size | Address identity, alignment, relocation kind, mutability, linkage, runtime trace identity, and deterministic canonical owner |
 | ART-02 | Compact dispatch and witness tables after semantic reachability | After final MIR reachability and target layout; before emission | Foundation needed / **Large** | High output size and cache locality | Stable slots and ABI consumers, external visibility, class/type metadata, receiver adjustment, and conservative dynamic target support |
 | ART-03 | Identical machine-code folding | After final machine optimization; before symbol publication | Research / **Large** | Medium output size | Symbol/address identity, runtime traces, panic locations, relocations, alignment, exported symbols, and future debugging/reflection |
-| ART-04 | Profile-independent hot/cold partitioning of failure regions | After machine CFG layout; before emission | Research / **Medium to large** | Medium instruction-cache value | No profile data exists initially; preserve deterministic layout, branch distances, traces, and exact failure messages |
+
+Cold failure-block placement is covered by TLI-06 rather than a second artifact-layout pass.
 
 ## Cross-cutting architecture candidates
 
@@ -306,39 +316,39 @@ design proposals before implementation.
 | Conservative whole-program effect summaries | FMV-08, FMM-03 through FMM-12, WWE-04/WWE-07, SLD-01/SLD-02 | **Large** | Very high | What regions and observable effects form the first sound summary lattice? |
 | Points-to, alias, escape, and ownership analysis | Memory, loop, specialization, allocation, retain/release candidates | **Large to extra large** | Very high | How much flow/context sensitivity is justified, and how are recursive/dynamic targets widened deterministically? |
 | Scalar SSA or normalized optimization IR | FMV-09 through FMV-11 and advanced loops | **Extra large** | High | Extend MIR with block parameters or maintain a separate optimizer-facing scalar IR? |
-| Target virtual-register LIR | TLI-02 through TLI-11 | **Extra large** | Very high runtime | What is the minimal verified target IR that preserves ABI, trace, failure, and effect barriers? |
-| Deterministic target-independent IEEE evaluator | FMV-05 through FMV-07 and FMC-04 | **Large** | Medium | Which exact NaN payload, rounding, and conversion contract must compiled constants follow? |
+| [Checked shared/selected LIR and allocation boundary](../compiler/LOW_LEVEL_IR.md) | TLI-03 through TLI-12 | **Completed (extra large)** | High | Implemented: shared semantics, target-owned selection, checked allocation/placement, frame and physical receipts; future target recipes remain target-owned |
+| [Deterministic target-independent IEEE evaluator](../archive/TARGET_INDEPENDENT_BINARY64_EVALUATION_ROADMAP.md) | FMV-05 through FMV-07 and FMC-04 | **Completed (large)** | Medium | Implemented exact constant evaluation with explicit NaN and conversion boundaries |
 
 ## Suggested evaluation order
 
-This is not a roadmap. It is a default order for deciding which candidate is
-worth designing next now that the implemented local-simplification and
-convergent constant-propagation layers have produced their initial evidence:
+This is a decision order, not a delivery roadmap or a promise of speedup. Use
+the retained allocation evidence as history, then capture a current
+post-allocation baseline for representative numeric, array, object/call,
+trace-enabled/omitted, and large compile workloads. Record native time,
+instructions, text, frame bytes, allocator edits/spills/preservation, and
+compile time/RSS. Prefer a candidate only when its own cost appears materially
+in that evidence.
 
-The completed
-[local final-MIR redundancy study](../archive/LOCAL_MIR_REDUNDANCY_MEASUREMENT_REPORT.md#decision)
-did not select the former narrow FMV-15 candidate, FMV-02, or FMV-03 on
-measured corpus benefit. Subsequent review identified arbitrary-depth
-constant propagation as an expected completeness property and promoted the
-broader FMV-16 design on that architectural basis. A later scope review
-selected the closed integer-only part of FMV-02 for
-[implementation](../archive/INTEGER_CAST_CHAIN_CANONICALIZATION_ROADMAP.md): arbitrary-
-length same-block chains over `u8`, `i64`, and `u64` have a complete finite
-algebra and canonical recipes of at most two casts. The algebra, immutable
-same-block analysis, guarded rewrite, and one independently selectable
-default-profile occurrence now exist. This is an
-architectural completeness decision and does not supply new performance
-evidence for broader primitive chains or FMV-03.
+1. **First bounded target studies:** classify residual transfers and fixed
+   constraints (TLI-03), inspect the frequency of unformed x86 address and
+   constant patterns (TLI-04/05), and count avoidable jumps or poor fallthrough
+   (TLI-06). Each can use the adopted checked pipeline without another IR.
+   Promote the strongest measured case into a focused design with an explicit
+   stop condition. Investigate frame coloring (TLI-08) only if frame-region
+   reports show live-size waste beyond already reused physical spill slots.
+2. **Next broad semantic opportunity:** design conservative whole-program
+   effect summaries and alias regions (FMM-01/02), then test store-to-load
+   forwarding and redundant semantic-load elimination (FMM-03/04). Register
+   allocation cannot remove loads and stores required by MIR storage semantics.
+   Separately, measure virtual/interface call frequency before promoting
+   reachable-type precision and devirtualization (WWE-01/02).
+3. **Defer expensive speculative layers:** general inlining, scheduling,
+   vectorization, broad physical peepholes, and scalar SSA need workload
+   evidence and their own correctness/ownership design. Lower-LIR cleanup
+   (TLI-12) is justified only by redundancy introduced after final MIR; do not
+   duplicate existing MIR passes. The
+   [earlier local-MIR redundancy study](../archive/LOCAL_MIR_REDUNDANCY_MEASUREMENT_REPORT.md#decision)
+   did not establish a broad CSE payoff, and the implemented integer cast
+   canonicalization does not change that conclusion.
 
-1. Build conservative callable effect summaries before attempting memory,
-   ownership, pure-call, or aggressive inlining transformations.
-2. Improve reachable-type/target precision, then devirtualize before designing
-   general inlining.
-3. Treat the target virtual-register LIR and register allocator as a separate
-   major performance program once target-independent simplification is stable.
-4. Introduce scalar SSA or a normalized optimization IR only after measurements
-   show that storage boundaries, rather than backend stack homes, are the next
-   dominant ceiling.
-
-When measurements contradict this order, update the catalog rather than
-preserving stale priority by inertia.
+Update this order when new measurements identify a different dominant cost.

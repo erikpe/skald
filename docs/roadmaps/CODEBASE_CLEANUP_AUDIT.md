@@ -127,7 +127,7 @@ narrower endpoint and names any deferred work.
 | [A19](#a19--reuse-analyses-within-an-immutable-mir-snapshot) | Reuse analyses within an immutable MIR snapshot | Complete (bounded) | P2 | 4 | L | High | C | C, M |
 | [A20](#a20--factor-pipeline-observation-bookkeeping) | Factor pipeline observation bookkeeping | Complete | P2 | 3 | M | Medium | O | M, R |
 | [A21](#a21--make-the-shared-mir-traversal-easier-to-navigate) | Make the shared MIR traversal easier to navigate | Complete | P2 | 3 | M | Medium | O | M, E, R |
-| [A22](#a22--introduce-virtual-register-target-ir-when-justified) | Introduce virtual-register target IR when justified | In progress; checked pipeline adopted, allocation pending | P3 | 5 | XL | High | C | N, E |
+| [A22](#a22--introduce-virtual-register-target-ir-when-justified) | Introduce virtual-register target IR when justified | Complete; checked pipeline and allocation adopted | P3 | 5 | XL | High | C | N, E |
 | [A23](#a23--develop-conservative-shared-effectalias-queries) | Develop conservative shared effect/alias queries | Open | P3 | 5 | XL | High | C | N, E, R |
 | [A24](#a24--cache-provider-directory-listings-per-request) | Cache provider directory listings per request | Open | P2 | 3 | M | Medium | C | C, M |
 | [A25](#a25--use-identity-indexed-lookup-for-resolved-bindings) | Use identity-indexed lookup for resolved bindings | Complete | P2 | 3 | S–M | Low | O | C, M |
@@ -1091,14 +1091,13 @@ deliver whole-program, no-fallback parity across the full language,
 lifecycle, helper, data and artifact surface. AD06R accepts the checked
 foundation's explicit transitional costs; the production cutover and direct-
 backend retirement and cumulative review are complete. LA06 checked register
-allocation is adopted and cumulatively reviewed through RA14; A22 completion
-remains pending.
-Scalar promotion and semantic SSA remain separate follow-ups.
+allocation is adopted and cumulatively reviewed through RA14; A22 is
+complete. Scalar promotion and semantic SSA remain separate follow-ups.
 
-**Planning/validation:** use the existing
-[architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-baseline-stack-placement-after-checked-low-level-lowering)
-as the authoritative design backlog. Require ABI, register-clobber, alignment,
-trace, native equivalence, and spill tests before enabling allocation.
+**Current state:** the [architecture discovery](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md#5-checked-low-level-placement-and-emission)
+and [checked placement contract](../compiler/PLACEMENT_CHECKING.md#production-register-allocation)
+record the delivered boundary. ABI, clobber, alignment, trace, native-equivalence,
+and spill coverage remain part of its regression gates.
 
 ### A23 — Develop conservative shared effect/alias queries
 
