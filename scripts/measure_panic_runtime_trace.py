@@ -64,6 +64,7 @@ class AssemblyMetrics:
 @dataclass(frozen=True)
 class RuntimeMetrics:
     repeats: int
+    samples_ms: tuple[float, ...]
     median_ms: float
     mean_ms: float
     median_absolute_deviation_ms: float
@@ -235,6 +236,7 @@ def runtime_metrics(timings: list[float]) -> RuntimeMetrics:
     summary = timing_summary(timings)
     return RuntimeMetrics(
         repeats=len(timings),
+        samples_ms=tuple(timings),
         median_ms=summary["median_ms"],
         mean_ms=statistics.fmean(timings),
         median_absolute_deviation_ms=summary["median_absolute_deviation_ms"],

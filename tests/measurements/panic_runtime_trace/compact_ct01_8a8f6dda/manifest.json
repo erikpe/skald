@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "roadmap_task": "CT01",
+  "roadmap_baseline_commit": "a8e7f42aa51a7cf19fa013f709573b71b1a66e5e",
+  "source_head": "8a8f6dda9fdd9fe42859ba97a45d7b12baff77e8",
+  "source_state": "CT01 measurement and physical observation changes were uncommitted; no emission recipes changed.",
+  "compiler": {
+    "path": "target/golden/skac",
+    "sha256": "75f4be2d90bdbb71452b968ba6324657655b17e647f04193136d961423f0f122",
+    "profile": "golden"
+  },
+  "runtime": {
+    "archive": "build/runtime/libskald_runtime.a",
+    "archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_file": "build/runtime/build-config.txt",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cc": "13.3.0",
+    "python": "Python 3.12.3"
+  },
+  "environment": {
+    "system": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor"
+  },
+  "harness": {
+    "path": "scripts/measure_panic_runtime_trace.py",
+    "sha256": "f9289943885f677e7bd44e988b0b09801b1d6b82852ea8317ad976950708fe91",
+    "warmups": 2,
+    "repeats": 9,
+    "command": "python3 scripts/measure_panic_runtime_trace.py --compiler target/golden/skac --json"
+  },
+  "report_sha256": "98910d44eaac69b9a5ffb9535628c1775ae13e387ac6d2604d89139cc40446c6"
+}

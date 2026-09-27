@@ -33,3 +33,7 @@ retains the RA11 full-corpus adoption decision. It combines the 21-configuration
 foundation corpus with the representative allocator pilot, preserves both
 reversed-order reports and exact build/harness provenance, replays the immutable
 RA09 thresholds, classifies all stack storage, and authorizes the RA12 go branch.
+
+[`panic_runtime_trace/compact_ct01_8a8f6dda/`](panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
+retains the CT01 checked-emitter enabled/omitted baseline with raw timings and
+separate compiler-owned trace recipe and allocator-transfer counts.

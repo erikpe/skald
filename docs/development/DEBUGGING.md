@@ -572,15 +572,22 @@ context, escaped provider-relative path, span-start line and column, frame
 eligibility, and whether the operation requires a replacement.
 
 Enabled x86-64 assembly gives an eligible source callable one linked 16-byte
-record, one six-instruction publish sequence after incoming parameters are
-preserved, and one two-instruction restore before the final result reload on
-every normal return. A two-instruction replacement appears at each source
-call, source operation that enters a panic-capable generated/runtime path, or
-taken failure edge. Generated helpers and wrappers have no frame and inherit
-the initiating source operation. `r11` is only a transient clobber; a
+record. The checked pipeline currently materializes record and TLS addresses
+around explicit trace reads/writes, so the old direct emitter's six/two/two
+instruction counts do not describe current output. The compiler's structured
+physical-phase observation, exercised by focused compiler tests, counts push,
+pop, and location events, selected-recipe instructions, and adjacent
+allocator-transfer instructions by checked origin. The human
+`--report-level details` output summarizes backend stages rather than printing
+these per-callable metrics. Compare enabled and
+`--omit-runtime-trace` builds using the
+[trace-performance procedure](PANIC_RUNTIME_TRACE_PERFORMANCE.md). Location
+replacement remains immediately before each attributed source call,
+panic-capable generated/runtime path, or taken failure edge. Generated helpers
+and wrappers have no frame and inherit the initiating source operation. A
 persistent trace register or a C maintenance call is a lowering defect.
-Indirect calls require the trace replacement before the target is loaded into
-the same scratch register.
+Indirect calls must replace the location before loading their target into
+`r11`.
 
 Use ELF relocation and section inspection to distinguish a textual assembly
 mistake from a link-model mistake. TLS access must use local-exec

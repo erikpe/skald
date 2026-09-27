@@ -1,4 +1,5 @@
 //! Request-local reporting for the native pipeline's verified phase products.
+mod trace_events;
 
 use std::time::Instant;
 
@@ -265,7 +266,11 @@ pub(super) fn frame<P>(frame: &FramePlan<'_, '_, '_, P>) -> Vec<BackendMetric> {
     ]
 }
 
-pub(super) fn physical(body: &VerifiedPhysicalCallable<'_, '_, '_, '_>) -> Vec<BackendMetric> {
+pub(super) fn physical(
+    body: &VerifiedPhysicalCallable<'_, '_, '_, '_>,
+    lower: &VerifiedCallable<'_>,
+    selected: &VerifiedSelectedCallable<'_, Instruction>,
+) -> Vec<BackendMetric> {
     let mut blocks = 0;
     let mut instructions = 0;
     let mut object_address_leas = 0;
@@ -277,13 +282,15 @@ pub(super) fn physical(body: &VerifiedPhysicalCallable<'_, '_, '_, '_>) -> Vec<B
                 object_address_leas += 1;
             }
         }
-        PhysicalFact::Entry(_) => {}
+        PhysicalFact::Entry(_) | PhysicalFact::Group { .. } => {}
     });
-    vec![
+    let mut metrics = vec![
         count("blocks", blocks),
         count("instructions", instructions),
         count("object address lea instructions", object_address_leas),
-    ]
+    ];
+    metrics.extend(trace_events::metrics(body, lower, selected));
+    metrics
 }
 
 pub(super) fn program(program: &VerifiedProgram<'_>) -> Vec<BackendMetric> {

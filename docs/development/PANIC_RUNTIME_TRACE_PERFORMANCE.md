@@ -34,7 +34,7 @@ python3 scripts/measure_panic_runtime_trace.py --json
 Generated assembly and executables are written to a unique run directory
 beneath the ignored `build/measurements/panic-runtime-trace/` directory. Every
 compiler and native child has a watchdog, and runtime summaries include median
-absolute deviation. JSON output is an object containing the runtime archive
+absolute deviation and preserve every timed sample. JSON output is an object containing the runtime archive
 identity and build configuration alongside the workload measurements. The
 procedure is not a
 pass/fail timing gate: host load, CPU policy, kernel, linker, and toolchain all
@@ -105,11 +105,35 @@ linked executable by 22.3%. Small programs gained only 0–80 linked bytes after
 section and page alignment despite visibly larger textual assembly.
 
 These historical direct-emitter results supported the default-on policy. The
-current checked emitter retains the same enabled/omitted trace contract, but
-its cost must be measured against a checked build before interpreting the old
-instruction and runtime deltas as current. They did not justify a target-private
+current checked emitter retains the same enabled/omitted trace contract. The
+[CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
+measures its present cost separately from this historical acceptance capture. They did not justify a target-private
 dataflow optimization: the measured instruction deltas were the reviewed
 sequences, failure-only stores were off successful paths, and removing
 a location update without a proven incoming-location fact would weaken
 correctness for modest uncertain gain. Future optimization work should begin
 with a fresh profile and retain `--omit-runtime-trace` as the exact baseline.
+
+## CT01 checked-emitter baseline
+
+The [retained CT01 capture](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
+records all four enabled/omitted workloads, raw repeated samples, compiler and
+runtime provenance, and the environment. The checked physical observer counts
+trace events from lower origins, selected sites, and physical groups. In the
+three focused fixtures, each push is a ten-instruction recipe, each pop and
+location update is a five-instruction recipe; adjacent allocator transfers add
+one instruction per push in these fixtures. These counts account exactly for
+the whole-program enabled-minus-omitted instruction deltas below. They do not
+include static trace metadata, frame-size changes, or unrelated instructions.
+
+| Workload | Push/pop/location events | Recipe + adjacent transfer instructions | Whole-program instruction delta |
+|---|---:|---:|---:|
+| Call recursion | 2/4/2 | 50 + 2 | 52 |
+| Tight loop | 1/2/1 | 25 + 1 | 26 |
+| Allocation | 2/3/3 | 50 + 2 | 52 |
+
+This observation is an initial cost baseline for the compact-trace roadmap,
+not an accepted threshold for the final implementation. The representative
+golden measures whole-program size and timing; its many trace events are not
+attributed here to individual physical groups. Runtime timings remain
+non-gating and should be compared only using repeated local runs.

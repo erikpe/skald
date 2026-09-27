@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from measure_panic_runtime_trace import analyze_assembly  # noqa: E402
+from measure_panic_runtime_trace import analyze_assembly, runtime_metrics  # noqa: E402
 
 
 class PanicRuntimeTraceMeasurementTests(unittest.TestCase):
@@ -17,6 +17,12 @@ class PanicRuntimeTraceMeasurementTests(unittest.TestCase):
             path = Path(directory) / "example.s"
             path.write_text(assembly, encoding="utf-8")
             return analyze_assembly(path, policy)
+
+    def test_runtime_measurement_retains_each_repeated_sample(self) -> None:
+        metrics = runtime_metrics([1.0, 3.0, 2.0])
+        self.assertEqual(metrics.repeats, 3)
+        self.assertEqual(metrics.samples_ms, (1.0, 3.0, 2.0))
+        self.assertEqual(metrics.median_ms, 2.0)
 
     def test_checked_emission_counts_instructions_without_inventing_trace_events(self) -> None:
         enabled = self.analyze(

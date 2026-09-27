@@ -242,15 +242,18 @@ fn complete_with_policy(
         let receipt: super::super::PhysicalReceipt<'_> = verified.receipt();
         assert!(receipt.parent().same_snapshot(&selected.receipt()));
         let mut visits = 0;
+        let mut grouped = 0;
         verified.visit(|fact| match fact {
             super::super::PhysicalFact::Entry(entry) => assert_eq!(entry, verified.body().entry.0),
             super::super::PhysicalFact::Block(id) => assert!(id < verified.body().blocks.len()),
+            super::super::PhysicalFact::Group { instructions, .. } => grouped += instructions,
             super::super::PhysicalFact::Instruction(instruction) => {
                 let _ = format!("{instruction:?}");
                 visits += 1;
             }
         });
         assert!(visits > 0);
+        assert_eq!(grouped, visits);
         let mut placement_text = String::new();
         placement
             .dump_presentation(&mut placement_text, true)

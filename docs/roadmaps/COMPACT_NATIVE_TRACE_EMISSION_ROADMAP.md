@@ -1,9 +1,9 @@
 # Compact Native Trace Emission Roadmap
 
-Status: planned; CT01 is next.
+Status: active; CT01 complete, CT02 is next.
 Implementation baseline: `a8e7f42aa51a7cf19fa013f709573b71b1a66e5e`, the last commit before roadmap creation. The user normally commits between PR-sized tasks; inspect history as well as the working tree before each task and at closure.
 
-Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. Preliminary checked-emitter inspection found roughly 11/5/5 and deltas of 52, 26, and 52; CT01 must retain a reproducible current capture before these preliminary numbers become acceptance evidence.
+Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. The [retained CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md) measures ten-instruction pushes, five-instruction pops and location updates, plus one adjacent allocator transfer per push in the focused fixtures. Enabled-minus-omitted instruction deltas are 52, 26, and 52. These are baseline observations, not accepted final budgets.
 
 The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundary) and [phase boundary](../compiler/PHASES_AND_IR.md#runtime-trace-phase-boundary) own behavior. The [x86 native contract](../compiler/X86_NATIVE_CONTRACTS.md#concrete-call-and-trace-publication) owns selected and physical details.
 
@@ -19,7 +19,7 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 ## Progress
 
-- [ ] CT01 — Freeze checked trace cost and verification witnesses
+- [x] CT01 — Freeze checked trace cost and verification witnesses
 - [ ] CT02 — Select and realize direct trace-record cells
 - [ ] CT03 — Select and realize direct TLS-head cells
 - [ ] CT04 — Resolve measured allocator transfers and set the compactness decision
@@ -31,14 +31,16 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 **Purpose:** make current overhead and event counts reproducible before changing representation.
 
-- [ ] Retain enabled/omitted captures for recursion, tight loop, allocation, and the representative golden, identifying compiler commit, runtime archive, toolchain, environment, instruction deltas, executable size, and repeated runtime samples. Separate maintenance instructions from whole-program code and metadata.
-- [ ] Add deterministic compiler-owned observation of push, pop, and location-update physical instruction groups, including allocator transfers attributable to those sites. Derive event identity from checked origins/trace facts, not assembly labels or assumed 6/2/2 spelling; keep the benchmark script's old direct-emitter parser historical.
-- [ ] Cover entry push, normal-return pop, pre-call and taken-failure location replacement, nested source frames, generated helpers, and omitted policy with focused fixtures.
-- [ ] Correct living backend/debugging text that still presents historical 6/2/2 as current. Describe the checked recipe and link its measured baseline; leave frozen historical documents intact.
+- [x] Retain enabled/omitted captures for recursion, tight loop, allocation, and the representative golden, identifying compiler commit, runtime archive, toolchain, environment, instruction deltas, executable size, and repeated runtime samples. Separate maintenance instructions from whole-program code and metadata.
+- [x] Add deterministic compiler-owned observation of push, pop, and location-update physical instruction groups, including allocator transfers attributable to those sites. Derive event identity from checked origins/trace facts, not assembly labels or assumed 6/2/2 spelling; keep the benchmark script's old direct-emitter parser historical.
+- [x] Cover entry push, normal-return pop, pre-call and taken-failure location replacement, nested source frames, generated helpers, and omitted policy with focused fixtures.
+- [x] Correct living backend/debugging text that still presents historical 6/2/2 as current. Describe the checked recipe and link its measured baseline; leave frozen historical documents intact.
 
 **Tests:** event-count support tests, selected/physical trace tests, focused native trace tests, `make compiler-test`, `make docs-check`, and `git diff --check`.
 
 **Exit criteria:** a retained checked baseline distinguishes selected trace work, allocator edits, and ordinary code; trace behavior and omission are witnessed before codegen changes.
+
+**Implementation record:** The [retained capture](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md) identifies HEAD `8a8f6dda`, the uncommitted CT01 observation changes, exact compiler/runtime/harness hashes, Linux x86-64 host and toolchain, raw repeated timings, linked and assembly sizes, and all four enabled/omitted instruction counts. Checked lower origins, selected sites, and physical groups attribute each focused whole-program delta to recipes and adjacent allocator transfers without parsing assembly. Tests witness nested source frames, pre-call and failure updates, normal returns, generated helper omission, and omitted policy. Historical six/two/two claims in living backend/debugging text were corrected; historical captures remain unchanged. `make compiler-test`, Python measurement tests, `make docs-check`, and `git diff --check` passed.
 
 ### CT02 — Select and realize direct trace-record cells
 

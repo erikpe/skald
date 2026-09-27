@@ -594,15 +594,18 @@ code accesses that symbol directly with the local-exec TLS model and
 `R_X86_64_TPOFF32`; it makes no C call and performs no allocation, capacity
 check, or depth check while maintaining the trace.
 
-The x86-64 target emits six instructions at callable entry to initialize and
-publish the record and two instructions on every normal return to restore
-`previous`. Source calls and taken central reporter edges use the exact
-two-instruction RIP-relative address load and frame-home store. `r11` is
-transient scratch for these sequences, not a reserved register. Lowering emits
-the replacement after call arguments are marshalled and before an indirect
-target is loaded into `r11`, so neither the target nor arguments are lost. A
-future register allocator may use every general-purpose register outside
-these short sequences.
+The checked x86-64 pipeline selects each TLS and trace-record read/write as
+an explicit memory operation with trace-state effects. Its current physical
+recipe materializes TLS and record-field addresses before those accesses;
+register allocation may also insert transfers. The historical direct emitter
+used six instructions to push, two to pop, and two to replace a location; those
+counts are an optimization target rather than the checked pipeline's current
+instruction contract. The [trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md)
+measures enabled and omitted output, and physical-phase detail metrics count
+trace events, recipe instructions, and adjacent placement transfers by checked
+operation origin. No register is permanently reserved for trace maintenance.
+Location replacement remains before its attributed call or reporter; indirect
+call targets and arguments retain their checked ABI placements.
 
 The pop is unchecked generated code. A null `previous` is the valid outermost
 state; a stale or corrupt link is a compiler/runtime defect. Frame-layout,

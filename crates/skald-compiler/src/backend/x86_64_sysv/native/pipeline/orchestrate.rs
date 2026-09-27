@@ -275,7 +275,7 @@ fn compile_planned_impl<'plan, 'inspection>(
                         )?;
                         Ok::<_, NativePipelineError>(physical)
                     },
-                    super::reporting::physical,
+                    |physical| super::reporting::physical(physical, &lower, &selected),
                 )?;
                 super::reporting::callable_phase(
                     observer,

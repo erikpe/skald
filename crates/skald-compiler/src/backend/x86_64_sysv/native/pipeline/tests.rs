@@ -954,6 +954,154 @@ fn primitive_integer_float_byte_boolean_and_cast_cells_execute() {
 }
 
 #[test]
+fn checked_trace_event_observation_covers_frames_calls_failures_and_omission() {
+    let source = "fn divide(value:i64,divisor:i64)->i64{return value/divisor;} fn main()->i64{return divide(7,0);}";
+    let fixture = fixture(MirMode::Minimal, source);
+    let (assembly, _, enabled) = inspect_with_details(
+        &fixture,
+        RuntimeTracePolicy::Enabled,
+        true,
+        LowLevelInspectionSelection::new().with_physical(),
+    )
+    .unwrap();
+    let phase = BackendReportPhase::PhysicalRealization;
+    // The current checked recipe is 10 instructions per push, five per pop
+    // and location update. The allocator adds one adjacent transfer per push.
+    // Later compact-cell changes deliberately update these baseline counts.
+    for (kind, recipe, transfers) in [("push", 20, 2), ("pop", 10, 0), ("location", 10, 0)] {
+        assert_eq!(
+            count_metric(&enabled, phase, &format!("trace {kind} events")),
+            2
+        );
+        assert_eq!(
+            count_metric(
+                &enabled,
+                phase,
+                &format!("trace {kind} recipe instructions")
+            ),
+            recipe
+        );
+        assert_eq!(
+            count_metric(
+                &enabled,
+                phase,
+                &format!("trace {kind} adjacent transfer instructions")
+            ),
+            transfers
+        );
+    }
+    let output = run_native_assembly_with_c_probe(&assembly, "");
+    assert!(!output.status.success());
+    assert!(String::from_utf8(output.stderr)
+        .unwrap()
+        .contains("stacktrace:"));
+
+    let (omitted_assembly, _, omitted) = inspect_with_details(
+        &fixture,
+        RuntimeTracePolicy::Omitted,
+        true,
+        LowLevelInspectionSelection::new().with_physical(),
+    )
+    .unwrap();
+    assert!(!omitted_assembly.contains("ska_rt_trace_top"));
+    for kind in ["push", "pop", "location"] {
+        assert_eq!(
+            count_metric(&omitted, phase, &format!("trace {kind} events")),
+            0
+        );
+    }
+}
+
+#[test]
+fn trace_benchmark_fixtures_retain_checked_event_counts() {
+    let cases = [
+        (
+            "call_recursion",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/benchmarks/panic_runtime_trace/call_recursion.ska"
+            )),
+            (2, 4, 2),
+            [(20, 2), (20, 0), (10, 0)],
+        ),
+        (
+            "tight_loop",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/benchmarks/panic_runtime_trace/tight_loop.ska"
+            )),
+            (1, 2, 1),
+            [(10, 1), (10, 0), (5, 0)],
+        ),
+        (
+            "allocation",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/benchmarks/panic_runtime_trace/allocation.ska"
+            )),
+            (2, 3, 3),
+            [(20, 2), (15, 0), (15, 0)],
+        ),
+    ];
+    for (name, source, expected_events, expected_costs) in cases {
+        let fixture = fixture(MirMode::Default, source);
+        let (_, _, observer) = inspect_with_details(
+            &fixture,
+            RuntimeTracePolicy::Enabled,
+            true,
+            LowLevelInspectionSelection::new().with_physical(),
+        )
+        .unwrap();
+        let phase = BackendReportPhase::PhysicalRealization;
+        let actual = (
+            count_metric(&observer, phase, "trace push events"),
+            count_metric(&observer, phase, "trace pop events"),
+            count_metric(&observer, phase, "trace location events"),
+        );
+        let cost = ["push", "pop", "location"].map(|kind| {
+            (
+                count_metric(
+                    &observer,
+                    phase,
+                    &format!("trace {kind} recipe instructions"),
+                ),
+                count_metric(
+                    &observer,
+                    phase,
+                    &format!("trace {kind} adjacent transfer instructions"),
+                ),
+            )
+        });
+        assert_eq!(actual, expected_events, "{name} events");
+        assert_eq!(cost, expected_costs, "{name} recipe and transfer counts");
+    }
+}
+
+#[test]
+fn generated_array_helpers_do_not_add_source_trace_frames() {
+    let fixture = fixture(
+        MirMode::Minimal,
+        "fn main()->i64{var values:i64[]=i64[]{1,2};return values[0];}",
+    );
+    let (assembly, _, observer) = inspect_with_details(
+        &fixture,
+        RuntimeTracePolicy::Enabled,
+        true,
+        LowLevelInspectionSelection::new().with_physical(),
+    )
+    .unwrap();
+    assert_eq!(
+        count_metric(
+            &observer,
+            BackendReportPhase::PhysicalRealization,
+            "trace push events"
+        ),
+        1
+    );
+    assert_exit(&assembly, RuntimeTracePolicy::Enabled, 1);
+}
+
+#[test]
 fn checked_division_failure_preserves_runtime_reporting_and_trace_policy() {
     let source = "fn divide(value:i64,divisor:i64)->i64{return value/divisor;} fn main()->i64{return divide(7,0);}";
     for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {

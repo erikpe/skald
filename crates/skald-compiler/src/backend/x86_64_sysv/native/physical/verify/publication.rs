@@ -1,6 +1,7 @@
 //! Immutable physical publication and exact snapshot receipts; no draft renderer.
 use super::super::model::*;
 use crate::backend::{
+    placement::{Site, TransferPoint},
     plan::{ArtifactId, PlanError},
     selected::SelectedReceipt,
 };
@@ -91,6 +92,16 @@ impl<'a, 'f, 's, 'p> VerifiedPhysicalCallable<'a, 'f, 's, 'p> {
         for block in &self.draft.blocks {
             visitor(PhysicalFact::Block(block.id.0));
             for group in &block.groups {
+                let (site, transfer) = match group.origin {
+                    Origin::Selected(site) => (Some(site), None),
+                    Origin::Transfer { point, .. } => (None, Some(point)),
+                    _ => (None, None),
+                };
+                visitor(PhysicalFact::Group {
+                    site,
+                    transfer,
+                    instructions: group.instructions.len(),
+                });
                 for instruction in &group.instructions {
                     visitor(PhysicalFact::Instruction(instruction));
                 }
@@ -108,6 +119,12 @@ impl<'a, 'f, 's, 'p> VerifiedPhysicalCallable<'a, 'f, 's, 'p> {
 pub(in crate::backend) enum PhysicalFact<'a> {
     Entry(usize),
     Block(usize),
+    /// Checked origin and size of one realized recipe or placement edit.
+    Group {
+        site: Option<Site>,
+        transfer: Option<TransferPoint>,
+        instructions: usize,
+    },
     Instruction(&'a Instruction),
 }
 impl<'p> PhysicalReceipt<'p> {

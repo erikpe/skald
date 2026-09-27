@@ -1,0 +1,303 @@
+{
+  "runtime": {
+    "archive": "build/runtime/libskald_runtime.a",
+    "archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_file": "build/runtime/build-config.txt",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "measurements": [
+    {
+      "workload": "call_recursion",
+      "source": "tests/benchmarks/panic_runtime_trace/call_recursion.ska",
+      "enabled": {
+        "policy": "enabled",
+        "assembly": {
+          "bytes": 5797,
+          "instructions": 125,
+          "trace_tls_references": 6,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 17064,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            37.029073,
+            34.460968,
+            35.594466,
+            37.663238,
+            36.672427,
+            46.305256,
+            35.482806,
+            35.643618,
+            35.255168
+          ],
+          "median_ms": 35.643618,
+          "mean_ms": 37.12300222222222,
+          "median_absolute_deviation_ms": 1.0288090000000025,
+          "min_ms": 34.460968,
+          "max_ms": 46.305256
+        }
+      },
+      "omitted": {
+        "policy": "omitted",
+        "assembly": {
+          "bytes": 2602,
+          "instructions": 73,
+          "trace_tls_references": 0,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 16984,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            26.161032,
+            26.641932,
+            27.876879,
+            27.615499,
+            27.219259,
+            26.561227,
+            26.143243,
+            26.477863,
+            28.404005
+          ],
+          "median_ms": 26.641932,
+          "mean_ms": 27.011215444444442,
+          "median_absolute_deviation_ms": 0.4986890000000024,
+          "min_ms": 26.143243,
+          "max_ms": 28.404005
+        }
+      }
+    },
+    {
+      "workload": "tight_loop",
+      "source": "tests/benchmarks/panic_runtime_trace/tight_loop.ska",
+      "enabled": {
+        "policy": "enabled",
+        "assembly": {
+          "bytes": 4891,
+          "instructions": 118,
+          "trace_tls_references": 3,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 17064,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            27.986612,
+            26.883497,
+            27.93574,
+            26.330256,
+            26.775325,
+            26.111836,
+            27.575301,
+            26.379769,
+            27.063847
+          ],
+          "median_ms": 26.883497,
+          "mean_ms": 27.004687,
+          "median_absolute_deviation_ms": 0.5532409999999999,
+          "min_ms": 26.111836,
+          "max_ms": 27.986612
+        }
+      },
+      "omitted": {
+        "policy": "omitted",
+        "assembly": {
+          "bytes": 3259,
+          "instructions": 92,
+          "trace_tls_references": 0,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 16984,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            29.788573,
+            30.457128,
+            29.051041,
+            27.493679,
+            26.826671,
+            26.677766,
+            28.610362,
+            27.710055,
+            28.088332
+          ],
+          "median_ms": 28.088332,
+          "mean_ms": 28.300400777777778,
+          "median_absolute_deviation_ms": 0.9627090000000003,
+          "min_ms": 26.677766,
+          "max_ms": 30.457128
+        }
+      }
+    },
+    {
+      "workload": "allocation",
+      "source": "tests/benchmarks/panic_runtime_trace/allocation.ska",
+      "enabled": {
+        "policy": "enabled",
+        "assembly": {
+          "bytes": 8274,
+          "instructions": 197,
+          "trace_tls_references": 5,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 17064,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            38.120112,
+            36.987791,
+            36.798831,
+            37.251357,
+            36.995197,
+            38.222718,
+            38.330974,
+            38.013614,
+            37.19885
+          ],
+          "median_ms": 37.251357,
+          "mean_ms": 37.546604888888886,
+          "median_absolute_deviation_ms": 0.4525259999999989,
+          "min_ms": 36.798831,
+          "max_ms": 38.330974
+        }
+      },
+      "omitted": {
+        "policy": "omitted",
+        "assembly": {
+          "bytes": 5146,
+          "instructions": 145,
+          "trace_tls_references": 0,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 17064,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            34.850399,
+            33.555059,
+            33.32646,
+            34.327169,
+            34.778171,
+            34.777519,
+            34.651718,
+            34.285184,
+            35.382977
+          ],
+          "median_ms": 34.651718,
+          "mean_ms": 34.437184,
+          "median_absolute_deviation_ms": 0.32454900000000464,
+          "min_ms": 33.32646,
+          "max_ms": 35.382977
+        }
+      }
+    },
+    {
+      "workload": "representative_golden",
+      "source": "tests/golden/operators/primitive_operator_profile.ska",
+      "enabled": {
+        "policy": "enabled",
+        "assembly": {
+          "bytes": 928294,
+          "instructions": 28721,
+          "trace_tls_references": 114,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 177496,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            0.560628,
+            0.458648,
+            0.438899,
+            0.501616,
+            0.435572,
+            0.428251,
+            0.567256,
+            0.44166,
+            0.416975
+          ],
+          "median_ms": 0.44166,
+          "mean_ms": 0.47216722222222224,
+          "median_absolute_deviation_ms": 0.016988000000000003,
+          "min_ms": 0.416975,
+          "max_ms": 0.567256
+        }
+      },
+      "omitted": {
+        "policy": "omitted",
+        "assembly": {
+          "bytes": 769718,
+          "instructions": 26095,
+          "trace_tls_references": 0,
+          "trace_pushes": null,
+          "trace_pops": null,
+          "trace_replacements": null,
+          "trace_instructions": null,
+          "trace_contexts": null,
+          "trace_locations": null
+        },
+        "executable_bytes": 140632,
+        "runtime": {
+          "repeats": 9,
+          "samples_ms": [
+            0.61443,
+            0.447859,
+            0.412859,
+            0.419747,
+            0.494628,
+            0.420707,
+            0.489724,
+            0.487712,
+            0.443005
+          ],
+          "median_ms": 0.447859,
+          "mean_ms": 0.47007455555555555,
+          "median_absolute_deviation_ms": 0.03500000000000003,
+          "min_ms": 0.412859,
+          "max_ms": 0.61443
+        }
+      }
+    }
+  ]
+}
