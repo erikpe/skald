@@ -701,3 +701,4 @@ fn primitive_cast_and_unsigned_arithmetic_recipes_assemble_from_checked_inputs()
 }
 
 mod address_modes;
+mod trace_record_cells;

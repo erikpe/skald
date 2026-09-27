@@ -282,6 +282,12 @@ pub(super) fn check(
             source: operand(1)?,
             destination: reg(2)?,
         })?,
+        Opcode::TraceRecordLoad { .. } => {
+            c.movement(64, a.direct_frame_memory(site, 0)?, operand(0)?)?
+        }
+        Opcode::TraceRecordStore { .. } => {
+            c.movement(64, operand(0)?, a.direct_frame_memory(site, 0)?)?
+        }
         Opcode::Load {
             address: AddressMode::Object { .. },
             bytes,

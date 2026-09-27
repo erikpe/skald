@@ -147,6 +147,7 @@ pub(super) fn selected(
     let mut instructions = 0;
     let mut object_address_modes = 0;
     let mut value_address_modes = 0;
+    let mut trace_record_cells = 0;
     let mut object_address_values = 0;
     body.visit::<()>(|fact| {
         match fact {
@@ -162,6 +163,9 @@ pub(super) fn selected(
                     },
                     Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } => {
                         value_address_modes += 1
+                    }
+                    Opcode::TraceRecordLoad { .. } | Opcode::TraceRecordStore { .. } => {
+                        trace_record_cells += 1
                     }
                     Opcode::ObjectAddress { .. } => object_address_values += 1,
                     _ => {}
@@ -181,6 +185,7 @@ pub(super) fn selected(
         count("instructions", instructions),
         count("object address modes", object_address_modes),
         count("value address modes", value_address_modes),
+        count("trace record cells", trace_record_cells),
         count("eligible object accesses", formation.eligible_accesses),
         count("formed object accesses", formation.formed_accesses),
         count("retained value accesses", formation.retained_accesses),

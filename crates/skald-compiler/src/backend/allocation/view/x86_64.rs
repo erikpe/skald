@@ -406,6 +406,8 @@ fn opcode_family(opcode: &SelectedOpcode) -> &'static str {
         SelectedOpcode::TlsAddress { .. } => "tls-address",
         SelectedOpcode::TraceLoad { .. } => "trace-load",
         SelectedOpcode::TraceStore { .. } => "trace-store",
+        SelectedOpcode::TraceRecordLoad { .. } => "trace-record-load",
+        SelectedOpcode::TraceRecordStore { .. } => "trace-record-store",
         SelectedOpcode::HardTrap => "hard-trap",
         SelectedOpcode::Numeric(numeric) => match numeric {
             SelectedNumeric::Boundary(_) => "numeric-boundary",

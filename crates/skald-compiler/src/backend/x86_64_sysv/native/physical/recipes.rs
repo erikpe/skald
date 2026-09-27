@@ -245,6 +245,12 @@ impl Inputs<'_, '_, '_, '_> {
                 source: o(1)?,
                 destination: r(2)?,
             }),
+            Opcode::TraceRecordLoad { .. } => {
+                code.push(mov(64, self.direct_frame_memory(site, 0)?, o(0)?))
+            }
+            Opcode::TraceRecordStore { .. } => {
+                code.push(mov(64, o(0)?, self.direct_frame_memory(site, 0)?))
+            }
             Opcode::Load {
                 address: AddressMode::Object { .. },
                 bytes,

@@ -50,6 +50,8 @@ impl Verifier {
                 pointer(address.representation) && pointer(value.representation),
                 false,
             ),
+            Opcode::TraceRecordLoad { out, .. } => (pointer(out.representation), false),
+            Opcode::TraceRecordStore { value, .. } => (pointer(value.representation), false),
             Opcode::Numeric(n) => (true, super::numeric::fields(n)?),
             Opcode::CheckBranch { condition, .. } => (condition.representation == bool_rep, true),
             Opcode::Failure {
@@ -266,6 +268,14 @@ impl Verifier {
                 Effect::Write(record.map_or(MemoryRegion::Unknown, MemoryRegion::Object)),
                 Effect::TraceState,
             ]),
+            Opcode::TraceRecordLoad { record, .. } => Effects::new([
+                Effect::Read(MemoryRegion::Object(record)),
+                Effect::TraceState,
+            ]),
+            Opcode::TraceRecordStore { record, .. } => Effects::new([
+                Effect::Write(MemoryRegion::Object(record)),
+                Effect::TraceState,
+            ]),
             Opcode::Failure { .. } => Effects::new([
                 Effect::Call,
                 Effect::Read(MemoryRegion::Unknown),
@@ -292,7 +302,11 @@ impl Verifier {
                 }
                 refs
             }
-            Opcode::TlsAddress { .. } | Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } => {
+            Opcode::TlsAddress { .. }
+            | Opcode::TraceLoad { .. }
+            | Opcode::TraceStore { .. }
+            | Opcode::TraceRecordLoad { .. }
+            | Opcode::TraceRecordStore { .. } => {
                 vec![(
                     ArtifactId::TraceTls,
                     crate::backend::plan::ArtifactCategory::Tls,
@@ -326,7 +340,9 @@ impl Verifier {
             | Opcode::TraceStore {
                 record: Some(object),
                 ..
-            } => vec![object],
+            }
+            | Opcode::TraceRecordLoad { record: object, .. }
+            | Opcode::TraceRecordStore { record: object, .. } => vec![object],
             Opcode::ObjectAddress { object, .. } | Opcode::Lifetime { object, .. } => vec![object],
             Opcode::Load {
                 address, region, ..
@@ -351,6 +367,18 @@ impl Verifier {
             return Err("incorrect x86 object reference");
         }
         let frame_accesses = match node.opcode {
+            Opcode::TraceRecordLoad { record, field, .. }
+            | Opcode::TraceRecordStore { record, field, .. } => vec![FrameAccess {
+                object: record,
+                displacement: match field {
+                    super::super::model::TraceRecordField::Previous => 0,
+                    super::super::model::TraceRecordField::Location => 8,
+                },
+                kind: FrameAccessKind::Memory {
+                    bytes: 8,
+                    alignment: 8,
+                },
+            }],
             Opcode::ObjectAddress { object, .. } => vec![FrameAccess {
                 object,
                 displacement: 0,

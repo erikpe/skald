@@ -572,8 +572,9 @@ context, escaped provider-relative path, span-start line and column, frame
 eligibility, and whether the operation requires a replacement.
 
 Enabled x86-64 assembly gives an eligible source callable one linked 16-byte
-record. The checked pipeline currently materializes record and TLS addresses
-around explicit trace reads/writes, so the old direct emitter's six/two/two
+record. The checked pipeline accesses the record's previous and location words
+through direct, verified frame operands. TLS access still materializes its
+address before an explicit read or write. The old direct emitter's six/two/two
 instruction counts do not describe current output. The compiler's structured
 physical-phase observation, exercised by focused compiler tests, counts push,
 pop, and location events, selected-recipe instructions, and adjacent

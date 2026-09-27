@@ -27,6 +27,19 @@ pub(in crate::backend) enum AddressMode {
     },
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::backend) enum TraceRecordField {
+    Previous,
+    Location,
+}
+impl TraceRecordField {
+    pub(super) const fn displacement(self) -> usize {
+        match self {
+            Self::Previous => 0,
+            Self::Location => 8,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::backend) enum Site {
     Instruction {
         block: LoweredBlockId,
@@ -87,6 +100,16 @@ pub(in crate::backend) enum Opcode {
         address: ValueRef,
         value: ValueRef,
         record: Option<SelectedObjectId>,
+    },
+    TraceRecordLoad {
+        record: SelectedObjectId,
+        field: TraceRecordField,
+        out: ValueRef,
+    },
+    TraceRecordStore {
+        record: SelectedObjectId,
+        field: TraceRecordField,
+        value: ValueRef,
     },
     HardTrap,
     Numeric(super::numeric::Numeric),
@@ -229,6 +252,14 @@ impl Instruction {
                 Effect::Write(record.map_or(MemoryRegion::Unknown, MemoryRegion::Object)),
                 Effect::TraceState,
             ]),
+            Opcode::TraceRecordLoad { record, .. } => Effects::new([
+                Effect::Read(MemoryRegion::Object(record)),
+                Effect::TraceState,
+            ]),
+            Opcode::TraceRecordStore { record, .. } => Effects::new([
+                Effect::Write(MemoryRegion::Object(record)),
+                Effect::TraceState,
+            ]),
             Opcode::Failure { .. } => Effects::new([
                 Effect::Call,
                 Effect::Read(MemoryRegion::Unknown),
@@ -242,7 +273,11 @@ impl Instruction {
         };
         self.artifacts = match self.opcode {
             Opcode::Call(ref call) => call.artifacts(),
-            Opcode::TlsAddress { .. } | Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } => {
+            Opcode::TlsAddress { .. }
+            | Opcode::TraceLoad { .. }
+            | Opcode::TraceStore { .. }
+            | Opcode::TraceRecordLoad { .. }
+            | Opcode::TraceRecordStore { .. } => {
                 vec![(ArtifactId::TraceTls, ArtifactCategory::Tls)]
             }
             Opcode::Failure {
@@ -270,7 +305,9 @@ impl Instruction {
             | Opcode::TraceStore {
                 record: Some(object),
                 ..
-            } => vec![object],
+            }
+            | Opcode::TraceRecordLoad { record: object, .. }
+            | Opcode::TraceRecordStore { record: object, .. } => vec![object],
             Opcode::ObjectAddress { object, .. } | Opcode::Lifetime { object, .. } => vec![object],
             Opcode::Load {
                 address, region, ..
@@ -292,6 +329,15 @@ impl Instruction {
             _ => vec![],
         };
         self.frame_accesses = match self.opcode {
+            Opcode::TraceRecordLoad { record, field, .. }
+            | Opcode::TraceRecordStore { record, field, .. } => vec![FrameAccess {
+                object: record,
+                displacement: field.displacement(),
+                kind: FrameAccessKind::Memory {
+                    bytes: 8,
+                    alignment: 8,
+                },
+            }],
             Opcode::ObjectAddress { object, .. } => vec![FrameAccess {
                 object,
                 displacement: 0,
@@ -373,6 +419,8 @@ impl Instruction {
             Opcode::TlsAddress { out } => vec![(*out, true)],
             Opcode::TraceLoad { address, out, .. } => vec![(*address, false), (*out, true)],
             Opcode::TraceStore { address, value, .. } => vec![(*address, false), (*value, false)],
+            Opcode::TraceRecordLoad { out, .. } => vec![(*out, true)],
+            Opcode::TraceRecordStore { value, .. } => vec![(*value, false)],
             Opcode::HardTrap => vec![],
             Opcode::Numeric(n) => n.operands(),
             Opcode::CheckBranch { condition, .. } => vec![(*condition, false)],

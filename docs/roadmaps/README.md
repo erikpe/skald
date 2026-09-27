@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [Compact native trace emission](COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md) | Active | Recover compact checked x86-64 trace maintenance while preserving explicit memory effects and independent verification | CT02: direct trace-record cells | Existing selection, register allocation, frame planning, and physical verification; [historical trace measurements](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) |
+| [Compact native trace emission](COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md) | Active | Recover compact checked x86-64 trace maintenance while preserving explicit memory effects and independent verification | CT03: direct TLS-head cells | Existing selection, register allocation, frame planning, and physical verification; [historical trace measurements](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) |
 
 Completed work is indexed in the [archive](../archive/README.md).
 

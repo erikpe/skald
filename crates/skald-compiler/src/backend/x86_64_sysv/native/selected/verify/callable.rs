@@ -190,6 +190,19 @@ impl Verifier {
                             });
                         }
 
+                        Opcode::TraceRecordLoad { record, field, .. }
+                        | Opcode::TraceRecordStore { record, field, .. } => {
+                            accesses.push(MemoryAccess::Object {
+                                object: *record,
+                                displacement: match field {
+                                    super::super::model::TraceRecordField::Previous => 0,
+                                    super::super::model::TraceRecordField::Location => 8,
+                                },
+                                bytes: 8,
+                                alignment: 8,
+                                region: MemoryRegion::Object(*record),
+                            });
+                        }
                         Opcode::Return { bindings, .. }
                             if bindings != expected.entry().results() =>
                         {

@@ -10,6 +10,8 @@ impl Instruction {
             Opcode::TlsAddress { out } => vec![(out, true)],
             Opcode::TraceLoad { address, out, .. } => vec![(address, false), (out, true)],
             Opcode::TraceStore { address, value, .. } => vec![(address, false), (value, false)],
+            Opcode::TraceRecordLoad { out, .. } => vec![(out, true)],
+            Opcode::TraceRecordStore { value, .. } => vec![(value, false)],
             Opcode::HardTrap => vec![],
             Opcode::Numeric(n) => n.operands_mut(),
             Opcode::CheckBranch { condition, .. } => vec![(condition, false)],
@@ -80,6 +82,8 @@ impl EditablePayload for Instruction {
                 record: Some(object),
                 ..
             }
+            | Opcode::TraceRecordLoad { record: object, .. }
+            | Opcode::TraceRecordStore { record: object, .. }
             | Opcode::ObjectAddress { object, .. }
             | Opcode::Lifetime { object, .. } => *object = remap.objects.get(*object)?,
             Opcode::Load {

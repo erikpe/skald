@@ -594,10 +594,12 @@ code accesses that symbol directly with the local-exec TLS model and
 `R_X86_64_TPOFF32`; it makes no C call and performs no allocation, capacity
 check, or depth check while maintaining the trace.
 
-The checked x86-64 pipeline selects each TLS and trace-record read/write as
-an explicit memory operation with trace-state effects. Its current physical
-recipe materializes TLS and record-field addresses before those accesses;
-register allocation may also insert transfers. The historical direct emitter
+The checked x86-64 pipeline selects TLS and trace-record reads/writes as
+explicit memory operations with trace-state effects. Record words use fixed,
+checked frame-field accesses: `Previous` at offset zero and `Location` at
+offset eight. Their physical recipes move one word directly between a register
+and the frame. TLS still uses an explicitly materialized value address and
+local-exec relocation; register allocation may insert transfers. The historical direct emitter
 used six instructions to push, two to pop, and two to replace a location; those
 counts are an optimization target rather than the checked pipeline's current
 instruction contract. The [trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md)

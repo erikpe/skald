@@ -1,5 +1,6 @@
 //! Two pointer words: previous TLS head and current source location. Every TLS
 //! access and record mutation is an ordinary explicit native memory event.
+use super::super::model::TraceRecordField;
 use super::*;
 use crate::backend::{graph::SelectedObjectId, lir::TraceAction, plan::ArtifactId};
 impl<'p> Recipes<'_, 'p> {
@@ -14,31 +15,30 @@ impl<'p> Recipes<'_, 'p> {
             | TraceAction::PopFrame { record }
             | TraceAction::ReplaceLocation { record, .. } => record,
         };
-        let address = self.value(ScalarType::DataAddress)?;
-        self.emit(
-            block,
-            Opcode::ObjectAddress {
-                object: record,
-                out: address,
-            },
-        )?;
         match *action {
             TraceAction::PushFrame { .. } => {
                 let tls = self.tls(block)?;
                 let previous = self.trace_load(block, tls, None)?;
                 self.emit(
                     block,
-                    Opcode::TraceStore {
-                        address,
+                    Opcode::TraceRecordStore {
+                        record,
+                        field: TraceRecordField::Previous,
                         value: previous,
-                        record: Some(record),
                     },
                 )?;
                 self.location(
                     block,
-                    address,
                     record,
                     initial.ok_or(SelectedBuildError::TypeMismatch)?,
+                )?;
+                let address = self.value(ScalarType::DataAddress)?;
+                self.emit(
+                    block,
+                    Opcode::ObjectAddress {
+                        object: record,
+                        out: address,
+                    },
                 )?;
                 self.emit(
                     block,
@@ -50,10 +50,18 @@ impl<'p> Recipes<'_, 'p> {
                 )?;
             }
             TraceAction::ReplaceLocation { location, .. } => {
-                self.location(block, address, record, location)?;
+                self.location(block, record, location)?;
             }
             TraceAction::PopFrame { .. } => {
-                let previous = self.trace_load(block, address, Some(record))?;
+                let previous = self.value(ScalarType::DataAddress)?;
+                self.emit(
+                    block,
+                    Opcode::TraceRecordLoad {
+                        record,
+                        field: TraceRecordField::Previous,
+                        out: previous,
+                    },
+                )?;
                 let tls = self.tls(block)?;
                 self.emit(
                     block,
@@ -92,20 +100,9 @@ impl<'p> Recipes<'_, 'p> {
     fn location(
         &mut self,
         block: Block<'p>,
-        base: ValueRef,
         record: SelectedObjectId,
         location: ArtifactId,
     ) -> Result<()> {
-        let offset = self.constant(block, Constant::U64(8))?;
-        let address = self.value(ScalarType::DataAddress)?;
-        self.emit(
-            block,
-            Opcode::ByteOffset {
-                base,
-                offset,
-                out: address,
-            },
-        )?;
         let value = self.value(ScalarType::DataAddress)?;
         self.emit(
             block,
@@ -116,10 +113,10 @@ impl<'p> Recipes<'_, 'p> {
         )?;
         self.emit(
             block,
-            Opcode::TraceStore {
-                address,
+            Opcode::TraceRecordStore {
+                record,
+                field: TraceRecordField::Location,
                 value,
-                record: Some(record),
             },
         )
     }

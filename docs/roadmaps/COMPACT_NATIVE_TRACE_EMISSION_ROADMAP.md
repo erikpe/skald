@@ -1,6 +1,6 @@
 # Compact Native Trace Emission Roadmap
 
-Status: active; CT01 complete, CT02 is next.
+Status: active; CT02 complete, CT03 is next.
 Implementation baseline: `a8e7f42aa51a7cf19fa013f709573b71b1a66e5e`, the last commit before roadmap creation. The user normally commits between PR-sized tasks; inspect history as well as the working tree before each task and at closure.
 
 Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. The [retained CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md) measures ten-instruction pushes, five-instruction pops and location updates, plus one adjacent allocator transfer per push in the focused fixtures. Enabled-minus-omitted instruction deltas are 52, 26, and 52. These are baseline observations, not accepted final budgets.
@@ -20,7 +20,7 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 ## Progress
 
 - [x] CT01 — Freeze checked trace cost and verification witnesses
-- [ ] CT02 — Select and realize direct trace-record cells
+- [x] CT02 — Select and realize direct trace-record cells
 - [ ] CT03 — Select and realize direct TLS-head cells
 - [ ] CT04 — Resolve measured allocator transfers and set the compactness decision
 - [ ] CT05 — Review the cumulative change, clean artifacts, and close
@@ -46,15 +46,17 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 **Purpose:** remove record-base and `+8` address arithmetic while keeping the existing TLS path working.
 
-- [ ] Introduce a closed x86 trace-address form for `Previous` and `Location` fields of a selected trace record alongside the temporary value-address form. Use fixed offsets, not an unchecked arbitrary displacement.
-- [ ] Derive exact object references, read/write and `TraceState` effects, ordered operands, and eight-byte symbolic frame accesses from concrete fields. Independently check the 16-byte trace layout, field extent/alignment, object role, and descriptor correspondence.
-- [ ] Select direct record-field operations for push, pop, and replacement. Prune dead address and offset values only after their last use disappears; leave TLS construction unchanged.
-- [ ] Realize each record-field access from the checked frame receipt as one typed memory operation. Update independent physical recipe, encoding, state, and provenance checks; reject wrong field, base, displacement, width, or invented access.
-- [ ] Keep editing/remapping, allocation view, dumps, and living x86 trace documentation exhaustive over the temporary dual form.
+- [x] Introduce a closed x86 trace-address form for `Previous` and `Location` fields of a selected trace record alongside the temporary value-address form. Use fixed offsets, not an unchecked arbitrary displacement.
+- [x] Derive exact object references, read/write and `TraceState` effects, ordered operands, and eight-byte symbolic frame accesses from concrete fields. Independently check the 16-byte trace layout, field extent/alignment, object role, and descriptor correspondence.
+- [x] Select direct record-field operations for push, pop, and replacement. Prune dead address and offset values only after their last use disappears; leave TLS construction unchanged.
+- [x] Realize each record-field access from the checked frame receipt as one typed memory operation. Update independent physical recipe, encoding, state, and provenance checks; reject wrong field, base, displacement, width, or invented access.
+- [x] Keep editing/remapping, allocation view, dumps, and living x86 trace documentation exhaustive over the temporary dual form.
 
 **Tests:** accepted/malformed selected cells, frame-access and placement fixtures, physical mutation tests, trace goldens and omission checks, `make compiler-test`, `make check`, and `git diff --check`.
 
 **Exit criteria:** production record fields use checked direct frame operands; no trace-record `ByteOffset` remains; the existing TLS path and trace behavior remain valid. Unsupported direct frame recipes fail structurally.
+
+**Implementation record:** The selected x86 vocabulary now has closed `Previous` and `Location` record fields at offsets zero and eight. Push, pop, and location replacement use checked eight-byte frame accesses; only push materializes the record address needed to publish the TLS head. No trace-record `ByteOffset` is selected. Shared placement receives exact object accesses and effects; independent selected verification reconstructs field order and checks fixed layout, offsets, references, and trace authority. Physical realization and its independent checker use the frame receipt for one move per field. The TLS value-address path remains for CT03. The CT01 focused fixtures now measure 8/4/2 recipe instructions per push/pop/location event with no adjacent transfers; the historical CT01 capture remains unchanged. Focused selected/physical mutation tests, `make check` (including 650 golden leaves), and `git diff --check` passed.
 
 ### CT03 — Select and realize direct TLS-head cells
 
@@ -103,7 +105,7 @@ CT01 freezes cost and semantics. CT02 introduces direct record cells while retai
 
 | Artifact | Introduced | Removal or retention criterion |
 | --- | --- | --- |
-| Temporary trace value-address form beside direct record cells | CT02 | Remove in CT03 when all trace loads/stores use direct cells; retain ordinary non-trace value addressing. |
+| Existing `TraceLoad`/`TraceStore` value-address form beside `TraceRecordLoad`/`TraceRecordStore` in `native/selected/model.rs` | Predates CT02; direct record cells added in CT02 (uncommitted) | Remove the trace value-address form in CT03 when TLS uses direct cells; retain ordinary non-trace value addressing. |
 | Old `TlsAddress` selected/physical recipe | Predates roadmap | Remove in CT03 if no non-trace consumer remains; otherwise identify and document its continuing owner. |
 | Event-count measurement and focused fixtures | CT01 | Retain after CT05 if they guard the accepted budget without depending on historical assembly labels. |
 

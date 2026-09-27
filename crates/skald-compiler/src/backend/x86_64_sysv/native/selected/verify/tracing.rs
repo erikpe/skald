@@ -1,6 +1,6 @@
 //! Reconstruct trace records and transitions from concrete cells, independently
 //! of the recipe producer. No opaque trace payload or trusted action annotation.
-use super::super::{Instruction, Opcode, Site, ValueRef};
+use super::super::{model::TraceRecordField, Instruction, Opcode, Site, ValueRef};
 use crate::backend::{
     graph::{SelectedBlockId, SelectedObjectId},
     lir::{CallAttribution, TraceSite},
@@ -18,60 +18,26 @@ enum Transition {
 fn same(a: &ValueRef, b: &ValueRef) -> bool {
     a.value == b.value && a.representation == b.representation
 }
-fn location(
-    nodes: &[&Instruction],
-    record: SelectedObjectId,
-    base: &ValueRef,
-) -> Option<ArtifactId> {
-    match nodes {
-        [constant, offset, symbol, store] => match (
-            &constant.opcode,
-            &offset.opcode,
-            &symbol.opcode,
-            &store.opcode,
-        ) {
-            (
-                Opcode::Constant {
-                    constant: crate::backend::lir::Constant::U64(8),
-                    out: eight,
-                },
-                Opcode::ByteOffset {
-                    base: actual,
-                    offset,
-                    out: address,
-                },
-                Opcode::SymbolAddress {
-                    symbol: location @ ArtifactId::Data(DataKey::TraceLocation(_)),
-                    out: value,
-                },
-                Opcode::TraceStore {
-                    address: dest,
-                    value: source,
-                    record: Some(object),
-                },
-            ) if *object == record
-                && same(base, actual)
-                && same(eight, offset)
-                && same(address, dest)
-                && same(value, source) =>
-            {
-                Some(*location)
-            }
-            _ => None,
-        },
+fn location(nodes: &[&Instruction], record: SelectedObjectId) -> Option<ArtifactId> {
+    let [symbol, store] = nodes else { return None };
+    match (&symbol.opcode, &store.opcode) {
+        (
+            Opcode::SymbolAddress {
+                symbol: location @ ArtifactId::Data(DataKey::TraceLocation(_)),
+                out: value,
+            },
+            Opcode::TraceRecordStore {
+                record: object,
+                field: TraceRecordField::Location,
+                value: source,
+            },
+        ) if *object == record && same(value, source) => Some(*location),
         _ => None,
     }
 }
 fn transition(nodes: &[&Instruction]) -> Option<Transition> {
-    let Opcode::ObjectAddress {
-        object: record,
-        out: address,
-    } = &nodes.first()?.opcode
-    else {
-        return None;
-    };
     match nodes {
-        [_, tls, load, previous, rest @ ..] if rest.len() == 5 => {
+        [tls, load, previous, symbol, location_store, address, publish] => {
             let (
                 Opcode::TlsAddress { out: head },
                 Opcode::TraceLoad {
@@ -79,42 +45,41 @@ fn transition(nodes: &[&Instruction]) -> Option<Transition> {
                     out: saved,
                     record: None,
                 },
+                Opcode::TraceRecordStore {
+                    record,
+                    field: TraceRecordField::Previous,
+                    value,
+                },
+                Opcode::ObjectAddress { object, out: frame },
                 Opcode::TraceStore {
                     address: dest,
-                    value,
-                    record: Some(object),
-                },
-                Opcode::TraceStore {
-                    address: publish,
-                    value: frame,
+                    value: published,
                     record: None,
                 },
-            ) = (&tls.opcode, &load.opcode, &previous.opcode, &rest[4].opcode)
+            ) = (
+                &tls.opcode,
+                &load.opcode,
+                &previous.opcode,
+                &address.opcode,
+                &publish.opcode,
+            )
             else {
                 return None;
             };
-            if *object == *record
+            let initial = location(&[*symbol, *location_store], *record)?;
+            (*object == *record
                 && same(head, source)
-                && same(address, dest)
                 && same(saved, value)
-                && same(head, publish)
-                && same(address, frame)
-                && location(&rest[..4], *record, address).is_some()
-            {
-                Some(Transition::Push(
-                    *record,
-                    location(&rest[..4], *record, address)?,
-                ))
-            } else {
-                None
-            }
+                && same(head, dest)
+                && same(frame, published))
+            .then_some(Transition::Push(*record, initial))
         }
-        [_, load, tls, store] => {
+        [load, tls, store] => {
             let (
-                Opcode::TraceLoad {
-                    address: source,
+                Opcode::TraceRecordLoad {
+                    record,
+                    field: TraceRecordField::Previous,
                     out: previous,
-                    record: Some(object),
                 },
                 Opcode::TlsAddress { out: head },
                 Opcode::TraceStore {
@@ -126,14 +91,14 @@ fn transition(nodes: &[&Instruction]) -> Option<Transition> {
             else {
                 return None;
             };
-            (*object == *record
-                && same(address, source)
-                && same(head, dest)
-                && same(previous, value))
-            .then_some(Transition::Pop(*record))
+            (same(head, dest) && same(previous, value)).then_some(Transition::Pop(*record))
         }
-        [_, rest @ ..] => {
-            location(rest, *record, address).map(|location| Transition::Location(*record, location))
+        [symbol, store] => {
+            let Opcode::TraceRecordStore { record, .. } = &store.opcode else {
+                return None;
+            };
+            location(&[*symbol, *store], *record)
+                .map(|location| Transition::Location(*record, location))
         }
         _ => None,
     }
@@ -203,6 +168,8 @@ pub(super) fn check(draft: &SelectedDraft<'_, Instruction>) -> Result<(), &'stat
                     Opcode::TlsAddress { .. }
                         | Opcode::TraceLoad { .. }
                         | Opcode::TraceStore { .. }
+                        | Opcode::TraceRecordLoad { .. }
+                        | Opcode::TraceRecordStore { .. }
                 )
             }) {
                 if draft.context().catalog().plan().runtime_trace() != RuntimeTracePolicy::Enabled

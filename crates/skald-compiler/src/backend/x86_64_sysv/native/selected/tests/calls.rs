@@ -84,7 +84,7 @@ fn complete_direct_c_indirect_unit_and_entry_calls_select_under_both_trace_polic
                     }
                     if !trace {
                         assert!(!desc.artifacts.iter().any(|(key, _)| matches!(key, ArtifactId::TraceTls | ArtifactId::Data(DataKey::TraceContext(_) | DataKey::TraceLocation(_)))));
-                        assert!(!matches!(payload.opcode, Opcode::TlsAddress { .. } | Opcode::TraceLoad { .. } | Opcode::TraceStore { .. }));
+                        assert!(!matches!(payload.opcode, Opcode::TlsAddress { .. } | Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } | Opcode::TraceRecordLoad { .. } | Opcode::TraceRecordStore { .. }));
                     }
                 }
                 Ok::<_, std::convert::Infallible>(())
@@ -179,6 +179,86 @@ fn traced_numeric_failure_has_location_update_and_defensive_nonreturning_reporte
         assert!(lower.draft().blocks().all(|(_, block)| !matches!(block.terminator, Some(Terminator::NonReturningCall(_)))));
     });
     assert!(failure);
+}
+
+#[test]
+fn trace_record_cells_have_exact_checked_fields_and_no_offset_chain() {
+    use super::super::model::TraceRecordField;
+    use crate::backend::{
+        effects::{Effect, MemoryRegion},
+        selected::{FrameAccessKind, SelectedFact},
+    };
+
+    let mut loads = 0;
+    let mut stores = [0; 2];
+    complete("fn main()->i64{return 7;}", true, |context, lower| {
+        let body = select(context, lower).unwrap();
+        let verifier = Verifier::new(lower.receipt().owner().context().profile()).unwrap();
+        body.visit(|fact| {
+            if let SelectedFact::Instruction { payload, .. } = fact {
+                let (record, field, read) = match payload.opcode() {
+                    Opcode::TraceRecordLoad { record, field, .. } => {
+                        loads += 1;
+                        (*record, *field, true)
+                    }
+                    Opcode::TraceRecordStore { record, field, .. } => {
+                        stores[usize::from(*field == TraceRecordField::Location)] += 1;
+                        (*record, *field, false)
+                    }
+                    Opcode::ByteOffset { .. } => {
+                        panic!("trace record must not form an offset value")
+                    }
+                    _ => return Ok::<_, std::convert::Infallible>(()),
+                };
+                let description = payload.describe();
+                assert_eq!(description.operands.len(), 1);
+                assert_eq!(description.objects, [record]);
+                assert_eq!(description.frame_accesses.len(), 1);
+                let access = description.frame_accesses[0];
+                assert_eq!(access.object, record);
+                assert_eq!(
+                    access.displacement,
+                    match field {
+                        TraceRecordField::Previous => 0,
+                        TraceRecordField::Location => 8,
+                    }
+                );
+                assert_eq!(
+                    access.kind,
+                    FrameAccessKind::Memory {
+                        bytes: 8,
+                        alignment: 8
+                    }
+                );
+                assert!(description.effects.contains(if read {
+                    Effect::Read(MemoryRegion::Object(record))
+                } else {
+                    Effect::Write(MemoryRegion::Object(record))
+                }));
+                assert!(description.effects.contains(Effect::TraceState));
+                assert_eq!(
+                    description.artifacts,
+                    [(ArtifactId::TraceTls, ArtifactId::TraceTls.category())]
+                );
+
+                for corrupt in 0..4 {
+                    let mut malformed = payload.clone();
+                    match corrupt {
+                        0 => malformed.effects = Effects::default(),
+                        1 => malformed.objects.clear(),
+                        2 => malformed.frame_accesses.clear(),
+                        3 => malformed.artifacts.clear(),
+                        _ => unreachable!(),
+                    }
+                    assert!(verifier.verify_payload(&malformed, false).is_err());
+                }
+            }
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .unwrap();
+    });
+    assert!(loads > 0);
+    assert!(stores[0] > 0 && stores[1] > 0);
 }
 
 #[test]
