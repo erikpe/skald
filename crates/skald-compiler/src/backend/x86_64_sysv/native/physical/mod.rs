@@ -16,6 +16,8 @@ pub(in crate::backend) use verify::{
 };
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(in crate::backend::x86_64_sysv::native) use tests::check_fused_fixture;
 
 #[cfg(test)]
 pub(in crate::backend) use program::VerifiedAssembly;

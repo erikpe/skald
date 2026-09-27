@@ -26,10 +26,6 @@ impl Inputs<'_, '_, '_, '_> {
         let bits = |slot: usize| d.operands[slot].representation.bits();
         let mut code = vec![];
         match selected.opcode() {
-            // The checked selected form is introduced before its physical recipe.
-            Opcode::IntegerCompareBranch { .. } => {
-                return Err(RealizeError::UnsupportedRecipe(site))
-            }
             Opcode::Constant { constant, .. } => match *constant {
                 Constant::F64(value) => {
                     code.push(mov(64, Operand::Immediate(value), Operand::Register(s(0)?)));
@@ -134,6 +130,19 @@ impl Inputs<'_, '_, '_, '_> {
                     condition: integer_condition(*condition),
                     destination: r(2)?,
                 });
+            }
+            Opcode::IntegerCompareBranch { condition, .. } => {
+                code.push(Instruction::Compare {
+                    float: false,
+                    bits: bits(0),
+                    left: o(0)?,
+                    right: o(1)?,
+                });
+                code.push(Instruction::JumpIf {
+                    condition: integer_condition(*condition),
+                    destination: successors[0],
+                });
+                code.push(Instruction::Jump(successors[1]));
             }
             Opcode::FloatCompare { condition, .. } => {
                 code.push(Instruction::Compare {

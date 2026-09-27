@@ -93,7 +93,7 @@ fn inverted_fallthrough(
     }
     let (
         Instruction::JumpIf {
-            condition: Condition::NotEqual,
+            condition,
             destination: true_target,
         },
         Instruction::Jump(false_target),
@@ -101,9 +101,28 @@ fn inverted_fallthrough(
     else {
         return None;
     };
-    (Some(*true_target) == next && true_target != false_target).then_some(Instruction::JumpIf {
-        condition: Condition::Equal,
+    if Some(*true_target) != next || true_target == false_target {
+        return None;
+    }
+    Some(Instruction::JumpIf {
+        condition: complementary_integer_condition(*condition)?,
         destination: *false_target,
+    })
+}
+
+fn complementary_integer_condition(condition: Condition) -> Option<Condition> {
+    Some(match condition {
+        Condition::Equal => Condition::NotEqual,
+        Condition::NotEqual => Condition::Equal,
+        Condition::Less => Condition::GreaterEqual,
+        Condition::LessEqual => Condition::Greater,
+        Condition::Greater => Condition::LessEqual,
+        Condition::GreaterEqual => Condition::Less,
+        Condition::Below => Condition::AboveEqual,
+        Condition::BelowEqual => Condition::Above,
+        Condition::Above => Condition::BelowEqual,
+        Condition::AboveEqual => Condition::Below,
+        Condition::Parity | Condition::NotParity => return None,
     })
 }
 
@@ -185,7 +204,9 @@ fn block_label(owner: LirCallableId, symbol: &str, block: super::super::model::B
 #[cfg(test)]
 mod tests {
     use super::super::super::model::{BlockId, Condition, Instruction};
-    use super::{block_label, inverted_fallthrough, is_fallthrough};
+    use super::{
+        block_label, complementary_integer_condition, inverted_fallthrough, is_fallthrough,
+    };
     use crate::backend::plan::LirCallableId;
     use crate::identity::{CallableId, FunctionId};
 
@@ -335,6 +356,60 @@ mod tests {
     }
 
     #[test]
+    fn integer_terminal_pairs_invert_exactly_when_true_is_next() {
+        use Condition::*;
+        let complements = [
+            (Equal, NotEqual),
+            (NotEqual, Equal),
+            (Less, GreaterEqual),
+            (LessEqual, Greater),
+            (Greater, LessEqual),
+            (GreaterEqual, Less),
+            (Below, AboveEqual),
+            (BelowEqual, Above),
+            (Above, BelowEqual),
+            (AboveEqual, Below),
+        ];
+        let true_target = BlockId(4);
+        let false_target = BlockId(7);
+        let mut assembly = String::from(".intel_syntax noprefix\n.text\n.Lentry:\n");
+        for (condition, complement) in complements {
+            assert_eq!(complementary_integer_condition(condition), Some(complement));
+            let pair = [
+                Instruction::JumpIf {
+                    condition,
+                    destination: true_target,
+                },
+                Instruction::Jump(false_target),
+            ];
+            let inverse = Instruction::JumpIf {
+                condition: complement,
+                destination: false_target,
+            };
+            assert_eq!(
+                inverted_fallthrough(&pair, 0, 0, Some((0, 1)), Some(true_target)),
+                Some(inverse.clone())
+            );
+            assert_eq!(
+                inverted_fallthrough(&pair, 0, 0, Some((0, 1)), Some(false_target)),
+                None
+            );
+            super::super::super::format::format_instruction(
+                &mut assembly,
+                &inverse,
+                &|_| String::new(),
+                |block| format!(".Lblock{}", block.0),
+            )
+            .unwrap();
+            assembly.push('\n');
+        }
+        assert_eq!(complementary_integer_condition(Parity), None);
+        assert_eq!(complementary_integer_condition(NotParity), None);
+        assembly.push_str(".Lblock4:\n    ret\n.Lblock7:\n    ret\n");
+        crate::test_support::assert_system_assembler_accepts(&assembly);
+    }
+
+    #[test]
     fn fallthrough_inversion_requires_the_exact_terminal_pair_and_layout() {
         let true_target = BlockId(4);
         let false_target = BlockId(7);
@@ -360,15 +435,15 @@ mod tests {
         ] {
             assert_eq!(inverted_fallthrough(&pair, group, 0, terminal, next), None);
         }
-        let other_condition = [
+        let parity_pair = [
             Instruction::JumpIf {
-                condition: Condition::Equal,
+                condition: Condition::Parity,
                 destination: true_target,
             },
             Instruction::Jump(false_target),
         ];
         assert_eq!(
-            inverted_fallthrough(&other_condition, 0, 0, Some((0, 1)), Some(true_target)),
+            inverted_fallthrough(&parity_pair, 0, 0, Some((0, 1)), Some(true_target)),
             None
         );
         let intervening = [pair[0].clone(), Instruction::Return, pair[1].clone()];

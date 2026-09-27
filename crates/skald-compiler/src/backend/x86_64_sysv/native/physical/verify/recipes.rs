@@ -41,7 +41,6 @@ pub(super) fn check(
     let width = |slot: usize| description.operands[slot].representation.bits();
     let mut c = Cursor::new(code);
     match p.opcode() {
-        Opcode::IntegerCompareBranch { .. } => return Err(Reason::Recipe),
         Opcode::Constant { constant, .. } => {
             let value = match *constant {
                 Constant::I64(n) => n as u64,
@@ -167,6 +166,34 @@ pub(super) fn check(
                 condition,
                 destination: reg(2)?,
             })?;
+        }
+        Opcode::IntegerCompareBranch { condition, .. } => {
+            if successors.len() != 2 {
+                return Err(Reason::Topology);
+            }
+            let condition = match condition {
+                IntegerCondition::Equal => Condition::Equal,
+                IntegerCondition::NotEqual => Condition::NotEqual,
+                IntegerCondition::Less => Condition::Less,
+                IntegerCondition::LessEqual => Condition::LessEqual,
+                IntegerCondition::Greater => Condition::Greater,
+                IntegerCondition::GreaterEqual => Condition::GreaterEqual,
+                IntegerCondition::Below => Condition::Below,
+                IntegerCondition::BelowEqual => Condition::BelowEqual,
+                IntegerCondition::Above => Condition::Above,
+                IntegerCondition::AboveEqual => Condition::AboveEqual,
+            };
+            c.expect(Instruction::Compare {
+                float: false,
+                bits: width(0),
+                left: operand(0)?,
+                right: operand(1)?,
+            })?;
+            c.expect(Instruction::JumpIf {
+                condition,
+                destination: successors[0],
+            })?;
+            c.expect(Instruction::Jump(successors[1]))?;
         }
         Opcode::FloatCompare { condition, .. } => {
             c.expect(Instruction::Compare {

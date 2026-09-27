@@ -727,3 +727,140 @@ fn primitive_cast_and_unsigned_arithmetic_recipes_assemble_from_checked_inputs()
 mod address_modes;
 mod trace_record_cells;
 mod trace_tls_cells;
+
+/// Exercise the physical owner with the synthetic selected terminal built by
+/// selected tests, before source selection starts forming this opcode.
+pub(in crate::backend::x86_64_sysv::native) fn check_fused_fixture(
+    body: &PhysicalDraft<'_, '_, '_, '_>,
+    bits: u16,
+    signed: bool,
+) {
+    use super::super::Gpr;
+    use super::verify::{check_native_physical, Reason};
+    use crate::backend::placement::Site;
+
+    let frame = body.frame;
+    let placed = frame.checked_placement();
+    let selected = placed.selected();
+    let (block, group) = body
+        .blocks
+        .iter()
+        .enumerate()
+        .find_map(|(block, b)| {
+            b.groups.iter().enumerate().find_map(|(group, g)| {
+                matches!(g.origin, Origin::Selected(Site::Terminal(_)))
+                    .then_some((block, group))
+                    .filter(|_| matches!(g.instructions.first(), Some(Instruction::Compare { .. })))
+            })
+        })
+        .expect("fused terminal recipe");
+    let code = &body.blocks[block].groups[group].instructions;
+    assert_eq!(code.len(), 3);
+    let expected_condition = if signed {
+        Condition::Less
+    } else {
+        Condition::Below
+    };
+    assert!(matches!(
+        code.as_slice(),
+        [
+            Instruction::Compare { float: false, bits: width, left: Operand::Register(_), right: Operand::Register(_) },
+            Instruction::JumpIf { condition, .. },
+            Instruction::Jump(_),
+        ] if *width == bits && *condition == expected_condition
+    ));
+    let (true_target, false_target) = match (&code[1], &code[2]) {
+        (
+            Instruction::JumpIf {
+                destination: true_target,
+                ..
+            },
+            Instruction::Jump(false_target),
+        ) => (*true_target, *false_target),
+        _ => unreachable!(),
+    };
+    assert_ne!(true_target, false_target);
+    let mut assembly = String::from(".intel_syntax noprefix\n.text\n.Lentry:\n");
+    for instruction in code {
+        assembly.push_str("    ");
+        super::format::format_instruction(
+            &mut assembly,
+            instruction,
+            |_| String::new(),
+            |target| format!(".Lblock{}", target.0),
+        )
+        .unwrap();
+        assembly.push('\n');
+    }
+    for target in [true_target, false_target] {
+        assembly.push_str(&format!(".Lblock{}:\n    ret\n", target.0));
+    }
+    crate::test_support::assert_system_assembler_accepts(&assembly);
+    check_native_physical(body.clone(), selected, placed, frame).unwrap();
+
+    let reject = |mutate: fn(&mut Vec<Instruction>)| {
+        let mut bad = body.clone();
+        mutate(&mut bad.blocks[block].groups[group].instructions);
+        check_native_physical(bad, selected, placed, frame)
+            .err()
+            .expect("mutated recipe rejected")
+            .reason
+    };
+    assert_eq!(
+        reject(|code| {
+            code.remove(0);
+        }),
+        Reason::Recipe
+    );
+    assert_eq!(
+        reject(|code| {
+            if let Instruction::Compare { bits, .. } = &mut code[0] {
+                *bits = if *bits == 8 { 64 } else { 8 };
+            }
+        }),
+        Reason::Recipe
+    );
+    assert_eq!(
+        reject(|code| {
+            if let Instruction::JumpIf { condition, .. } = &mut code[1] {
+                *condition = Condition::Greater;
+            }
+        }),
+        Reason::Recipe
+    );
+    assert_eq!(
+        reject(|code| {
+            if let Instruction::Compare { left, .. } = &mut code[0] {
+                *left = Operand::Register(Register::Gpr(Gpr::R15));
+            }
+        }),
+        Reason::Recipe
+    );
+    assert_eq!(
+        reject(|code| {
+            let false_target = match code[2] {
+                Instruction::Jump(id) => id,
+                _ => unreachable!(),
+            };
+            if let Instruction::JumpIf { destination, .. } = &mut code[1] {
+                *destination = false_target;
+            }
+        }),
+        Reason::Recipe
+    );
+    assert_eq!(
+        reject(|code| {
+            code.insert(
+                1,
+                Instruction::Alu {
+                    op: Alu::Add,
+                    float: false,
+                    bits: 64,
+                    source: Operand::Immediate(1),
+                    destination: Register::Gpr(Gpr::Rax),
+                },
+            );
+        }),
+        Reason::Recipe
+    );
+}

@@ -42,8 +42,13 @@ signed-32-bit `[rbp+disp]` or `[rsp+disp]` operand. Object loads keep their
 destination in a register, object stores keep their source in a register, and
 neither recipe materializes or spills an address. Floating constants and sign
 changes use declared integer scratch and bit transfers. Integer and floating predicates preserve their
-selected signedness and parity rules; division and shifts use their fixed
-register contracts. TLS expands to the explicit local-exec address sequence.
+selected signedness and parity rules. The checked x86 integer compare-branch
+terminal has two assigned integer register inputs and expands as one width-correct
+compare followed by condition-specific true and unconditional false jumps. Its
+ordered physical targets preserve the selected edge identities; the separate
+physical checker reconstructs the condition, width, operands, and targets.
+Production selection still forms the ordinary comparison value and branch.
+Division and shifts use their fixed register contracts. TLS expands to the explicit local-exec address sequence.
 
 The entry block pushes the incoming FP, establishes FP, reserves the fixed
 aligned body, performs entry transfers and jumps to the selected entry. Saves
@@ -120,10 +125,11 @@ used as verification evidence.
 Assembly rendering places each callable symbol immediately before its block-zero
 entry label, so both labels name the same address. It omits an unconditional
 terminal jump when its verified target is the immediately following emitted
-block. For the verified terminal `JumpIf(NotEqual, true); Jump(false)` recipe,
-when `true` is the next block, it instead renders `JumpIf(Equal, false)` and
-lets the true edge fall through. Other conditional pairs, nonterminal jumps,
-and all block labels remain explicit. These encoding choices do not change the
+block. For a verified terminal `JumpIf(integer_condition, true); Jump(false)` pair,
+when `true` is the next block and the targets differ, it instead renders the
+complementary integer condition targeting `false` and lets the true edge fall
+through. The existing `jne`/`je` case follows the same rule. Parity conditions,
+nonterminal pairs, same-target pairs and all block labels remain explicit. These encoding choices do not change the
 verified physical instructions, CFG edges, or block order.
 
 The x86-64 assembly renderer keeps labels and section directives at the left

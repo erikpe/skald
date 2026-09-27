@@ -14,10 +14,36 @@ use crate::primitive_comparison::PrimitiveComparisonPredicate as Predicate;
 
 #[test]
 fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
+    for (operand_type, left_constant, right_constant) in [
+        (
+            plan::ScalarType::I64,
+            lir::Constant::I64(1),
+            lir::Constant::I64(2),
+        ),
+        (
+            plan::ScalarType::U64,
+            lir::Constant::U64(1),
+            lir::Constant::U64(2),
+        ),
+        (
+            plan::ScalarType::U8,
+            lir::Constant::U8(1),
+            lir::Constant::U8(2),
+        ),
+    ] {
+        synthetic_case(operand_type, left_constant, right_constant);
+    }
+}
+
+fn synthetic_case(
+    operand_type: plan::ScalarType,
+    left_constant: lir::Constant,
+    right_constant: lir::Constant,
+) {
     let mut facts = plan::test_fixtures::facts();
-    facts.signatures[0].returns = plan::ReturnShape::Scalar(plan::ScalarType::I64);
+    facts.signatures[0].returns = plan::ReturnShape::Scalar(operand_type);
     facts.signatures[0].results = vec![plan::Component {
-        ty: plan::ScalarType::I64,
+        ty: operand_type,
         role: plan::ComponentRole::Result,
     }];
     let plan = plan::CheckedPlan::check(facts).unwrap();
@@ -37,10 +63,10 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
     }
     lower_builder.set_entry(entry).unwrap();
     let left = lower_builder
-        .append(entry, lir::Operation::Constant(lir::Constant::I64(1)))
+        .append(entry, lir::Operation::Constant(left_constant))
         .unwrap()[0];
     let right = lower_builder
-        .append(entry, lir::Operation::Constant(lir::Constant::I64(2)))
+        .append(entry, lir::Operation::Constant(right_constant))
         .unwrap()[0];
     let condition = lower_builder
         .append(
@@ -92,7 +118,7 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
         )
         .unwrap();
     let mut builder = SelectedBuilder::new(&context, owner.key(), Some(&lower)).unwrap();
-    let rep = Representation::from_scalar(plan::ScalarType::I64, 64).unwrap();
+    let rep = Representation::from_scalar(operand_type, 64).unwrap();
     let left_value = builder.value(rep, None).unwrap();
     let right_value = builder.value(rep, None).unwrap();
     builder.map_origin(&lower, left.id(), left_value).unwrap();
@@ -114,12 +140,9 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
         value: id,
         representation: rep,
     };
-    for (ordinal, (constant, out)) in [
-        (lir::Constant::I64(1), left_value),
-        (lir::Constant::I64(2), right_value),
-    ]
-    .into_iter()
-    .enumerate()
+    for (ordinal, (constant, out)) in [(left_constant, left_value), (right_constant, right_value)]
+        .into_iter()
+        .enumerate()
     {
         builder
             .append(
@@ -143,10 +166,14 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
     }
     let terminal = Instruction::new(
         Opcode::IntegerCompareBranch {
-            condition: model::IntegerCondition::Less,
+            condition: if operand_type == plan::ScalarType::I64 {
+                model::IntegerCondition::Less
+            } else {
+                model::IntegerCondition::Below
+            },
             predicate: Predicate::LessThan,
-            signed: true,
-            operand_type: plan::ScalarType::I64,
+            signed: operand_type == plan::ScalarType::I64,
+            operand_type,
             left: value(left_value.id()),
             right: value(right_value.id()),
             compare_site: Site::Instruction {
@@ -192,7 +219,7 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
     assert!(verifier.verify_payload(&malformed, true).is_err());
     let mut malformed = terminal.clone();
     if let Opcode::IntegerCompareBranch { signed, .. } = &mut malformed.opcode {
-        *signed = false;
+        *signed = !*signed;
     }
     assert!(verifier.verify_payload(&malformed, true).is_err());
     let mut malformed = terminal.clone();
@@ -202,7 +229,11 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
     assert!(verifier.verify_payload(&malformed, true).is_err());
     let mut malformed = terminal.clone();
     if let Opcode::IntegerCompareBranch { left, .. } = &mut malformed.opcode {
-        left.representation = Representation::new(RepresentationKind::Bits, 8).unwrap();
+        left.representation = Representation::new(
+            RepresentationKind::Bits,
+            if rep.bits() == 8 { 64 } else { 8 },
+        )
+        .unwrap();
     }
     malformed.refresh();
     assert!(verifier.verify_payload(&malformed, true).is_err());
@@ -262,10 +293,13 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
     let placed = place_native_allocation(&selected).unwrap();
     assert!(placed.assignments().count() >= 2);
     let frame = crate::backend::x86_64_sysv::native::plan_native_frame(&placed).unwrap();
-    assert!(matches!(
-        crate::backend::x86_64_sysv::native::realize_native(&selected, &placed, &frame),
-        Err(crate::backend::x86_64_sysv::native::physical::RealizeError::UnsupportedRecipe(_))
-    ));
+    let physical =
+        crate::backend::x86_64_sysv::native::realize_native(&selected, &placed, &frame).unwrap();
+    crate::backend::x86_64_sysv::native::physical::check_fused_fixture(
+        &physical,
+        rep.bits(),
+        operand_type == plan::ScalarType::I64,
+    );
     let mut allocation = produce_native_allocation_draft(&selected).unwrap();
     allocation
         .replace_assignment(
@@ -273,7 +307,7 @@ fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
                 site: PlacementSite::Terminal(selected_entry.id()),
                 slot: 0,
             },
-            Location::Resource(verifier.resources.gpr(Gpr::Rsp, 64).unwrap()),
+            Location::Resource(verifier.resources.gpr(Gpr::Rsp, rep.bits()).unwrap()),
         )
         .unwrap();
     assert_eq!(
