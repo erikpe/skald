@@ -8,8 +8,11 @@ not by roadmap history.
 
 ## Implementation roadmaps
 
-No implementation roadmap is currently active. Completed work is indexed in
-the [archive](../archive/README.md).
+| Roadmap | Status | Purpose | Next task | Dependencies |
+| --- | --- | --- | --- | --- |
+| [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md) | Planned | Form one-use numeric integer comparisons into a checked x86 branch terminal, subject to paired adoption measurement | Freeze eligibility and baseline capture | [Frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md) and [typed audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) |
+
+Completed work is indexed in the [archive](../archive/README.md).
 
 ## Pending discovery and planning records
 
@@ -23,7 +26,7 @@ the [archive](../archive/README.md).
 | [Codebase cleanup audit](CODEBASE_CLEANUP_AUDIT.md) | Actionable audit | Rank repository-wide robustness, ownership, maintainability, and efficiency improvements | Select work using the accepted retrospective readiness table and per-finding prerequisites | Dependencies are recorded per finding; publication ownership is complete |
 | [Copy-capability materialization discoveries](COPY_CAPABILITY_MATERIALIZATION_DISCOVERIES.md) | One deferred candidate | Preserve the narrower borrowed-provisional-view option after A17's measured no-go outcome | Gather representative evidence that capability-set cloning is material before promotion | [Archived experiment](../archive/COPY_CAPABILITY_MATERIALIZATION_ROADMAP.md); [measurements](../development/COPY_CAPABILITY_MATERIALIZATION_MEASUREMENTS.md) |
 | [Optimization candidate catalog](OPTIMIZATION_CANDIDATE_CATALOG.md) | Living inventory | Track implemented and plausible optimizations, placement, effort, value, prerequisites, and risks | Use measurements and architecture evidence to promote a candidate into a design or roadmap | [Optimization architecture discoveries](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md) and candidate-specific measurements or contracts |
-| [Bounded backend optimization investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) | Measured investigation | Rank x86 immediate, branch, compare, transfer, and frame opportunities using typed metrics and emitted patterns | Consider the independent branch-rendering fix; any immediate revisit needs allocator-cost evidence | Checked selected/physical pipeline and current post-allocation corpus |
+| [Bounded backend optimization investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md) | Measured investigation | Rank x86 immediate, branch, compare, transfer, and frame opportunities using typed metrics and emitted patterns | Implement the planned compare-branch roadmap; any immediate revisit needs allocator-cost evidence | Checked selected/physical pipeline and current post-allocation corpus |
 | [Optimization architecture discoveries](OPTIMIZATION_ARCHITECTURE_DISCOVERIES.md) | Checked LIR and allocation adopted and reviewed | Record architectural limits on modular target-independent and target-specific optimization and their sequencing | Reassess deferred candidates using retained post-allocation evidence | [archived register-allocation roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md) and retained allocation measurements |
 
 The status matrix and focused language documents own feature maturity and open

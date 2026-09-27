@@ -1,0 +1,242 @@
+# x86 Integer Compare-to-Branch Fusion Roadmap
+
+Status: planned; CB01 is next. Frozen design:
+[x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md).
+Implementation baseline: `1df286a1` is the last committed state at roadmap
+creation. The investigation and design are currently uncommitted documentation;
+record the actual last commit before CB01 code work if the user commits them
+first. Use that implementation commit for the final cumulative diff. The
+[eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains
+anchored to `1df286a1` as historical measurement evidence.
+
+Replace only a proved, one-use final integer comparison and its ordinary branch
+with one checked x86 selected terminal. The lower graph, ordered edges and
+semantics stay unchanged. Production adoption depends on matched native
+measurements, not the 1,298 static numeric VM candidates alone.
+
+## Scope and invariants
+
+- Form only same-block final `Compare` operations on `i64`, `u64`, or `u8`
+  whose sole result use is that block's ordinary `Branch` condition. Count
+  every lower use, including evidence, inputs and edge arguments. Retain the
+  ordinary value path for address, boolean, floating, nonterminal, cross-block,
+  multi-use, and `CheckBranch` cases.
+- Keep the terminal and condition mapping x86-owned. Shared LIR, generic
+  selected descriptors, allocator APIs, ABI, and future targets gain no x86
+  flags value or machine-specific compare type.
+- Preserve lower comparison and branch provenance, source span, ordered edges,
+  forwarding transfers, trace/failure order, deterministic dumps and labels.
+  Generated numeric correction guard proofs keep their existing authority.
+- Derive operand uses, late flag clobber and atomic branch bundle from the
+  concrete selected opcode. Check lower derivation while the verified lower
+  body is resident, and check selected fields plus physical recipe independently.
+  No printed-assembly rewrite may establish correctness.
+- Extend only verified terminal-pair inversion needed to retain true-successor
+  fallthrough for the new integer conditions. Do not reorder blocks or add
+  float/parity condition fusion.
+- Keep the full eight-case trace-enabled/omitted corpus. Measure verified
+  instructions, allocator moves/spills/preservation, frame size, ELF `.text`,
+  native behavior/runtime, compile time and RSS before a go/no-go decision.
+  A static `setcc` reduction is not an adoption result.
+
+## Progress
+
+- [ ] CB01 — Freeze exact eligibility and committed baseline capture
+- [ ] CB02 — Add independently checked selected terminal vocabulary
+- [ ] CB03 — Add checked physical recipe and condition-aware fallthrough
+- [ ] CB04 — Select the fused form with lower derivation proof
+- [ ] CB05 — Measure and apply the frozen adoption decision
+- [ ] CB06 — Cumulative review, cleanup, and closure
+
+## PR-sized implementation sequence
+
+### CB01 — Freeze exact eligibility and committed baseline capture
+
+**Purpose:** make the strict one-use claim reproducible and preserve the
+pre-formation comparator before introducing a new opcode.
+
+- [ ] Record the actual last committed implementation baseline, toolchain,
+  runtime archive, source/configuration manifest, and pre-change callable and
+  binary measurements for the eight [audit cases](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md).
+  Distinguish shared standard-library callables across cases.
+- [ ] Add a private target-owned, reporting-only eligibility analysis over
+  verified lower values and complete uses. Classify eligible numeric sites and
+  retained reasons (other type, nonterminal, cross-block, extra use, branch
+  kind, or formation conflict). Reconcile counts with the audit rather than
+  embedding its numbers as program behavior.
+- [ ] Define a separate lower-derivation inspection interface that later
+  validates exact compare site/result, ordered branch edges, predicate,
+  representation, and omitted boolean. It must not simply trust the formation
+  plan's candidate set.
+- [ ] Record the baseline artifact and metric definitions in a reproducible
+  measurement location; keep capture outputs out of source and the roadmap.
+
+**Tests:** focused analysis fixtures for both eligible widths/signedness and
+each rejection reason; `cargo fmt`, targeted compiler tests, `make check`, and
+`make msrv-check` for Rust changes. A capture must leave no production opcode
+or assembly change.
+
+**Exit criteria:** exact typed counts and per-callable baseline are recorded;
+all ordinary native output remains unchanged; the derivation contract is
+reviewable before selection can omit a value.
+
+### CB02 — Add independently checked selected terminal vocabulary
+
+**Purpose:** settle the selected shape and allocator-visible obligations before
+physical expansion or production formation.
+
+- [ ] Add `IntegerCompareBranch` with two numeric integer uses, ordered two-edge
+  branch flow, atomic bundle, late flags clobber, and explicit lower compare
+  site alongside the terminator origin/span. Reuse canonical predicate and
+  signedness mapping; reject mismatched condition, width, origin, or fields.
+- [ ] Update target operand visitation, edit/remap, descriptors, selected dumps,
+  and target verification. Synthetic selected drafts must exercise valid form,
+  wrong fields, malformed edge topology, lost clobber, malformed origin, and
+  illegal operand assignment without relying on the producer. Lower-edge
+  identity and order are checked against the lower body in CB04.
+- [ ] Keep production selection on ordinary `IntegerCompare` plus `Branch`;
+  document the temporary inactive form in the artifact ledger below.
+
+**Tests:** owner-local selected and placement fixtures, malformed-draft tests,
+`make check`, and `make msrv-check`. Existing numeric-correction proof tests
+must still pass unchanged.
+
+**Exit criteria:** a standalone selected draft can be checked and allocated,
+including negative cases; no normal source compilation emits the new opcode.
+
+### CB03 — Add checked physical recipe and condition-aware fallthrough
+
+**Purpose:** make the selected terminal physically executable and independently
+checkable before enabling formation.
+
+- [ ] Emit one width-correct integer `Compare`, condition-specific `JumpIf`
+  to the true successor, and `Jump` to the false successor as one atomic
+  recipe. Keep physical CFG/receipt edge identities explicit.
+- [ ] Extend independent recipe and encoding checks for the new selected form,
+  including predicate mapping, width, register assignment, flags, and ordered
+  targets. Reject altered instruction sequences and injected flag clobbers.
+- [ ] Extend the verified terminal-pair renderer with integer condition
+  complements, preserving same-target/nonterminal guards and the old `jne`
+  behavior. Test both next-successor orders and assembler acceptance.
+- [ ] Update living x86/physical documentation for the new checked recipe and
+  renderer rule. Production source selection still uses the old pair.
+
+**Tests:** focused physical recipe/verifier and renderer tests, assembler smoke,
+`make check`, and `make msrv-check`.
+
+**Exit criteria:** synthetic selected forms can pass placement, physical
+realization and independent checking; malformed forms fail; production source
+output is unchanged except independently valid renderer inversion cases.
+
+### CB04 — Select the fused form with lower derivation proof
+
+**Purpose:** activate the optimization only where its omitted boolean and
+compare/branch association are proved against verified lower input.
+
+- [ ] Use CB01 analysis in x86 selection to omit the exact one-use compare
+  result and ordinary compare instruction, and emit the checked terminal with
+  its compare origin/span and ordered successors. Preserve edge forwarding
+  and fallback for every excluded case.
+- [ ] Run the separate derivation check before selected publication. Reject
+  wrong compare site, result, operand type/identity, predicate, signedness,
+  use count, edge order, or retained value; target verification must not infer
+  these facts from a planner annotation alone.
+- [ ] Ensure generated numeric correction/`CheckBranch` guards and trace or
+  failure paths remain on their existing proof route. Update selected/physical
+  dumps and living documentation to describe actual production behavior.
+- [ ] Resolve CB02/CB03 temporary inactivity in the artifact ledger. Add
+  source-to-assembly and negative-use witnesses spanning integer widths,
+  signed/unsigned predicates, edge arguments, and both trace policies.
+
+**Tests:** owner-local formation and derivation tests, malformed selected and
+physical drafts, relevant golden tests, `make check`, and `make msrv-check`.
+
+**Exit criteria:** every formed site has no selected boolean definition or
+retest, all excluded cases retain old semantics, and all independent checks
+pass. This is a correctness checkpoint, not an adoption decision.
+
+### CB05 — Measure and apply the frozen adoption decision
+
+**Purpose:** decide whether a correct fused form is beneficial enough to keep,
+using matched native evidence instead of static opportunity counts.
+
+- [ ] Capture baseline and candidate from exact commits with the same sources,
+  toolchain/profile, runtime and machine. Compare per-callable formed/retained
+  counts, selected/physical instructions, allocator edits/spills/preservation,
+  frames, ELF `.text`, compile time/RSS, and repeated runtime where stable.
+- [ ] Prove output, status, diagnostics, trace-enabled/omitted, failure-path,
+  and golden parity. Attribute unexpected allocation/frame growth or lost
+  fallthrough to concrete callable witnesses.
+- [ ] Apply the design's acceptance rule: actual materialization/retest removal,
+  machine-text improvement in two maintained families without a material case
+  regression, no credible runtime slowdown, and an explained net benefit if
+  allocation/frame costs grow. Record limits where timings are too noisy.
+- [ ] On no-go, selectively restore rejected form/recipe/formation work from
+  its last accepted boundary, preserving independent measurements and useful
+  tests. Reconcile the ledger and catalog; do not silently relax the rule or
+  reset unrelated local commits.
+
+**Tests:** matched capture plus `make check` and `make msrv-check` on the
+chosen production result. Document the exact commands, provenance, raw metrics,
+and go/no-go reasoning in the measurement record.
+
+**Exit criteria:** the accepted or restored compiler state is explicit,
+reproducible and fully checked; no experimental production gate remains.
+
+### CB06 — Cumulative review, cleanup, and closure
+
+**Purpose:** review the complete roadmap result as one change and remove
+intermediate scaffolding before archiving it.
+
+- [ ] Review `git diff <implementation-baseline>..HEAD` with stat and
+  name-status, then staged, unstaged and untracked work. Inspect locally
+  committed intermediate tasks, `git log -S` where needed, and every artifact
+  ledger entry for retained bridges, probes, inactive variants, duplicate
+  logic, stale comments, and unnecessary exports.
+- [ ] Make small ownership, naming, test and documentation fixes; move
+  substantial gaps into an explicit task rather than declaring closure.
+  Reconcile this design, catalog, investigation, current x86/physical docs,
+  measurement record and roadmap index with the final go/no-go result.
+- [ ] Run `make check-long`, `make msrv-check`, documentation validation,
+  `git diff --check`, and a final status review from an artifact-free snapshot
+  or clean checkout. Confirm tests exercise the retained interfaces.
+- [ ] Record the reviewed baseline and committed endpoint plus uncommitted
+  closing work; mark all applicable boxes, archive the roadmap and frozen
+  design, update both indexes and relative links. Leave committing to the user.
+
+**Tests:** full gates above and review of the cumulative source, generated
+artifact evidence, docs links and final tree status.
+
+**Exit criteria:** no temporary code remains without an explicit retention
+criterion; the accepted result is documented and the roadmap is archived.
+
+## Temporary artifact ledger
+
+| Artifact | Introduced | Planned disposition | Retain only if |
+| --- | --- | --- | --- |
+| Eligibility metrics/capture probe | CB01 | Keep a narrow reproducible reporting owner through CB05; remove transient instrumentation in CB05/CB06 | It remains useful for a documented follow-up and has bounded cost |
+| Selected terminal before production use | CB02 | Activate in CB04; remove with its descriptor if CB05 is no-go | The fused form passes the adoption gate |
+| Physical recipe and generalized renderer inversion | CB03 | Activate recipe in CB04; on no-go remove unused recipe; review renderer separately in CB05/CB06 | Renderer has independent verified use and measured/reviewed value |
+| Selection formation gate, aliases, or fallback switch, if introduced | CB04 | Remove by CB05/CB06; ordinary opcode remains the fallback | A continuing nonexperimental production need is demonstrated |
+| Temporary benchmark binaries and assembly | CB01/CB05 | Store outside source, retain only indexed measurements and reproduction method | A canonical, bounded test corpus requires an artifact |
+
+Add concrete file/symbol names and introducing commits to this ledger as tasks
+land. Record the actual removal commit or retention reason before closure.
+
+## Ordering and dependencies
+
+CB01 freezes proof and baseline before code can change the candidate count.
+CB02 fixes selected representation before allocation/physical consumers are
+implemented. CB03 makes that representation executable and independently
+checked while production still uses the old path. CB04 alone activates
+formation, so each earlier PR leaves production behavior valid. CB05 may stop
+or revert the experiment without losing the proof/measurement record. CB06
+reviews the cumulative diff across the user's local intermediate commits and
+closes only the accepted result.
+
+The [roadmap skill](../../.codex/skills/manage-skald-roadmaps/SKILL.md)
+governs progress marks, discoveries, artifact disposition and archival. Put
+independent maintainability findings in
+`X86_INTEGER_COMPARE_BRANCH_FUSION_DISCOVERIES.md` if they arise; do not widen
+this experiment to address equality, floating predicates or general flags
+optimization.

@@ -53,8 +53,8 @@ compare. The count does not prove the boolean is otherwise dead.
 ³ A conditional jump followed by an unconditional jump, with the conditional
 target as the immediately following block. The renderer already omits a
 terminal unconditional jump to the next block; no false-successor-next jump
-remained in these outputs. The listed pairs could potentially become one
-inverted conditional jump, subject to typed branch and layout checks.
+remained in these outputs. The listed pairs were a pre-change opportunity
+count; the narrow verified renderer now handles this exact terminal form.
 
 The physical instruction metric counts verified physical instructions before
 assembly rendering, so it can include jumps later omitted as fallthrough. The
@@ -65,21 +65,14 @@ frequencies. No native runtime or machine-code byte measurement was made here.
 
 ## Findings and bounded next steps
 
-1. **Direct integer immediates are the strongest next design candidate.**
-   [`Opcode::Constant` and `Opcode::Alu`](../../crates/skald-compiler/src/backend/x86_64_sysv/native/selected/recipes/emit.rs)
-   are selected separately. Their
-   [physical recipes](../../crates/skald-compiler/src/backend/x86_64_sysv/native/physical/recipes.rs)
-   consequently emit a register materialization before many operations. A
-   focused x86 selected-LIR design should start with one-use integer constants
-   feeding `add`/`sub` and compare, requiring exact width and signed-immediate
-   representability, then assess `imul`'s three-operand form separately. Keep
-   the value/use proof in selection, express the immediate in typed operands
-   and constraints, and extend independent selected and physical checking.
-   Do not replace text after verification. Count eligible selected sites first;
-   retain the change only if verified instruction/text reductions appear on
-   representative numeric and VM cases without a regression in runtime or
-   compile cost. Floating constants and overflow/failure-sensitive rewrites
-   are outside this first boundary.
+1. **Direct integer immediates were the strongest static candidate, but the
+   all-site experiment was rejected.** Separate constant selection often
+   materializes a register before an operation that accepts an immediate.
+   The [paired experiment](../../tests/measurements/low_level_compiler/integer_immediate_xi06_49738332/README.md)
+   reduced instructions and text, but increased allocator and frame costs.
+   A narrower revisit needs [cost attribution](X86_INTEGER_IMMEDIATE_FORMATION_DISCOVERIES.md)
+   and a new acceptance rule; the old assembly pair counts are upper bounds,
+   not a recommendation to reapply all-site formation.
 2. **True-successor fallthrough is implemented as a checked rendering choice.**
    The [renderer](../../crates/skald-compiler/src/backend/x86_64_sysv/native/physical/program/render.rs)
    suppresses a verified terminal `Jump` to the next block. For the exact
@@ -89,17 +82,16 @@ frequencies. No native runtime or machine-code byte measurement was made here.
    found 2,054 inverted pairs in VM modules and 4,064 fewer ELF `.text` bytes;
    verified physical instruction counts and native outputs remained unchanged.
    No runtime speedup is claimed.
-3. **Compare-to-branch fusion is common but needs a separate contract.**
-   [Selection](../../crates/skald-compiler/src/backend/x86_64_sysv/native/selected/recipes/emit.rs)
-   makes a boolean from an integer comparison; physical recipes use `setcc`
-   and then retest that boolean for `Branch`. A direct flags-consuming branch
-   needs proof that the comparison result has no other use, that intervening
-   operations cannot clobber flags, and that integer width/signedness and
-   checked branch semantics are preserved. It may warrant a typed selected
-   compare-branch form and verifier rule. Defer floating predicates, whose
-   unordered/parity handling has a distinct recipe. Measure this after the
-   simpler immediate and fallthrough changes rather than introducing an
-   unverified physical peephole.
+3. **Integer compare-to-branch fusion merits a focused design.** A
+   [typed eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md)
+   found 1,298 strict numeric integer sites in VM modules: each comparison is
+   the last lower operation in its block, its boolean has exactly one use, and
+   that use is the block's ordinary branch. Another 1,068 sites compare
+   addresses and are outside the proposed first boundary. A selected terminal
+   form, lower-origin/use proof, atomic flags recipe, and independent physical
+   check are needed; the assembly-pattern count alone cannot justify a text
+   peephole. The audit recommends a focused design proposal followed by a
+   short roadmap, with measured acceptance rather than a presumed speedup.
 4. **Allocator edits and frame coloring need finer attribution.** The VM has
    6,409 allocator moves, 1,704 preservation transfers, and 95 spill slots,
    but this does not distinguish avoidable transfers from ABI and split-range
@@ -118,9 +110,9 @@ The integer-immediate experiment passed its eligibility gate but failed the
 measured adoption rule: allocator transfers, spills, and frame bytes grew
 despite lower instruction counts and machine text. The production change was
 restored. A new immediate proposal needs allocator-cost attribution and its own
-acceptance rule. The independent branch-fallthrough change is implemented; compare-branch
-fusion still needs a separate flags/use proof. Defer broad copy
-elimination, frame coloring, and scheduling until a witness identifies
-avoidable cost. Compare checked native behavior, physical instructions,
+acceptance rule. The independent branch-fallthrough change is implemented. A
+focused [compare-branch audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md)
+justifies designing a narrow integer form next. Defer broad copy elimination,
+frame coloring, and scheduling until a witness identifies avoidable cost. Compare checked native behavior, physical instructions,
 machine text, and runtime on matched maintained workloads before claiming a
 performance gain.
