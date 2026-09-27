@@ -1,6 +1,7 @@
 # x86 Integer-Immediate Formation Roadmap
 
-Status: in progress; XI01 passed its structural gate, XI02 is complete, and XI03 is next. Accepted design:
+Status: in progress; XI01 passed its structural gate, XI02–XI03 are complete,
+and XI04 is next. Accepted design:
 [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md).
 Implementation baseline: `b658552606fa429b8ce498749c18ed72c021b827`,
 the last committed compiler state before this roadmap was created. At
@@ -45,7 +46,7 @@ bounds in the investigation.
 
 - [x] XI01 — Capture exact eligibility and decide the structural gate
 - [x] XI02 — Add and verify selected immediate forms without production use
-- [ ] XI03 — Realize and independently check physical immediate recipes
+- [x] XI03 — Realize and independently check physical immediate recipes
 - [ ] XI04 — Form one-use add/subtract immediates and verify derivation
 - [ ] XI05 — Extend formation to integer comparisons
 - [ ] XI06 — Measure, decide, and apply the adoption decision
@@ -127,16 +128,16 @@ forms until XI03. `make compiler-test`, `make check`, `make docs-check`, and
 **Purpose:** let the new verified selected forms cross placement and frame
 planning into checked x86 instructions before production formation is enabled.
 
-- [ ] Exercise allocation and independent placement checking over synthetic
+- [x] Exercise allocation and independent placement checking over synthetic
   immediate forms; prove that only the remaining left/output values receive
   assignments and ties.
-- [ ] Emit the existing typed physical `Alu` or `Compare` immediate operand and
+- [x] Emit the existing typed physical `Alu` or `Compare` immediate operand and
   preserve the existing `Set` condition. Do not introduce an assembler-text
   transformation or hidden scratch.
-- [ ] Extend physical recipe checking independently of expansion. Prove the
+- [x] Extend physical recipe checking independently of expansion. Prove the
   immediate's exact bit pattern, 8/64-bit encoding legality, operand order,
   tied destination, flags, and atomic compare sequence.
-- [ ] Keep formatter and encoding verification total on accepted and malformed
+- [x] Keep formatter and encoding verification total on accepted and malformed
   typed instructions; retain ordinary register-source recipes unchanged.
 
 **Tests:** accepted selected-to-physical fixtures, placement/oracle tests, and
@@ -146,6 +147,15 @@ compiler-test`, `make check`, and `git diff --check`.
 **Exit criteria:** synthetic immediate forms pass every checked phase through
 physical emission, malformed forms reject at the expected boundary, and normal
 compiled programs still use the previous path.
+
+**Result:** Hand-built 8-bit unsigned and 64-bit signed/unsigned immediate
+forms pass allocation, independent placement checking, frame planning, typed
+realization, physical verification, formatting, and assembly. The allocation
+fixture proves no immediate operand or scratch assignment, checks the arithmetic
+tie, and rejects an invented third operand. Recipe mutations reject wrong
+literals, widths, operand order, destinations, conditions, sequence, and
+unencodable bits. Ordinary selection remains unchanged; `make check` passed
+with all 650 golden cases.
 
 ### XI04 — Form one-use add/subtract immediates and verify derivation
 
@@ -263,11 +273,11 @@ and living documentation agree with the measured go/no-go outcome.
 
 | Artifact | Introduced | Review/disposition |
 |---|---|---|
-| Target-local `immediate_eligibility` classifier and detailed report metrics | XI01, awaiting user commit | Reuse for XI04 formation and XI06 attribution; remove measurement-only fields at XI06/07 if they have no continuing reporting value. |
-| Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, awaiting user commit | Reuse for XI06 paired comparison; retain only the method and evidence needed to reproduce the final decision at XI07. |
-| Shared target-local lower-use traversal | XI01, awaiting user commit | Durable owner for address and immediate formation; keep if both consumers still use it after XI07. |
-| Target-local `EncodableInteger` and synthetic selected-form tests | XI02, awaiting user commit | Retain the checked target vocabulary and verification tests; XI03 adds physical recipes and XI04/05 enable production formation. |
-| Explicit unsupported physical-recipe guard and unused production variants | XI02, awaiting user commit | Replace the guard with independently checked recipes and remove the temporary dead-code allowance in XI03–XI05. |
+| Target-local `immediate_eligibility` classifier and detailed report metrics | XI01, `366aa649` | Reuse for XI04 formation and XI06 attribution; remove measurement-only fields at XI06/07 if they have no continuing reporting value. |
+| Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, `366aa649` | Reuse for XI06 paired comparison; retain only the method and evidence needed to reproduce the final decision at XI07. |
+| Shared target-local lower-use traversal | XI01, `366aa649` | Durable owner for address and immediate formation; keep if both consumers still use it after XI07. |
+| Target-local `EncodableInteger` and synthetic selected-form tests | XI02, `5e0aa859` | Retain the checked target vocabulary and verification tests; XI03 added physical recipes, and XI04/05 enable production formation. |
+| Checked immediate physical recipes and unused production variants | XI02, `5e0aa859`; XI03, awaiting user commit | Independent recipe checks replaced the unsupported guard in XI03; remove the temporary dead-code allowance when XI04/05 enable production selection. |
 
 ## Ordering and dependencies
 
@@ -283,4 +293,4 @@ only this roadmap's implementation while preserving unrelated user commits.
 
 | Artifact or exception | Introduced in task / commit | Due task | Final disposition |
 | --- | --- | --- | --- |
-| Immediate variants are not constructed by production selection; physical realization rejects them | XI02, awaiting user commit | XI03–XI05 | XI03 supplies checked recipes; XI04/05 enable production construction and retire the temporary dead-code allowance. |
+| Immediate variants are not constructed by production selection | XI02, `5e0aa859`; physical guard removed in XI03, awaiting user commit | XI04–XI05 | Checked physical recipes now accept synthetic forms. Enable production construction and retire the temporary dead-code allowance in XI04/05. |

@@ -90,8 +90,13 @@ extension of its low 32 bits. The add/subtract form ties its only input to its
 output; the comparison form has an atomic flags-consuming bundle and checks the
 predicate's signed condition. Target verification rejects malformed scalar,
 width, encoding, predicate, and flag fields independently. Production selection
-still emits ordinary value-operand forms, and physical realization explicitly
-rejects the new forms until their checked recipes are implemented.
+still emits ordinary value-operand forms. The immediate forms now pass
+allocation, placement and frame planning into typed physical instructions:
+add/subtract uses one integer ALU instruction, and comparison uses an atomic
+compare followed by the selected condition's SETcc. Physical checking
+independently verifies their exact literal, width, operand placement and
+sequence before publication; no immediate receives a value assignment or
+scratch register.
 
 Integer arithmetic and byte offsets tie the first input to the result and declare
 late flags; complement preserves flags. Scalar floating arithmetic uses tied SIMD

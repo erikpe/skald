@@ -90,6 +90,51 @@ fn synthetic_immediates_publish_with_only_left_and_output_operands() {
                     .append(block, Instruction::new(opcode, origin, &verifier.resources))
                     .unwrap();
             }
+            let byte = Representation::from_scalar(ScalarType::U8, 64).unwrap();
+            let byte_left = ValueRef {
+                value: builder.value(byte, None).unwrap().id(),
+                representation: byte,
+            };
+            let byte_result = ValueRef {
+                value: builder.value(byte, None).unwrap().id(),
+                representation: byte,
+            };
+            let signed_left = ValueRef {
+                value: builder.value(integer, None).unwrap().id(),
+                representation: integer,
+            };
+            let signed_compared = ValueRef {
+                value: builder.value(boolean, None).unwrap().id(),
+                representation: boolean,
+            };
+            for opcode in [
+                Opcode::Constant {
+                    constant: Constant::U8(7),
+                    out: byte_left,
+                },
+                Opcode::AluImmediate {
+                    operation: BinaryOperation::Subtract,
+                    left: byte_left,
+                    immediate: EncodableInteger::new(Constant::U8(255), byte).unwrap(),
+                    out: byte_result,
+                },
+                Opcode::Constant {
+                    constant: Constant::I64(-2),
+                    out: signed_left,
+                },
+                Opcode::IntegerCompareImmediate {
+                    condition: IntegerCondition::Less,
+                    predicate: PrimitiveComparisonPredicate::LessThan,
+                    signed: true,
+                    left: signed_left,
+                    immediate: EncodableInteger::new(Constant::I64(-1), integer).unwrap(),
+                    out: signed_compared,
+                },
+            ] {
+                builder
+                    .append(block, Instruction::new(opcode, origin, &verifier.resources))
+                    .unwrap();
+            }
             builder
                 .terminate(
                     block,
@@ -151,7 +196,7 @@ fn synthetic_immediates_publish_with_only_left_and_output_operands() {
                         assert_eq!(payload.describe().operands.len(), 2);
                         let mut dump = String::new();
                         payload.fmt_opcode(&mut dump).unwrap();
-                        assert!(dump.contains("U64/64:0x3"));
+                        assert!(dump.contains("immediate:"));
                         let mut repeat = String::new();
                         payload.fmt_opcode(&mut repeat).unwrap();
                         assert_eq!(dump, repeat);
@@ -205,7 +250,7 @@ fn synthetic_immediates_publish_with_only_left_and_output_operands() {
                                     Representation::new(RepresentationKind::Bits, 16).unwrap();
                                 out.representation = left.representation;
                             }
-                            Opcode::IntegerCompareImmediate { signed, .. } => *signed = true,
+                            Opcode::IntegerCompareImmediate { signed, .. } => *signed = !*signed,
                             _ => unreachable!(),
                         }
                         corrupt.refresh();
@@ -219,7 +264,8 @@ fn synthetic_immediates_publish_with_only_left_and_output_operands() {
                 Ok::<_, std::convert::Infallible>(())
             })
             .unwrap();
-            assert_eq!(forms, 2);
+            assert_eq!(forms, 4);
+            super::super::super::physical::check_immediate_physical(&body);
             let editor = body.into_editor();
             let mut values = editor.values().collect::<Vec<_>>();
             values.reverse();
@@ -242,7 +288,7 @@ fn synthetic_immediates_publish_with_only_left_and_output_operands() {
                     Ok::<_, std::convert::Infallible>(())
                 })
                 .unwrap();
-            assert_eq!(remapped, 2);
+            assert_eq!(remapped, 4);
 
             let mut malformed =
                 selected::SelectedBuilder::new(context, owner.key(), Some(lower)).unwrap();
