@@ -1,9 +1,10 @@
 # x86 Integer Compare-to-Branch Fusion Roadmap
 
-Status: in progress; CB01 complete, CB02 is next. Frozen design:
+Status: in progress; CB02 complete, CB03 is next. Frozen design:
 [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md).
 Implementation baseline: `e5c80b7d`, the last committed state before CB01
-code work. Use it for the final cumulative diff. The
+code work. CB02 starts from committed CB01 endpoint `ce334e28`. Use the
+implementation baseline for the final cumulative diff. The
 [eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains anchored to `1df286a1` as historical measurement evidence.
 
 Replace only a proved, one-use final integer comparison and its ordinary branch
@@ -39,7 +40,7 @@ measurements, not the 1,298 static numeric VM candidates alone.
 ## Progress
 
 - [x] CB01 — Freeze exact eligibility and committed baseline capture
-- [ ] CB02 — Add independently checked selected terminal vocabulary
+- [x] CB02 — Add independently checked selected terminal vocabulary
 - [ ] CB03 — Add checked physical recipe and condition-aware fallthrough
 - [ ] CB04 — Select the fused form with lower derivation proof
 - [ ] CB05 — Measure and apply the frozen adoption decision
@@ -90,16 +91,16 @@ candidates and will be connected to selected-result absence in CB04.
 **Purpose:** settle the selected shape and allocator-visible obligations before
 physical expansion or production formation.
 
-- [ ] Add `IntegerCompareBranch` with two numeric integer uses, ordered two-edge
+- [x] Add `IntegerCompareBranch` with two numeric integer uses, ordered two-edge
   branch flow, atomic bundle, late flags clobber, and explicit lower compare
   site alongside the terminator origin/span. Reuse canonical predicate and
   signedness mapping; reject mismatched condition, width, origin, or fields.
-- [ ] Update target operand visitation, edit/remap, descriptors, selected dumps,
+- [x] Update target operand visitation, edit/remap, descriptors, selected dumps,
   and target verification. Synthetic selected drafts must exercise valid form,
   wrong fields, malformed edge topology, lost clobber, malformed origin, and
   illegal operand assignment without relying on the producer. Lower-edge
   identity and order are checked against the lower body in CB04.
-- [ ] Keep production selection on ordinary `IntegerCompare` plus `Branch`;
+- [x] Keep production selection on ordinary `IntegerCompare` plus `Branch`;
   document the temporary inactive form in the artifact ledger below.
 
 **Tests:** owner-local selected and placement fixtures, malformed-draft tests,
@@ -108,6 +109,18 @@ must still pass unchanged.
 
 **Exit criteria:** a standalone selected draft can be checked and allocated,
 including negative cases; no normal source compilation emits the new opcode.
+
+**CB02 record:** The inactive terminal has an explicit `i64`/`u64`/`u8`
+scalar type so an 8-bit boolean cannot masquerade as `u8`. It exposes two
+integer register uses, ordered branch successors, an atomic bundle, and one
+late flags clobber. Independent selected checking validates fields,
+representation, condition, signedness, terminal and comparison sites, and
+cached events. A synthetic selected draft verifies, allocates, survives
+operand editing/remapping, and rejects malformed fields, topology, clobber,
+and reserved-register placement. Physical realization and independent physical
+checking explicitly reject the form until CB03; source selection still emits
+ordinary materialized comparisons and branches. The narrow dead-code allowance
+on the inactive opcode is due for removal when CB04 activates it.
 
 ### CB03 — Add checked physical recipe and condition-aware fallthrough
 
@@ -220,7 +233,8 @@ criterion; the accepted result is documented and the roadmap is archived.
 | Artifact | Introduced | Planned disposition | Retain only if |
 | --- | --- | --- | --- |
 | Reporting-only eligibility metrics and baseline capture | CB01 | Keep through CB05; review the reporting owner for retention in CB06 | It remains useful for a documented follow-up and has bounded cost |
-| Selected terminal before production use | CB02 | Activate in CB04; remove with its descriptor if CB05 is no-go | The fused form passes the adoption gate |
+| Selected terminal and narrow dead-code allowance | CB02 | Add physical recipe in CB03, activate selection and remove allowance in CB04; remove if CB05 is no-go | The fused form passes the adoption gate |
+| Explicit physical rejection of inactive terminal | CB02 | Replace with checked recipe and independent verification in CB03 | CB03 physical delivery is incomplete |
 | Physical recipe and generalized renderer inversion | CB03 | Activate recipe in CB04; on no-go remove unused recipe; review renderer separately in CB05/CB06 | Renderer has independent verified use and measured/reviewed value |
 | Selection formation gate, aliases, or fallback switch, if introduced | CB04 | Remove by CB05/CB06; ordinary opcode remains the fallback | A continuing nonexperimental production need is demonstrated |
 | Temporary benchmark binaries and assembly | CB01/CB05 | Store outside source, retain only indexed measurements and reproduction method | A canonical, bounded test corpus requires an artifact |

@@ -140,6 +140,19 @@ pub(in crate::backend) enum Opcode {
         right: ValueRef,
         out: ValueRef,
     },
+    /// One checked flag-producing compare and its ordered true/false branch.
+    /// Source formation remains inactive until lower derivation is connected.
+    #[allow(dead_code)]
+    IntegerCompareBranch {
+        condition: IntegerCondition,
+        predicate: PrimitiveComparisonPredicate,
+        signed: bool,
+        operand_type: crate::backend::plan::ScalarType,
+        left: ValueRef,
+        right: ValueRef,
+        compare_site: Site,
+        compare_span: Option<Span>,
+    },
     FloatCompare {
         condition: FloatCondition,
         predicate: PrimitiveComparisonPredicate,
@@ -387,6 +400,7 @@ impl Instruction {
                 ..
             }
             | Opcode::IntegerCompare { .. }
+            | Opcode::IntegerCompareBranch { .. }
             | Opcode::FloatCompare { .. }
             | Opcode::Branch { .. }
             | Opcode::ByteOffset { .. } => true,
@@ -432,6 +446,9 @@ impl Instruction {
                 AddressMode::Object { .. } => vec![(*value, false)],
             },
             Opcode::Branch { condition } => vec![(*condition, false)],
+            Opcode::IntegerCompareBranch { left, right, .. } => {
+                vec![(*left, false), (*right, false)]
+            }
             Opcode::Return { values, .. } => values.iter().map(|v| (*v, false)).collect(),
             Opcode::Lifetime { .. } | Opcode::Jump => vec![],
         }

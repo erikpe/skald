@@ -423,6 +423,7 @@ fn opcode_family(opcode: &SelectedOpcode) -> &'static str {
         SelectedOpcode::Unary { .. } => "unary",
         SelectedOpcode::Alu { .. } => "alu",
         SelectedOpcode::IntegerCompare { .. } => "integer-compare",
+        SelectedOpcode::IntegerCompareBranch { .. } => "integer-compare-branch",
         SelectedOpcode::FloatCompare { .. } => "float-compare",
         SelectedOpcode::SymbolAddress { .. } => "symbol-address",
         SelectedOpcode::ObjectAddress { .. } => "object-address",

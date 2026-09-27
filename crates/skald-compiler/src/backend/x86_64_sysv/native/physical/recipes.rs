@@ -26,6 +26,10 @@ impl Inputs<'_, '_, '_, '_> {
         let bits = |slot: usize| d.operands[slot].representation.bits();
         let mut code = vec![];
         match selected.opcode() {
+            // The checked selected form is introduced before its physical recipe.
+            Opcode::IntegerCompareBranch { .. } => {
+                return Err(RealizeError::UnsupportedRecipe(site))
+            }
             Opcode::Constant { constant, .. } => match *constant {
                 Constant::F64(value) => {
                     code.push(mov(64, Operand::Immediate(value), Operand::Register(s(0)?)));

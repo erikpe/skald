@@ -41,6 +41,7 @@ pub(super) fn check(
     let width = |slot: usize| description.operands[slot].representation.bits();
     let mut c = Cursor::new(code);
     match p.opcode() {
+        Opcode::IntegerCompareBranch { .. } => return Err(Reason::Recipe),
         Opcode::Constant { constant, .. } => {
             let value = match *constant {
                 Constant::I64(n) => n as u64,

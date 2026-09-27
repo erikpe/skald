@@ -128,6 +128,33 @@ impl Verifier {
                     && (!*signed || bits(left.representation) && left.representation.bits() == 64),
                 true,
             ),
+            Opcode::IntegerCompareBranch {
+                condition,
+                predicate,
+                signed,
+                operand_type,
+                left,
+                right,
+                compare_site,
+                ..
+            } => (
+                same(*left, *right)
+                    && matches!(
+                        operand_type,
+                        ScalarType::I64 | ScalarType::U64 | ScalarType::U8
+                    )
+                    && Representation::from_scalar(*operand_type, 64) == Some(left.representation)
+                    && *signed == (*operand_type == ScalarType::I64)
+                    && *condition == integer_condition(*predicate, *signed)
+                    && matches!(
+                        (node.origin.site, compare_site),
+                        (
+                            super::super::Site::Terminator(block),
+                            super::super::Site::Instruction { block: compare_block, .. }
+                        ) if block == *compare_block
+                    ),
+                true,
+            ),
             Opcode::FloatCompare {
                 condition,
                 predicate,
@@ -213,6 +240,7 @@ impl Verifier {
             node.opcode,
             Opcode::Jump
                 | Opcode::Branch { .. }
+                | Opcode::IntegerCompareBranch { .. }
                 | Opcode::CheckBranch { .. }
                 | Opcode::Failure { .. }
                 | Opcode::HardTrap

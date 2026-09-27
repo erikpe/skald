@@ -1,0 +1,335 @@
+//! Synthetic selected form: production selection deliberately retains the old pair.
+use super::*;
+use crate::backend::{
+    placement::{Assignment, CheckReason, Location, Site as PlacementSite},
+    selected::{
+        EditablePayload, Flow, OperandRole, Representation, RepresentationKind, SelectedBuilder,
+    },
+    x86_64_sysv::native::{
+        check_native_placement, place_native_allocation, produce_native_allocation_draft,
+        resources::Gpr,
+    },
+};
+use crate::primitive_comparison::PrimitiveComparisonPredicate as Predicate;
+
+#[test]
+fn synthetic_compare_branch_is_verified_described_editable_and_allocatable() {
+    let mut facts = plan::test_fixtures::facts();
+    facts.signatures[0].returns = plan::ReturnShape::Scalar(plan::ScalarType::I64);
+    facts.signatures[0].results = vec![plan::Component {
+        ty: plan::ScalarType::I64,
+        role: plan::ComponentRole::Result,
+    }];
+    let plan = plan::CheckedPlan::check(facts).unwrap();
+    let catalog = TargetDeclarations::new(plan.view()).freeze().unwrap();
+    let context = selection_context(&catalog).unwrap();
+    let mut lower_builder = lir::DraftBuilder::new(
+        plan.view()
+            .callable(plan::test_fixtures::source(0))
+            .unwrap(),
+    )
+    .unwrap();
+    let entry = lower_builder.reserve_block().unwrap();
+    let yes = lower_builder.reserve_block().unwrap();
+    let no = lower_builder.reserve_block().unwrap();
+    for block in [entry, yes, no] {
+        lower_builder.define_block(block, &[]).unwrap();
+    }
+    lower_builder.set_entry(entry).unwrap();
+    let left = lower_builder
+        .append(entry, lir::Operation::Constant(lir::Constant::I64(1)))
+        .unwrap()[0];
+    let right = lower_builder
+        .append(entry, lir::Operation::Constant(lir::Constant::I64(2)))
+        .unwrap()[0];
+    let condition = lower_builder
+        .append(
+            entry,
+            lir::Operation::Compare {
+                predicate: Predicate::LessThan,
+                left,
+                right,
+            },
+        )
+        .unwrap()[0];
+    lower_builder
+        .terminate(
+            entry,
+            lir::Terminator::Branch {
+                condition,
+                true_edge: lir::Edge {
+                    target: yes,
+                    arguments: vec![],
+                },
+                false_edge: lir::Edge {
+                    target: no,
+                    arguments: vec![],
+                },
+            },
+        )
+        .unwrap();
+    lower_builder
+        .terminate(yes, lir::Terminator::Return(vec![left]))
+        .unwrap();
+    lower_builder
+        .terminate(no, lir::Terminator::Return(vec![right]))
+        .unwrap();
+    let lower = lir::verify_callable(lower_builder.finish()).unwrap();
+    let owner = lower.receipt().owner();
+    let verifier = Verifier::new(owner.context().profile()).unwrap();
+    let abi = super::super::super::classify(
+        owner.context(),
+        owner.signature_id(),
+        &verifier.resources,
+        super::super::super::CallArity::Fixed,
+    )
+    .unwrap();
+    let bindings = context
+        .abi_bindings(
+            owner.signature_id(),
+            abi.entry().inputs().to_vec(),
+            abi.entry().results().to_vec(),
+        )
+        .unwrap();
+    let mut builder = SelectedBuilder::new(&context, owner.key(), Some(&lower)).unwrap();
+    let rep = Representation::from_scalar(plan::ScalarType::I64, 64).unwrap();
+    let left_value = builder.value(rep, None).unwrap();
+    let right_value = builder.value(rep, None).unwrap();
+    builder.map_origin(&lower, left.id(), left_value).unwrap();
+    builder.map_origin(&lower, right.id(), right_value).unwrap();
+    let selected_entry = builder.block(&[], None).unwrap();
+    let selected_yes = builder.block(&[], None).unwrap();
+    let selected_no = builder.block(&[], None).unwrap();
+    for (source, target) in [
+        (entry, selected_entry),
+        (yes, selected_yes),
+        (no, selected_no),
+    ] {
+        builder
+            .map_block_origin(&lower, source.id(), target, None)
+            .unwrap();
+    }
+    builder.entry(selected_entry, &[], bindings).unwrap();
+    let value = |id| ValueRef {
+        value: id,
+        representation: rep,
+    };
+    for (ordinal, (constant, out)) in [
+        (lir::Constant::I64(1), left_value),
+        (lir::Constant::I64(2), right_value),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        builder
+            .append(
+                selected_entry,
+                Instruction::new(
+                    Opcode::Constant {
+                        constant,
+                        out: value(out.id()),
+                    },
+                    Origin {
+                        site: Site::Instruction {
+                            block: entry.id(),
+                            ordinal,
+                        },
+                        span: None,
+                    },
+                    &verifier.resources,
+                ),
+            )
+            .unwrap();
+    }
+    let terminal = Instruction::new(
+        Opcode::IntegerCompareBranch {
+            condition: model::IntegerCondition::Less,
+            predicate: Predicate::LessThan,
+            signed: true,
+            operand_type: plan::ScalarType::I64,
+            left: value(left_value.id()),
+            right: value(right_value.id()),
+            compare_site: Site::Instruction {
+                block: entry.id(),
+                ordinal: 2,
+            },
+            compare_span: None,
+        },
+        Origin {
+            site: Site::Terminator(entry.id()),
+            span: None,
+        },
+        &verifier.resources,
+    );
+    let description = terminal.describe();
+    assert_eq!(
+        (description.flow, description.successors),
+        (Flow::Branch, 2)
+    );
+    assert!(matches!(description.bundle, Some(Bundle::Atomic)));
+    assert!(description.ties.is_empty());
+    assert_eq!(description.operands.len(), 2);
+    assert!(description.operands.iter().all(|operand| {
+        operand.role == OperandRole::Use
+            && operand.timing == Timing::Early
+            && matches!(
+                operand.constraint,
+                Constraint::Resources { memory: false, .. }
+            )
+    }));
+    assert_eq!(
+        description.clobbers,
+        [(Timing::Late, verifier.resources.flags())]
+    );
+    assert!(description.effects.iter().next().is_none());
+    assert!(verifier.verify_payload(&terminal, true).is_ok());
+    assert!(verifier.verify_payload(&terminal, false).is_err());
+
+    let mut malformed = terminal.clone();
+    if let Opcode::IntegerCompareBranch { condition, .. } = &mut malformed.opcode {
+        *condition = model::IntegerCondition::Greater;
+    }
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut malformed = terminal.clone();
+    if let Opcode::IntegerCompareBranch { signed, .. } = &mut malformed.opcode {
+        *signed = false;
+    }
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut malformed = terminal.clone();
+    if let Opcode::IntegerCompareBranch { operand_type, .. } = &mut malformed.opcode {
+        *operand_type = plan::ScalarType::Bool;
+    }
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut malformed = terminal.clone();
+    if let Opcode::IntegerCompareBranch { left, .. } = &mut malformed.opcode {
+        left.representation = Representation::new(RepresentationKind::Bits, 8).unwrap();
+    }
+    malformed.refresh();
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut malformed = terminal.clone();
+    if let Opcode::IntegerCompareBranch { compare_site, .. } = &mut malformed.opcode {
+        *compare_site = Site::Terminator(entry.id());
+    }
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut malformed = terminal.clone();
+    malformed.origin.site = Site::Terminator(yes.id());
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut malformed = terminal.clone();
+    malformed.clobbers.clear();
+    assert!(verifier.verify_payload(&malformed, true).is_err());
+    let mut edited = terminal.clone();
+    edited.replace_use(0, right_value.id()).unwrap();
+    assert_eq!(edited.operands()[0].0.value, right_value.id());
+    assert!(edited.replace_use(2, left_value.id()).is_err());
+
+    assert!(builder
+        .terminate(selected_entry, terminal.clone(), &[(selected_yes, vec![])])
+        .is_err());
+    builder
+        .terminate(
+            selected_entry,
+            terminal,
+            &[(selected_yes, vec![]), (selected_no, vec![])],
+        )
+        .unwrap();
+    let results = abi.entry().results().to_vec();
+    for (block, source, result) in [
+        (selected_yes, yes, left_value),
+        (selected_no, no, right_value),
+    ] {
+        builder
+            .terminate(
+                block,
+                Instruction::new(
+                    Opcode::Return {
+                        values: vec![value(result.id())],
+                        bindings: results.clone(),
+                    },
+                    Origin {
+                        site: Site::Terminator(source.id()),
+                        span: None,
+                    },
+                    &verifier.resources,
+                ),
+                &[],
+            )
+            .unwrap();
+    }
+    let selected = selected::verify_selected(builder.finish(), &verifier).unwrap();
+    let mut dump = String::new();
+    selected.dump(&mut dump).unwrap();
+    assert!(dump.contains("IntegerCompareBranch") && dump.contains("compare_site"));
+    let placed = place_native_allocation(&selected).unwrap();
+    assert!(placed.assignments().count() >= 2);
+    let frame = crate::backend::x86_64_sysv::native::plan_native_frame(&placed).unwrap();
+    assert!(matches!(
+        crate::backend::x86_64_sysv::native::realize_native(&selected, &placed, &frame),
+        Err(crate::backend::x86_64_sysv::native::physical::RealizeError::UnsupportedRecipe(_))
+    ));
+    let mut allocation = produce_native_allocation_draft(&selected).unwrap();
+    allocation
+        .replace_assignment(
+            Assignment::Operand {
+                site: PlacementSite::Terminal(selected_entry.id()),
+                slot: 0,
+            },
+            Location::Resource(verifier.resources.gpr(Gpr::Rsp, 64).unwrap()),
+        )
+        .unwrap();
+    assert_eq!(
+        check_native_placement(allocation)
+            .err()
+            .expect("reserved operand rejected")
+            .reason,
+        CheckReason::Reserved
+    );
+
+    let editor = selected.into_editor();
+    let mut values = editor.values().collect::<Vec<_>>();
+    values.reverse();
+    let mut blocks = editor.blocks().collect::<Vec<_>>();
+    blocks.reverse();
+    let (editor, _) = editor.rebuild(&values, &blocks, &[]).unwrap();
+    let rebuilt = editor.finish(&verifier).unwrap();
+    let mut rebuilt_dump = String::new();
+    rebuilt.dump(&mut rebuilt_dump).unwrap();
+    assert!(rebuilt_dump.contains("IntegerCompareBranch"));
+}
+
+#[test]
+fn ordinary_selection_keeps_materialized_integer_comparisons_and_branches() {
+    let mut comparisons = 0;
+    let mut branches = 0;
+    for_sources(
+        "fn main() -> i64 { var value: i64 = 2; if (value < 3) { return 1; } return 0; }",
+        |context, lower| {
+            let selected = select(context, lower).unwrap();
+            selected
+                .visit(|fact| {
+                    match fact {
+                        SelectedFact::Instruction { payload, .. }
+                            if matches!(payload.opcode(), Opcode::IntegerCompare { .. }) =>
+                        {
+                            comparisons += 1;
+                        }
+                        SelectedFact::Terminal {
+                            payload: Some(payload),
+                            ..
+                        } => {
+                            assert!(!matches!(
+                                payload.opcode(),
+                                Opcode::IntegerCompareBranch { .. }
+                            ));
+                            if matches!(payload.opcode(), Opcode::Branch { .. }) {
+                                branches += 1;
+                            }
+                        }
+                        _ => {}
+                    }
+                    Ok::<_, std::convert::Infallible>(())
+                })
+                .unwrap();
+        },
+    );
+    assert!(comparisons > 0 && branches > 0);
+}

@@ -42,6 +42,9 @@ impl Instruction {
                 AddressMode::Object { .. } => vec![(value, false)],
             },
             Opcode::Branch { condition } => vec![(condition, false)],
+            Opcode::IntegerCompareBranch { left, right, .. } => {
+                vec![(left, false), (right, false)]
+            }
             Opcode::Return { values, .. } => values.iter_mut().map(|v| (v, false)).collect(),
             Opcode::Lifetime { .. } | Opcode::Jump => vec![],
         }

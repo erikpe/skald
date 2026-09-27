@@ -189,6 +189,7 @@ impl Payload for Instruction {
                 scratch: Cow::Owned(vec![scratch(32, 2)]),
             }),
             Opcode::IntegerCompare { .. }
+            | Opcode::IntegerCompareBranch { .. }
             | Opcode::FloatCompare { .. }
             | Opcode::Unary {
                 operation: UnaryOperation::LogicalNot,
@@ -201,7 +202,9 @@ impl Payload for Instruction {
         };
         let (flow, successors) = match self.opcode {
             Opcode::Jump => (Flow::Branch, 1),
-            Opcode::Branch { .. } | Opcode::CheckBranch { .. } => (Flow::Branch, 2),
+            Opcode::Branch { .. }
+            | Opcode::CheckBranch { .. }
+            | Opcode::IntegerCompareBranch { .. } => (Flow::Branch, 2),
             Opcode::Failure { .. } | Opcode::HardTrap => (Flow::Never, 0),
             Opcode::Call(ref call) if call.never => (Flow::Never, 0),
             Opcode::Return { .. } => (Flow::Return, 0),

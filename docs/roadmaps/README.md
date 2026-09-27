@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md) | Planned | Form one-use numeric integer comparisons into a checked x86 branch terminal, subject to paired adoption measurement | Freeze eligibility and baseline capture | [Frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md) and [typed audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) |
+| [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md) | In progress | Form one-use numeric integer comparisons into a checked x86 branch terminal, subject to paired adoption measurement | Add checked physical recipe and condition-aware fallthrough | [Frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md) and [typed audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) |
 
 Completed work is indexed in the [archive](../archive/README.md).
 
