@@ -1,0 +1,5 @@
+case	side	exit_status	stdout_sha256	stderr_sha256	stderr_first_line
+malformed_syntax	baseline	1	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	5319616e1baa6b262c6848173e83f9140c7d738b432548df40bde7819be83ebe	error[PAR002]: expected `)` after the parameters
+malformed_syntax	candidate	1	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	5319616e1baa6b262c6848173e83f9140c7d738b432548df40bde7819be83ebe	error[PAR002]: expected `)` after the parameters
+malformed_type	baseline	1	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	b5b5bace07eaf57fe5320fef2ed523913f90cb6251209fbb293657e562ee85bd	error[TYP005]: return value has type `bool` but `i64` is required
+malformed_type	candidate	1	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	b5b5bace07eaf57fe5320fef2ed523913f90cb6251209fbb293657e562ee85bd	error[TYP005]: return value has type `bool` but `i64` is required

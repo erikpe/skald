@@ -1,13 +1,13 @@
 # x86 Integer Compare-to-Branch Fusion Roadmap
 
-Status: in progress; CB04 complete, CB05 is next. Frozen design:
+Status: in progress; CB05 accepted, CB06 is next. Frozen design:
 [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md).
 Implementation baseline: `e5c80b7d`, the last committed state before CB01
 code work. CB02 starts from committed CB01 endpoint `ce334e28`; CB03 starts from
 committed CB02 endpoint `85611fa9`; CB04 starts from committed CB03
-endpoint `f4467bd8`. Use the
-implementation baseline for the final cumulative diff. The
-[eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains anchored to `1df286a1` as historical measurement evidence.
+endpoint `f4467bd8`; CB05 measures committed CB04 endpoint `058bd48c`
+against `f4467bd8`. Use the implementation baseline for the final cumulative
+diff. The [eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains anchored to `1df286a1` as historical measurement evidence.
 
 Replace only a proved, one-use final integer comparison and its ordinary branch
 with one checked x86 selected terminal. The lower graph, ordered edges and
@@ -45,7 +45,7 @@ measurements, not the 1,298 static numeric VM candidates alone.
 - [x] CB02 — Add independently checked selected terminal vocabulary
 - [x] CB03 — Add checked physical recipe and condition-aware fallthrough
 - [x] CB04 — Select the fused form with lower derivation proof
-- [ ] CB05 — Measure and apply the frozen adoption decision
+- [x] CB05 — Measure and apply the frozen adoption decision
 - [ ] CB06 — Cumulative review, cleanup, and closure
 
 ## PR-sized implementation sequence
@@ -205,21 +205,21 @@ checkpoint; measured adoption remains CB05.
 **Purpose:** decide whether a correct fused form is beneficial enough to keep,
 using matched native evidence instead of static opportunity counts.
 
-- [ ] Capture baseline and candidate from exact commits with the same sources,
+- [x] Capture baseline and candidate from exact commits with the same sources,
   toolchain/profile, runtime and machine. Compare per-callable formed/retained
   counts, selected/physical instructions, allocator edits/spills/preservation,
   frames, ELF `.text`, compile time/RSS, and repeated runtime where stable.
-- [ ] Prove output, status, diagnostics, trace-enabled/omitted, failure-path,
+- [x] Prove output, status, diagnostics, trace-enabled/omitted, failure-path,
   and golden parity. Attribute unexpected allocation/frame growth or lost
   fallthrough to concrete callable witnesses.
-- [ ] Apply the design's acceptance rule: actual materialization/retest removal,
+- [x] Apply the design's acceptance rule: actual materialization/retest removal,
   machine-text improvement in two maintained families without a material case
   regression, no credible runtime slowdown, and an explained net benefit if
   allocation/frame costs grow. Record limits where timings are too noisy.
-- [ ] On no-go, selectively restore rejected form/recipe/formation work from
-  its last accepted boundary, preserving independent measurements and useful
-  tests. Reconcile the ledger and catalog; do not silently relax the rule or
-  reset unrelated local commits.
+- [x] Apply the chosen outcome: retain the checked form on go, or on no-go
+  selectively restore rejected form/recipe/formation work from its last
+  accepted boundary. Reconcile the ledger and catalog without resetting
+  unrelated local commits. The measured outcome is go; no restoration applies.
 
 **Tests:** matched capture plus `make check` and `make msrv-check` on the
 chosen production result. Document the exact commands, provenance, raw metrics,
@@ -227,6 +227,22 @@ and go/no-go reasoning in the measurement record.
 
 **Exit criteria:** the accepted or restored compiler state is explicit,
 reproducible and fully checked; no experimental production gate remains.
+
+**CB05 record:** [Matched adoption evidence](../../tests/measurements/low_level_compiler/compare_branch_cb05_058bd48c/README.md)
+compares committed CB03 `f4467bd8` with committed CB04 `058bd48c` under one
+corpus, profile, toolchain and runtime archive. All 811 matched callables lose
+exactly one selected instruction per eligible site, and all eight assemblies
+lose matching `setcc`/boolean retests. All eight ELF `.text` sections shrink;
+source-named physical counts shrink in every case. Twenty-one paired native
+runs per case preserve status and output hashes, including trace and failure
+paths; paired malformed-source CLI diagnostics also match byte for byte. The
+two stable loops improve; shorter runs are too noisy for a speedup claim.
+Local allocator growth, especially two map-insertion spills and 16 frame
+bytes, is outweighed by the VM's 2,608 fewer physical instructions, 7,440 fewer
+text bytes, and lower overall preservation/transfer counts. CPU-timed capture
+shows no sustained material compiler growth. `make check` (650 golden cases)
+and `make msrv-check` pass. The frozen rule accepts the form. CB06 will perform
+the cumulative review and artifact cleanup.
 
 ### CB06 — Cumulative review, cleanup, and closure
 
@@ -259,12 +275,12 @@ criterion; the accepted result is documented and the roadmap is archived.
 
 | Artifact | Introduced | Planned disposition | Retain only if |
 | --- | --- | --- | --- |
-| Reporting-only eligibility metrics and baseline capture | CB01 | Keep through CB05; review the reporting owner for retention in CB06 | It remains useful for a documented follow-up and has bounded cost |
-| Selected terminal and narrow dead-code allowance | CB02 | Selection activated and allowance removed in CB04; remove terminal if CB05 is no-go | The fused form passes the adoption gate |
+| Reporting-only eligibility metrics and baseline capture | CB01 | CB05 uses the metrics; review the reporting owner for retention in CB06 | It remains useful for a documented follow-up and has bounded cost |
+| Selected terminal and narrow dead-code allowance | CB02 | Selection activated and allowance removed in CB04; CB05 go retains the terminal; review remaining selected surface in CB06 | The fused form passed the measured adoption gate |
 | Explicit physical rejection of inactive terminal | CB02 | Removed in CB03 after checked recipe and independent verification | — |
-| Physical recipe and generalized renderer inversion | CB03 | Recipe active in CB04; on no-go remove unused recipe; review renderer separately in CB05/CB06 | Renderer has independent verified use and measured/reviewed value |
+| Physical recipe and generalized renderer inversion | CB03 | Recipe active in CB04; CB05 go retains the recipe; review renderer separately in CB06 | Renderer has independent verified use and measured/reviewed value |
 | Selection formation gate, aliases, or fallback switch, if introduced | CB04 | None introduced; strict eligibility analysis chooses the fused form and ordinary opcode remains the fallback | — |
-| Temporary benchmark binaries and assembly | CB01/CB05 | Store outside source, retain only indexed measurements and reproduction method | A canonical, bounded test corpus requires an artifact |
+| Temporary benchmark binaries and assembly | CB01/CB05 | CB05 stored raw typed measurements and reproduction method; assembly/binaries stay outside source | A canonical, bounded test corpus requires an artifact |
 
 Add concrete file/symbol names and introducing commits to this ledger as tasks
 land. Record the actual removal commit or retention reason before closure.
