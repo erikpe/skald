@@ -43,6 +43,37 @@ impl<'p, P: EditablePayload> SelectedEditor<'p, P> {
     ) -> impl ExactSizeIterator<Item = LocalHandle<'p, SelectedValueId>> + '_ {
         self.draft.values.handles()
     }
+    #[cfg(test)]
+    pub(in crate::backend) fn corrupt_terminal(
+        &mut self,
+        block: SelectedBlockId,
+        mutate: impl FnOnce(&mut P, &mut Vec<(SelectedBlockId, Vec<SelectedValueId>)>),
+    ) {
+        let handle = self
+            .draft
+            .blocks
+            .handle_id(block)
+            .expect("known test block");
+        let terminal = self
+            .draft
+            .blocks
+            .get_mut(handle)
+            .expect("known test block")
+            .terminal
+            .as_mut()
+            .expect("test terminal");
+        mutate(&mut terminal.payload, &mut terminal.edges);
+    }
+
+    #[cfg(test)]
+    pub(in crate::backend) fn corrupt_value_origin(
+        &mut self,
+        lower: crate::backend::graph::LoweredValueId,
+        selected: SelectedValueId,
+    ) {
+        self.draft.origins.insert(lower, selected);
+    }
+
     pub(in crate::backend) fn blocks(
         &self,
     ) -> impl ExactSizeIterator<Item = LocalHandle<'p, SelectedBlockId>> + '_ {

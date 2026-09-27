@@ -173,21 +173,12 @@ pub(super) fn run(
                     out,
                     ..
                 } => {
-                    let a = get(*left).bits();
-                    let b = get(*right).bits();
-                    let ordering = if *signed {
-                        (a as i64).cmp(&(b as i64))
-                    } else {
-                        a.cmp(&b)
-                    };
-                    let yes = match predicate {
-                        Predicate::Equal => ordering.is_eq(),
-                        Predicate::NotEqual => !ordering.is_eq(),
-                        Predicate::LessThan => ordering.is_lt(),
-                        Predicate::LessEqual => !ordering.is_gt(),
-                        Predicate::GreaterThan => ordering.is_gt(),
-                        Predicate::GreaterEqual => !ordering.is_lt(),
-                    };
+                    let yes = integer_predicate(
+                        *predicate,
+                        *signed,
+                        get(*left).bits(),
+                        get(*right).bits(),
+                    );
                     results.push((out.value, Value::Bits(u64::from(yes))));
                 }
                 Opcode::FloatCompare {
@@ -313,6 +304,18 @@ pub(super) fn run(
             Opcode::Branch { condition } | Opcode::CheckBranch { condition, .. } => {
                 usize::from(values[&condition.value].bits() == 0)
             }
+            Opcode::IntegerCompareBranch {
+                predicate,
+                signed,
+                left,
+                right,
+                ..
+            } => usize::from(!integer_predicate(
+                *predicate,
+                *signed,
+                values[&left.value].bits(),
+                values[&right.value].bits(),
+            )),
             _ => panic!("unsupported oracle terminal"),
         };
         let (to, args) = &edges[slot];
@@ -323,4 +326,20 @@ pub(super) fn run(
         current = *to;
     }
     panic!("numeric fixture did not terminate")
+}
+
+fn integer_predicate(predicate: Predicate, signed: bool, a: u64, b: u64) -> bool {
+    let ordering = if signed {
+        (a as i64).cmp(&(b as i64))
+    } else {
+        a.cmp(&b)
+    };
+    match predicate {
+        Predicate::Equal => ordering.is_eq(),
+        Predicate::NotEqual => !ordering.is_eq(),
+        Predicate::LessThan => ordering.is_lt(),
+        Predicate::LessEqual => !ordering.is_gt(),
+        Predicate::GreaterThan => ordering.is_gt(),
+        Predicate::GreaterEqual => !ordering.is_lt(),
+    }
 }

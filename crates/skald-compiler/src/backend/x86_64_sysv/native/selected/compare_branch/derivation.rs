@@ -10,13 +10,14 @@ use crate::backend::{
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Failure {
+pub(in crate::backend) enum Failure {
     RetainedResult,
     WrongSite,
     WrongComparison,
     WrongType,
     WrongUseCount,
     WrongBranch,
+    WrongSelected,
 }
 
 pub(super) struct Inspector<'a, 'p> {
@@ -98,4 +99,179 @@ impl<'a, 'p> Inspector<'a, 'p> {
             _ => Err(Failure::WrongBranch),
         }
     }
+}
+
+/// Check the actual selected terminal against the resident verified lower body.
+/// No candidate list or formation annotation is accepted as evidence here.
+pub(in crate::backend::x86_64_sysv::native::selected) fn check_selected(
+    body: &VerifiedCallable<'_>,
+    draft: &crate::backend::selected::SelectedDraft<'_, super::super::Instruction>,
+) -> Result<(), Failure> {
+    use super::super::{Opcode, Site};
+    use crate::backend::{graph::LoweredBlockId, selected::SelectedFact};
+    use std::collections::BTreeSet;
+
+    let mut values = None;
+    let mut blocks = None;
+    let mut instruction_sites = Vec::new();
+    let mut terminals = BTreeMap::new();
+    draft.visit(|fact| {
+        match fact {
+            SelectedFact::Origins {
+                values: v,
+                blocks: b,
+                ..
+            } => {
+                values = Some(v);
+                blocks = Some(b);
+            }
+            SelectedFact::Instruction { payload, .. } => {
+                instruction_sites.push(payload.origin.site)
+            }
+            SelectedFact::Terminal {
+                block,
+                payload: Some(payload),
+                edges,
+            } => {
+                terminals.insert(block, (payload, edges));
+            }
+            _ => {}
+        }
+        Ok::<(), Failure>(())
+    })?;
+    let values = values.ok_or(Failure::WrongSelected)?;
+    let blocks = blocks.ok_or(Failure::WrongSelected)?;
+    let mapped_blocks = blocks
+        .iter()
+        .map(|(lower, selected)| (*selected, *lower))
+        .collect::<BTreeMap<_, _>>();
+    let inspector = Inspector::new(body);
+    let lower = body.draft();
+    let mut seen = BTreeSet::<LoweredBlockId>::new();
+    for (selected_block, (terminal, selected_edges)) in &terminals {
+        let Opcode::IntegerCompareBranch {
+            condition,
+            predicate,
+            signed,
+            operand_type,
+            left,
+            right,
+            compare_site,
+            compare_span,
+        } = &terminal.opcode
+        else {
+            continue;
+        };
+        let Site::Terminator(lower_block) = terminal.origin.site else {
+            return Err(Failure::WrongSite);
+        };
+        // Numeric correction may split a lower block before its terminal.
+        // The terminal may live in that continuation, but never in another
+        // lower block's mapped selected segment.
+        if !blocks.contains_key(&lower_block)
+            || mapped_blocks
+                .get(selected_block)
+                .is_some_and(|source| *source != lower_block)
+            || !seen.insert(lower_block)
+        {
+            return Err(Failure::WrongSite);
+        }
+        let Site::Instruction {
+            block: compare_block,
+            ordinal,
+        } = *compare_site
+        else {
+            return Err(Failure::WrongSite);
+        };
+        if compare_block != lower_block {
+            return Err(Failure::WrongSite);
+        }
+        let block = lower
+            .block_by_id(lower_block)
+            .map_err(|_| Failure::WrongSite)?;
+        let comparison = block.instructions.get(ordinal).ok_or(Failure::WrongSite)?;
+        let (
+            Operation::Compare {
+                predicate: lower_predicate,
+                left: lower_left,
+                right: lower_right,
+            },
+            [result],
+        ) = (&comparison.operation, comparison.results.as_slice())
+        else {
+            return Err(Failure::WrongComparison);
+        };
+        let Terminator::Branch {
+            true_edge,
+            false_edge,
+            ..
+        } = block.terminator.as_ref().ok_or(Failure::WrongBranch)?
+        else {
+            return Err(Failure::WrongBranch);
+        };
+        let lower_type = lower
+            .value_by_id(*lower_left)
+            .map_err(|_| Failure::WrongType)?
+            .ty;
+        let witness = Witness {
+            block: lower_block,
+            ordinal,
+            result: *result,
+            left: *lower_left,
+            right: *lower_right,
+            predicate: *lower_predicate,
+            operand_type: lower_type,
+            true_edge: true_edge.clone(),
+            false_edge: false_edge.clone(),
+        };
+        inspector.check(&witness, !values.contains_key(result))?;
+        if *predicate != witness.predicate
+            || *operand_type != witness.operand_type
+            || *signed != (*operand_type == ScalarType::I64)
+            || *condition != super::super::verify::integer_condition(*predicate, *signed)
+            || values.get(lower_left) != Some(&left.value)
+            || values.get(lower_right) != Some(&right.value)
+            || *compare_span
+                != lower
+                    .value_by_id(*result)
+                    .map_err(|_| Failure::WrongType)?
+                    .origin
+            || instruction_sites.contains(compare_site)
+        {
+            return Err(Failure::WrongSelected);
+        }
+        if selected_edges.len() != 2 {
+            return Err(Failure::WrongBranch);
+        }
+        for (slot, lower_edge) in [true_edge, false_edge].into_iter().enumerate() {
+            let (actual_target, actual_args) = &selected_edges[slot];
+            let expected_target = *blocks.get(&lower_edge.target).ok_or(Failure::WrongBranch)?;
+            let expected_args = lower_edge
+                .arguments
+                .iter()
+                .map(|id| values.get(id).copied().ok_or(Failure::WrongBranch))
+                .collect::<Result<Vec<_>, _>>()?;
+            if expected_args.is_empty() {
+                if *actual_target != expected_target || !actual_args.is_empty() {
+                    return Err(Failure::WrongBranch);
+                }
+            } else {
+                let Some((forward, forward_edges)) = terminals.get(actual_target) else {
+                    return Err(Failure::WrongBranch);
+                };
+                if !actual_args.is_empty()
+                    || forward.origin.site
+                        != (Site::Edge {
+                            block: lower_block,
+                            slot,
+                        })
+                    || !matches!(forward.opcode, Opcode::Jump)
+                    || *forward_edges != [(expected_target, expected_args)]
+                {
+                    return Err(Failure::WrongBranch);
+                }
+            }
+        }
+    }
+    Ok(())
 }

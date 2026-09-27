@@ -568,6 +568,15 @@ code-address signatures, pointer widths and proven object memory bounds. Branch
 edges carrying parameters pass through distinct forwarding blocks, so transfers
 occur after the flag-sensitive branch. Lower value/object/block maps and recipe
 sites survive selection and consuming edits; edits require fresh joint verification.
+A final same-block `i64`, `u64`, or `u8` comparison whose sole lower use is
+its ordinary branch condition becomes one x86 selected compare-branch terminal.
+Its boolean result and ordinary comparison instruction are absent; its two
+integer inputs, comparison site/span, predicate, signedness, and ordered edges
+remain explicit. Before selected publication, an independent check re-reads the
+verified lower body and the actual selected graph, including forwarded edge
+arguments, to prove the omitted result and exact association. Other comparisons
+retain the materialized result and ordinary branch path. Generated numeric
+correction and `CheckBranch` guards keep their separate proof route.
 Values have no selected stack homes. Constrained numeric operations, calls, traces,
 placement and physical execution remain separate implementation obligations.
 

@@ -442,6 +442,7 @@ fn entry_first_layout_preserves_cfg_and_elides_verified_fallthrough_branches() {
     let mut explicit_jumps = 0;
     let mut next_jumps = 0;
     let mut inverted_pairs = 0;
+    let mut inverted_equal_pairs = 0;
     let mut non_next_jumps = 0;
     let mut forward_blocks = 0;
     let mut returns = 0;
@@ -466,15 +467,19 @@ fn entry_first_layout_preserves_cfg_and_elides_verified_fallthrough_branches() {
             if let Some((group_index, instruction_index)) = terminal {
                 let instructions = &block.groups[group_index].instructions;
                 if let Some(Instruction::JumpIf {
-                    condition: Condition::NotEqual,
+                    condition,
                     destination: true_target,
                 }) = instruction_index
                     .checked_sub(1)
                     .and_then(|index| instructions.get(index))
                 {
                     if let Instruction::Jump(false_target) = instructions[instruction_index] {
-                        if Some(*true_target) == next && *true_target != false_target {
+                        if Some(*true_target) == next
+                            && *true_target != false_target
+                            && !matches!(condition, Condition::Parity | Condition::NotParity)
+                        {
                             inverted_pairs += 1;
+                            inverted_equal_pairs += usize::from(*condition == Condition::NotEqual);
                         }
                     }
                 }
@@ -514,7 +519,7 @@ fn entry_first_layout_preserves_cfg_and_elides_verified_fallthrough_branches() {
     assert!(forward_blocks > 0);
     assert!(returns >= 3);
     assert_eq!(encoded_jumps, explicit_jumps - next_jumps - inverted_pairs);
-    assert_eq!(encoded_equal_jumps, inverted_pairs);
+    assert_eq!(encoded_equal_jumps, inverted_equal_pairs);
     let main = assembly
         .lines()
         .position(|line| line == "main:")

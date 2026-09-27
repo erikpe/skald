@@ -1852,3 +1852,35 @@ fn allocation_inspection_sink_failure_is_terminal_and_typed() {
     .unwrap_err();
     assert!(matches!(error, super::NativePipelineError::Observation(_)));
 }
+
+#[test]
+fn direct_integer_compare_branches_execute_with_signed_unsigned_and_byte_conditions() {
+    let cases = [
+        (
+            "fn test(a:i64,b:i64)->i64{if(a<b){return 7;}return 8;} fn main()->i64{return test(-1,1);}",
+            7,
+            ["jl ", "jge "],
+        ),
+        (
+            "fn test(a:u64,b:u64)->i64{if(a>b){return 9;}return 10;} fn main()->i64{return test(18446744073709551615u,1u);}",
+            9,
+            ["ja ", "jbe "],
+        ),
+        (
+            "fn test(a:u8,b:u8)->i64{if(a<=b){return 11;}return 12;} fn main()->i64{return test(255u8,1u8);}",
+            12,
+            ["jbe ", "ja "],
+        ),
+    ];
+    for (source, expected, jumps) in cases {
+        let fixture = fixture(MirMode::Default, source);
+        for trace in [RuntimeTracePolicy::Enabled, RuntimeTracePolicy::Omitted] {
+            let assembly = compile(&fixture, trace, false).unwrap();
+            assert!(
+                jumps.iter().any(|jump| assembly.contains(jump)),
+                "{assembly}"
+            );
+            assert_exit(&assembly, trace, expected);
+        }
+    }
+}

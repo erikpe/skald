@@ -14,7 +14,7 @@ use crate::backend::{
         SelectionContext, VerifiedSelectedCallable,
     },
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug)]
 pub(in crate::backend) enum SelectionError {
     Unsupported(&'static str),
@@ -23,6 +23,7 @@ pub(in crate::backend) enum SelectionError {
     Abi(AbiError),
     Build(SelectedBuildError),
     Verify(Vec<SelectedFailure>),
+    Derivation(super::compare_branch::Failure),
     Plan(PlanError),
 }
 impl From<AbiError> for SelectionError {
@@ -68,6 +69,12 @@ pub(in crate::backend) fn select<'p>(
         }
     }
     let formation = super::formation::FormationPlan::analyze(body);
+    let (compare_branches, _) =
+        super::compare_branch::analyze(body, |result| formation.omits(result));
+    let fused_results = compare_branches
+        .values()
+        .map(|witness| witness.result)
+        .collect::<BTreeSet<_>>();
     let owner = body.receipt().owner();
     let verifier = Verifier::new(owner.context().profile()).map_err(SelectionError::Unsupported)?;
     let abi = classify(
@@ -92,7 +99,7 @@ pub(in crate::backend) fn select<'p>(
         types.insert(id, lower_value.ty);
         spans.insert(id, lower_value.origin);
         provenance.insert(id, lower_value.provenance);
-        if formation.omits(id) {
+        if formation.omits(id) || fused_results.contains(&id) {
             continue;
         }
         let selected = builder.value(representation, lower_value.origin)?;
@@ -156,6 +163,12 @@ pub(in crate::backend) fn select<'p>(
     for (id, block) in lower.blocks() {
         let mut selected = blocks[&id];
         for (ordinal, instruction) in block.instructions.iter().enumerate() {
+            if compare_branches
+                .get(&id)
+                .is_some_and(|witness| witness.ordinal == ordinal)
+            {
+                continue;
+            }
             if instruction
                 .results
                 .iter()
@@ -555,8 +568,25 @@ pub(in crate::backend) fn select<'p>(
                 true_edge,
                 false_edge,
             } => (
-                Opcode::Branch {
-                    condition: value(condition),
+                if let Some(witness) = compare_branches.get(&id) {
+                    let signed = witness.operand_type == ScalarType::I64;
+                    Opcode::IntegerCompareBranch {
+                        condition: integer_condition(witness.predicate, signed),
+                        predicate: witness.predicate,
+                        signed,
+                        operand_type: witness.operand_type,
+                        left: value(&witness.left),
+                        right: value(&witness.right),
+                        compare_site: Site::Instruction {
+                            block: id,
+                            ordinal: witness.ordinal,
+                        },
+                        compare_span: spans[&witness.result],
+                    }
+                } else {
+                    Opcode::Branch {
+                        condition: value(condition),
+                    }
                 },
                 [true_edge, false_edge]
                     .into_iter()
@@ -614,7 +644,9 @@ pub(in crate::backend) fn select<'p>(
             &edges,
         )?;
     }
-    let selected = verify_selected(builder.finish(), &verifier).map_err(SelectionError::Verify)?;
+    let draft = builder.finish();
+    super::compare_branch::check_selected(body, &draft).map_err(SelectionError::Derivation)?;
+    let selected = verify_selected(draft, &verifier).map_err(SelectionError::Verify)?;
     super::requests::check_references(&requests, selected.receipt().references())?;
     Ok(selected)
 }
@@ -635,6 +667,7 @@ impl std::fmt::Display for SelectionError {
             Self::Abi(error) => write!(f, "native ABI invariant: {error:?}"),
             Self::Build(error) => write!(f, "native selected construction: {error:?}"),
             Self::Verify(errors) => write!(f, "native selected publication: {errors:?}"),
+            Self::Derivation(error) => write!(f, "native compare-branch derivation: {error:?}"),
             Self::Plan(error) => write!(f, "native planning invariant: {error:?}"),
             Self::Inventory(error) => write!(f, "native inventory invariant: {error:?}"),
         }

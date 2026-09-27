@@ -47,8 +47,8 @@ terminal has two assigned integer register inputs and expands as one width-corre
 compare followed by condition-specific true and unconditional false jumps. Its
 ordered physical targets preserve the selected edge identities; the separate
 physical checker reconstructs the condition, width, operands, and targets.
-Production selection still forms the ordinary comparison value and branch.
-Division and shifts use their fixed register contracts. TLS expands to the explicit local-exec address sequence.
+Other comparisons still materialize their result and use the ordinary branch
+recipe. Division and shifts use their fixed register contracts. TLS expands to the explicit local-exec address sequence.
 
 The entry block pushes the incoming FP, establishes FP, reserves the fixed
 aligned body, performs entry transfers and jumps to the selected entry. Saves

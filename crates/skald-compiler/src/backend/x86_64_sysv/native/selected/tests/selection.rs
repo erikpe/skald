@@ -11,10 +11,14 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
     }
     let mut counts = std::collections::HashSet::new();
     let mut comparisons = 0;
+    let mut fused = 0;
     let mut finite_bundles = 0;
     for_sources(&source, |context, lower| {
         let formation = super::super::formation::FormationPlan::analyze(lower);
-        let retained_values = lower.draft().values().len() - formation.omitted_values().len();
+        let (candidates, _) =
+            super::super::compare_branch::analyze(lower, |id| formation.omits(id));
+        let retained_values =
+            lower.draft().values().len() - formation.omitted_values().len() - candidates.len();
         let body = select(context, lower).unwrap();
         assert_eq!(
             body.draft().identity().callable,
@@ -31,6 +35,12 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
                     assert_eq!(values.len(), retained_values);
                     assert_eq!(blocks.len(), lower.draft().blocks().len());
                     assert_eq!(objects.len(), lower.draft().objects().len());
+                }
+                SelectedFact::Terminal {
+                    payload: Some(payload),
+                    ..
+                } if matches!(payload.opcode, Opcode::IntegerCompareBranch { .. }) => {
+                    fused += 1;
                 }
                 SelectedFact::Instruction { payload, .. } => {
                     counts.insert(std::mem::discriminant(&payload.opcode));
@@ -58,7 +68,8 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
         })
         .unwrap();
     });
-    assert_eq!(comparisons, 25);
+    assert!(fused > 0);
+    assert_eq!(comparisons + fused, 25);
     assert!(finite_bundles >= 7); // Four parity bundles, sign flip, byte multiply, float constant.
     assert!(counts.len() >= 9); // Dead object-address cells no longer contribute a distinct opcode.
 }
@@ -144,14 +155,21 @@ fn duplicate_parameter_edges_get_distinct_forwarders_after_the_atomic_branch() {
     builder.define_block(entry, &[]).unwrap();
     builder.define_block(exit, &[parameter]).unwrap();
     builder.set_entry(entry).unwrap();
-    let condition = builder
-        .append(entry, lir::Operation::Constant(lir::Constant::Bool(true)))
-        .unwrap()[0];
     let first = builder
         .append(entry, lir::Operation::Constant(lir::Constant::I64(11)))
         .unwrap()[0];
     let second = builder
         .append(entry, lir::Operation::Constant(lir::Constant::I64(22)))
+        .unwrap()[0];
+    let condition = builder
+        .append(
+            entry,
+            lir::Operation::Compare {
+                predicate: crate::primitive_comparison::PrimitiveComparisonPredicate::LessThan,
+                left: first,
+                right: second,
+            },
+        )
         .unwrap()[0];
     builder
         .terminate(
@@ -199,7 +217,7 @@ fn duplicate_parameter_edges_get_distinct_forwarders_after_the_atomic_branch() {
                 assert_eq!(edges[0].1.len(), 1);
                 forwarding.push((slot, edges[0].1[0]));
             }
-            if matches!(payload.opcode, Opcode::Branch { .. }) {
+            if matches!(payload.opcode, Opcode::IntegerCompareBranch { .. }) {
                 assert!(matches!(payload.describe().bundle, Some(Bundle::Atomic)));
                 assert!(edges.iter().all(|(_, args)| args.is_empty()));
             }

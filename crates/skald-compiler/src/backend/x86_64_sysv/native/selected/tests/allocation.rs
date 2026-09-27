@@ -123,9 +123,10 @@ fn calls_failures_loops_and_edge_parameters_keep_exact_allocator_facts() {
     assert!(summaries
         .iter()
         .any(|summary| summary.view.blocks.len() > 3));
-    assert!(instructions
-        .iter()
-        .any(|instruction| instruction.family == Some("branch")));
+    assert!(instructions.iter().any(|instruction| matches!(
+        instruction.family,
+        Some("branch" | "integer-compare-branch")
+    )));
 }
 
 #[test]

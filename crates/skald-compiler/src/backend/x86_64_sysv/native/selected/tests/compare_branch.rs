@@ -331,39 +331,168 @@ fn synthetic_case(
 }
 
 #[test]
-fn ordinary_selection_keeps_materialized_integer_comparisons_and_branches() {
-    let mut comparisons = 0;
-    let mut branches = 0;
+fn direct_integer_branch_omits_comparison_value_and_retest() {
+    let mut fused = 0;
     for_sources(
         "fn main() -> i64 { var value: i64 = 2; if (value < 3) { return 1; } return 0; }",
         |context, lower| {
             let selected = select(context, lower).unwrap();
+            super::super::compare_branch::check_selected(lower, selected.draft()).unwrap();
             selected
                 .visit(|fact| {
-                    match fact {
-                        SelectedFact::Instruction { payload, .. }
-                            if matches!(payload.opcode(), Opcode::IntegerCompare { .. }) =>
-                        {
-                            comparisons += 1;
+                    if let SelectedFact::Terminal {
+                        payload: Some(payload),
+                        ..
+                    } = fact
+                    {
+                        if let Opcode::IntegerCompareBranch { .. } = payload.opcode() {
+                            fused += 1;
                         }
-                        SelectedFact::Terminal {
-                            payload: Some(payload),
-                            ..
-                        } => {
-                            assert!(!matches!(
-                                payload.opcode(),
-                                Opcode::IntegerCompareBranch { .. }
-                            ));
-                            if matches!(payload.opcode(), Opcode::Branch { .. }) {
-                                branches += 1;
-                            }
-                        }
-                        _ => {}
                     }
                     Ok::<_, std::convert::Infallible>(())
                 })
                 .unwrap();
         },
     );
-    assert!(comparisons > 0 && branches > 0);
+    assert!(fused > 0);
+}
+
+#[test]
+fn lower_derivation_rejects_corrupted_selected_claims() {
+    use super::super::compare_branch::{check_selected, Failure};
+
+    for_sources(
+        "fn main() -> i64 { var value: i64 = 2; if (value < 3) { return 1; } return 0; }",
+        |context, lower| {
+            for corruption in 0..7 {
+                let selected = select(context, lower).unwrap();
+                let mut editor = selected.into_editor();
+                let mut fused = None;
+                editor
+                    .draft()
+                    .visit(|fact| {
+                        if let SelectedFact::Terminal {
+                            block,
+                            payload: Some(payload),
+                            ..
+                        } = fact
+                        {
+                            if let Opcode::IntegerCompareBranch {
+                                compare_site:
+                                    Site::Instruction {
+                                        block: lower_block,
+                                        ordinal,
+                                    },
+                                left,
+                                ..
+                            } = payload.opcode()
+                            {
+                                fused = Some((block, *lower_block, *ordinal, left.value));
+                            }
+                        }
+                        Ok::<_, std::convert::Infallible>(())
+                    })
+                    .unwrap();
+                let Some((block, lower_block, ordinal, left_value)) = fused else {
+                    continue;
+                };
+                let result = lower.draft().block_by_id(lower_block).unwrap().instructions[ordinal]
+                    .results[0];
+                match corruption {
+                    0 => editor.corrupt_terminal(block, |payload, _| {
+                        if let Opcode::IntegerCompareBranch { compare_site, .. } =
+                            &mut payload.opcode
+                        {
+                            *compare_site = Site::Instruction {
+                                block: lower_block,
+                                ordinal: 0,
+                            };
+                        }
+                    }),
+                    1 => editor.corrupt_terminal(block, |payload, _| {
+                        if let Opcode::IntegerCompareBranch { predicate, .. } = &mut payload.opcode
+                        {
+                            *predicate = Predicate::Equal;
+                        }
+                    }),
+                    2 => editor.corrupt_terminal(block, |payload, _| {
+                        if let Opcode::IntegerCompareBranch { signed, .. } = &mut payload.opcode {
+                            *signed = false;
+                        }
+                    }),
+                    3 => editor.corrupt_terminal(block, |payload, _| {
+                        if let Opcode::IntegerCompareBranch { operand_type, .. } =
+                            &mut payload.opcode
+                        {
+                            *operand_type = plan::ScalarType::U64;
+                        }
+                    }),
+                    4 => editor.corrupt_terminal(block, |payload, _| {
+                        if let Opcode::IntegerCompareBranch { right, .. } = &mut payload.opcode {
+                            right.value = left_value;
+                        }
+                    }),
+                    5 => editor.corrupt_terminal(block, |_, edges| edges.swap(0, 1)),
+                    6 => editor.corrupt_value_origin(result, left_value),
+                    _ => unreachable!(),
+                }
+                let failure =
+                    check_selected(lower, editor.draft()).expect_err("forged fusion rejected");
+                assert!(
+                    matches!(
+                        failure,
+                        Failure::WrongSite
+                            | Failure::WrongSelected
+                            | Failure::WrongBranch
+                            | Failure::WrongType
+                            | Failure::RetainedResult
+                            | Failure::WrongComparison
+                    ),
+                    "{failure:?}"
+                );
+            }
+        },
+    );
+}
+
+#[test]
+fn comparisons_with_other_uses_or_float_operands_keep_materialized_results() {
+    let sources = [
+        "fn test(a:i64,b:i64)->i64{var flag:bool=a<b;if(flag){return 1;}if(flag){return 2;}return 3;} fn main()->i64{return test(1,2);}",
+        "fn test(a:f64,b:f64)->i64{if(a<b){return 1;}return 2;} fn main()->i64{return test(1.0,2.0);}",
+    ];
+    for source in sources {
+        let mut materialized = 0;
+        let mut ordinary_branches = 0;
+        let mut fused = 0;
+        for_sources(source, |context, lower| {
+            let selected = select(context, lower).unwrap();
+            selected
+                .visit(|fact| {
+                    match fact {
+                        SelectedFact::Instruction { payload, .. }
+                            if matches!(
+                                payload.opcode(),
+                                Opcode::IntegerCompare { .. } | Opcode::FloatCompare { .. }
+                            ) =>
+                        {
+                            materialized += 1
+                        }
+                        SelectedFact::Terminal {
+                            payload: Some(payload),
+                            ..
+                        } => match payload.opcode() {
+                            Opcode::Branch { .. } => ordinary_branches += 1,
+                            Opcode::IntegerCompareBranch { .. } => fused += 1,
+                            _ => {}
+                        },
+                        _ => {}
+                    }
+                    Ok::<_, std::convert::Infallible>(())
+                })
+                .unwrap();
+        });
+        assert!(materialized > 0 && ordinary_branches > 0);
+        assert_eq!(fused, 0);
+    }
 }

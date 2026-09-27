@@ -141,8 +141,6 @@ pub(in crate::backend) enum Opcode {
         out: ValueRef,
     },
     /// One checked flag-producing compare and its ordered true/false branch.
-    /// Source formation remains inactive until lower derivation is connected.
-    #[allow(dead_code)]
     IntegerCompareBranch {
         condition: IntegerCondition,
         predicate: PrimitiveComparisonPredicate,

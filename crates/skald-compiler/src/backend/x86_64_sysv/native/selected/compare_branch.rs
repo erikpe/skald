@@ -1,6 +1,7 @@
-//! Reporting-only, target-owned eligibility for direct integer compare branches.
-//! No candidate changes selection until the checked terminal exists.
+//! Target-owned eligibility for direct integer compare branches.
+//! The independent derivation checker does not trust these candidate claims.
 mod derivation;
+pub(in crate::backend) use derivation::Failure;
 
 use super::uses::count_all;
 use crate::backend::{
@@ -69,6 +70,13 @@ pub(super) fn measure_with_omissions(
     body: &VerifiedCallable<'_>,
     is_omitted: impl Fn(LoweredValueId) -> bool,
 ) -> Metrics {
+    analyze(body, is_omitted).1
+}
+
+pub(super) fn analyze(
+    body: &VerifiedCallable<'_>,
+    is_omitted: impl Fn(LoweredValueId) -> bool,
+) -> (BTreeMap<LoweredBlockId, Witness>, Metrics) {
     let lower = body.draft();
     let types: BTreeMap<_, _> = lower.values().map(|(id, value)| (id, value.ty)).collect();
     let uses = count_all(body);
@@ -80,6 +88,7 @@ pub(super) fn measure_with_omissions(
     }
     let inspector = derivation::Inspector::new(body);
     let mut metrics = Metrics::default();
+    let mut candidates = BTreeMap::new();
     for (block_id, block) in lower.blocks() {
         for (ordinal, instruction) in block.instructions.iter().enumerate() {
             let Operation::Compare {
@@ -129,7 +138,8 @@ pub(super) fn measure_with_omissions(
                     };
                     inspector
                         .check(&witness, true)
-                        .expect("reported candidate must satisfy independent lower inspection");
+                        .expect("eligible candidate must satisfy independent lower inspection");
+                    candidates.insert(block_id, witness);
                     match ty {
                         ScalarType::I64 => metrics.eligible_i64 += 1,
                         ScalarType::U64 => metrics.eligible_u64 += 1,
@@ -142,8 +152,10 @@ pub(super) fn measure_with_omissions(
             }
         }
     }
-    metrics
+    (candidates, metrics)
 }
+
+pub(super) use derivation::check_selected;
 
 #[cfg(test)]
 mod tests;

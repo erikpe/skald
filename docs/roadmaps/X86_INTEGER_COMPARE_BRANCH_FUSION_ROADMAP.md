@@ -1,10 +1,11 @@
 # x86 Integer Compare-to-Branch Fusion Roadmap
 
-Status: in progress; CB03 complete, CB04 is next. Frozen design:
+Status: in progress; CB04 complete, CB05 is next. Frozen design:
 [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md).
 Implementation baseline: `e5c80b7d`, the last committed state before CB01
 code work. CB02 starts from committed CB01 endpoint `ce334e28`; CB03 starts from
-committed CB02 endpoint `85611fa9`. Use the
+committed CB02 endpoint `85611fa9`; CB04 starts from committed CB03
+endpoint `f4467bd8`. Use the
 implementation baseline for the final cumulative diff. The
 [eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains anchored to `1df286a1` as historical measurement evidence.
 
@@ -43,7 +44,7 @@ measurements, not the 1,298 static numeric VM candidates alone.
 - [x] CB01 — Freeze exact eligibility and committed baseline capture
 - [x] CB02 — Add independently checked selected terminal vocabulary
 - [x] CB03 — Add checked physical recipe and condition-aware fallthrough
-- [ ] CB04 — Select the fused form with lower derivation proof
+- [x] CB04 — Select the fused form with lower derivation proof
 - [ ] CB05 — Measure and apply the frozen adoption decision
 - [ ] CB06 — Cumulative review, cleanup, and closure
 
@@ -163,18 +164,18 @@ compare-result and branch path until CB04.
 **Purpose:** activate the optimization only where its omitted boolean and
 compare/branch association are proved against verified lower input.
 
-- [ ] Use CB01 analysis in x86 selection to omit the exact one-use compare
+- [x] Use CB01 analysis in x86 selection to omit the exact one-use compare
   result and ordinary compare instruction, and emit the checked terminal with
   its compare origin/span and ordered successors. Preserve edge forwarding
   and fallback for every excluded case.
-- [ ] Run the separate derivation check before selected publication. Reject
+- [x] Run the separate derivation check before selected publication. Reject
   wrong compare site, result, operand type/identity, predicate, signedness,
   use count, edge order, or retained value; target verification must not infer
   these facts from a planner annotation alone.
-- [ ] Ensure generated numeric correction/`CheckBranch` guards and trace or
+- [x] Ensure generated numeric correction/`CheckBranch` guards and trace or
   failure paths remain on their existing proof route. Update selected/physical
   dumps and living documentation to describe actual production behavior.
-- [ ] Resolve CB02/CB03 temporary inactivity in the artifact ledger. Add
+- [x] Resolve CB02/CB03 temporary inactivity in the artifact ledger. Add
   source-to-assembly and negative-use witnesses spanning integer widths,
   signed/unsigned predicates, edge arguments, and both trace policies.
 
@@ -184,6 +185,20 @@ physical drafts, relevant golden tests, `make check`, and `make msrv-check`.
 **Exit criteria:** every formed site has no selected boolean definition or
 retest, all excluded cases retain old semantics, and all independent checks
 pass. This is a correctness checkpoint, not an adoption decision.
+
+**CB04 record:** Selection consumes CB01's strict witnesses, omits each
+one-use comparison result and comparison instruction, and emits the fused
+terminal with its comparison site/span and ordered edges. The separate
+prepublication check scans the finished selected graph and the resident verified
+lower body, not the candidate set: it checks the exact compare/result, complete
+lower use count, types, operand origin maps, predicate, condition, signedness,
+span, absent materialization, and direct or occurrence-specific forwarded
+edges. Forged selected fields, edge order and retained results reject. The
+inactive-opcode allowance is removed. Signed `i64`, unsigned `u64`, and `u8`
+source programs execute through native assembly with enabled and omitted trace;
+extra-use and floating comparisons retain the ordinary path. Existing numeric
+correction guards and full native owner tests pass. This is a correctness
+checkpoint; measured adoption remains CB05.
 
 ### CB05 — Measure and apply the frozen adoption decision
 
@@ -245,10 +260,10 @@ criterion; the accepted result is documented and the roadmap is archived.
 | Artifact | Introduced | Planned disposition | Retain only if |
 | --- | --- | --- | --- |
 | Reporting-only eligibility metrics and baseline capture | CB01 | Keep through CB05; review the reporting owner for retention in CB06 | It remains useful for a documented follow-up and has bounded cost |
-| Selected terminal and narrow dead-code allowance | CB02 | Physical recipe added in CB03; activate selection and remove allowance in CB04; remove if CB05 is no-go | The fused form passes the adoption gate |
+| Selected terminal and narrow dead-code allowance | CB02 | Selection activated and allowance removed in CB04; remove terminal if CB05 is no-go | The fused form passes the adoption gate |
 | Explicit physical rejection of inactive terminal | CB02 | Removed in CB03 after checked recipe and independent verification | — |
-| Physical recipe and generalized renderer inversion | CB03 | Activate recipe in CB04; on no-go remove unused recipe; review renderer separately in CB05/CB06 | Renderer has independent verified use and measured/reviewed value |
-| Selection formation gate, aliases, or fallback switch, if introduced | CB04 | Remove by CB05/CB06; ordinary opcode remains the fallback | A continuing nonexperimental production need is demonstrated |
+| Physical recipe and generalized renderer inversion | CB03 | Recipe active in CB04; on no-go remove unused recipe; review renderer separately in CB05/CB06 | Renderer has independent verified use and measured/reviewed value |
+| Selection formation gate, aliases, or fallback switch, if introduced | CB04 | None introduced; strict eligibility analysis chooses the fused form and ordinary opcode remains the fallback | — |
 | Temporary benchmark binaries and assembly | CB01/CB05 | Store outside source, retain only indexed measurements and reproduction method | A canonical, bounded test corpus requires an artifact |
 
 Add concrete file/symbol names and introducing commits to this ledger as tasks
