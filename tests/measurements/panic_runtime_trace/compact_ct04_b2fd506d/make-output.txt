@@ -1,0 +1,19 @@
+make -C runtime
+make[1]: Entering directory '/home/eka/git/skald/runtime'
+make[1]: Leaving directory '/home/eka/git/skald/runtime'
+cargo build --locked --profile golden -p skac -p skald-golden
+    Finished `golden` profile [optimized] target(s) in 0.05s
+python3 scripts/measure_panic_runtime_trace.py --compiler target/golden/skac
+artifacts: build/measurements/panic-runtime-trace/run-2ioqpq3n
+runtime: build/runtime/libskald_runtime.a
+runtime_sha256: 4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8
+workload               policy   asm_bytes  instructions  tls_refs  push/pop/replace  trace_instr  binary_bytes  median_ms  time_delta
+---------------------  -------  ---------  ------------  --------  ----------------  -----------  ------------  ---------  ----------
+call_recursion         enabled  5271       97            8         n/a               n/a          17064         101.202    +16.1%    
+call_recursion         omitted  2602       73            0         n/a               n/a          16984         87.149     -         
+tight_loop             enabled  4629       104           4         n/a               n/a          17064         51.981     -0.3%     
+tight_loop             omitted  3259       92            0         n/a               n/a          16984         52.123     -         
+allocation             enabled  7776       169           7         n/a               n/a          17064         63.296     +6.5%     
+allocation             omitted  5146       145           0         n/a               n/a          17064         59.457     -         
+representative_golden  enabled  902586     27229         164       n/a               n/a          169304        0.475      +6.2%     
+representative_golden  omitted  769718     26095         0         n/a               n/a          140632        0.447      -         

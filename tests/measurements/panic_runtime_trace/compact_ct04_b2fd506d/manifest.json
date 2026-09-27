@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "roadmap_task": "CT04",
+  "roadmap_baseline_commit": "a8e7f42aa51a7cf19fa013f709573b71b1a66e5e",
+  "source_head": "b2fd506d493e44e43a4c94d73ad9778cbb3bcfc3",
+  "source_state": "Measurement used the committed CT03 implementation; CT04 test/documentation edits do not change emission recipes.",
+  "compiler": {
+    "path": "target/golden/skac",
+    "sha256": "2feb36edde214d463f214e698f318f1cd1df111475677e9e34472463c431e353",
+    "profile": "golden"
+  },
+  "runtime": {
+    "archive": "build/runtime/libskald_runtime.a",
+    "archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+    "configuration_file": "build/runtime/build-config.txt",
+    "configuration": {
+      "format": 1,
+      "cc": "cc",
+      "ar": "ar",
+      "cflags": "-O2 -std=c11 -Wall -Wextra -Werror -Iinclude"
+    }
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cc": "13.3.0",
+    "python": "Python 3.12.3"
+  },
+  "environment": {
+    "system": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor"
+  },
+  "harness": {
+    "path": "scripts/measure_panic_runtime_trace.py",
+    "sha256": "f9289943885f677e7bd44e988b0b09801b1d6b82852ea8317ad976950708fe91",
+    "warmups": 2,
+    "repeats": 9,
+    "command": "python3 scripts/measure_panic_runtime_trace.py --compiler target/golden/skac --json"
+  },
+  "report_sha256": "b81332f0bc8217dbceceee7261d0be506aec7ffc0cc089ae5aaaa375147c4e8d"
+}

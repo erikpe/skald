@@ -35,5 +35,9 @@ reversed-order reports and exact build/harness provenance, replays the immutable
 RA09 thresholds, classifies all stack storage, and authorizes the RA12 go branch.
 
 [`panic_runtime_trace/compact_ct01_8a8f6dda/`](panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
-retains the CT01 checked-emitter enabled/omitted baseline with raw timings and
-separate compiler-owned trace recipe and allocator-transfer counts.
+retains the initial checked-emitter enabled/omitted baseline with raw timings
+and separate compiler-owned trace recipe and allocator-transfer counts.
+
+[`panic_runtime_trace/compact_ct04_b2fd506d/`](panic_runtime_trace/compact_ct04_b2fd506d/README.md)
+retains the compact direct-cell endpoint, including repeated enabled/omitted
+samples, exact focused instruction deltas, size changes, and build provenance.

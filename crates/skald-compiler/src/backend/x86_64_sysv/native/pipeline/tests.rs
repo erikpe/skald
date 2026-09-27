@@ -1000,8 +1000,29 @@ fn checked_trace_event_observation_covers_frames_calls_failures_and_omission() {
     }
 }
 
+fn emitted_text_instructions(assembly: &str) -> u64 {
+    let mut in_text = false;
+    assembly
+        .lines()
+        .filter(|line| {
+            if *line == ".text" {
+                in_text = true;
+            } else if line.starts_with(".section ") {
+                in_text = false;
+            }
+            let instruction = line.trim();
+            in_text
+                && !instruction.is_empty()
+                && !instruction.starts_with(['.', '#'])
+                && !instruction.ends_with(':')
+        })
+        .count()
+        .try_into()
+        .unwrap()
+}
+
 #[test]
-fn trace_benchmark_fixtures_retain_checked_event_counts() {
+fn trace_fixtures_gate_compact_event_and_whole_program_costs() {
     let cases = [
         (
             "call_recursion",
@@ -1011,6 +1032,7 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
             )),
             (2, 4, 2),
             [(12, 0), (8, 0), (4, 0)],
+            24,
         ),
         (
             "tight_loop",
@@ -1020,6 +1042,7 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
             )),
             (1, 2, 1),
             [(6, 0), (4, 0), (2, 0)],
+            12,
         ),
         (
             "allocation",
@@ -1029,11 +1052,12 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
             )),
             (2, 3, 3),
             [(12, 0), (6, 0), (6, 0)],
+            24,
         ),
     ];
-    for (name, source, expected_events, expected_costs) in cases {
+    for (name, source, expected_events, expected_costs, expected_delta) in cases {
         let fixture = fixture(MirMode::Default, source);
-        let (_, _, observer) = inspect_with_details(
+        let (enabled_assembly, _, observer) = inspect_with_details(
             &fixture,
             RuntimeTracePolicy::Enabled,
             true,
@@ -1062,6 +1086,22 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
         });
         assert_eq!(actual, expected_events, "{name} events");
         assert_eq!(cost, expected_costs, "{name} recipe and transfer counts");
+        let (omitted_assembly, _, omitted) = inspect_with_details(
+            &fixture,
+            RuntimeTracePolicy::Omitted,
+            true,
+            LowLevelInspectionSelection::new().with_physical(),
+        )
+        .unwrap();
+        let delta = count_metric(&observer, phase, "instructions")
+            - count_metric(&omitted, phase, "instructions");
+        assert_eq!(delta, expected_delta, "{name} physical instruction delta");
+        assert_eq!(
+            emitted_text_instructions(&enabled_assembly)
+                - emitted_text_instructions(&omitted_assembly),
+            expected_delta,
+            "{name} emitted instruction delta"
+        );
     }
 }
 

@@ -1,6 +1,6 @@
 # Compact Native Trace Emission Roadmap
 
-Status: active; CT03 complete, CT04 is next.
+Status: active; CT04 complete, CT05 is next.
 Implementation baseline: `a8e7f42aa51a7cf19fa013f709573b71b1a66e5e`, the last commit before roadmap creation. The user normally commits between PR-sized tasks; inspect history as well as the working tree before each task and at closure.
 
 Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. The [retained CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md) measures ten-instruction pushes, five-instruction pops and location updates, plus one adjacent allocator transfer per push in the focused fixtures. Enabled-minus-omitted instruction deltas are 52, 26, and 52. These are baseline observations, not accepted final budgets.
@@ -22,7 +22,7 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 - [x] CT01 — Freeze checked trace cost and verification witnesses
 - [x] CT02 — Select and realize direct trace-record cells
 - [x] CT03 — Select and realize direct TLS-head cells
-- [ ] CT04 — Resolve measured allocator transfers and set the compactness decision
+- [x] CT04 — Resolve measured allocator transfers and set the compactness decision
 - [ ] CT05 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
@@ -77,14 +77,16 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 **Purpose:** approach the historical budget where the checked allocator permits it without hiding a register policy.
 
-- [ ] Repeat CT01 event-level and enabled/omitted measurements at the same fixture boundary. Attribute each remaining instruction above 6/2/2 to a recipe, allocator transfer, frame/prologue difference, or unrelated codegen change.
-- [ ] If one repeated trace-local transfer family remains, make only a narrowly justified constraint/tie or recipe change and prove liveness, ABI arguments/results, caller clobbers, flags, and spills under pressure. Do not add unverified late peepholes or permanently fix `r11`.
-- [ ] Freeze deterministic no-pressure event counts and three enabled/omitted fixture thresholds from the accepted implementation. Explain any justified gap from 6/2/2 and 24/12/24 and why further compaction is outside this roadmap.
-- [ ] Compare repeated runtime, text/linked size, metadata, and omission with CT01. Keep timing non-gating and update the maintained [trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) with the checked-emitter result.
+- [x] Repeat CT01 event-level and enabled/omitted measurements at the same fixture boundary. Attribute each remaining instruction above 6/2/2 to a recipe, allocator transfer, frame/prologue difference, or unrelated codegen change.
+- [x] If one repeated trace-local transfer family remains, make only a narrowly justified constraint/tie or recipe change and prove liveness, ABI arguments/results, caller clobbers, flags, and spills under pressure. Do not add unverified late peepholes or permanently fix `r11`.
+- [x] Freeze deterministic no-pressure event counts and three enabled/omitted fixture thresholds from the accepted implementation. Explain any justified gap from 6/2/2 and 24/12/24 and why further compaction is outside this roadmap.
+- [x] Compare repeated runtime, text/linked size, metadata, and omission with CT01. Keep timing non-gating and update the maintained [trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) with the checked-emitter result.
 
 **Tests:** event-count and allocation-pressure cases, enabled/omitted count assertions, `make runtime-trace-benchmark`, focused goldens, `make compiler-test`, `make check`, and `git diff --check`.
 
 **Exit criteria:** every residual instruction has an owner; deterministic counts are regression-gated at the best checked result; any unmet historical target has a measured stop decision.
+
+**Implementation record:** The [retained compact capture](../../tests/measurements/panic_runtime_trace/compact_ct04_b2fd506d/README.md) uses committed CT03 source `b2fd506d` and records the full Make-target run, a separate structured run with raw repeated samples, and exact compiler/runtime/harness provenance. Checked event groups are 6/2/2 instructions with zero adjacent allocator transfers in all three focused workloads. Their enabled-minus-omitted physical and emitted-text deltas are 24/12/24, exactly the event totals, so there is no remaining trace-local transfer or extra frame/prologue instruction to justify a constraint, tie, or recipe change. The accepted counts and deltas are now deterministic compiler tests, including omission. Compared with CT01, the representative golden's whole-program instruction delta falls from 2,626 to 1,134 and its linked-size increase from 36,864 to 28,672 bytes. Trace metadata layout and data emission are unchanged from CT01; their size contribution remains. Runtime timings remain non-gating because the two repeated runs differed substantially on this host. `make runtime-trace-benchmark`, `make compiler-test`, `make check`, `make docs-check`, and `git diff --check` passed. The compactness decision is to retain the current checked implementation and proceed to CT05 without allocator tuning; metadata/linker size and noisy runtime timing are not reasons to weaken the verified trace path.
 
 ### CT05 — Review the cumulative change, clean artifacts, and close
 

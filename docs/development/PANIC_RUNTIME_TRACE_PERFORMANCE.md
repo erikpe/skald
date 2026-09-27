@@ -105,18 +105,18 @@ linked executable by 22.3%. Small programs gained only 0–80 linked bytes after
 section and page alignment despite visibly larger textual assembly.
 
 These historical direct-emitter results supported the default-on policy. The
-current checked emitter retains the same enabled/omitted trace contract. The
-[CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
-measures its present cost separately from this historical acceptance capture. They did not justify a target-private
-dataflow optimization: the measured instruction deltas were the reviewed
-sequences, failure-only stores were off successful paths, and removing
-a location update without a proven incoming-location fact would weaken
-correctness for modest uncertain gain. Future optimization work should begin
-with a fresh profile and retain `--omit-runtime-trace` as the exact baseline.
+checked emitter retains the same enabled/omitted trace contract; the
+[initial checked capture](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
+measures its earlier cost separately. The historical result did not justify
+removing trace updates through a target-private dataflow pass: its instruction
+deltas matched the reviewed sequences, and removing a location update without
+a proven incoming-location fact would weaken correctness for uncertain gain.
+Future optimization measurements should retain `--omit-runtime-trace` as the
+exact baseline.
 
-## CT01 checked-emitter baseline
+## Initial checked-emitter baseline
 
-The [retained CT01 capture](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
+The [retained initial capture](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md)
 records all four enabled/omitted workloads, raw repeated samples, compiler and
 runtime provenance, and the environment. The checked physical observer counts
 trace events from lower origins, selected sites, and physical groups. In the
@@ -132,8 +132,38 @@ include static trace metadata, frame-size changes, or unrelated instructions.
 | Tight loop | 1/2/1 | 25 + 1 | 26 |
 | Allocation | 2/3/3 | 50 + 2 | 52 |
 
-This observation is an initial cost baseline for the compact-trace roadmap,
-not an accepted threshold for the final implementation. The representative
-golden measures whole-program size and timing; its many trace events are not
-attributed here to individual physical groups. Runtime timings remain
-non-gating and should be compared only using repeated local runs.
+This observation is the initial cost baseline, not the current instruction
+budget. The representative golden measures whole-program size and timing; its
+many trace events are not attributed here to individual physical groups.
+
+## Current checked-emitter result
+
+The [retained compact capture](../../tests/measurements/panic_runtime_trace/compact_ct04_b2fd506d/README.md)
+uses the same fixtures and harness after direct record and TLS-head cells were
+implemented. The checked physical observer now measures six instructions per
+push, two per pop, and two per location replacement, with no adjacent allocator
+transfers in the focused fixtures. The enabled-minus-omitted instruction deltas
+match those event totals exactly:
+
+| Workload | Push/pop/location events | Recipe instructions | Adjacent transfers | Whole-program instruction delta |
+|---|---:|---:|---:|---:|
+| Call recursion | 2/4/2 | 24 | 0 | 24 |
+| Tight loop | 1/2/1 | 12 | 0 | 12 |
+| Allocation | 2/3/3 | 24 | 0 | 24 |
+
+These counts and the three whole-program deltas are deterministic compiler
+test gates. The representative golden's whole-program instruction delta fell
+from 2,626 to 1,134; its enabled linked-size increase fell from 36,864 to
+28,672 bytes. Trace metadata layout and data emission did not change during
+the compact-recipe migration; static metadata and linker alignment remain part
+of size. The
+benchmark script intentionally continues to report checked-emitter sequence
+counts as `n/a`; event boundaries come from the checked physical observer,
+not mnemonic parsing.
+
+Runtime timing remains non-gating. Within the retained structured run,
+recursion measured 35.221/26.986 ms enabled/omitted and allocation measured
+37.523/36.067 ms; the separate Make-target run measured 101.202/87.149 ms
+and 63.296/59.457 ms. This host variation makes absolute cross-run timing
+comparisons unreliable. Both runs preserved successful execution and exact
+omission of trace TLS references.
