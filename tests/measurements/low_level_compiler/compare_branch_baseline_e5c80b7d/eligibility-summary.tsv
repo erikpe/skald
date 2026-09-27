@@ -1,0 +1,9 @@
+case	compare-branch candidates	eligible compare-branches	eligible i64 compare-branches	eligible u64 compare-branches	eligible u8 compare-branches	retained compare-branch other types	retained compare-branch nonterminal	retained compare-branch cross-block	retained compare-branch extra-use	retained compare-branch branch-kind	retained compare-branch formation-conflict
+u64_while	2	2	0	2	0	0	0	0	0	0	0
+u8_range	3	3	0	2	1	0	0	0	0	0	0
+scalar_omitted	196	104	12	88	4	44	48	0	0	0	0
+scalar_enabled	196	104	12	88	4	44	48	0	0	0	0
+allocation_pilot	6	5	5	0	0	0	1	0	0	0	0
+vec_growth	85	49	1	48	0	20	16	0	0	0	0
+primitive_profile	302	117	5	111	1	75	110	0	0	0	0
+vm_modules	3330	1298	55	1236	7	1098	927	7	0	0	0

@@ -1,13 +1,10 @@
 # x86 Integer Compare-to-Branch Fusion Roadmap
 
-Status: planned; CB01 is next. Frozen design:
+Status: in progress; CB01 complete, CB02 is next. Frozen design:
 [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md).
-Implementation baseline: `1df286a1` is the last committed state at roadmap
-creation. The investigation and design are currently uncommitted documentation;
-record the actual last commit before CB01 code work if the user commits them
-first. Use that implementation commit for the final cumulative diff. The
-[eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains
-anchored to `1df286a1` as historical measurement evidence.
+Implementation baseline: `e5c80b7d`, the last committed state before CB01
+code work. Use it for the final cumulative diff. The
+[eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md) remains anchored to `1df286a1` as historical measurement evidence.
 
 Replace only a proved, one-use final integer comparison and its ordinary branch
 with one checked x86 selected terminal. The lower graph, ordered edges and
@@ -41,7 +38,7 @@ measurements, not the 1,298 static numeric VM candidates alone.
 
 ## Progress
 
-- [ ] CB01 — Freeze exact eligibility and committed baseline capture
+- [x] CB01 — Freeze exact eligibility and committed baseline capture
 - [ ] CB02 — Add independently checked selected terminal vocabulary
 - [ ] CB03 — Add checked physical recipe and condition-aware fallthrough
 - [ ] CB04 — Select the fused form with lower derivation proof
@@ -55,20 +52,20 @@ measurements, not the 1,298 static numeric VM candidates alone.
 **Purpose:** make the strict one-use claim reproducible and preserve the
 pre-formation comparator before introducing a new opcode.
 
-- [ ] Record the actual last committed implementation baseline, toolchain,
+- [x] Record the actual last committed implementation baseline, toolchain,
   runtime archive, source/configuration manifest, and pre-change callable and
   binary measurements for the eight [audit cases](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md).
   Distinguish shared standard-library callables across cases.
-- [ ] Add a private target-owned, reporting-only eligibility analysis over
+- [x] Add a private target-owned, reporting-only eligibility analysis over
   verified lower values and complete uses. Classify eligible numeric sites and
   retained reasons (other type, nonterminal, cross-block, extra use, branch
   kind, or formation conflict). Reconcile counts with the audit rather than
   embedding its numbers as program behavior.
-- [ ] Define a separate lower-derivation inspection interface that later
+- [x] Define a separate lower-derivation inspection interface that later
   validates exact compare site/result, ordered branch edges, predicate,
   representation, and omitted boolean. It must not simply trust the formation
   plan's candidate set.
-- [ ] Record the baseline artifact and metric definitions in a reproducible
+- [x] Record the baseline artifact and metric definitions in a reproducible
   measurement location; keep capture outputs out of source and the roadmap.
 
 **Tests:** focused analysis fixtures for both eligible widths/signedness and
@@ -79,6 +76,14 @@ or assembly change.
 **Exit criteria:** exact typed counts and per-callable baseline are recorded;
 all ordinary native output remains unchanged; the derivation contract is
 reviewable before selection can omit a value.
+
+**CB01 record:** [baseline capture](../../tests/measurements/low_level_compiler/compare_branch_baseline_e5c80b7d/README.md)
+contains the committed source manifest, toolchain/runtime hashes, raw per-callable
+metrics, binary measurements, assembly hashes and typed eligibility summary.
+Eligible totals match the earlier audit across all eight cases. All eight
+assembly files are byte-identical to `e5c80b7d`; the new reporting metrics do
+not alter production selection. The lower inspector is active for reported
+candidates and will be connected to selected-result absence in CB04.
 
 ### CB02 — Add independently checked selected terminal vocabulary
 
@@ -214,7 +219,7 @@ criterion; the accepted result is documented and the roadmap is archived.
 
 | Artifact | Introduced | Planned disposition | Retain only if |
 | --- | --- | --- | --- |
-| Eligibility metrics/capture probe | CB01 | Keep a narrow reproducible reporting owner through CB05; remove transient instrumentation in CB05/CB06 | It remains useful for a documented follow-up and has bounded cost |
+| Reporting-only eligibility metrics and baseline capture | CB01 | Keep through CB05; review the reporting owner for retention in CB06 | It remains useful for a documented follow-up and has bounded cost |
 | Selected terminal before production use | CB02 | Activate in CB04; remove with its descriptor if CB05 is no-go | The fused form passes the adoption gate |
 | Physical recipe and generalized renderer inversion | CB03 | Activate recipe in CB04; on no-go remove unused recipe; review renderer separately in CB05/CB06 | Renderer has independent verified use and measured/reviewed value |
 | Selection formation gate, aliases, or fallback switch, if introduced | CB04 | Remove by CB05/CB06; ordinary opcode remains the fallback | A continuing nonexperimental production need is demonstrated |

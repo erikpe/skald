@@ -1,4 +1,5 @@
 use super::*;
+use crate::backend::x86_64_sysv::native::selected::uses::operation_uses;
 use crate::backend::{
     lir::{verify_callable, DraftBuilder, Edge, Terminator},
     plan::{

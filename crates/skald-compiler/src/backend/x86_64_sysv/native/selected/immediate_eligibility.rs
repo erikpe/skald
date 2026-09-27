@@ -2,7 +2,7 @@
 //!
 //! This detailed-reporting measurement does not change selection. It remains
 //! available to reproduce the measured no-go and assess a future bounded design.
-use super::uses::{add_use, operation_uses, terminator_uses};
+use super::uses::count_all;
 use crate::backend::{
     graph::{LoweredBlockId, LoweredValueId},
     lir::{BinaryOperation, Constant, Operation, VerifiedCallable},
@@ -48,10 +48,7 @@ pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'
     let lower = body.draft();
     let types: BTreeMap<_, _> = lower.values().map(|(id, fact)| (id, fact.ty)).collect();
     let mut producers = BTreeMap::<LoweredValueId, Producer>::new();
-    let mut uses = types.keys().map(|id| (*id, 0usize)).collect();
-    for input in lower.inputs() {
-        add_use(&mut uses, *input);
-    }
+    let uses = count_all(body);
     for (block_id, block) in lower.blocks() {
         for (ordinal, instruction) in block.instructions.iter().enumerate() {
             if let (Operation::Constant(constant), [result]) =
@@ -66,18 +63,7 @@ pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'
                     },
                 );
             }
-            operation_uses(&instruction.operation, false, |value| {
-                add_use(&mut uses, value)
-            });
         }
-        terminator_uses(
-            block_id,
-            block
-                .terminator
-                .as_ref()
-                .expect("verified lower terminator"),
-            |value| add_use(&mut uses, value),
-        );
     }
 
     let mut metrics = Metrics::default();

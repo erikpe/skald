@@ -1,0 +1,18 @@
+{
+  "assessment_baseline": "1df286a1",
+  "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+  "cases": "crates/skald-compiler/examples/immediate_eligibility.rs",
+  "git_tree": "9b447b67a3396536d049d0532d97eb551920f932",
+  "implementation_baseline": "e5c80b7d",
+  "machine": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "metric_policy": "ReportDetail::Details, per callable; same std callable may recur in multiple cases",
+  "pre_change_capture_executable_sha256": "c319aa99db9da480dd3e9b34991f4b645b265ef8f9ecc9d1e67d51d14c0264ac",
+  "profile": "golden",
+  "raw_metrics": "callable-metrics.tsv.gz from unmodified e5c80b7d executable",
+  "runtime_archive": "build/runtime/libskald_runtime.a",
+  "runtime_archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "source_manifest_sha256": "a3dc0f306b3cdfa78f6623acde215728da63d6121a899ee21d962816eb7c005d",
+  "target": "x86_64-sysv",
+  "typed_eligibility": "eligibility-summary.tsv from CB01 reporting-only code over unchanged lower graph"
+}

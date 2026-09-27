@@ -15,7 +15,8 @@ use crate::backend::{
 use super::super::{
     physical::{PhysicalFact, PhysicalInstruction, VerifiedPhysicalCallable},
     selected::{
-        measure_formation, measure_immediate_eligibility, AddressMode, Instruction, Opcode,
+        measure_formation_and_compare_eligibility, measure_immediate_eligibility, AddressMode,
+        Instruction, Opcode,
     },
 };
 
@@ -176,7 +177,7 @@ pub(super) fn selected(
         Ok(())
     })
     .expect("infallible selected metrics visitor");
-    let formation = measure_formation(lower);
+    let (formation, compare_branches) = measure_formation_and_compare_eligibility(lower);
     let immediates = measure_immediate_eligibility(lower);
     vec![
         count("values", values),
@@ -204,6 +205,41 @@ pub(super) fn selected(
             formation.retained_unrepresentable,
         ),
         count("object address values", object_address_values),
+        count("compare-branch candidates", compare_branches.candidates()),
+        count("eligible compare-branches", compare_branches.eligible()),
+        count(
+            "eligible i64 compare-branches",
+            compare_branches.eligible_i64,
+        ),
+        count(
+            "eligible u64 compare-branches",
+            compare_branches.eligible_u64,
+        ),
+        count("eligible u8 compare-branches", compare_branches.eligible_u8),
+        count(
+            "retained compare-branch other types",
+            compare_branches.retained_other_type,
+        ),
+        count(
+            "retained compare-branch nonterminal",
+            compare_branches.retained_nonterminal,
+        ),
+        count(
+            "retained compare-branch cross-block",
+            compare_branches.retained_cross_block,
+        ),
+        count(
+            "retained compare-branch extra-use",
+            compare_branches.retained_extra_use,
+        ),
+        count(
+            "retained compare-branch branch-kind",
+            compare_branches.retained_branch_kind,
+        ),
+        count(
+            "retained compare-branch formation-conflict",
+            compare_branches.retained_formation_conflict,
+        ),
         count("immediate candidates", immediates.candidates()),
         count("eligible immediate sites", immediates.eligible()),
         count("eligible add immediates", immediates.add),

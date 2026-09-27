@@ -93,12 +93,6 @@ impl FormationPlan {
     }
 }
 
-pub(in crate::backend::x86_64_sysv::native) fn measure(
-    body: &VerifiedCallable<'_>,
-) -> FormationMetrics {
-    FormationPlan::analyze(body).metrics()
-}
-
 #[derive(Clone, Copy)]
 struct Producer<'a> {
     operation: &'a Operation,

@@ -1,7 +1,7 @@
 //! Complete lower-value use traversal shared by target-local formation analyses.
 use crate::backend::{
     graph::LoweredValueId,
-    lir::{Call, CallTarget, Operation, ScalarDomainEvidence, Terminator},
+    lir::{Call, CallTarget, Operation, ScalarDomainEvidence, Terminator, VerifiedCallable},
 };
 use std::collections::BTreeMap;
 
@@ -9,6 +9,32 @@ pub(super) fn add_use(uses: &mut BTreeMap<LoweredValueId, usize>, value: Lowered
     *uses
         .get_mut(&value)
         .expect("verified use has a declared value") += 1;
+}
+
+/// Count every use in the verified lower body before target formation omits
+/// producers or rewrites memory addresses.
+pub(super) fn count_all(body: &VerifiedCallable<'_>) -> BTreeMap<LoweredValueId, usize> {
+    let lower = body.draft();
+    let mut uses = lower.values().map(|(id, _)| (id, 0)).collect();
+    for input in lower.inputs() {
+        add_use(&mut uses, *input);
+    }
+    for (block_id, block) in lower.blocks() {
+        for instruction in &block.instructions {
+            operation_uses(&instruction.operation, false, |value| {
+                add_use(&mut uses, value)
+            });
+        }
+        terminator_uses(
+            block_id,
+            block
+                .terminator
+                .as_ref()
+                .expect("verified lower terminator"),
+            |value| add_use(&mut uses, value),
+        );
+    }
+    uses
 }
 
 fn call_uses(call: &Call, mut use_value: impl FnMut(LoweredValueId)) {

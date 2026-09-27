@@ -1,5 +1,6 @@
 //! Virtual x86 scalar instructions, bounded flag bundles and independent legality.
 mod calls;
+mod compare_branch;
 mod context;
 mod describe;
 mod edit;
@@ -14,8 +15,15 @@ mod uses;
 mod verify;
 
 pub(in crate::backend) use context::selection_context;
-pub(super) use formation::measure as measure_formation;
 pub(super) use immediate_eligibility::measure as measure_immediate_eligibility;
+pub(super) fn measure_formation_and_compare_eligibility(
+    body: &crate::backend::lir::VerifiedCallable<'_>,
+) -> (formation::FormationMetrics, compare_branch::Metrics) {
+    let formation = formation::FormationPlan::analyze(body);
+    let compare_branches =
+        compare_branch::measure_with_omissions(body, |value| formation.omits(value));
+    (formation.metrics(), compare_branches)
+}
 pub(in crate::backend) use model::{AddressMode, Instruction, Opcode, Origin, Site, ValueRef};
 pub(in crate::backend) use model::{FloatCondition, IntegerCondition};
 pub(in crate::backend) use numeric::{Cell, Numeric};
