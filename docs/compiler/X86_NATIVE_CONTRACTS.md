@@ -169,7 +169,7 @@ Schema tests do not certify executable native parity.
 | Checked F64/integer conversion | Concrete conversion cells expose banks, intermediate values and correction CFG; unsigned range/NaN/overflow checks precede conversion; no flags cross a bundle boundary | High-level cast hiding branches, wrong conversion width/cell or missing correction provenance |
 | Direct call | Component ABI operands are late uses; all caller units/flags clobber after uses; scalar results are late definitions | Missing call clobber, wrong slot area, result stored only after clobbering cleanup |
 | Indirect call | Separate code-address operand with exact logical signature is a late use; its location survives all preceding simultaneous marshaling/scratch transfers | Target overwritten by an argument or temporary, signature mismatch, hidden target operand |
-| Enabled trace actions | Fixed `Previous`/`Location` record fields use checked eight-byte frame accesses; explicit TLS address and value-address loads/stores retain ordered attribution, trace effects, and typed TLS authority; call-free local-exec ELF TLS recipe | Hidden trace helper call, wrong record field/offset or frame receipt, undeclared TLS/scratch, location update after call or reporter, result lost during pop |
+| Enabled trace actions | Fixed `Previous`/`Location` record fields use checked eight-byte frame accesses; direct TLS-head loads/stores retain ordered attribution, trace effects, and typed local-exec TLS authority; call-free local-exec ELF TLS recipe | Hidden trace helper call, wrong record field/offset or frame receipt, undeclared TLS/scratch, location update after call or reporter, result lost during pop |
 | Omitted tracing | No source lookup, trace/TLS declaration, location update or hidden frame action | Generated trace metadata request or explicit TLS access in omitted mode |
 | Reporter/trap | Reporting call uses ordinary ABI/clobbers and exact failure attribution, then explicit defensive hard trap; no unwind edge | Reporter without call barrier/trap or unrecorded failure edge |
 
@@ -284,11 +284,12 @@ Enabled source frames use one sixteen-byte object aligned to sixteen bytes.
 Push stores the previous TLS head and initial location, then publishes the record.
 Location replacement stores to the second word immediately before its attributed
 call; pop loads the previous head and restores TLS immediately before return.
-`TlsAddress` expands to a call-free local-exec ELF sequence: load FS:0 into the
-result GPR, then LEA that GPR with the typed TLS TPOFF relocation. Its bounded
-recipe has two steps, no scratch and no flag clobber; reading FS:0 has an
-explicit unknown-memory read effect. Trace loads/stores expose
-pointer-width memory effects, trace-state effects and the TLS dependency.
+Each direct TLS-head cell expands to one call-free local-exec ELF
+`fs:...@tpoff` load or store with an `R_X86_64_TPOFF32` relocation. The
+selected cell declares the unknown-memory read or write, trace-state effect,
+and typed TLS dependency. Physical verification requires the exact TLS
+artifact, a GPR operand, and one matching instruction; no address value,
+scratch register, or flags are involved.
 
 The verifier reconstructs these memory sequences, operand relationships and CFG
 frame balance. It compares records, initial locations and allowed replacements

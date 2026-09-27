@@ -83,7 +83,8 @@ pub(in crate::backend) fn check_native_physical<'a, 'f, 's, 'p>(
                 })?;
                 let artifact = match instruction {
                     Instruction::RipAddress { artifact, .. }
-                    | Instruction::TlsOffset { artifact, .. }
+                    | Instruction::TraceTlsLoad { artifact, .. }
+                    | Instruction::TraceTlsStore { artifact, .. }
                     | Instruction::Call(CallTarget::Direct(artifact)) => Some(*artifact),
                     _ => None,
                 };

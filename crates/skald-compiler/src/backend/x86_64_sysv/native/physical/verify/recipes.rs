@@ -310,12 +310,10 @@ pub(super) fn check(
             address: AddressMode::Value(_),
             ..
         }
-        | Opcode::TraceLoad { .. }
         | Opcode::Store {
             address: AddressMode::Value(_),
             ..
-        }
-        | Opcode::TraceStore { .. } => {
+        } => {
             let Register::Gpr(base) = reg(0)? else {
                 return Err(Reason::Recipe);
             };
@@ -327,21 +325,20 @@ pub(super) fn check(
                 Opcode::Load { bytes, .. } | Opcode::Store { bytes, .. } => *bytes,
                 _ => 8,
             };
-            if matches!(p.opcode(), Opcode::Load { .. } | Opcode::TraceLoad { .. }) {
+            if matches!(p.opcode(), Opcode::Load { .. }) {
                 c.movement((bytes * 8) as u16, address, operand(1)?)?;
             } else {
                 c.movement((bytes * 8) as u16, operand(1)?, address)?;
             }
         }
-        Opcode::TlsAddress { .. } => {
-            c.expect(Instruction::TlsBase {
-                destination: reg(0)?,
-            })?;
-            c.expect(Instruction::TlsOffset {
-                artifact: ArtifactId::TraceTls,
-                destination: reg(0)?,
-            })?;
-        }
+        Opcode::TraceTlsLoad { .. } => c.expect(Instruction::TraceTlsLoad {
+            artifact: ArtifactId::TraceTls,
+            destination: reg(0)?,
+        })?,
+        Opcode::TraceTlsStore { .. } => c.expect(Instruction::TraceTlsStore {
+            artifact: ArtifactId::TraceTls,
+            source: reg(0)?,
+        })?,
         Opcode::Call(call) => {
             let target = match call.target {
                 LogicalCallTarget::Direct(id) => CallTarget::Direct(id),

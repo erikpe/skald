@@ -41,15 +41,8 @@ impl Verifier {
                 false,
             ),
             Opcode::HardTrap => (true, false),
-            Opcode::TlsAddress { out } => (pointer(out.representation), false),
-            Opcode::TraceLoad { address, out, .. } => (
-                pointer(address.representation) && pointer(out.representation),
-                false,
-            ),
-            Opcode::TraceStore { address, value, .. } => (
-                pointer(address.representation) && pointer(value.representation),
-                false,
-            ),
+            Opcode::TraceTlsLoad { out } => (pointer(out.representation), false),
+            Opcode::TraceTlsStore { value } => (pointer(value.representation), false),
             Opcode::TraceRecordLoad { out, .. } => (pointer(out.representation), false),
             Opcode::TraceRecordStore { value, .. } => (pointer(value.representation), false),
             Opcode::Numeric(n) => (true, super::numeric::fields(n)?),
@@ -245,7 +238,9 @@ impl Verifier {
         // Mandatory native memory effects and references are checked from fields,
         // not by asking describe to agree with itself.
         let effects = match node.opcode {
-            Opcode::TlsAddress { .. } => Effects::new([Effect::Read(MemoryRegion::Unknown)]),
+            Opcode::TraceTlsLoad { .. } => {
+                Effects::new([Effect::Read(MemoryRegion::Unknown), Effect::TraceState])
+            }
             Opcode::Call(ref call) => {
                 let base = match call.target {
                     crate::backend::lir::CallTarget::Direct(ArtifactId::Runtime(service)) => {
@@ -260,14 +255,9 @@ impl Verifier {
                 }
             }
             Opcode::HardTrap => Effects::new([Effect::HardTrap]),
-            Opcode::TraceLoad { record, .. } => Effects::new([
-                Effect::Read(record.map_or(MemoryRegion::Unknown, MemoryRegion::Object)),
-                Effect::TraceState,
-            ]),
-            Opcode::TraceStore { record, .. } => Effects::new([
-                Effect::Write(record.map_or(MemoryRegion::Unknown, MemoryRegion::Object)),
-                Effect::TraceState,
-            ]),
+            Opcode::TraceTlsStore { .. } => {
+                Effects::new([Effect::Write(MemoryRegion::Unknown), Effect::TraceState])
+            }
             Opcode::TraceRecordLoad { record, .. } => Effects::new([
                 Effect::Read(MemoryRegion::Object(record)),
                 Effect::TraceState,
@@ -302,9 +292,8 @@ impl Verifier {
                 }
                 refs
             }
-            Opcode::TlsAddress { .. }
-            | Opcode::TraceLoad { .. }
-            | Opcode::TraceStore { .. }
+            Opcode::TraceTlsLoad { .. }
+            | Opcode::TraceTlsStore { .. }
             | Opcode::TraceRecordLoad { .. }
             | Opcode::TraceRecordStore { .. } => {
                 vec![(
@@ -333,15 +322,7 @@ impl Verifier {
             return Err("incorrect x86 symbol reference");
         }
         let objects = match node.opcode {
-            Opcode::TraceLoad {
-                record: Some(object),
-                ..
-            }
-            | Opcode::TraceStore {
-                record: Some(object),
-                ..
-            }
-            | Opcode::TraceRecordLoad { record: object, .. }
+            Opcode::TraceRecordLoad { record: object, .. }
             | Opcode::TraceRecordStore { record: object, .. } => vec![object],
             Opcode::ObjectAddress { object, .. } | Opcode::Lifetime { object, .. } => vec![object],
             Opcode::Load {

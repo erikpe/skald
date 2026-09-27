@@ -264,8 +264,8 @@ fn run(
                 | Instruction::Set { destination, .. }
                 | Instruction::Convert { destination, .. }
                 | Instruction::RipAddress { destination, .. }
-                | Instruction::TlsBase { destination }
-                | Instruction::TlsOffset { destination, .. } => state.write(destination, None),
+                | Instruction::TraceTlsLoad { destination, .. } => state.write(destination, None),
+                Instruction::TraceTlsStore { .. } => Ok(()),
                 Instruction::Compare { left, right, .. } => {
                     state.address(left).map_err(fail)?;
                     state.address(right).map_err(fail)?;

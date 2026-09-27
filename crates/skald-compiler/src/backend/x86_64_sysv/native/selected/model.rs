@@ -88,18 +88,11 @@ impl FloatCondition {
 #[derive(Clone, Debug)]
 pub(in crate::backend) enum Opcode {
     Call(Box<super::calls::NativeCall>),
-    TlsAddress {
+    TraceTlsLoad {
         out: ValueRef,
     },
-    TraceLoad {
-        address: ValueRef,
-        out: ValueRef,
-        record: Option<SelectedObjectId>,
-    },
-    TraceStore {
-        address: ValueRef,
+    TraceTlsStore {
         value: ValueRef,
-        record: Option<SelectedObjectId>,
     },
     TraceRecordLoad {
         record: SelectedObjectId,
@@ -241,17 +234,14 @@ impl Instruction {
 
     pub(super) fn refresh(&mut self) {
         self.effects = match self.opcode {
-            Opcode::TlsAddress { .. } => Effects::new([Effect::Read(MemoryRegion::Unknown)]),
+            Opcode::TraceTlsLoad { .. } => {
+                Effects::new([Effect::Read(MemoryRegion::Unknown), Effect::TraceState])
+            }
             Opcode::Call(ref call) => call.effects(),
             Opcode::HardTrap => Effects::new([Effect::HardTrap]),
-            Opcode::TraceLoad { record, .. } => Effects::new([
-                Effect::Read(record.map_or(MemoryRegion::Unknown, MemoryRegion::Object)),
-                Effect::TraceState,
-            ]),
-            Opcode::TraceStore { record, .. } => Effects::new([
-                Effect::Write(record.map_or(MemoryRegion::Unknown, MemoryRegion::Object)),
-                Effect::TraceState,
-            ]),
+            Opcode::TraceTlsStore { .. } => {
+                Effects::new([Effect::Write(MemoryRegion::Unknown), Effect::TraceState])
+            }
             Opcode::TraceRecordLoad { record, .. } => Effects::new([
                 Effect::Read(MemoryRegion::Object(record)),
                 Effect::TraceState,
@@ -273,9 +263,8 @@ impl Instruction {
         };
         self.artifacts = match self.opcode {
             Opcode::Call(ref call) => call.artifacts(),
-            Opcode::TlsAddress { .. }
-            | Opcode::TraceLoad { .. }
-            | Opcode::TraceStore { .. }
+            Opcode::TraceTlsLoad { .. }
+            | Opcode::TraceTlsStore { .. }
             | Opcode::TraceRecordLoad { .. }
             | Opcode::TraceRecordStore { .. } => {
                 vec![(ArtifactId::TraceTls, ArtifactCategory::Tls)]
@@ -298,15 +287,7 @@ impl Instruction {
             _ => vec![],
         };
         self.objects = match self.opcode {
-            Opcode::TraceLoad {
-                record: Some(object),
-                ..
-            }
-            | Opcode::TraceStore {
-                record: Some(object),
-                ..
-            }
-            | Opcode::TraceRecordLoad { record: object, .. }
+            Opcode::TraceRecordLoad { record: object, .. }
             | Opcode::TraceRecordStore { record: object, .. } => vec![object],
             Opcode::ObjectAddress { object, .. } | Opcode::Lifetime { object, .. } => vec![object],
             Opcode::Load {
@@ -416,9 +397,8 @@ impl Instruction {
     pub(super) fn operands(&self) -> Vec<(ValueRef, bool)> {
         match &self.opcode {
             Opcode::Call(call) => call.operands(),
-            Opcode::TlsAddress { out } => vec![(*out, true)],
-            Opcode::TraceLoad { address, out, .. } => vec![(*address, false), (*out, true)],
-            Opcode::TraceStore { address, value, .. } => vec![(*address, false), (*value, false)],
+            Opcode::TraceTlsLoad { out } => vec![(*out, true)],
+            Opcode::TraceTlsStore { value } => vec![(*value, false)],
             Opcode::TraceRecordLoad { out, .. } => vec![(*out, true)],
             Opcode::TraceRecordStore { value, .. } => vec![(*value, false)],
             Opcode::HardTrap => vec![],

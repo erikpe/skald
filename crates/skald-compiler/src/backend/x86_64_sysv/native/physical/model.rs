@@ -129,12 +129,13 @@ pub(in crate::backend) enum Instruction {
         artifact: ArtifactId,
         destination: Register,
     },
-    TlsBase {
-        destination: Register,
-    },
-    TlsOffset {
+    TraceTlsLoad {
         artifact: ArtifactId,
         destination: Register,
+    },
+    TraceTlsStore {
+        artifact: ArtifactId,
+        source: Register,
     },
     Call(CallTarget),
     Jump(BlockId),

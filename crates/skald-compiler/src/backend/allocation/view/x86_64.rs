@@ -403,9 +403,8 @@ fn operand_position(opcode: &SelectedOpcode, slot: usize, role: OperandRole) -> 
 fn opcode_family(opcode: &SelectedOpcode) -> &'static str {
     match opcode {
         SelectedOpcode::Call(_) => "call",
-        SelectedOpcode::TlsAddress { .. } => "tls-address",
-        SelectedOpcode::TraceLoad { .. } => "trace-load",
-        SelectedOpcode::TraceStore { .. } => "trace-store",
+        SelectedOpcode::TraceTlsLoad { .. } => "trace-tls-load",
+        SelectedOpcode::TraceTlsStore { .. } => "trace-tls-store",
         SelectedOpcode::TraceRecordLoad { .. } => "trace-record-load",
         SelectedOpcode::TraceRecordStore { .. } => "trace-record-store",
         SelectedOpcode::HardTrap => "hard-trap",

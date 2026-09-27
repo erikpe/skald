@@ -1,5 +1,6 @@
 use super::*;
 use crate::backend::{
+    effects::{Effect, MemoryRegion},
     lir::{CallTarget, Operation, Terminator},
     plan::{ArtifactId, DataKey, RuntimeService},
     BackendInput,
@@ -52,7 +53,7 @@ fn complete_direct_c_indirect_unit_and_entry_calls_select_under_both_trace_polic
                         }
                     }
                     let desc = payload.describe();
-                    if let Opcode::TlsAddress { .. } = payload.opcode { tls += 1; }
+                    if matches!(payload.opcode, Opcode::TraceTlsLoad { .. } | Opcode::TraceTlsStore { .. }) { tls += 1; }
                     if let Opcode::Call(call) = &payload.opcode {
                         actual_calls += 1; calls += 1;
                         assert_eq!(desc.clobbers.len(), payload.resources.caller_clobbers().len());
@@ -84,7 +85,7 @@ fn complete_direct_c_indirect_unit_and_entry_calls_select_under_both_trace_polic
                     }
                     if !trace {
                         assert!(!desc.artifacts.iter().any(|(key, _)| matches!(key, ArtifactId::TraceTls | ArtifactId::Data(DataKey::TraceContext(_) | DataKey::TraceLocation(_)))));
-                        assert!(!matches!(payload.opcode, Opcode::TlsAddress { .. } | Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } | Opcode::TraceRecordLoad { .. } | Opcode::TraceRecordStore { .. }));
+                        assert!(!matches!(payload.opcode, Opcode::TraceTlsLoad { .. } | Opcode::TraceTlsStore { .. } | Opcode::TraceRecordLoad { .. } | Opcode::TraceRecordStore { .. }));
                     }
                 }
                 Ok::<_, std::convert::Infallible>(())
@@ -290,10 +291,8 @@ fn consuming_trace_edits_preserve_frozen_record_authority_and_reject_wrong_tls_p
                     } = fact
                     {
                         match &payload.opcode {
-                            Opcode::TraceLoad {
-                                out, record: None, ..
-                            } => wrong = Some(out.value),
-                            Opcode::TraceStore { record: None, .. } if store.is_none() => {
+                            Opcode::TraceTlsLoad { out } => wrong = Some(out.value),
+                            Opcode::TraceTlsStore { .. } if store.is_none() => {
                                 store = Some((block, ordinal))
                             }
                             _ => {}
@@ -308,7 +307,7 @@ fn consuming_trace_edits_preserve_frozen_record_authority_and_reject_wrong_tls_p
                     .replace_operand(
                         editor.block(block).unwrap(),
                         ordinal,
-                        1,
+                        0,
                         editor.value(value).unwrap(),
                     )
                     .unwrap();
@@ -473,4 +472,53 @@ fn traced_loops_numeric_corrections_and_calls_keep_frame_state_at_all_joins() {
         let selected = select(context, lower).unwrap();
         assert!(selected.analysis().is_ok());
     });
+}
+
+#[test]
+fn trace_tls_cells_have_exact_effects_and_typed_authority() {
+    let mut witnessed = [0; 2];
+    complete("fn main()->i64{return 7;}", true, |context, lower| {
+        let selected = select(context, lower).unwrap();
+        let verifier = Verifier::new(lower.receipt().owner().context().profile()).unwrap();
+        selected
+            .visit(|fact| {
+                let SelectedFact::Instruction { payload, .. } = fact else {
+                    return Ok::<_, std::convert::Infallible>(());
+                };
+                let read = match payload.opcode() {
+                    Opcode::TraceTlsLoad { .. } => true,
+                    Opcode::TraceTlsStore { .. } => false,
+                    _ => return Ok(()),
+                };
+                witnessed[usize::from(read)] += 1;
+                let description = payload.describe();
+                assert_eq!(description.operands.len(), 1);
+                assert!(description.objects.is_empty());
+                assert!(description.frame_accesses.is_empty());
+                assert_eq!(
+                    description.artifacts,
+                    [(ArtifactId::TraceTls, ArtifactId::TraceTls.category())]
+                );
+                assert_eq!(
+                    *description.effects,
+                    if read {
+                        Effects::new([Effect::Read(MemoryRegion::Unknown), Effect::TraceState])
+                    } else {
+                        Effects::new([Effect::Write(MemoryRegion::Unknown), Effect::TraceState])
+                    }
+                );
+                for corruption in 0..2 {
+                    let mut malformed = payload.clone();
+                    if corruption == 0 {
+                        malformed.effects = Effects::default();
+                    } else {
+                        malformed.artifacts.clear();
+                    }
+                    assert!(verifier.verify_payload(&malformed, false).is_err());
+                }
+                Ok(())
+            })
+            .unwrap();
+    });
+    assert!(witnessed[0] > 0 && witnessed[1] > 0);
 }

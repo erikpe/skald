@@ -17,8 +17,8 @@ impl<'p> Recipes<'_, 'p> {
         };
         match *action {
             TraceAction::PushFrame { .. } => {
-                let tls = self.tls(block)?;
-                let previous = self.trace_load(block, tls, None)?;
+                let previous = self.value(ScalarType::DataAddress)?;
+                self.emit(block, Opcode::TraceTlsLoad { out: previous })?;
                 self.emit(
                     block,
                     Opcode::TraceRecordStore {
@@ -40,14 +40,7 @@ impl<'p> Recipes<'_, 'p> {
                         out: address,
                     },
                 )?;
-                self.emit(
-                    block,
-                    Opcode::TraceStore {
-                        address: tls,
-                        value: address,
-                        record: None,
-                    },
-                )?;
+                self.emit(block, Opcode::TraceTlsStore { value: address })?;
             }
             TraceAction::ReplaceLocation { location, .. } => {
                 self.location(block, record, location)?;
@@ -62,40 +55,10 @@ impl<'p> Recipes<'_, 'p> {
                         out: previous,
                     },
                 )?;
-                let tls = self.tls(block)?;
-                self.emit(
-                    block,
-                    Opcode::TraceStore {
-                        address: tls,
-                        value: previous,
-                        record: None,
-                    },
-                )?;
+                self.emit(block, Opcode::TraceTlsStore { value: previous })?;
             }
         }
         Ok(())
-    }
-    fn tls(&mut self, block: Block<'p>) -> Result<ValueRef> {
-        let out = self.value(ScalarType::DataAddress)?;
-        self.emit(block, Opcode::TlsAddress { out })?;
-        Ok(out)
-    }
-    fn trace_load(
-        &mut self,
-        block: Block<'p>,
-        address: ValueRef,
-        record: Option<SelectedObjectId>,
-    ) -> Result<ValueRef> {
-        let out = self.value(ScalarType::DataAddress)?;
-        self.emit(
-            block,
-            Opcode::TraceLoad {
-                address,
-                out,
-                record,
-            },
-        )?;
-        Ok(out)
     }
     fn location(
         &mut self,

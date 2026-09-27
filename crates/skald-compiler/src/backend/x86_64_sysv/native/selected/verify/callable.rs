@@ -170,24 +170,11 @@ impl Verifier {
                     }
                     match &payload.opcode {
                         Opcode::Call(_) => self.check_call(context, payload)?,
-                        Opcode::TlsAddress { .. }
+                        Opcode::TraceTlsLoad { .. } | Opcode::TraceTlsStore { .. }
                             if context.catalog().plan().runtime_trace()
                                 == crate::backend::RuntimeTracePolicy::Omitted =>
                         {
                             return Err("native TLS in omitted trace mode")
-                        }
-                        Opcode::TraceLoad {
-                            address, record, ..
-                        }
-                        | Opcode::TraceStore {
-                            address, record, ..
-                        } => {
-                            accesses.push(MemoryAccess::Value {
-                                address: address.value,
-                                bytes: 8,
-                                alignment: 8,
-                                region: record.map_or(MemoryRegion::Unknown, MemoryRegion::Object),
-                            });
                         }
 
                         Opcode::TraceRecordLoad { record, field, .. }

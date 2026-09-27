@@ -161,9 +161,6 @@ pub(super) fn selected(
                         AddressMode::Object { .. } => object_address_modes += 1,
                         AddressMode::Value(_) => value_address_modes += 1,
                     },
-                    Opcode::TraceLoad { .. } | Opcode::TraceStore { .. } => {
-                        value_address_modes += 1
-                    }
                     Opcode::TraceRecordLoad { .. } | Opcode::TraceRecordStore { .. } => {
                         trace_record_cells += 1
                     }

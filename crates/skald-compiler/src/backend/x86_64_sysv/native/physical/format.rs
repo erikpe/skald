@@ -145,18 +145,20 @@ pub(super) fn format_instruction(
             reg(*destination, 64)?,
             symbol(*artifact)
         ),
-        Instruction::TlsBase { destination } => {
-            write!(out, "mov {}, qword ptr fs:0", reg(*destination, 64)?)
-        }
-        Instruction::TlsOffset {
+        Instruction::TraceTlsLoad {
             artifact,
             destination,
         } => write!(
             out,
-            "lea {}, [{} + {}@tpoff]",
-            reg(*destination, 64)?,
+            "mov {}, qword ptr fs:{}@tpoff",
             reg(*destination, 64)?,
             symbol(*artifact)
+        ),
+        Instruction::TraceTlsStore { artifact, source } => write!(
+            out,
+            "mov qword ptr fs:{}@tpoff, {}",
+            symbol(*artifact),
+            reg(*source, 64)?
         ),
         Instruction::Call(target) => match target {
             CallTarget::Direct(artifact) => write!(out, "call {}", symbol(*artifact)),
@@ -305,7 +307,7 @@ mod tests {
         out.clear();
         format_instruction(
             &mut out,
-            &Instruction::TlsOffset {
+            &Instruction::TraceTlsLoad {
                 artifact: ArtifactId::TraceTls,
                 destination: Register::Gpr(Gpr::Rax),
             },
@@ -313,17 +315,18 @@ mod tests {
             block,
         )
         .unwrap();
-        assert_eq!(out, "lea rax, [rax + ska_symbol@tpoff]");
+        assert_eq!(out, "mov rax, qword ptr fs:ska_symbol@tpoff");
         out.clear();
         format_instruction(
             &mut out,
-            &Instruction::TlsBase {
-                destination: Register::Gpr(Gpr::Rax),
+            &Instruction::TraceTlsStore {
+                artifact: ArtifactId::TraceTls,
+                source: Register::Gpr(Gpr::Rax),
             },
             symbol,
             block,
         )
         .unwrap();
-        assert_eq!(out, "mov rax, qword ptr fs:0");
+        assert_eq!(out, "mov qword ptr fs:ska_symbol@tpoff, rax");
     }
 }

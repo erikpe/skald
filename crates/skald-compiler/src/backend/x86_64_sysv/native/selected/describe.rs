@@ -161,10 +161,6 @@ impl Payload for Instruction {
             count: NonZeroU16::new(count).expect("nonzero scratch"),
         };
         let bundle = match &self.opcode {
-            Opcode::TlsAddress { .. } => Some(Bundle::Bounded {
-                steps: NonZeroU16::new(2).unwrap(),
-                scratch: Cow::Borrowed(&[]),
-            }),
             Opcode::Constant {
                 constant: crate::backend::lir::Constant::F64(_),
                 ..

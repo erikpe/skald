@@ -145,9 +145,14 @@ pub(super) fn check(i: &Instruction, blocks: usize) -> Result<(), Reason> {
             source,
             destination,
         } => memory(source) && gpr(destination),
-        Instruction::RipAddress { destination, .. }
-        | Instruction::TlsBase { destination }
-        | Instruction::TlsOffset { destination, .. } => gpr(destination),
+        Instruction::RipAddress { destination, .. } => gpr(destination),
+        Instruction::TraceTlsLoad {
+            artifact,
+            destination,
+        } => artifact == crate::backend::plan::ArtifactId::TraceTls && gpr(destination),
+        Instruction::TraceTlsStore { artifact, source } => {
+            artifact == crate::backend::plan::ArtifactId::TraceTls && gpr(source)
+        }
         Instruction::Call(CallTarget::Direct(_)) => true,
         Instruction::Call(CallTarget::Indirect(r)) => gpr(r),
         Instruction::Jump(id)

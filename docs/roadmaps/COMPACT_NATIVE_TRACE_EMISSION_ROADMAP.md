@@ -1,6 +1,6 @@
 # Compact Native Trace Emission Roadmap
 
-Status: active; CT02 complete, CT03 is next.
+Status: active; CT03 complete, CT04 is next.
 Implementation baseline: `a8e7f42aa51a7cf19fa013f709573b71b1a66e5e`, the last commit before roadmap creation. The user normally commits between PR-sized tasks; inspect history as well as the working tree before each task and at closure.
 
 Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. The [retained CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md) measures ten-instruction pushes, five-instruction pops and location updates, plus one adjacent allocator transfer per push in the focused fixtures. Enabled-minus-omitted instruction deltas are 52, 26, and 52. These are baseline observations, not accepted final budgets.
@@ -21,7 +21,7 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 - [x] CT01 — Freeze checked trace cost and verification witnesses
 - [x] CT02 — Select and realize direct trace-record cells
-- [ ] CT03 — Select and realize direct TLS-head cells
+- [x] CT03 — Select and realize direct TLS-head cells
 - [ ] CT04 — Resolve measured allocator transfers and set the compactness decision
 - [ ] CT05 — Review the cumulative change, clean artifacts, and close
 
@@ -62,14 +62,16 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 **Purpose:** remove TLS-address construction and complete the direct trace-cell vocabulary.
 
-- [ ] Add direct `TlsHead` read/write cells with exact unknown-memory read/write, `TraceState`, and `TraceTls` dependency requirements. Remove the temporary trace value-address path and obsolete `TlsAddress` once no consumer needs them.
-- [ ] Add typed physical TLS load/store instructions using local-exec `fs:...@tpoff` relocation. Extend formatting, encoding, dependency, register-state, and independent recipe checks for one machine instruction per cell; add no general unverified TLS operand or hidden scratch.
-- [ ] Reconstruct push, pop, and replacement from direct cells and values in independent selected verification. Check publication order, allowed locations, record identity, call adjacency, CFG joins, and omission without trusting producer annotations.
-- [ ] Update allocation constraints/editing for new operands without reserving a register or moving x86 TLS details into shared placement. Update living x86/debugging documentation.
+- [x] Add direct `TlsHead` read/write cells with exact unknown-memory read/write, `TraceState`, and `TraceTls` dependency requirements. Remove the temporary trace value-address path and obsolete `TlsAddress` once no consumer needs them.
+- [x] Add typed physical TLS load/store instructions using local-exec `fs:...@tpoff` relocation. Extend formatting, encoding, dependency, register-state, and independent recipe checks for one machine instruction per cell; add no general unverified TLS operand or hidden scratch.
+- [x] Reconstruct push, pop, and replacement from direct cells and values in independent selected verification. Check publication order, allowed locations, record identity, call adjacency, CFG joins, and omission without trusting producer annotations.
+- [x] Update allocation constraints/editing for new operands without reserving a register or moving x86 TLS details into shared placement. Update living x86/debugging documentation.
 
 **Tests:** malformed selected sequences/effects, wrong TLS artifact/relocation, malformed physical instructions/recipes, register pressure around cells, native stderr and omission, `make compiler-test`, `make check`, and `git diff --check`.
 
 **Exit criteria:** production trace maintenance has neither TLS-address materialization nor record-field address chains; independent verifiers reject incorrect memory/relocation behavior; native traces and omitted output are unchanged.
+
+**Implementation record:** Trace TLS-head reads and writes are now closed selected cells with exact unknown-memory and trace-state effects and typed `TraceTls` authority. Each realizes as one checked local-exec `fs:...@tpoff` instruction with `R_X86_64_TPOFF32`; the old TLS-address and trace value-address operations are removed. Independent selected verification checks the shorter push/pop sequences and retains record, location, adjacency, CFG, and omission obligations. Independent physical verification checks artifact, GPR, dependency, encoding, and the single-instruction recipe. The focused fixtures now measure 6/2/2 recipe instructions per push/pop/location event, with no adjacent transfers in those fixtures. Selected/physical mutation and native behavior tests, `make compiler-test`, `make check`, and `git diff --check` passed. CT04 owns the repeated enabled/omitted and runtime measurements and final budget decision.
 
 ### CT04 — Resolve measured allocator transfers and set the compactness decision
 
@@ -105,8 +107,8 @@ CT01 freezes cost and semantics. CT02 introduces direct record cells while retai
 
 | Artifact | Introduced | Removal or retention criterion |
 | --- | --- | --- |
-| Existing `TraceLoad`/`TraceStore` value-address form beside `TraceRecordLoad`/`TraceRecordStore` in `native/selected/model.rs` | Predates CT02; direct record cells added in CT02 (uncommitted) | Remove the trace value-address form in CT03 when TLS uses direct cells; retain ordinary non-trace value addressing. |
-| Old `TlsAddress` selected/physical recipe | Predates roadmap | Remove in CT03 if no non-trace consumer remains; otherwise identify and document its continuing owner. |
+| Existing `TraceLoad`/`TraceStore` value-address form beside `TraceRecordLoad`/`TraceRecordStore` in `native/selected/model.rs` | Predates CT02; direct record cells added in CT02 (uncommitted) | Removed in CT03; ordinary non-trace value addressing remains. |
+| Old `TlsAddress` selected/physical recipe | Predates roadmap | Removed in CT03; no non-trace consumer existed. |
 | Event-count measurement and focused fixtures | CT01 | Retain after CT05 if they guard the accepted budget without depending on historical assembly labels. |
 
 Record any further bridge, exploratory gate, or retained workaround here when introduced, including its implementing commit and intended disposition.

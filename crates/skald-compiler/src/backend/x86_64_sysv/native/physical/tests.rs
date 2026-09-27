@@ -551,7 +551,8 @@ fn bounded_numeric_cells_and_trace_accesses_are_concrete() {
                         match op {
                             Instruction::Divide { .. } => divides += 1,
                             Instruction::Convert { .. } => conversions += 1,
-                            Instruction::TlsOffset { .. } => tls += 1,
+                            Instruction::TraceTlsLoad { .. }
+                            | Instruction::TraceTlsStore { .. } => tls += 1,
                             _ => {}
                         }
                     }
@@ -702,3 +703,4 @@ fn primitive_cast_and_unsigned_arithmetic_recipes_assemble_from_checked_inputs()
 
 mod address_modes;
 mod trace_record_cells;
+mod trace_tls_cells;

@@ -367,16 +367,6 @@ fn aggregate_lifecycle_checkpoint_crosses_every_policy_and_schedule() {
                         "object address lea instructions",
                     ) > 0
                 );
-                if trace == RuntimeTracePolicy::Enabled {
-                    assert!(
-                        count_metric(
-                            &observer,
-                            BackendReportPhase::InstructionSelection,
-                            "value address modes",
-                        ) > retained,
-                        "TLS memory cells remain value-addressed until direct TLS selection"
-                    );
-                }
                 assert_runtime_exit(&assembly, trace, 51);
             }
         }
@@ -965,9 +955,8 @@ fn checked_trace_event_observation_covers_frames_calls_failures_and_omission() {
     )
     .unwrap();
     let phase = BackendReportPhase::PhysicalRealization;
-    // Direct record fields remove the record address and offset chain. TLS
-    // still uses a value address until its separately checked conversion.
-    for (kind, recipe, transfers) in [("push", 16, 0), ("pop", 8, 0), ("location", 4, 0)] {
+    // Record and TLS cells each realize as one machine instruction.
+    for (kind, recipe, transfers) in [("push", 12, 0), ("pop", 4, 0), ("location", 4, 0)] {
         assert_eq!(
             count_metric(&enabled, phase, &format!("trace {kind} events")),
             2
@@ -1021,7 +1010,7 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
                 "/../../tests/benchmarks/panic_runtime_trace/call_recursion.ska"
             )),
             (2, 4, 2),
-            [(16, 0), (16, 0), (4, 0)],
+            [(12, 0), (8, 0), (4, 0)],
         ),
         (
             "tight_loop",
@@ -1030,7 +1019,7 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
                 "/../../tests/benchmarks/panic_runtime_trace/tight_loop.ska"
             )),
             (1, 2, 1),
-            [(8, 0), (8, 0), (2, 0)],
+            [(6, 0), (4, 0), (2, 0)],
         ),
         (
             "allocation",
@@ -1039,7 +1028,7 @@ fn trace_benchmark_fixtures_retain_checked_event_counts() {
                 "/../../tests/benchmarks/panic_runtime_trace/allocation.ska"
             )),
             (2, 3, 3),
-            [(16, 0), (12, 0), (6, 0)],
+            [(12, 0), (6, 0), (6, 0)],
         ),
     ];
     for (name, source, expected_events, expected_costs) in cases {

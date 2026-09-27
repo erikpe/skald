@@ -7,9 +7,8 @@ impl Instruction {
     fn values_mut(&mut self) -> Vec<(&mut super::ValueRef, bool)> {
         match &mut self.opcode {
             Opcode::Call(call) => call.operands_mut(),
-            Opcode::TlsAddress { out } => vec![(out, true)],
-            Opcode::TraceLoad { address, out, .. } => vec![(address, false), (out, true)],
-            Opcode::TraceStore { address, value, .. } => vec![(address, false), (value, false)],
+            Opcode::TraceTlsLoad { out } => vec![(out, true)],
+            Opcode::TraceTlsStore { value } => vec![(value, false)],
             Opcode::TraceRecordLoad { out, .. } => vec![(out, true)],
             Opcode::TraceRecordStore { value, .. } => vec![(value, false)],
             Opcode::HardTrap => vec![],
@@ -74,15 +73,7 @@ impl EditablePayload for Instruction {
             *object = remap.objects.get(*object)?;
         }
         match &mut self.opcode {
-            Opcode::TraceLoad {
-                record: Some(object),
-                ..
-            }
-            | Opcode::TraceStore {
-                record: Some(object),
-                ..
-            }
-            | Opcode::TraceRecordLoad { record: object, .. }
+            Opcode::TraceRecordLoad { record: object, .. }
             | Opcode::TraceRecordStore { record: object, .. }
             | Opcode::ObjectAddress { object, .. }
             | Opcode::Lifetime { object, .. } => *object = remap.objects.get(*object)?,

@@ -271,14 +271,9 @@ impl Inputs<'_, '_, '_, '_> {
             )),
             Opcode::Load {
                 address: AddressMode::Value(_),
+                bytes,
                 ..
-            }
-            | Opcode::TraceLoad { .. } => {
-                let bytes = if let Opcode::Load { bytes, .. } = selected.opcode() {
-                    *bytes
-                } else {
-                    8
-                };
+            } => {
                 let Register::Gpr(base) = r(0)? else {
                     return Err(RealizeError::InvalidResource);
                 };
@@ -293,14 +288,9 @@ impl Inputs<'_, '_, '_, '_> {
             }
             Opcode::Store {
                 address: AddressMode::Value(_),
+                bytes,
                 ..
-            }
-            | Opcode::TraceStore { .. } => {
-                let bytes = if let Opcode::Store { bytes, .. } = selected.opcode() {
-                    *bytes
-                } else {
-                    8
-                };
+            } => {
                 let Register::Gpr(base) = r(0)? else {
                     return Err(RealizeError::InvalidResource);
                 };
@@ -313,13 +303,14 @@ impl Inputs<'_, '_, '_, '_> {
                     },
                 ));
             }
-            Opcode::TlsAddress { .. } => {
-                code.push(Instruction::TlsBase { destination: r(0)? });
-                code.push(Instruction::TlsOffset {
-                    artifact: crate::backend::plan::ArtifactId::TraceTls,
-                    destination: r(0)?,
-                });
-            }
+            Opcode::TraceTlsLoad { .. } => code.push(Instruction::TraceTlsLoad {
+                artifact: crate::backend::plan::ArtifactId::TraceTls,
+                destination: r(0)?,
+            }),
+            Opcode::TraceTlsStore { .. } => code.push(Instruction::TraceTlsStore {
+                artifact: crate::backend::plan::ArtifactId::TraceTls,
+                source: r(0)?,
+            }),
             Opcode::Call(call) => {
                 let target = match call.target {
                     SelectedCallTarget::Direct(artifact) => CallTarget::Direct(artifact),
