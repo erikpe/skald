@@ -1,0 +1,21 @@
+{
+  "baseline_commit": "366aa649219991e9eeb07ee2f33cd524c8b6dad9",
+  "candidate_commit": "49738332d839ab6865a34617a95bb6b013547793",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "machine": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "capture_executables": {
+    "baseline": "321c91df50cad2aa03fd7927aef8c2ced712d9a3be06b2636274884277505ab2",
+    "candidate": "d2ac4e08d1b390f2d0b26f5c7fe5aefbd2bd5dab784d12eb272a57f4e4388997"
+  },
+  "runtime_archive_sha256": "4b321ca197cf0d672ea0ffaf60529619725346e1c46612b2c52d490a540969a8",
+  "corpus": "crates/skald-compiler/examples/immediate_eligibility.rs at baseline and candidate (unchanged)",
+  "trace_policies": "frozen per-case in example",
+  "capture_command": "/usr/bin/time -f %e\\t%M\\t%x <capture-executable> <snapshot-root> <output-directory>",
+  "native_link_command": "python3 tests/measurements/low_level_compiler/integer_immediate_xi01_880ad06e/capture_binaries.py <assembly-dir> build/runtime/libskald_runtime.a --output <binaries.tsv>",
+  "paired_capture_order": [
+    "baseline,candidate",
+    "candidate,baseline"
+  ]
+}

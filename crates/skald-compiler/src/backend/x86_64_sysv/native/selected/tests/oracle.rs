@@ -165,21 +165,6 @@ pub(super) fn run(
                     };
                     results.push((out.value, v));
                 }
-                Opcode::AluImmediate {
-                    operation,
-                    left,
-                    immediate,
-                    out,
-                } => {
-                    let a = get(*left).bits();
-                    let b = immediate.bits();
-                    let bits = match operation {
-                        BinaryOperation::Add => a.wrapping_add(b),
-                        BinaryOperation::Subtract => a.wrapping_sub(b),
-                        _ => panic!("invalid immediate arithmetic cell"),
-                    };
-                    results.push((out.value, Value::Bits(mask(*out, bits))));
-                }
                 Opcode::IntegerCompare {
                     predicate,
                     signed,
@@ -187,31 +172,24 @@ pub(super) fn run(
                     right,
                     out,
                     ..
-                } => results.push((
-                    out.value,
-                    Value::Bits(u64::from(compare_integer(
-                        get(*left).bits(),
-                        get(*right).bits(),
-                        *predicate,
-                        *signed,
-                    ))),
-                )),
-                Opcode::IntegerCompareImmediate {
-                    predicate,
-                    signed,
-                    left,
-                    immediate,
-                    out,
-                    ..
-                } => results.push((
-                    out.value,
-                    Value::Bits(u64::from(compare_integer(
-                        get(*left).bits(),
-                        immediate.bits(),
-                        *predicate,
-                        *signed,
-                    ))),
-                )),
+                } => {
+                    let a = get(*left).bits();
+                    let b = get(*right).bits();
+                    let ordering = if *signed {
+                        (a as i64).cmp(&(b as i64))
+                    } else {
+                        a.cmp(&b)
+                    };
+                    let yes = match predicate {
+                        Predicate::Equal => ordering.is_eq(),
+                        Predicate::NotEqual => !ordering.is_eq(),
+                        Predicate::LessThan => ordering.is_lt(),
+                        Predicate::LessEqual => !ordering.is_gt(),
+                        Predicate::GreaterThan => ordering.is_gt(),
+                        Predicate::GreaterEqual => !ordering.is_lt(),
+                    };
+                    results.push((out.value, Value::Bits(u64::from(yes))));
+                }
                 Opcode::FloatCompare {
                     predicate,
                     left,
@@ -345,20 +323,4 @@ pub(super) fn run(
         current = *to;
     }
     panic!("numeric fixture did not terminate")
-}
-
-fn compare_integer(a: u64, b: u64, predicate: Predicate, signed: bool) -> bool {
-    let ordering = if signed {
-        (a as i64).cmp(&(b as i64))
-    } else {
-        a.cmp(&b)
-    };
-    match predicate {
-        Predicate::Equal => ordering.is_eq(),
-        Predicate::NotEqual => !ordering.is_eq(),
-        Predicate::LessThan => ordering.is_lt(),
-        Predicate::LessEqual => !ordering.is_gt(),
-        Predicate::GreaterThan => ordering.is_gt(),
-        Predicate::GreaterEqual => !ordering.is_lt(),
-    }
 }

@@ -21,6 +21,3 @@ mod tests;
 pub(in crate::backend) use program::VerifiedAssembly;
 #[cfg(test)]
 pub(in crate::backend) use verify::PhysicalReceipt;
-
-#[cfg(test)]
-pub(in crate::backend::x86_64_sysv::native) use tests::immediates::check_immediate_physical;

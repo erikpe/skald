@@ -36,9 +36,7 @@ fn ordinary_source_graphs_publish_native_virtual_operands_and_preserve_origins()
                     counts.insert(std::mem::discriminant(&payload.opcode));
                     if matches!(
                         payload.opcode,
-                        Opcode::IntegerCompare { .. }
-                            | Opcode::IntegerCompareImmediate { .. }
-                            | Opcode::FloatCompare { .. }
+                        Opcode::IntegerCompare { .. } | Opcode::FloatCompare { .. }
                     ) {
                         comparisons += 1;
                     }

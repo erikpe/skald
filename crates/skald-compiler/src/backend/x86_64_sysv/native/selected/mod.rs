@@ -1,11 +1,9 @@
 //! Virtual x86 scalar instructions, bounded flag bundles and independent legality.
 mod calls;
 mod context;
-mod derivation;
 mod describe;
 mod edit;
 mod formation;
-mod immediate;
 mod immediate_eligibility;
 mod model;
 mod numeric;
@@ -17,7 +15,6 @@ mod verify;
 
 pub(in crate::backend) use context::selection_context;
 pub(super) use formation::measure as measure_formation;
-pub(in crate::backend) use immediate::EncodableInteger;
 pub(super) use immediate_eligibility::measure as measure_immediate_eligibility;
 pub(in crate::backend) use model::{AddressMode, Instruction, Opcode, Origin, Site, ValueRef};
 pub(in crate::backend) use model::{FloatCondition, IntegerCondition};

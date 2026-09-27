@@ -1,6 +1,9 @@
 # Bounded Backend Optimization Investigation
 
-Status: investigation complete; [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md) is frozen and [roadmapped](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md). Measured at
+Status: investigation complete. The [x86 integer-immediate experiment](../archive/X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md)
+passed its structural gate but the [paired adoption measurement](../../tests/measurements/low_level_compiler/integer_immediate_xi06_49738332/README.md)
+rejected production formation because of allocator and frame compensation.
+The backend was restored. Original opportunity counts below were measured at
 `b6585526` on x86-64 SysV after register allocation and compact trace emission.
 
 The adopted backend has several concrete local inefficiencies that can be
@@ -13,7 +16,8 @@ must be checked before changing the compiler.
 
 ## Method and scope
 
-I compiled the maintained corpus below with the current compiler. A temporary
+The original investigation compiled the maintained corpus below with the
+pre-experiment compiler. A temporary
 probe called `compile_request_to_assembly_observed` with a `RecordingObserver`
 and collected typed per-callable metrics from instruction selection, register
 allocation, frame planning, and physical realization. I then counted exact
@@ -108,11 +112,13 @@ frequencies. No native runtime or machine-code byte measurement was made here.
 
 ## Decision
 
-Promote a bounded x86 integer-immediate design first, with selected-use and
-encoding measurements as its first gate. A separate small branch-fallthrough
-change can follow or proceed independently. Keep compare-branch fusion as a
-focused later design, and defer broad copy elimination, address formation,
-frame coloring, and scheduling until a witness identifies avoidable cost.
-For any promoted candidate, compare checked native behavior, physical
-instruction count, machine-code text bytes, and runtime on the same maintained
-workloads before claiming a performance gain.
+The integer-immediate experiment passed its eligibility gate but failed the
+measured adoption rule: allocator transfers, spills, and frame bytes grew
+despite lower instruction counts and machine text. The production change was
+restored. A new immediate proposal needs allocator-cost attribution and its own
+acceptance rule. The small branch-fallthrough change can proceed independently;
+compare-branch fusion still needs a separate flags/use proof. Defer broad copy
+elimination, frame coloring, and scheduling until a witness identifies
+avoidable cost. Compare checked native behavior, physical instructions,
+machine text, and runtime on matched maintained workloads before claiming a
+performance gain.

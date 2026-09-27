@@ -1,11 +1,14 @@
 # x86 Integer-Immediate Formation Design Proposal
 
 Status: accepted and frozen on 2026-09-27. Source assessment: `b6585526`
-plus the [bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md).
+plus the [bounded backend investigation](../roadmaps/BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md).
 Implementation sequence: [x86 integer-immediate formation roadmap](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md).
 Candidate: TLI-05 in the
-[optimization catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
-The measurement gate precedes implementation; no performance result is claimed yet.
+[optimization catalog](../roadmaps/OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
+The [paired adoption measurement](../../tests/measurements/low_level_compiler/integer_immediate_xi06_49738332/README.md) rejected the all-site
+implementation under this frozen design's no-compensation rule; production was
+restored to the last accepted reporting-only state. This proposal remains the
+historical acceptance contract, not a description of current backend behavior.
 
 ## Purpose and boundary
 
@@ -143,7 +146,7 @@ representation, unencodable value, or origin/evidence constraint).
 
 Before adding the new selected variants, capture exact eligible counts from
 the verified lower corpus used in the
-[investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md). Keep its trace
+[investigation](../roadmaps/BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md). Keep its trace
 policies and callable-level metrics, and classify why the emitted pair count
 shrinks to the legal candidate count. The structural gate is met if eligible
 sites could remove at least 1% of baseline verified physical instructions in
@@ -180,4 +183,4 @@ A later proposal may add the three-operand multiply form or a wider selection
 analysis if exact measurements show remaining value. Compare-to-branch fusion,
 branch layout, allocator-transfer reduction, and frame coloring retain their
 separate decisions in the
-[bounded backend investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md).
+[bounded backend investigation](../roadmaps/BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md).

@@ -41,58 +41,6 @@ pub(super) fn check(
     let width = |slot: usize| description.operands[slot].representation.bits();
     let mut c = Cursor::new(code);
     match p.opcode() {
-        Opcode::AluImmediate {
-            operation,
-            immediate,
-            ..
-        } => {
-            if !valid_immediate(*immediate, width(0)) {
-                return Err(Reason::Recipe);
-            }
-            let op = match operation {
-                BinaryOperation::Add => Alu::Add,
-                BinaryOperation::Subtract => Alu::Subtract,
-                _ => return Err(Reason::Recipe),
-            };
-            c.expect(Instruction::Alu {
-                op,
-                float: false,
-                bits: width(1),
-                source: Operand::Immediate(immediate.bits()),
-                destination: reg(1)?,
-            })?;
-        }
-        Opcode::IntegerCompareImmediate {
-            condition,
-            immediate,
-            ..
-        } => {
-            if !valid_immediate(*immediate, width(0)) {
-                return Err(Reason::Recipe);
-            }
-            let condition = match condition {
-                IntegerCondition::Equal => Condition::Equal,
-                IntegerCondition::NotEqual => Condition::NotEqual,
-                IntegerCondition::Less => Condition::Less,
-                IntegerCondition::LessEqual => Condition::LessEqual,
-                IntegerCondition::Greater => Condition::Greater,
-                IntegerCondition::GreaterEqual => Condition::GreaterEqual,
-                IntegerCondition::Below => Condition::Below,
-                IntegerCondition::BelowEqual => Condition::BelowEqual,
-                IntegerCondition::Above => Condition::Above,
-                IntegerCondition::AboveEqual => Condition::AboveEqual,
-            };
-            c.expect(Instruction::Compare {
-                float: false,
-                bits: width(0),
-                left: operand(0)?,
-                right: Operand::Immediate(immediate.bits()),
-            })?;
-            c.expect(Instruction::Set {
-                condition,
-                destination: reg(1)?,
-            })?;
-        }
         Opcode::Constant { constant, .. } => {
             let value = match *constant {
                 Constant::I64(n) => n as u64,
@@ -430,16 +378,4 @@ pub(super) fn check(
         }
     }
     c.finish()
-}
-
-/// Recheck the x86 immediate width and encoding without trusting selection's constructor.
-fn valid_immediate(immediate: super::super::super::selected::EncodableInteger, width: u16) -> bool {
-    use crate::backend::plan::ScalarType;
-    match (immediate.scalar(), width) {
-        (ScalarType::U8, 8) => immediate.bits() <= u8::MAX as u64,
-        (ScalarType::I64 | ScalarType::U64, 64) => {
-            immediate.bits() == (immediate.bits() as i32 as i64 as u64)
-        }
-        _ => false,
-    }
 }

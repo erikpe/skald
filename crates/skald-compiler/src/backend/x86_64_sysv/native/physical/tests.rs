@@ -702,6 +702,5 @@ fn primitive_cast_and_unsigned_arithmetic_recipes_assemble_from_checked_inputs()
 }
 
 mod address_modes;
-pub(super) mod immediates;
 mod trace_record_cells;
 mod trace_tls_cells;

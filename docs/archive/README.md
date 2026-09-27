@@ -25,6 +25,8 @@ For current information, use:
 
 Archived plans:
 
+- [x86 integer-immediate formation frozen design](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md)
+- [x86 integer-immediate formation measured no-go](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md)
 - [Compact native trace emission](COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md)
 - [Native assembly readability frozen design](NATIVE_ASSEMBLY_READABILITY_DESIGN_PROPOSAL.md)
 - [Native assembly readability](NATIVE_ASSEMBLY_READABILITY_ROADMAP.md)

@@ -126,24 +126,10 @@ pub(in crate::backend) enum Opcode {
         input: ValueRef,
         out: ValueRef,
     },
-    AluImmediate {
-        operation: BinaryOperation,
-        left: ValueRef,
-        immediate: super::EncodableInteger,
-        out: ValueRef,
-    },
     Alu {
         operation: BinaryOperation,
         left: ValueRef,
         right: ValueRef,
-        out: ValueRef,
-    },
-    IntegerCompareImmediate {
-        condition: IntegerCondition,
-        predicate: PrimitiveComparisonPredicate,
-        signed: bool,
-        left: ValueRef,
-        immediate: super::EncodableInteger,
         out: ValueRef,
     },
     IntegerCompare {
@@ -387,9 +373,7 @@ impl Instruction {
                 | super::numeric::Numeric::Shift { .. }
                 | super::numeric::Numeric::ShiftOne { .. },
             ) => true,
-            Opcode::Alu { left, .. } | Opcode::AluImmediate { left, .. } => {
-                left.representation.bank() == BankKind::Integer
-            }
+            Opcode::Alu { left, .. } => left.representation.bank() == BankKind::Integer,
             Opcode::Unary {
                 operation: UnaryOperation::Negate,
                 input,
@@ -403,7 +387,6 @@ impl Instruction {
                 ..
             }
             | Opcode::IntegerCompare { .. }
-            | Opcode::IntegerCompareImmediate { .. }
             | Opcode::FloatCompare { .. }
             | Opcode::Branch { .. }
             | Opcode::ByteOffset { .. } => true,
@@ -437,10 +420,6 @@ impl Instruction {
             | Opcode::FloatCompare {
                 left, right, out, ..
             } => vec![(*left, false), (*right, false), (*out, true)],
-            Opcode::AluImmediate { left, out, .. }
-            | Opcode::IntegerCompareImmediate { left, out, .. } => {
-                vec![(*left, false), (*out, true)]
-            }
             Opcode::ByteOffset { base, offset, out } => {
                 vec![(*base, false), (*offset, false), (*out, true)]
             }

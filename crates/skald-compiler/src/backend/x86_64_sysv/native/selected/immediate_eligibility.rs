@@ -1,16 +1,12 @@
 //! Exact lower-LIR opportunities for target-owned right-hand integer immediates.
 //!
-//! The structural-gate counters and production formation share this exact
-//! classifier; lower-to-selected derivation is checked separately.
-use super::{
-    uses::{add_use, operation_uses, terminator_uses},
-    EncodableInteger,
-};
+//! This detailed-reporting measurement does not change selection. It remains
+//! available to reproduce the measured no-go and assess a future bounded design.
+use super::uses::{add_use, operation_uses, terminator_uses};
 use crate::backend::{
     graph::{LoweredBlockId, LoweredValueId},
     lir::{BinaryOperation, Constant, Operation, VerifiedCallable},
     plan::ScalarType,
-    selected::{Representation, RepresentationKind},
 };
 use std::collections::BTreeMap;
 
@@ -41,25 +37,6 @@ impl Metrics {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Kind {
-    Add,
-    Subtract,
-    Compare,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) struct Opportunity {
-    pub producer: LoweredValueId,
-    pub immediate: EncodableInteger,
-    pub kind: Kind,
-}
-
-pub(super) struct Analysis {
-    pub opportunities: BTreeMap<(LoweredBlockId, usize), Opportunity>,
-    pub metrics: Metrics,
-}
-
 #[derive(Clone, Copy)]
 struct Producer {
     block: LoweredBlockId,
@@ -68,10 +45,6 @@ struct Producer {
 }
 
 pub(in crate::backend::x86_64_sysv::native) fn measure(body: &VerifiedCallable<'_>) -> Metrics {
-    analyze(body).metrics
-}
-
-pub(super) fn analyze(body: &VerifiedCallable<'_>) -> Analysis {
     let lower = body.draft();
     let types: BTreeMap<_, _> = lower.values().map(|(id, fact)| (id, fact.ty)).collect();
     let mut producers = BTreeMap::<LoweredValueId, Producer>::new();
@@ -108,7 +81,6 @@ pub(super) fn analyze(body: &VerifiedCallable<'_>) -> Analysis {
     }
 
     let mut metrics = Metrics::default();
-    let mut opportunities = BTreeMap::new();
     for (block_id, block) in lower.blocks() {
         for (ordinal, instruction) in block.instructions.iter().enumerate() {
             let (kind, left, right) = match instruction.operation {
@@ -116,13 +88,13 @@ pub(super) fn analyze(body: &VerifiedCallable<'_>) -> Analysis {
                     operation: BinaryOperation::Add,
                     left,
                     right,
-                } => (Kind::Add, left, right),
+                } => (0, left, right),
                 Operation::Binary {
                     operation: BinaryOperation::Subtract,
                     left,
                     right,
-                } => (Kind::Subtract, left, right),
-                Operation::Compare { left, right, .. } => (Kind::Compare, left, right),
+                } => (1, left, right),
+                Operation::Compare { left, right, .. } => (2, left, right),
                 _ => continue,
             };
             let Some(producer) = producers.get(&right) else {
@@ -139,30 +111,15 @@ pub(super) fn analyze(body: &VerifiedCallable<'_>) -> Analysis {
             } else if !encodable(producer.constant) {
                 metrics.retained_unencodable += 1;
             } else {
-                let representation = Representation::from_scalar(ty, 64)
-                    .expect("matched integer scalar has a selected representation");
-                let immediate = EncodableInteger::new(producer.constant, representation)
-                    .expect("encoding was checked above");
-                opportunities.insert(
-                    (block_id, ordinal),
-                    Opportunity {
-                        producer: right,
-                        immediate,
-                        kind,
-                    },
-                );
                 match kind {
-                    Kind::Add => metrics.add += 1,
-                    Kind::Subtract => metrics.subtract += 1,
-                    Kind::Compare => metrics.compare += 1,
+                    0 => metrics.add += 1,
+                    1 => metrics.subtract += 1,
+                    _ => metrics.compare += 1,
                 }
             }
         }
     }
-    Analysis {
-        opportunities,
-        metrics,
-    }
+    metrics
 }
 
 fn matches_integer(constant: Constant, ty: ScalarType) -> bool {
@@ -175,14 +132,12 @@ fn matches_integer(constant: Constant, ty: ScalarType) -> bool {
 }
 
 fn encodable(constant: Constant) -> bool {
-    let width = match constant {
-        Constant::U8(_) => 8,
-        Constant::I64(_) | Constant::U64(_) => 64,
-        _ => return false,
-    };
-    let representation =
-        Representation::new(RepresentationKind::Bits, width).expect("known integer width");
-    EncodableInteger::new(constant, representation).is_some()
+    match constant {
+        Constant::I64(value) => value == i64::from(value as i32),
+        Constant::U64(bits) => bits == (bits as i32 as i64 as u64),
+        Constant::U8(_) => true,
+        _ => false,
+    }
 }
 
 #[cfg(test)]

@@ -43,8 +43,6 @@ mod predicates;
 mod selection;
 
 mod frame;
-mod immediate_formation;
-mod immediates;
 mod placement;
 
 pub(in crate::backend::x86_64_sysv::native) use address_modes::{

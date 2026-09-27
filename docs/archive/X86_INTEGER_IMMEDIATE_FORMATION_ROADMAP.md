@@ -1,14 +1,14 @@
 # x86 Integer-Immediate Formation Roadmap
 
-Status: in progress; XI01 passed its structural gate, XI02–XI05 are complete,
-and XI06 is next. Accepted design:
+Status: complete; the measured XI06 no-go restored the backend to the last
+accepted XI01 state. XI07 reviewed the cumulative change. Frozen design:
 [x86 integer-immediate formation](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md).
 Implementation baseline: `b658552606fa429b8ce498749c18ed72c021b827`,
 the last committed compiler state before this roadmap was created. At
-creation, the [investigation](BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md)
-and design were uncommitted documentation. The user will commit locally
-between most PR-sized tasks; inspect history as well as the working tree
-before each task.
+creation, the [investigation](../roadmaps/BOUNDED_BACKEND_OPTIMIZATION_INVESTIGATION.md)
+and design were uncommitted documentation. The reviewed committed endpoint is
+`49738332d839ab6865a34617a95bb6b013547793`; the XI06 rollback and XI07
+closure remain in the working tree for the user's local commit.
 
 Form one-use right-hand integer constants into checked x86 selected arithmetic
 and comparison immediates, removing their pure constant producers without
@@ -49,8 +49,8 @@ bounds in the investigation.
 - [x] XI03 — Realize and independently check physical immediate recipes
 - [x] XI04 — Form one-use add/subtract immediates and verify derivation
 - [x] XI05 — Extend formation to integer comparisons
-- [ ] XI06 — Measure, decide, and apply the adoption decision
-- [ ] XI07 — Review the cumulative change, clean artifacts, and close
+- [x] XI06 — Measure, decide, and apply the adoption decision
+- [x] XI07 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
 
@@ -235,18 +235,18 @@ passed with Rust 1.85.0.
 **Purpose:** test the actual generated-code outcome against the accepted design
 and remove the experiment if it fails.
 
-- [ ] Build baseline and candidate from controlled snapshots with the same
+- [x] Build baseline and candidate from controlled snapshots with the same
   compiler/toolchain, runtime, profile, corpus, trace policies, and machine
   conditions; retain provenance and repeat paired measurements.
-- [ ] Compare exact formed and retained sites, selected/physical instructions,
+- [x] Compare exact formed and retained sites, selected/physical instructions,
   removed materializations, allocator moves/spills/preservation, frame bytes,
   assembled `.text`, native behavior/runtime, compile time, and peak RSS.
   Distinguish static reduction from a measured runtime gain.
-- [ ] Apply the frozen acceptance rule: formed sites must remove
+- [x] Apply the frozen acceptance rule: formed sites must remove
   materialization without compensating transfers; at least two workload
   families must improve physical count and machine text; paired native
   results must show no material regression. Record a clear go/no-go.
-- [ ] On go, remove exploratory instrumentation and update the design,
+- [x] On go, remove exploratory instrumentation and update the design,
   investigation, catalog, and living x86 contract with the measured result.
   On no-go, identify the last accepted commit, selectively restore XI02–XI05
   production and scaffold code across the user's intermediate commits, and
@@ -260,22 +260,40 @@ trace-enabled and omitted modes, `make check-long`, `make msrv-check`, and
 implementation or a clean pre-experiment backend plus retained no-go evidence;
 no hidden fallback or provisional verifier bypass remains.
 
+**Result:** [Paired adoption capture](../../tests/measurements/low_level_compiler/integer_immediate_xi06_49738332/README.md) compared isolated
+`366aa649` and `49738332` executables over the frozen eight cases, twice in
+opposite order, then linked with the unchanged runtime and ran 21 alternating
+native pairs per case. All eight binaries shrank in verified physical count
+and ELF `.text`, and statuses/output matched. The VM gained 17 allocator moves,
+three spills, 15 preservation transfers, 32 placement transfers, and 96 total
+frame bytes; vector growth gained two preservation transfers and 16 frame
+bytes. These reproducible compensations fail the frozen acceptance rule.
+**Decision: no-go.** Experimental XI02–XI05 backend code and living-contract
+claims were selectively restored to the accepted XI01 commit `366aa649`.
+The XI01 eligibility classifier, corpus tool, capture, and the XI06 measurement
+bundle remain useful evidence. Synthetic tests for rejected opcode forms were
+removed with those forms; no production fallback or unused physical recipe
+remains. The historical XI02–XI05 checkboxes record completed experiments,
+not current production behavior. `make check-long` passed on the restored
+state, including `make msrv-check`, all 650 goldens, the long robustness suite,
+and the required benchmarks; `make docs-check` and `git diff --check` passed.
+
 ### XI07 — Review the cumulative change, clean artifacts, and close
 
 **Purpose:** inspect the entire roadmap against its pre-implementation commit,
 including code now hidden by the user's intermediate commits.
 
-- [ ] Review `git diff b658552606fa429b8ce498749c18ed72c021b827..HEAD`
+- [x] Review `git diff b658552606fa429b8ce498749c18ed72c021b827..HEAD`
   (stat, name-status, and full diff) plus staged, unstaged, and untracked work;
   separate unrelated work from roadmap artifacts.
-- [ ] Reconcile the artifact ledger and search for redundant selected forms,
+- [x] Reconcile the artifact ledger and search for redundant selected forms,
   duplicate eligibility walkers, stale aliases, unused metrics, test-only
   hooks, TODOs, temporary gates, verifier allowances, and outdated dump/docs
   wording. Resolve small fixups here; assign substantial independent findings
   to indexed discoveries.
-- [ ] Confirm the final behavior and exclusions against the accepted design,
+- [x] Confirm the final behavior and exclusions against the accepted design,
   retained measurements, test coverage, living contracts, catalog, and index.
-- [ ] Run `make check-long` and `make docs-check` on an artifact-free snapshot,
+- [x] Run `make check-long` and `make docs-check` on an artifact-free snapshot,
   then archive the completed design, roadmap, and any resolved discovery record
   with links updated. Record baseline, committed endpoint, and any changes
   awaiting the user's final local commit.
@@ -288,15 +306,33 @@ cleanup.
 artifacts have a durable purpose, the cumulative diff is coherent, and archive
 and living documentation agree with the measured go/no-go outcome.
 
+**Result:** Reviewed `b658552606fa429b8ce498749c18ed72c021b827..49738332d839ab6865a34617a95bb6b013547793`
+as stat, name-status, and full diff, then included the uncommitted XI06 rollback,
+XI07 closure, and retained measurement files. The effective backend diff against
+the baseline contains only XI01's detailed eligibility reporting and its shared
+lower-use traversal; no selected immediate variant, physical recipe, derivation
+bridge, verifier allowance, or synthetic test of a rejected form remains. The
+reporting analysis runs only when an observer requests details. The corpus tool,
+classifier tests, and both capture bundles remain to reproduce the structural
+gate and measured no-go; root-level user assembly files were excluded from the
+isolated review. The pressure-aware follow-up remains in the indexed active
+discovery record. Both retained summaries replayed. `make check-long` passed
+in an artifact-free checkout of the effective tree, including all 650 golden
+cases in deterministic and release modes, the Rust 1.85 MSRV gate, long
+robustness tests, and benchmarks. `make docs-check` and `git diff --check`
+passed. The reviewed endpoint is committed through XI05; the XI06 rollback,
+this closure, archive moves, and measurement record await the user's local
+commit.
+
 ## Artifact ledger
 
 | Artifact | Introduced | Review/disposition |
 |---|---|---|
-| Target-local `immediate_eligibility` classifier and detailed report metrics | XI01, `366aa649` | Reuse for XI04 formation and XI06 attribution; remove measurement-only fields at XI06/07 if they have no continuing reporting value. |
-| Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, `366aa649` | Reuse for XI06 paired comparison; retain only the method and evidence needed to reproduce the final decision at XI07. |
-| Shared target-local lower-use traversal | XI01, `366aa649` | Durable owner for address and immediate formation; keep if both consumers still use it after XI07. |
-| Target-local `EncodableInteger` and synthetic selected-form tests | XI02, `5e0aa859` | Retain the checked target vocabulary and verification tests; XI03 added physical recipes, and XI04/05 enable production formation. |
-| Checked immediate physical recipes and production variants | XI02, `5e0aa859`; XI03, `6cc71c96` | Independent recipe checks replaced the unsupported guard in XI03; both variants are now used by production selection and their temporary dead-code allowances are removed. |
+| Target-local `immediate_eligibility` classifier and detailed report metrics | XI01, `366aa649` | Retained for reproducible exact eligibility and future bounded studies; computed only when detailed reporting is requested. |
+| Corpus example and `integer_immediate_xi01_880ad06e` capture/replay scripts | XI01, `366aa649` | Retained to reproduce both gates and compare future designs against the same corpus; assembly and binaries remain transient build artifacts. |
+| Shared target-local lower-use traversal | XI01, `366aa649` | Retained as the single complete lower-use walker for address formation and detailed eligibility reporting. |
+| Target-local `EncodableInteger` and synthetic selected-form tests | XI02, `5e0aa859` | Rejected at XI06; selected vocabulary and tests removed because no production form uses them. |
+| Checked immediate physical recipes and production variants | XI02, `5e0aa859`; XI03, `6cc71c96` | Rejected at XI06; recipes, verifier branches, selector formation, derivation check, and opcode variants restored to `366aa649`. |
 
 ## Ordering and dependencies
 
@@ -312,4 +348,4 @@ only this roadmap's implementation while preserving unrelated user commits.
 
 | Artifact or exception | Introduced in task / commit | Due task | Final disposition |
 | --- | --- | --- | --- |
-| Immediate variants are not constructed by production selection | XI02, `5e0aa859`; physical guard removed in XI03, `6cc71c96` | XI04–XI05 | Checked physical recipes now accept synthetic forms. Resolved in XI04 (`85436eec`) and XI05: both forms are selected in production and the temporary allowances are removed. |
+| Immediate variants are not constructed by production selection | XI02, `5e0aa859`; physical guard removed in XI03, `6cc71c96` | XI04–XI06 | XI04 (`85436eec`) and XI05 (`49738332`) enabled production; XI06 no-go removed the variants, recipes, tests, and allowances entirely. |

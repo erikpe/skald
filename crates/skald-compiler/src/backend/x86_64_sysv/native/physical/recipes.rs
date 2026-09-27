@@ -26,33 +26,6 @@ impl Inputs<'_, '_, '_, '_> {
         let bits = |slot: usize| d.operands[slot].representation.bits();
         let mut code = vec![];
         match selected.opcode() {
-            Opcode::AluImmediate {
-                operation,
-                immediate,
-                ..
-            } => code.push(Instruction::Alu {
-                op: alu(*operation),
-                float: false,
-                bits: bits(1),
-                source: Operand::Immediate(immediate.bits()),
-                destination: r(1)?,
-            }),
-            Opcode::IntegerCompareImmediate {
-                condition,
-                immediate,
-                ..
-            } => {
-                code.push(Instruction::Compare {
-                    float: false,
-                    bits: bits(0),
-                    left: o(0)?,
-                    right: Operand::Immediate(immediate.bits()),
-                });
-                code.push(Instruction::Set {
-                    condition: integer_condition(*condition),
-                    destination: r(1)?,
-                });
-            }
             Opcode::Constant { constant, .. } => match *constant {
                 Constant::F64(value) => {
                     code.push(mov(64, Operand::Immediate(value), Operand::Register(s(0)?)));
