@@ -1,6 +1,6 @@
 # x86 Integer Compare-to-Branch Fusion Roadmap
 
-Status: in progress; CB05 accepted, CB06 is next. Frozen design:
+Status: complete; archived after CB06. Frozen design:
 [x86 integer compare-to-branch fusion](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md).
 Implementation baseline: `e5c80b7d`, the last committed state before CB01
 code work. CB02 starts from committed CB01 endpoint `ce334e28`; CB03 starts from
@@ -46,7 +46,7 @@ measurements, not the 1,298 static numeric VM candidates alone.
 - [x] CB03 — Add checked physical recipe and condition-aware fallthrough
 - [x] CB04 — Select the fused form with lower derivation proof
 - [x] CB05 — Measure and apply the frozen adoption decision
-- [ ] CB06 — Cumulative review, cleanup, and closure
+- [x] CB06 — Cumulative review, cleanup, and closure
 
 ## PR-sized implementation sequence
 
@@ -249,19 +249,19 @@ the cumulative review and artifact cleanup.
 **Purpose:** review the complete roadmap result as one change and remove
 intermediate scaffolding before archiving it.
 
-- [ ] Review `git diff <implementation-baseline>..HEAD` with stat and
+- [x] Review `git diff <implementation-baseline>..HEAD` with stat and
   name-status, then staged, unstaged and untracked work. Inspect locally
   committed intermediate tasks, `git log -S` where needed, and every artifact
   ledger entry for retained bridges, probes, inactive variants, duplicate
   logic, stale comments, and unnecessary exports.
-- [ ] Make small ownership, naming, test and documentation fixes; move
+- [x] Make small ownership, naming, test and documentation fixes; move
   substantial gaps into an explicit task rather than declaring closure.
   Reconcile this design, catalog, investigation, current x86/physical docs,
   measurement record and roadmap index with the final go/no-go result.
-- [ ] Run `make check-long`, `make msrv-check`, documentation validation,
+- [x] Run `make check-long`, `make msrv-check`, documentation validation,
   `git diff --check`, and a final status review from an artifact-free snapshot
   or clean checkout. Confirm tests exercise the retained interfaces.
-- [ ] Record the reviewed baseline and committed endpoint plus uncommitted
+- [x] Record the reviewed baseline and committed endpoint plus uncommitted
   closing work; mark all applicable boxes, archive the roadmap and frozen
   design, update both indexes and relative links. Leave committing to the user.
 
@@ -271,19 +271,35 @@ artifact evidence, docs links and final tree status.
 **Exit criteria:** no temporary code remains without an explicit retention
 criterion; the accepted result is documented and the roadmap is archived.
 
-## Temporary artifact ledger
+**Closure record:** the cumulative review spans implementation baseline
+`e5c80b7d` through committed CB05 endpoint `5d0457ab`, plus this uncommitted
+CB06 closing change. It removed duplicate candidate-time lower inspection and
+changed the retained selected-site lookup to a set; the independent
+prepublication derivation check remains. All eight corpus assembly outputs are
+byte-identical to the accepted CB05 capture after the cleanup. The artifact
+ledger below accounts for each retained or removed bridge; no separate
+discovery is needed. The roadmap, frozen design, and eligibility audit are
+archived, with living links and adoption status updated.
 
-| Artifact | Introduced | Planned disposition | Retain only if |
-| --- | --- | --- | --- |
-| Reporting-only eligibility metrics and baseline capture | CB01 | CB05 uses the metrics; review the reporting owner for retention in CB06 | It remains useful for a documented follow-up and has bounded cost |
-| Selected terminal and narrow dead-code allowance | CB02 | Selection activated and allowance removed in CB04; CB05 go retains the terminal; review remaining selected surface in CB06 | The fused form passed the measured adoption gate |
-| Explicit physical rejection of inactive terminal | CB02 | Removed in CB03 after checked recipe and independent verification | — |
-| Physical recipe and generalized renderer inversion | CB03 | Recipe active in CB04; CB05 go retains the recipe; review renderer separately in CB06 | Renderer has independent verified use and measured/reviewed value |
-| Selection formation gate, aliases, or fallback switch, if introduced | CB04 | None introduced; strict eligibility analysis chooses the fused form and ordinary opcode remains the fallback | — |
-| Temporary benchmark binaries and assembly | CB01/CB05 | CB05 stored raw typed measurements and reproduction method; assembly/binaries stay outside source | A canonical, bounded test corpus requires an artifact |
+`make check-long` passed on an isolated checkout with the closing diff applied:
+3,237 compiler unit tests, 650 deterministic golden cases, 650 release golden
+cases, the Rust 1.85 MSRV check, all six long robustness tests (10,000 cases),
+and all three range-loop performance targets. Documentation validation and
+`git diff --check` passed; the final tracked status contains only CB06 closing
+changes. The user will commit the result.
 
-Add concrete file/symbol names and introducing commits to this ledger as tasks
-land. Record the actual removal commit or retention reason before closure.
+## Artifact disposition at closure
+
+| Artifact and owner | Introduced | Final disposition |
+| --- | --- | --- |
+| `selected/compare_branch.rs::Metrics`, `analyze`, and the CB01 baseline capture | CB01 `ce334e28` | Retained. Selection uses the exact eligibility analysis; detailed reporting uses its typed reasons for future bounded comparisons. Reporting runs only for detailed observers. CB06 removed the redundant candidate-time lower inspection; the separate prepublication derivation proof remains. |
+| `selected/model.rs::IntegerCompareBranch` and selected verifier | CB02 `85611fa9` | Retained after the CB05 measured go. The CB02-only dead-code allowance was removed in CB04 `058bd48c`. |
+| Physical rejection of the inactive terminal | CB02 `85611fa9` | Removed when the checked recipe landed in CB03 `f4467bd8`; no rejection bridge remains. |
+| `physical/recipes.rs` and independent `physical/verify/recipes.rs` fused recipe | CB03 `f4467bd8` | Retained for the adopted terminal; both production emission and negative physical tests use it. |
+| Verified terminal-pair inversion in `physical/program/render.rs` | CB03 `f4467bd8` | Retained. It handles ordinary integer conditions independently of fusion and preserves the previously adopted true-successor fallthrough. |
+| `selected/select.rs` fusion and derivation gate | CB04 `058bd48c` | Retained after CB05 go; excluded comparisons still use the ordinary path. No temporary runtime switch or alias was introduced. |
+| Test-only `SelectedEditor::corrupt_*` and `check_fused_fixture` hooks | CB03/CB04 `f4467bd8`/`058bd48c` | Retained behind `cfg(test)` for malformed selected and physical draft witnesses; production API is unchanged. |
+| CB01 and CB05 measurement records | CB01 `ce334e28`; CB05 `5d0457ab` | Retained as reproducible typed evidence. Temporary assembly, executables and full capture worktrees stayed outside source. |
 
 ## Ordering and dependencies
 
@@ -297,8 +313,6 @@ reviews the cumulative diff across the user's local intermediate commits and
 closes only the accepted result.
 
 The [roadmap skill](../../.codex/skills/manage-skald-roadmaps/SKILL.md)
-governs progress marks, discoveries, artifact disposition and archival. Put
-independent maintainability findings in
-`X86_INTEGER_COMPARE_BRANCH_FUSION_DISCOVERIES.md` if they arise; do not widen
-this experiment to address equality, floating predicates or general flags
-optimization.
+governed progress marks and closure. No independent post-roadmap discovery was
+needed. Address equality, floating predicates and broader flags optimization
+remain outside this delivered subset.

@@ -1,9 +1,9 @@
 # x86 Integer Compare-to-Branch Fusion Design Proposal
 
-Status: accepted and frozen on 2026-09-27. Implementation sequence:
+Status: accepted and frozen on 2026-09-27; implemented and archived. Delivery:
 [x86 integer compare-to-branch fusion roadmap](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md).
 Assessment baseline: committed `1df286a1` and the [typed eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md).
-Candidate: the numeric integer subset of TLI-04 in the [optimization catalog](OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
+Candidate: the numeric integer subset of TLI-04 in the [optimization catalog](../roadmaps/OPTIMIZATION_CANDIDATE_CATALOG.md#low-level-value-and-control-flow-graph).
 
 ## Purpose and boundary
 

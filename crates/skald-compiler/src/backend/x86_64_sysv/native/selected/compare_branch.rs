@@ -86,7 +86,6 @@ pub(super) fn analyze(
             branches.insert(*condition, BranchUse { block: block_id });
         }
     }
-    let inspector = derivation::Inspector::new(body);
     let mut metrics = Metrics::default();
     let mut candidates = BTreeMap::new();
     for (block_id, block) in lower.blocks() {
@@ -136,9 +135,6 @@ pub(super) fn analyze(
                         true_edge: true_edge.clone(),
                         false_edge: false_edge.clone(),
                     };
-                    inspector
-                        .check(&witness, true)
-                        .expect("eligible candidate must satisfy independent lower inspection");
                     candidates.insert(block_id, witness);
                     match ty {
                         ScalarType::I64 => metrics.eligible_i64 += 1,

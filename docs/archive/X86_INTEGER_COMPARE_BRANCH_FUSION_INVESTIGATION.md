@@ -1,11 +1,11 @@
 # x86 Integer Compare-to-Branch Fusion Investigation
 
-Status: focused eligibility audit complete; [design proposal](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md) accepted and [roadmap](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md) planned.
+Status: archived eligibility audit at `1df286a1`; the [frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md) and [completed roadmap](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md) delivered the measured subset.
 Baseline: committed `1df286a1`, Rust 1.97.1, x86-64 SysV, `golden` profile.
 
 ## Finding
 
-The current selected integer comparison produces a boolean value. Its physical
+At the assessment baseline, selected integer comparisons produced a boolean value. Its physical
 recipe emits `cmp; setcc`; a later selected `Branch` emits `cmp bool, 0; jne;
 jmp`. Directly branching on the first comparison could remove boolean
 materialization and retesting. This is an x86 selection and verification change,
@@ -65,10 +65,10 @@ trace/failure ordering, and the ordinary materialized-boolean path remain
 intact. A physical or rendered-text peephole would lose the needed one-use and
 provenance proof.
 
-## Recommended next step
+## Outcome
 
-Follow the [frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md)
-and [planned roadmap](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md). They
-separate eligibility, checked representation, physical delivery, production
-selection, paired adoption, and cumulative review. Treat the counts above as
-motivation, not a promised speedup.
+The [completed roadmap](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md) retains
+the checked numeric subset after [paired adoption evidence](../../tests/measurements/low_level_compiler/compare_branch_cb05_058bd48c/README.md).
+These historical counts motivated the experiment; its measured result, not the
+static opportunity count, supports adoption. Address equality and broader
+combining remain outside this delivery.

@@ -25,6 +25,9 @@ For current information, use:
 
 Archived plans:
 
+- [x86 integer compare-to-branch fusion eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md)
+- [x86 integer compare-to-branch fusion frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md)
+- [x86 integer compare-to-branch fusion measured delivery](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md)
 - [x86 integer-immediate formation frozen design](X86_INTEGER_IMMEDIATE_FORMATION_DESIGN_PROPOSAL.md)
 - [x86 integer-immediate formation measured no-go](X86_INTEGER_IMMEDIATE_FORMATION_ROADMAP.md)
 - [Compact native trace emission](COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md)

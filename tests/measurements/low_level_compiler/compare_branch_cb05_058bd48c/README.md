@@ -1,7 +1,7 @@
 # x86 integer compare-to-branch adoption measurement
 
 **Decision: go.** The committed CB04 form at `058bd48c` satisfies the frozen
-[design gate](../../../../docs/roadmaps/X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md#measurement-and-adoption)
+[design gate](../../../../docs/archive/X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md#measurement-and-adoption)
 against committed CB03 `f4467bd8`. CB03 is the causal pre-formation comparator:
 its verified renderer already includes the independently useful fallthrough
 change. The [CB01 capture](../compare_branch_baseline_e5c80b7d/README.md)

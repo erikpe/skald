@@ -113,7 +113,7 @@ pub(in crate::backend::x86_64_sysv::native::selected) fn check_selected(
 
     let mut values = None;
     let mut blocks = None;
-    let mut instruction_sites = Vec::new();
+    let mut instruction_sites = BTreeSet::new();
     let mut terminals = BTreeMap::new();
     draft.visit(|fact| {
         match fact {
@@ -126,7 +126,9 @@ pub(in crate::backend::x86_64_sysv::native::selected) fn check_selected(
                 blocks = Some(b);
             }
             SelectedFact::Instruction { payload, .. } => {
-                instruction_sites.push(payload.origin.site)
+                if let Site::Instruction { block, ordinal } = payload.origin.site {
+                    instruction_sites.insert((block, ordinal));
+                }
             }
             SelectedFact::Terminal {
                 block,
@@ -236,7 +238,7 @@ pub(in crate::backend::x86_64_sysv::native::selected) fn check_selected(
                     .value_by_id(*result)
                     .map_err(|_| Failure::WrongType)?
                     .origin
-            || instruction_sites.contains(compare_site)
+            || instruction_sites.contains(&(compare_block, ordinal))
         {
             return Err(Failure::WrongSelected);
         }
