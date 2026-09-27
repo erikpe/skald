@@ -600,10 +600,10 @@ checked frame-field accesses: `Previous` at offset zero and `Location` at
 offset eight. Their physical recipes move one word directly between a register
 and the frame. Direct TLS-head cells each use one local-exec `fs:...@tpoff`
 load or store with a checked relocation; register allocation may insert transfers.
-The historical direct emitter
-used six instructions to push, two to pop, and two to replace a location; those
-counts are an optimization target rather than the checked pipeline's current
-instruction contract. The [trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md)
+The checked path measures six instructions to push, two to pop, and two to
+replace a location in the focused fixtures. These are regression-gated fixture
+budgets; other callables may need allocator transfers. The
+[trace-performance procedure](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md)
 measures enabled and omitted output, and physical-phase detail metrics count
 trace events, recipe instructions, and adjacent placement transfers by checked
 operation origin. No register is permanently reserved for trace maintenance.

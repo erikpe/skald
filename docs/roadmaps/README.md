@@ -8,11 +8,8 @@ not by roadmap history.
 
 ## Implementation roadmaps
 
-| Roadmap | Status | Purpose | Next task | Dependencies |
-| --- | --- | --- | --- | --- |
-| [Compact native trace emission](COMPACT_NATIVE_TRACE_EMISSION_ROADMAP.md) | Active | Recover compact checked x86-64 trace maintenance while preserving explicit memory effects and independent verification | CT05: cumulative review and closure | Existing selection, register allocation, frame planning, and physical verification; [historical trace measurements](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) |
-
-Completed work is indexed in the [archive](../archive/README.md).
+No implementation roadmap is currently active. Completed work is indexed in the
+[archive](../archive/README.md).
 
 ## Pending discovery and planning records
 

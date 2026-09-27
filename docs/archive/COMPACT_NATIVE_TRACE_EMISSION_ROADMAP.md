@@ -1,6 +1,6 @@
 # Compact Native Trace Emission Roadmap
 
-Status: active; CT04 complete, CT05 is next.
+Status: complete; CT01–CT05 delivered and cumulatively reviewed.
 Implementation baseline: `a8e7f42aa51a7cf19fa013f709573b71b1a66e5e`, the last commit before roadmap creation. The user normally commits between PR-sized tasks; inspect history as well as the working tree before each task and at closure.
 
 Recover compact successful-path x86-64 trace maintenance while preserving the checked low-level pipeline. The historical six-instruction push, two-instruction pop, and two-instruction location update are targets, never reasons to hide memory effects or weaken verification. The [historical measurement](../development/PANIC_RUNTIME_TRACE_PERFORMANCE.md) records 6/2/2 and enabled-minus-omitted instruction deltas of 24, 12, and 24 for recursion, tight loop, and allocation. The [retained CT01 checked baseline](../../tests/measurements/panic_runtime_trace/compact_ct01_8a8f6dda/README.md) measures ten-instruction pushes, five-instruction pops and location updates, plus one adjacent allocator transfer per push in the focused fixtures. Enabled-minus-omitted instruction deltas are 52, 26, and 52. These are baseline observations, not accepted final budgets.
@@ -23,7 +23,7 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 - [x] CT02 — Select and realize direct trace-record cells
 - [x] CT03 — Select and realize direct TLS-head cells
 - [x] CT04 — Resolve measured allocator transfers and set the compactness decision
-- [ ] CT05 — Review the cumulative change, clean artifacts, and close
+- [x] CT05 — Review the cumulative change, clean artifacts, and close
 
 ## PR-sized implementation sequence
 
@@ -92,14 +92,41 @@ The [backend trace contract](../compiler/BACKEND.md#runtime-trace-target-boundar
 
 **Purpose:** leave one maintainable checked trace path rather than accumulated migration scaffolding.
 
-- [ ] Review `git diff a8e7f42aa51a7cf19fa013f709573b71b1a66e5e..HEAD`, staged/unstaged work, and intervening task commits as one change. Reconcile the ledger, trace-opcode searches, allocator edits, physical verifier, dumps, and living docs.
-- [ ] Remove obsolete value-address trace recipes, temporary aliases and bridges, unused TLS-address vocabulary, and stale count claims. Keep shared LIR and target-neutral placement free of x86 trace encoding details.
-- [ ] Re-run retained measurement from an artifact-free build, complete correctness/documentation gates, native omission and deterministic assembly. Record baseline, endpoint, measured result, residual discoveries, and validation here.
-- [ ] Mark completed results, archive this roadmap, repair links and indexes, and leave committing to the user.
+- [x] Review `git diff a8e7f42aa51a7cf19fa013f709573b71b1a66e5e..HEAD`, staged/unstaged work, and intervening task commits as one change. Reconcile the ledger, trace-opcode searches, allocator edits, physical verifier, dumps, and living docs.
+- [x] Remove obsolete value-address trace recipes, temporary aliases and bridges, unused TLS-address vocabulary, and stale count claims. Keep shared LIR and target-neutral placement free of x86 trace encoding details.
+- [x] Re-run retained measurement from an artifact-free build, complete correctness/documentation gates, native omission and deterministic assembly. Record baseline, endpoint, measured result, residual discoveries, and validation here.
+- [x] Mark completed results, archive this roadmap, repair links and indexes, and leave committing to the user.
 
 **Tests:** `make check-long`, `make runtime-trace-benchmark`, `make docs-check`, `git diff --check`, and final status/diff review.
 
 **Exit criteria:** no temporary trace path remains; current contracts match implementation and tests; accepted count and behavior gates pass; the archive records any justified gap from the old budget.
+
+**Cumulative review (2026-09-27):** reviewed baseline `a8e7f42a` through committed CT04
+endpoint `fcb77a45` (CT01 `3151cfbd`, CT02 `1e11587b`, CT03 `b2fd506d`, CT04
+`fcb77a45`), including the 40-file cumulative diff and current working tree. The
+untracked assembly comparison files belong to the user and were left untouched.
+Production selected and physical trace maintenance has only direct checked record-field
+and TLS-head cells; the obsolete value-address trace and TLS-address operations and
+recipes are absent. The structured event observer remains as the deterministic budget
+witness. The benchmark's direct-emitter assembly parser remains solely for historical
+comparisons. No temporary bridge or x86 encoding detail in shared LIR/placement remains.
+Closure corrected two living descriptions of pre-CT03 TLS access and counts and removed
+whitespace from the retained CT04 benchmark output. The final long gate exposed a stale
+private-symbol pattern in the unrelated range-loop benchmark parser; its entry-wrapper
+recognition now accepts the current readable source symbol, with focused tests for
+current and historical spellings.
+
+A fresh isolated Cargo target at `/tmp/skald-ct05-target`, with the native runtime
+archive forcibly rebuilt, reproduced the focused enabled-minus-omitted instruction
+deltas of 24/12/24 for recursion, loop, and allocation; omission had zero TLS
+references. The representative golden delta remains 1,134 instructions and 28,672 linked
+bytes. Focused compiler gates retain the accepted 6/2/2 event recipe counts and zero
+adjacent transfers. Runtime timing remains non-gating and noisy. The CT05 benchmark
+output is `build/measurements/panic-runtime-trace/run-71pnsss2`; the retained CT04
+capture remains the full structured comparison. `make check-long` (including full and
+release goldens, MSRV, robustness, and the runtime trace benchmark), `make docs-check`,
+and final diff checks passed. No new residual discovery was found. The roadmap is
+archived without a commit; the user owns the closing commit.
 
 ## Ordering and dependencies
 
@@ -109,8 +136,8 @@ CT01 freezes cost and semantics. CT02 introduces direct record cells while retai
 
 | Artifact | Introduced | Removal or retention criterion |
 | --- | --- | --- |
-| Existing `TraceLoad`/`TraceStore` value-address form beside `TraceRecordLoad`/`TraceRecordStore` in `native/selected/model.rs` | Predates CT02; direct record cells added in CT02 (uncommitted) | Removed in CT03; ordinary non-trace value addressing remains. |
-| Old `TlsAddress` selected/physical recipe | Predates roadmap | Removed in CT03; no non-trace consumer existed. |
-| Event-count measurement and focused fixtures | CT01 | Retain after CT05 if they guard the accepted budget without depending on historical assembly labels. |
+| Existing `TraceLoad`/`TraceStore` value-address form beside `TraceRecordLoad`/`TraceRecordStore` in `native/selected/model.rs` | Predates CT02; direct record cells added in CT02 (`1e11587b`) | Removed in CT03 (`b2fd506d`); ordinary non-trace value addressing remains. |
+| Old `TlsAddress` selected/physical recipe | Predates roadmap | Removed in CT03 (`b2fd506d`); no non-trace consumer existed. |
+| Event-count measurement and focused fixtures | CT01 | Retained: they gate the accepted checked budget without depending on assembly labels. |
 
 Record any further bridge, exploratory gate, or retained workaround here when introduced, including its implementing commit and intended disposition.

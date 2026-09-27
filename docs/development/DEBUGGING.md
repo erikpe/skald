@@ -573,9 +573,10 @@ eligibility, and whether the operation requires a replacement.
 
 Enabled x86-64 assembly gives an eligible source callable one linked 16-byte
 record. The checked pipeline accesses the record's previous and location words
-through direct, verified frame operands. TLS access still materializes its
-address before an explicit read or write. The old direct emitter's six/two/two
-instruction counts do not describe current output. The compiler's structured
+through direct, verified frame operands. TLS-head loads and stores use one
+checked local-exec `fs:...@tpoff` instruction each. The focused fixtures now
+meet the six/two/two push/pop/location instruction budget; other callables may
+need allocator transfers. The compiler's structured
 physical-phase observation, exercised by focused compiler tests, counts push,
 pop, and location events, selected-recipe instructions, and adjacent
 allocator-transfer instructions by checked origin. The human

@@ -23,7 +23,7 @@ SOURCE_DIRECTORY = REPOSITORY / "tests/benchmarks/range_loop"
 OUTPUT_ROOT = REPOSITORY / "build/measurements/range-loop"
 INTEGER_TYPES = ("u8", "u64", "i64")
 SOURCE_FUNCTION = re.compile(r"^\.type (\.Lska\.fn\..*\.main\.f\d+), @function$")
-NATIVE_SOURCE_CALL = re.compile(r"^call (\.Lska_native_callable_\d+)$")
+SOURCE_ENTRY_CALL = re.compile(r"^call (\.Lska_[A-Za-z0-9_.$]+)$")
 
 
 def function_body(lines: list[str], symbol: str) -> list[str]:
@@ -42,13 +42,12 @@ def source_instruction_profile(assembly: Path) -> dict[str, int]:
         None,
     )
     if symbol is None and "main:" in lines:
-        # The checked emitter gives source callables private numbered symbols.
-        # The public entry wrapper names the one it invokes; profiling that
-        # callable excludes startup/runtime setup from the source comparison.
+        # The public entry wrapper identifies the source callable independently
+        # of its private symbol spelling. Exclude runtime setup from the profile.
         source_calls = {
             match.group(1)
             for line in function_body(lines, "main")
-            if (match := NATIVE_SOURCE_CALL.match(line.strip()))
+            if (match := SOURCE_ENTRY_CALL.match(line.strip()))
         }
         if len(source_calls) == 1:
             symbol = source_calls.pop()
