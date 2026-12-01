@@ -1,0 +1,45 @@
+from std::error import panic;
+from std::i64 import BoxI64;
+from std::io import println_i64, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn main() -> i64 {
+    var counts: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    var ids: Vec<BoxI64> = Vec<BoxI64>();
+    var lines: Vec<Str> = read_stdin().splitlines();
+    for (line in lines) {
+        var id: BoxI64 = BoxI64(line.to_i64()!);
+        if (counts.contains(id)) {
+            counts[id] = counts[id] + 1;
+        }
+        else {
+            counts[id] = 1;
+            ids.push(id);
+        }
+    }
+
+    // Keep the three highest frequencies in descending order.
+    var top_counts: i64[] = i64[](3u);
+    var top_ids: i64[] = i64[](3u);
+    for (id in ids) {
+        var count: i64 = counts[id];
+        for (rank in 0 .. 3) {
+            if (count > top_counts[rank]) {
+                var previous: i64 = 2;
+                while (previous > rank) {
+                    top_counts[previous] = top_counts[previous - 1];
+                    top_ids[previous] = top_ids[previous - 1];
+                    previous = previous - 1;
+                }
+                top_counts[rank] = count;
+                top_ids[rank] = id.value;
+                break;
+            }
+        }
+    }
+
+    println_i64(top_ids[0] * top_ids[1] * top_ids[2]);
+    return 0;
+}

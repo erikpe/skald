@@ -1,0 +1,52 @@
+from std::error import panic;
+from std::i64 import BoxI64;
+from std::io import println_i64, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn main() -> i64 {
+    var counts: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    var ids: Vec<BoxI64> = Vec<BoxI64>();
+    var lines: Vec<Str> = read_stdin().splitlines();
+    for (line in lines) {
+        if (line.len() == 0u) {
+            continue;
+        }
+        var id: BoxI64 = BoxI64(line.to_i64()!);
+        if (counts.contains(id)) {
+            counts[id] = counts[id] + 1;
+        }
+        else {
+            counts[id] = 1;
+            ids.push(id);
+        }
+    }
+
+    if (ids.len() < 3u) {
+        panic("expected at least three distinct IDs");
+    }
+
+    // Keep the three lowest nonzero frequencies in ascending order.
+    var least_counts: i64[] = i64[](3u);
+    var least_ids: i64[] = i64[](3u);
+    for (id in ids) {
+        var count: i64 = counts[id];
+        for (rank in 0 .. 3) {
+            if (least_counts[rank] == 0 || count < least_counts[rank]) {
+                var previous: i64 = 2;
+                while (previous > rank) {
+                    least_counts[previous] = least_counts[previous - 1];
+                    least_ids[previous] = least_ids[previous - 1];
+                    previous = previous - 1;
+                }
+                least_counts[rank] = count;
+                least_ids[rank] = id.value;
+                break;
+            }
+        }
+    }
+
+    println_i64(least_ids[0] * least_ids[1] * least_ids[2]);
+    return 0;
+}
