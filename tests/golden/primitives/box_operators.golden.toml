@@ -1,0 +1,106 @@
+schema = 1
+
+[[test]]
+name = "box_i64"
+mode = "run"
+source = "box_i64_operators.ska"
+
+[[test.run]]
+name = "arithmetic_bits_comparisons_and_boundaries"
+
+[[test]]
+name = "box_u64"
+mode = "run"
+source = "box_u64_operators.ska"
+
+[[test.run]]
+name = "arithmetic_bits_comparisons_and_boundaries"
+
+[[test]]
+name = "box_u8"
+mode = "run"
+source = "box_u8_operators.ska"
+
+[[test.run]]
+name = "arithmetic_bits_comparisons_and_boundaries"
+
+[[test]]
+name = "box_bool"
+mode = "run"
+source = "box_bool_operators.ska"
+
+[[test.run]]
+name = "truth_tables_and_eager_evaluation"
+
+[[test]]
+name = "box_protocols"
+mode = "run"
+source = "box_operator_protocols.ska"
+
+[[test.run]]
+name = "generic_interface_dispatch_and_map_keys"
+
+[[test]]
+name = "box_failures"
+mode = "run"
+source = "box_operator_failures.ska"
+
+[[test.run]]
+name = "i64_division"
+args = ["i64", "division"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: integer division by zero\n" } }
+
+[[test.run]]
+name = "i64_remainder"
+args = ["i64", "remainder"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: integer remainder by zero\n" } }
+
+[[test.run]]
+name = "i64_shift_left"
+args = ["i64", "shift_left"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: shift count out of range\n" } }
+
+[[test.run]]
+name = "i64_shift_right"
+args = ["i64", "shift_right"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: shift count out of range\n" } }
+
+[[test.run]]
+name = "u64_division"
+args = ["u64", "division"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: integer division by zero\n" } }
+
+[[test.run]]
+name = "u64_remainder"
+args = ["u64", "remainder"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: integer remainder by zero\n" } }
+
+[[test.run]]
+name = "u64_shift_left"
+args = ["u64", "shift_left"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: shift count out of range\n" } }
+
+[[test.run]]
+name = "u64_shift_right"
+args = ["u64", "shift_right"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: shift count out of range\n" } }
+
+[[test.run]]
+name = "u8_division"
+args = ["u8", "division"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: integer division by zero\n" } }
+
+[[test.run]]
+name = "u8_remainder"
+args = ["u8", "remainder"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: integer remainder by zero\n" } }
+
+[[test.run]]
+name = "u8_shift_left"
+args = ["u8", "shift_left"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: shift count out of range\n" } }
+
+[[test.run]]
+name = "u8_shift_right"
+args = ["u8", "shift_right"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: shift count out of range\n" } }

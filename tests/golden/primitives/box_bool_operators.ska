@@ -1,0 +1,48 @@
+from std::bool import BoxBool;
+from std::test import assert_eq_i64, assert_true, assert_false;
+
+class Probe {
+    sequence: i64;
+
+    init() { self.sequence = 0; }
+
+    mut fn observe(value: bool, digit: i64) -> BoxBool {
+        self.sequence = self.sequence * 10 + digit;
+        return BoxBool(value);
+    }
+}
+
+fn check(left: bool, right: bool, both: bool, either: bool, different: bool) -> unit {
+    var a: BoxBool = BoxBool(left);
+    var b: BoxBool = BoxBool(right);
+    var conjunction: BoxBool = a & b;
+    var disjunction: BoxBool = a | b;
+    var exclusive: BoxBool = a ^ b;
+    assert_true(conjunction.value == both);
+    assert_true(disjunction.value == either);
+    assert_true(exclusive.value == different);
+    assert_true((a != b) == different);
+    assert_true((a == b) == !different);
+    assert_true((a == b) == a.equals(b));
+    assert_true(a.value == left);
+    assert_true(b.value == right);
+}
+
+fn main() -> i64 {
+    check(false, false, false, false, false);
+    check(false, true, false, true, true);
+    check(true, false, false, true, true);
+    check(true, true, true, true, false);
+
+    var probe: Probe = Probe();
+    var conjunction: BoxBool = probe.observe(false, 1) & probe.observe(true, 2);
+    assert_false(conjunction.value);
+    assert_eq_i64(probe.sequence, 12);
+    var disjunction: BoxBool = probe.observe(true, 3) | probe.observe(false, 4);
+    assert_true(disjunction.value);
+    assert_eq_i64(probe.sequence, 1234);
+    var exclusive: BoxBool = probe.observe(true, 5) ^ probe.observe(true, 6);
+    assert_false(exclusive.value);
+    assert_eq_i64(probe.sequence, 123456);
+    return 0;
+}

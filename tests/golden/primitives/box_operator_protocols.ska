@@ -1,0 +1,73 @@
+from std::bool import BoxBool;
+from std::i64 import BoxI64;
+from std::u64 import BoxU64;
+from std::u8 import BoxU8;
+from std::ops import OpAdd, OpEq, OpBitXor, OpShiftLeft;
+from std::map import Map;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
+
+class Bits<T> where T: OpEq<T>, T: OpBitXor<T, T> {
+    init() {}
+
+    fn xor(ref left: T, ref right: T) -> T {
+        return left ^ right;
+    }
+
+    fn equal(ref left: T, ref right: T) -> bool {
+        return left == right;
+    }
+}
+
+class Arithmetic<T> where T: OpAdd<T, T>, T: OpShiftLeft<BoxU64, T> {
+    init() {}
+
+    fn add(ref left: T, ref right: T) -> T {
+        return left + right;
+    }
+
+    fn shift(ref left: T, ref count: BoxU64) -> T {
+        return left << count;
+    }
+}
+
+fn interface_add(ref left: OpAdd<BoxI64, BoxI64>, ref right: BoxI64) -> BoxI64 {
+    return left + right;
+}
+
+fn interface_equal(ref left: OpEq<BoxBool>, ref right: BoxBool) -> bool {
+    return left == right;
+}
+
+fn main() -> i64 {
+    var signed: Arithmetic<BoxI64> = Arithmetic<BoxI64>();
+    var unsigned: Arithmetic<BoxU64> = Arithmetic<BoxU64>();
+    var byte: Arithmetic<BoxU8> = Arithmetic<BoxU8>();
+    var signed_sum: BoxI64 = signed.add(BoxI64(19), BoxI64(23));
+    var unsigned_sum: BoxU64 = unsigned.add(BoxU64(19u), BoxU64(23u));
+    var byte_sum: BoxU8 = byte.add(BoxU8(19u8), BoxU8(23u8));
+    var signed_shift: BoxI64 = signed.shift(BoxI64(21), BoxU64(1u));
+    var unsigned_shift: BoxU64 = unsigned.shift(BoxU64(21u), BoxU64(1u));
+    var byte_shift: BoxU8 = byte.shift(BoxU8(21u8), BoxU64(1u));
+    assert_true(signed_sum == BoxI64(42));
+    assert_true(unsigned_sum == BoxU64(42u));
+    assert_true(byte_sum == BoxU8(42u8));
+    assert_true(signed_shift == signed_sum);
+    assert_true(unsigned_shift == unsigned_sum);
+    assert_true(byte_shift == byte_sum);
+
+    var bits: Bits<BoxBool> = Bits<BoxBool>();
+    var exclusive: BoxBool = bits.xor(BoxBool(true), BoxBool(false));
+    assert_true(bits.equal(exclusive, BoxBool(true)));
+    assert_false(bits.equal(exclusive, BoxBool(false)));
+    assert_true(interface_equal(exclusive, BoxBool(true)));
+    var dynamic_sum: BoxI64 = interface_add(BoxI64(19), BoxI64(23));
+    assert_true(dynamic_sum == signed_sum);
+
+    var keys: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    keys[signed_sum] = 17;
+    assert_eq_i64(keys[dynamic_sum], 17);
+    keys[BoxI64(42)] = 99;
+    assert_eq_u64(keys.len(), 1u);
+    assert_eq_i64(keys[signed_sum], 99);
+    return 0;
+}

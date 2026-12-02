@@ -1,11 +1,91 @@
 from std::hash import mix_u64;
 from std::lang import Equatable, Hashable;
+from std::ops import OpAdd, OpSub, OpMul, OpDiv, OpRem,
+    OpBitAnd, OpBitOr, OpBitXor, OpEq, OpLess,
+    OpLessEq, OpGreater, OpGreaterEq, OpNeg, OpBitNot,
+    OpShiftLeft, OpShiftRight;
+from std::u64 import BoxU64;
 
-public class BoxI64 implements Equatable, Hashable {
+public class BoxI64 implements Equatable, Hashable,
+    OpAdd<BoxI64, BoxI64>, OpSub<BoxI64, BoxI64>, OpMul<BoxI64, BoxI64>,
+    OpDiv<BoxI64, BoxI64>, OpRem<BoxI64, BoxI64>, OpBitAnd<BoxI64, BoxI64>,
+    OpBitOr<BoxI64, BoxI64>, OpBitXor<BoxI64, BoxI64>, OpEq<BoxI64>,
+    OpLess<BoxI64>, OpLessEq<BoxI64>, OpGreater<BoxI64>,
+    OpGreaterEq<BoxI64>, OpNeg<BoxI64>, OpBitNot<BoxI64>,
+    OpShiftLeft<BoxU64, BoxI64>, OpShiftRight<BoxU64, BoxI64>
+{
     final value: i64;
 
     init(value: i64) {
         self.value = value;
+    }
+
+    fn op_add(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value + rhs.value);
+    }
+
+    fn op_sub(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value - rhs.value);
+    }
+
+    fn op_mul(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value * rhs.value);
+    }
+
+    fn op_div(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value / rhs.value);
+    }
+
+    fn op_rem(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value % rhs.value);
+    }
+
+    fn op_bit_and(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value & rhs.value);
+    }
+
+    fn op_bit_or(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value | rhs.value);
+    }
+
+    fn op_bit_xor(ref rhs: BoxI64) -> BoxI64 {
+        return BoxI64(self.value ^ rhs.value);
+    }
+
+    fn op_eq(ref rhs: BoxI64) -> bool {
+        return self.value == rhs.value;
+    }
+
+    fn op_less(ref rhs: BoxI64) -> bool {
+        return self.value < rhs.value;
+    }
+
+    fn op_less_eq(ref rhs: BoxI64) -> bool {
+        return self.value <= rhs.value;
+    }
+
+    fn op_greater(ref rhs: BoxI64) -> bool {
+        return self.value > rhs.value;
+    }
+
+    fn op_greater_eq(ref rhs: BoxI64) -> bool {
+        return self.value >= rhs.value;
+    }
+
+    fn op_neg() -> BoxI64 {
+        return BoxI64(-self.value);
+    }
+
+    fn op_bit_not() -> BoxI64 {
+        return BoxI64(~self.value);
+    }
+
+    fn op_shift_left(ref rhs: BoxU64) -> BoxI64 {
+        return BoxI64(self.value << rhs.value);
+    }
+
+    fn op_shift_right(ref rhs: BoxU64) -> BoxI64 {
+        return BoxI64(self.value >> rhs.value);
     }
 
     fn equals(ref other: Obj) -> bool {

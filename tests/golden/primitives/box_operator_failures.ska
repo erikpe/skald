@@ -1,0 +1,65 @@
+from std::i64 import BoxI64;
+from std::u64 import BoxU64;
+from std::u8 import BoxU8;
+from std::process import args;
+from std::str import Str;
+
+fn main() -> i64 {
+    var arguments: Str[] = args();
+    var operation: Str = arguments[2];
+    if (arguments[1].equals("i64")) {
+        var left: BoxI64 = BoxI64(7);
+        var zero: BoxI64 = BoxI64(0);
+        var result: BoxI64 = BoxI64(0);
+        if (operation.equals("division")) {
+            result = left / zero;
+        }
+        if (operation.equals("remainder")) {
+            result = left % zero;
+        }
+        if (operation.equals("shift_left")) {
+            result = left << BoxU64(64u);
+        }
+        if (operation.equals("shift_right")) {
+            result = left >> BoxU64(64u);
+        }
+        return (i64) result.value;
+    }
+    if (arguments[1].equals("u64")) {
+        var left: BoxU64 = BoxU64(7u);
+        var zero: BoxU64 = BoxU64(0u);
+        var result: BoxU64 = BoxU64(0u);
+        if (operation.equals("division")) {
+            result = left / zero;
+        }
+        if (operation.equals("remainder")) {
+            result = left % zero;
+        }
+        if (operation.equals("shift_left")) {
+            result = left << BoxU64(64u);
+        }
+        if (operation.equals("shift_right")) {
+            result = left >> BoxU64(64u);
+        }
+        return (i64) result.value;
+    }
+    if (arguments[1].equals("u8")) {
+        var left: BoxU8 = BoxU8(7u8);
+        var zero: BoxU8 = BoxU8(0u8);
+        var result: BoxU8 = BoxU8(0u8);
+        if (operation.equals("division")) {
+            result = left / zero;
+        }
+        if (operation.equals("remainder")) {
+            result = left % zero;
+        }
+        if (operation.equals("shift_left")) {
+            result = left << BoxU64(8u);
+        }
+        if (operation.equals("shift_right")) {
+            result = left >> BoxU64(8u);
+        }
+        return (i64) result.value;
+    }
+    return 0;
+}

@@ -712,6 +712,21 @@ Equality first requires the same exact box class. The integer and boolean
 boxes then compare their primitive values; `BoxF64` compares the complete
 binary64 representation, as detailed below.
 
+The integer boxes implement the ordinary `std::ops` protocols for `+`, `-`,
+`*`, `/`, `%`, `~`, `&`, `|`, `^`, `<<`, `>>`, equality, and all four
+ordering predicates. `BoxI64` also implements unary `-`. Arithmetic and
+bitwise results retain the operand's box type; comparisons return `bool`.
+Binary operands have the same box type except that every shift takes a
+`BoxU64` count, matching the underlying primitive's `u64` count. Operations
+preserve primitive wrapping, signed floor division, and checked division,
+remainder, and shift failures. Operands remain unchanged.
+
+`BoxBool` implements typed equality and eager `&`, `|`, and `^`, returning
+`BoxBool` for these three logical operations. Both operands are evaluated
+before the operator method is called. `!`, `&&`, and `||` have no overload
+protocol. Integer and boolean operator equality agrees with `equals` and
+hashing; floating box operator comparisons are not provided.
+
 Hashing converts the primitive datum to one `u64`, XORs a distinct fixed box
 domain, and passes the result through `std::hash::mix_u64`. Signed integers use
 their exact two's-complement bits, `u8` is zero-extended, and `bool` uses zero

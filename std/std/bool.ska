@@ -1,11 +1,30 @@
 from std::hash import mix_u64;
 from std::lang import Equatable, Hashable;
+from std::ops import OpBitAnd, OpBitOr, OpBitXor, OpEq;
 
-public class BoxBool implements Equatable, Hashable {
+public class BoxBool implements Equatable, Hashable,
+    OpBitAnd<BoxBool, BoxBool>, OpBitOr<BoxBool, BoxBool>, OpBitXor<BoxBool, BoxBool>, OpEq<BoxBool>
+{
     final value: bool;
 
     init(value: bool) {
         self.value = value;
+    }
+
+    fn op_bit_and(ref rhs: BoxBool) -> BoxBool {
+        return BoxBool(self.value && rhs.value);
+    }
+
+    fn op_bit_or(ref rhs: BoxBool) -> BoxBool {
+        return BoxBool(self.value || rhs.value);
+    }
+
+    fn op_bit_xor(ref rhs: BoxBool) -> BoxBool {
+        return BoxBool(self.value != rhs.value);
+    }
+
+    fn op_eq(ref rhs: BoxBool) -> bool {
+        return self.value == rhs.value;
     }
 
     fn equals(ref other: Obj) -> bool {
