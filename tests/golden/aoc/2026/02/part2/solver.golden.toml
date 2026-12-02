@@ -1,0 +1,31 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "rybryb\n" }
+expect = { stdout = { inline = "32\n" } }
+
+[[test.run]]
+name = "repeated_violet"
+stdin = { inline = "vrvbvg\n" }
+expect = { stdout = { inline = "33\n" } }
+
+[[test.run]]
+name = "mixed_colors"
+stdin = { inline = "groovyyoyo\n" }
+expect = { stdout = { inline = "55\n" } }
+
+[[test.run]]
+name = "three_cycles"
+stdin = { inline = "roygbvroygbvroygbv\n" }
+expect = { stdout = { inline = "103\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "5515\n" } }

@@ -1,0 +1,51 @@
+from std::error import panic;
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Waypoints {
+    final static colors: Str = "roygbv";
+    private init() {}
+}
+
+fn color_index(color: u8) -> i64 {
+    for (index in 0 .. 6) {
+        if (Waypoints.colors[index] == color) {
+            return index;
+        }
+    }
+    panic("invalid waypoint color");
+    return 0;
+}
+
+fn main() -> i64 {
+    var line: Str = read_stdin().splitlines()[0];
+    var counts: i64[] = i64[](6u);
+    var remaining: i64 = 0;
+    for (index in 0 .. (i64) line.len()) {
+        var color: i64 = color_index(line[index]);
+        counts[color] = counts[color] + 1;
+        remaining = remaining + 1;
+    }
+
+    var current: i64 = 0;
+    var distance: i64 = 0;
+    while (remaining > 0) {
+        // Check the available colors from furthest to nearest.
+        var step: i64 = 6;
+        while (step > 0) {
+            var next: i64 = (current + step) % 6;
+            if (counts[next] > 0) {
+                counts[next] = counts[next] - 1;
+                remaining = remaining - 1;
+                distance = distance + step;
+                current = next;
+                break;
+            }
+            step = step - 1;
+        }
+    }
+
+    println_i64(distance);
+    return 0;
+}
