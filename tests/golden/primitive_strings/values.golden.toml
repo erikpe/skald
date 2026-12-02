@@ -1,6 +1,14 @@
 schema = 1
 
 [[test]]
+name = "operators"
+mode = "run"
+source = "string_operators.ska"
+
+[[test.run]]
+name = "concatenation_content_equality_and_protocol_dispatch"
+
+[[test]]
 name = "values"
 mode = "run"
 source = "string_values.ska"

@@ -1,13 +1,14 @@
 from std::error import panic;
 from std::hash import mix_u64;
 from std::lang import Equatable, Hashable;
+from std::ops import OpAdd, OpEq;
 from std::vec import Vec;
 import std::str::format_integer as format_integer;
 import std::str::format_f64 as format_f64;
 import std::str::parse_integer as parse_integer;
 import std::str::parse_f64 as parse_f64;
 
-public class Str implements Equatable, Hashable {
+public class Str implements Equatable, Hashable, OpAdd<Str, Str>, OpEq<Str> {
     private final static _EMPTY_STORAGE: shared u8[] = new u8[]();
     private final static _EMPTY_HASH_CODE: u64 = 0x7374725f656d7074u;
 
@@ -170,6 +171,10 @@ public class Str implements Equatable, Hashable {
         return self.equals_str((Str) other);
     }
 
+    fn op_eq(ref rhs: Str) -> bool {
+        return self.equals_str(rhs);
+    }
+
     fn equals_str(ref other: Str) -> bool {
         if (self._length != other._length) {
             return false;
@@ -209,6 +214,10 @@ public class Str implements Equatable, Hashable {
         hash = mix_u64(hash ^ 0x7374725f68617368u);
         self._hash_code = hash;
         return hash;
+    }
+
+    fn op_add(ref rhs: Str) -> Str {
+        return self.concat(rhs);
     }
 
     fn concat(ref other: Str) -> Str {

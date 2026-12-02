@@ -76,6 +76,12 @@ uses one fixed, mixer-independent hash regardless of its construction path.
 Equal strings always have equal hashes. Other interfaces and ordinary instance
 or static methods remain permitted.
 
+The standard class also implements `std::ops::OpAdd<Str, Str>` and
+`std::ops::OpEq<Str>`. `+` delegates to `concat`, producing a new string;
+`==` delegates to `equals_str`, comparing the exact visible bytes. `!=`
+negates that equality result through the ordinary operator protocol. Operator
+equality therefore agrees with `Equatable` equality and map-key hashing.
+
 The source contract does not freeze physical size, alignment, field offsets,
 shared-header layout, or literal-data placement.
 
@@ -537,8 +543,9 @@ private intrinsic pipeline, lower-phase execution, and four public functions
 are implemented.
 
 The broader public method and builder APIs remain standard-library design.
-Equality, comparison, hashing, concatenation, formatting, and parsing are not
-string-specific operators in this contract. The frozen primitive
+Equality and concatenation use the ordinary operator protocols described
+above, with no string-specific compiler operation. Comparison, hashing,
+formatting, and parsing remain ordinary methods. The frozen primitive
 conversion methods above are ordinary methods rather than operators or
 compiler conversions. In particular, `+` is not
 lowered by searching for a method named `concat`. Public checked byte/range

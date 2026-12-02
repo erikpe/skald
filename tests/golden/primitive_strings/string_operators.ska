@@ -1,0 +1,73 @@
+from std::ops import OpAdd, OpEq;
+from std::str import Str;
+from std::test import assert_eq_str, assert_eq_u64, assert_false, assert_true;
+
+class Operations<T> where T: OpAdd<T, T>, T: OpEq<T> {
+    init() {}
+
+    fn add(ref left: T, ref right: T) -> T {
+        return left + right;
+    }
+
+    fn equal(ref left: T, ref right: T) -> bool {
+        return left == right;
+    }
+}
+
+fn interface_add(ref left: OpAdd<Str, Str>, ref right: Str) -> Str {
+    return left + right;
+}
+
+fn interface_equal(ref left: OpEq<Str>, ref right: Str) -> bool {
+    return left == right;
+}
+
+fn main() -> i64 {
+    var left: Str = "hello";
+    var right: Str = " world";
+    var combined: Str = left + right;
+    var chained: Str = left + " " + "world";
+    assert_eq_str(combined, "hello world");
+    assert_eq_str(chained, left.concat(right));
+    assert_eq_str(left, "hello");
+    assert_eq_str(right, " world");
+
+    var empty: Str = Str();
+    assert_true(empty == "");
+    assert_false(empty != "");
+    var empty_left: Str = empty + left;
+    var empty_right: Str = left + empty;
+    assert_eq_str(empty_left, left);
+    assert_eq_str(empty_right, left);
+    assert_true(empty + empty == "");
+
+    var bytes: u8[] = u8[]{'h', 'e', 'l', 'l', 'o'};
+    var dynamic: Str = Str.from_bytes(bytes);
+    var sliced: Str = "xhelloy"[1:-1];
+    assert_true(left == dynamic);
+    assert_true(dynamic == sliced);
+    assert_false(left != sliced);
+    assert_true(left != "Hello");
+    assert_false(left == "hell");
+    assert_false(left == "hello!");
+    assert_eq_u64(left.hash_code(), dynamic.hash_code());
+    assert_true(left == dynamic);
+    var different: Str = "jello";
+    assert_true(left.hash_code() != different.hash_code());
+    assert_true(left != different);
+
+    assert_true("a\0\x80" + "\xff" == "a\0\x80\xff");
+    assert_true("a\0b" != "a\0c");
+    var combined_slices: Str = "xabc"[1:] + "defy"[:-1];
+    assert_eq_str(combined_slices, "abcdef");
+    assert_true(("a" + "b")[1:] == "b");
+
+    var operations: Operations<Str> = Operations<Str>();
+    assert_eq_str(operations.add(left, right), "hello world");
+    assert_true(operations.equal(dynamic, sliced));
+    assert_false(operations.equal(left, right));
+    assert_eq_str(interface_add(left, right), "hello world");
+    assert_true(interface_equal(left, sliced));
+    assert_false(interface_equal(left, right));
+    return 0;
+}

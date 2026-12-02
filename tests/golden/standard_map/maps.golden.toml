@@ -1,6 +1,14 @@
 schema = 1
 
 [[test]]
+name = "string_keys"
+mode = "run"
+source = "map_string_keys.ska"
+
+[[test.run]]
+name = "operator_equality_matches_key_lookup_replacement_and_removal"
+
+[[test]]
 name = "generic_values"
 mode = "run"
 source = "map_generic.ska"
