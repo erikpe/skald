@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "aligned_square"
+stdin = { inline = "#...#\n.....\n.....\n.....\n#...#\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "rotated_square"
+stdin = { inline = ".#...\n....#\n.....\n#....\n...#.\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "diamond"
+stdin = { inline = "..#..\n.....\n#...#\n.....\n..#..\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "wide_rotated_square"
+stdin = { inline = "....#..\n.......\n#......\n.......\n......#\n.......\n..#....\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "aligned_lattice"
+stdin = { inline = "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "rotated_lattice"
+stdin = { inline = "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "scattered_trees"
+stdin = { inline = "#.###\n.##.#\n##.##\n.#.#.\n.##.#\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "all_trees"
+stdin = { inline = "#######\n#######\n#######\n#######\n#######\n#######\n#######\n" }
+expect = { stdout = { inline = "196\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1369\n" } }

@@ -1,0 +1,61 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "wide_square"
+stdin = { inline = "#...#\n.....\n.....\n.....\n#...#\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "offset_square"
+stdin = { inline = ".#..#\n.....\n.....\n.#..#\n.....\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "unit_square"
+stdin = { inline = ".....\n.....\n.##..\n.##..\n.....\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "scattered_trees"
+stdin = { inline = "#.###\n.##.#\n##.##\n.#.#.\n.##.#\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "nested_squares"
+stdin = { inline = "#..#\n.##.\n.##.\n#..#\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "shared_corner"
+stdin = { inline = "#...#\n.....\n..#.#\n.....\n#.#.#\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "overlapping_squares"
+stdin = { inline = "#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "offset_unit_squares"
+stdin = { inline = ".##..\n.##.#\n.....\n#.##.\n..##.\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "five_squares"
+stdin = { inline = "#.#.#\n.....\n#.#.#\n.....\n#.#.#\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "all_trees"
+stdin = { inline = "#####\n#####\n#####\n#####\n#####\n" }
+expect = { stdout = { inline = "30\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "331\n" } }
