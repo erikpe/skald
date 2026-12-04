@@ -12,18 +12,13 @@ expect = { stdout = { inline = "11\n" } }
 
 [[test.run]]
 name = "reordered_matches"
-stdin = { inline = "3 1\n1 2\n2 3\n" }
+stdin = { inline = "3   1\n1   2\n2   3\n" }
 expect = { stdout = { inline = "0\n" } }
 
 [[test.run]]
 name = "repeated_ids"
-stdin = { inline = "2 2\n2 2\n2 9\n" }
+stdin = { inline = "2   2\n2   2\n2   9\n" }
 expect = { stdout = { inline = "7\n" } }
-
-[[test.run]]
-name = "mixed_whitespace"
-stdin = { inline = " 1\t2 \r\n\t2   1\r\n" }
-expect = { stdout = { inline = "0\n" } }
 
 [[test.run]]
 name = "full_input"

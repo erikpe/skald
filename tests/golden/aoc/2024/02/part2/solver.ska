@@ -1,0 +1,60 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn parse_report(ref line: Str) -> Vec<i64> {
+    var levels: Vec<i64> = Vec<i64>();
+    var parts: Vec<Str> = line.split(" ");
+    for (part in parts) {
+        levels.push(part.to_i64()!);
+    }
+    return levels;
+}
+
+fn is_safe_without(ref levels: Vec<i64>, skipped: i64) -> bool {
+    var previous: i64? = none;
+    var increasing: bool = true;
+    var decreasing: bool = true;
+    for (index in 0 .. (i64) levels.len()) {
+        if (index == skipped) {
+            continue;
+        }
+        var level: i64 = levels[index];
+        if (previous is some) {
+            var difference: i64 = level - previous!;
+            increasing = increasing && difference >= 1 && difference <= 3;
+            decreasing = decreasing && difference <= -1 && difference >= -3;
+            if (!increasing && !decreasing) {
+                return false;
+            }
+        }
+        previous = level;
+    }
+    return true;
+}
+
+fn is_safe_with_dampener(ref levels: Vec<i64>) -> bool {
+    if (is_safe_without(levels, -1)) {
+        return true;
+    }
+    // Reports are short; try each omission without allocating a new report.
+    for (skipped in 0 .. (i64) levels.len()) {
+        if (is_safe_without(levels, skipped)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+fn main() -> i64 {
+    var lines: Vec<Str> = read_stdin().splitlines();
+    var total: i64 = 0;
+    for (line in lines) {
+        var levels: Vec<i64> = parse_report(line);
+        if (is_safe_with_dampener(levels)) {
+            total = total + 1;
+        }
+    }
+    println_i64(total);
+    return 0;
+}

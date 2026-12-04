@@ -1,0 +1,36 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "7 6 4 2 1\n1 2 7 8 9\n9 7 6 2 1\n1 3 2 4 5\n8 6 4 4 1\n1 3 6 7 9\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "removal_positions_and_direction"
+stdin = { inline = "9 1 2 3\n1 2 3 9\n1 2 6 3 4\n1 3 2 1\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "irreparable_reports"
+stdin = { inline = "1 1 1\n1 5 9\n1 2 1 2\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "step_boundaries"
+stdin = { inline = "1 4 7\n7 4 1\n1 5 6\n6 5 1\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "short_reports"
+stdin = { inline = "1 2 3\n3 2 1\n5\n1 9\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "639\n" } }

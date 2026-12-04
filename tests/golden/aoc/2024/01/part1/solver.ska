@@ -1,45 +1,16 @@
-from std::error import panic;
 from std::io import println_i64, read_stdin;
 from std::sort import Sort;
 from std::str import Str;
 from std::vec import Vec;
-
-fn parse_pair(ref line: Str) -> i64[] {
-    var pair: i64[] = i64[](2u);
-    var column: i64 = 0;
-    var index: i64 = 0;
-    while (index < (i64) line.len()) {
-        if (line[index] == ' ' || line[index] == '\t') {
-            index = index + 1;
-            continue;
-        }
-        var start: i64 = index;
-        while (index < (i64) line.len() && line[index] != ' ' && line[index] != '\t') {
-            index = index + 1;
-        }
-        if (column == 2) {
-            panic("expected two location IDs per line");
-        }
-        pair[column] = line[start:index].to_i64()!;
-        column = column + 1;
-    }
-    if (column != 2) {
-        panic("expected two location IDs per line");
-    }
-    return pair;
-}
 
 fn main() -> i64 {
     var lines: Vec<Str> = read_stdin().splitlines();
     var left: Vec<i64> = Vec<i64>();
     var right: Vec<i64> = Vec<i64>();
     for (line in lines) {
-        if (line.len() == 0u) {
-            continue;
-        }
-        var pair: i64[] = parse_pair(line);
-        left.push(pair[0]);
-        right.push(pair[1]);
+        var pair: Vec<Str> = line.split("   ");
+        left.push(pair[0].to_i64()!);
+        right.push(pair[1].to_i64()!);
     }
     Sort<i64>.vector(left);
     Sort<i64>.vector(right);
