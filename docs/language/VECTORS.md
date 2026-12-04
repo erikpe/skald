@@ -16,6 +16,7 @@ type `T`:
 public class Vec<T> implements Iterable<T, u64> {
     init();
     static fn with_capacity(capacity: u64) -> Vec<T>;
+    static fn from_array(ref values: T[]) -> Vec<T>;
 
     fn len() -> u64;
     fn capacity() -> u64;
@@ -51,6 +52,14 @@ including zero, when that count is at most `9223372036854775807`. A larger
 request terminates with `Vec: capacity too large` before backing allocation.
 Capacity is retained by `pop` and `clear`; there is no automatic shrinking
 operation.
+
+`Vec<T>.from_array(ref values: T[])` creates an independent vector whose
+length and initial capacity both equal the array length, including zero for
+an empty array. It borrows the source array and copies its elements in order
+into one allocation of optional backing slots without default-initializing
+`T`. Inline elements and nested arrays are copied; shared elements retain
+the same pointees through independent owners. The source remains unchanged.
+The resulting vector supports ordinary growth and removal.
 
 ## Representation and admitted element types
 

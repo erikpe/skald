@@ -1,6 +1,14 @@
 schema = 1
 
 [[test]]
+name = "iteration"
+mode = "run"
+source = "string_iteration.ska"
+
+[[test.run]]
+name = "bytes_slices_protocol_dispatch_and_loop_control"
+
+[[test]]
 name = "operators"
 mode = "run"
 source = "string_operators.ska"

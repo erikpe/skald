@@ -1,6 +1,9 @@
 # Standard vector golden tests
 
 `vectors.golden.toml` owns executable behavior for generic `std::vec::Vec<T>`.
+`from_array()` coverage checks empty and populated arrays, exact initial
+capacity, subsequent growth, array round trips, inline and nested-array copy
+independence, optional elements, and retained shared interface owners.
 `extend()` coverage checks empty and cleared sources, logical-prefix copying,
 growth and spare capacity, source independence, self-extension with and without
 growth, non-defaultable inline values, optional elements, and retained shared

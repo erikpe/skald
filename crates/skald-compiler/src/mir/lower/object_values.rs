@@ -85,6 +85,11 @@ impl BodyLowerer<'_> {
             length,
             span: literal.span,
         }));
+        // StringInitialize consumes the backing owner into the descriptor.
+        // End its carrier now so loop receiver promotion only retains the
+        // descriptor, without reclassifying this required exact temporary.
+        self.full_expression.remove_storage(backing);
+        self.end_storage_lifetime(backing, literal.span);
         self.full_expression.mark_shared_effect();
     }
 

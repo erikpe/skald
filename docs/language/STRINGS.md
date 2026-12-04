@@ -82,6 +82,19 @@ The standard class also implements `std::ops::OpAdd<Str, Str>` and
 negates that equality result through the ordinary operator protocol. Operator
 equality therefore agrees with `Equatable` equality and map-key hashing.
 
+The standard class implements `std::iter::Iterable<u8, u64>`. A `for` loop
+over a string yields its visible bytes in order, including zero and bytes
+above 127. Iteration allocates no storage and respects the bounds of slices.
+`iter_state()` returns zero; `iter_next(mut ref state: u64)` returns the next
+byte as `u8?` and increments the state. At or beyond the visible length it
+returns `none` without changing the state. Each loop has independent state.
+
+```ska
+for (byte in "abc") {
+    // byte has type u8.
+}
+```
+
 The source contract does not freeze physical size, alignment, field offsets,
 shared-header layout, or literal-data placement.
 

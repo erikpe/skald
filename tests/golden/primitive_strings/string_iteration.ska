@@ -1,0 +1,122 @@
+from std::iter import Iterable;
+from std::str import Str;
+from std::test import assert_eq_u8, assert_eq_u64, assert_true;
+
+class ByteSum<Source> where Source: Iterable<u8, u64> {
+    init() {}
+
+    fn read(ref source: Source) -> u64 {
+        var total: u64 = 0u;
+        for (byte in source) {
+            total = total + (u64) byte;
+        }
+        return total;
+    }
+}
+
+fn assert_bytes(ref text: Str, expected: u8[]) -> unit {
+    var index: i64 = 0;
+    for (byte in text) {
+        assert_eq_u8(byte, expected[index]);
+        index = index + 1;
+    }
+    assert_eq_u64((u64) index, expected.len());
+}
+
+fn exercise_content_and_slices() -> unit {
+    assert_bytes("", u8[](0u));
+    var empty: Str = Str();
+    assert_bytes(empty, u8[](0u));
+    assert_bytes("x", u8[]{'x'});
+    assert_bytes("abc", u8[]{'a', 'b', 'c'});
+
+    var raw: u8[] = u8[]{0u8, 127u8, 128u8, 255u8, 10u8};
+    var binary: Str = Str.from_bytes(raw);
+    assert_bytes(binary, raw);
+    // Both slice endpoints must apply, including for slices of slices.
+    var slice: Str = binary[1:-1];
+    assert_bytes(slice, u8[]{127u8, 128u8, 255u8});
+    assert_bytes(slice[1:2], u8[]{128u8});
+    assert_bytes(binary[2:2], u8[](0u));
+    assert_bytes(binary[5:], u8[](0u));
+}
+
+fn exercise_retained_slice() -> unit {
+    var source: Str = "left-".concat("middle-right");
+    var slice: Str = source[5:11];
+    source = "replaced";
+    assert_bytes(slice, u8[]{'m', 'i', 'd', 'd', 'l', 'e'});
+}
+
+fn exercise_state() -> unit {
+    var text: Str = "x";
+    var state: u64 = text.iter_state();
+    assert_eq_u64(state, 0u);
+    assert_eq_u8(text.iter_next(state)!, 'x');
+    assert_eq_u64(state, 1u);
+    assert_true(text.iter_next(state) is none);
+    assert_true(text.iter_next(state) is none);
+    assert_eq_u64(state, 1u);
+    state = 18446744073709551615u;
+    assert_true(text.iter_next(state) is none);
+    assert_eq_u64(state, 18446744073709551615u);
+}
+
+fn sum_view(ref source: Iterable<u8, u64>) -> u64 {
+    var total: u64 = 0u;
+    for (byte in source) {
+        total = total + (u64) byte;
+    }
+    return total;
+}
+
+fn first_byte(ref text: Str) -> u8 {
+    for (byte in text) {
+        return byte;
+    }
+    return 0u8;
+}
+
+fn exercise_dispatch_and_control() -> unit {
+    var text: Str = "abc";
+    assert_eq_u64(sum_view(text), 294u);
+    var sum: ByteSum<Str> = ByteSum<Str>();
+    assert_eq_u64(sum.read(text), 294u);
+
+    var pairs: u64 = 0u;
+    for (outer in text) {
+        for (inner in text) {
+            pairs = pairs + 1u;
+        }
+    }
+    assert_eq_u64(pairs, 9u);
+    var total: u64 = 0u;
+    for (byte in "abcd") {
+        if (byte == 'a') {
+            continue;
+        }
+        if (byte == 'd') {
+            break;
+        }
+        total = total + (u64) byte;
+    }
+    assert_eq_u64(total, 197u);
+    assert_eq_u8(first_byte(text), 'a');
+    assert_eq_u8(first_byte(""), 0u8);
+
+    // A produced descriptor and its backing survive until iteration finishes.
+    total = 0u;
+    var raw: u8[] = u8[]{255u8, 0u8, 1u8};
+    for (byte in Str.from_bytes(raw)) {
+        total = total + (u64) byte;
+    }
+    assert_eq_u64(total, 256u);
+}
+
+fn main() -> i64 {
+    exercise_content_and_slices();
+    exercise_retained_slice();
+    exercise_state();
+    exercise_dispatch_and_control();
+    return 0;
+}

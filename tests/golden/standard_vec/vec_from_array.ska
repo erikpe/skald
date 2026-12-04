@@ -1,0 +1,109 @@
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from std::vec import Vec;
+
+class Record {
+    value: i64;
+
+    init(value: i64) {
+        self.value = value;
+    }
+
+    copy(ref other: Record) {
+        self.value = other.value;
+    }
+
+    assign(ref other: Record) {
+        self.value = other.value;
+    }
+}
+
+interface Readable {
+    fn read() -> i64;
+}
+
+class Tracked implements Readable {
+    static destroyed: i64;
+    value: i64;
+
+    init(value: i64) {
+        self.value = value;
+    }
+
+    fn read() -> i64 {
+        return self.value;
+    }
+
+    destroy {
+        Tracked.destroyed = Tracked.destroyed + 1;
+    }
+}
+
+fn exercise_primitives() -> unit {
+    var empty: i64[] = i64[](0u);
+    var values: Vec<i64> = Vec<i64>.from_array(empty);
+    assert_true(values.is_empty());
+    assert_eq_u64(values.capacity(), 0u);
+    values.push(9);
+    assert_eq_i64(values.pop(), 9);
+
+    var source: i64[] = i64[]{10, 20, 30};
+    var copied: Vec<i64> = Vec<i64>.from_array(source);
+    assert_eq_u64(copied.len(), 3u);
+    assert_eq_u64(copied.capacity(), 3u);
+    for (index in 0 .. 3) {
+        assert_eq_i64(copied[index], source[index]);
+    }
+    source[0] = 99;
+    assert_eq_i64(copied[0], 10);
+    copied[1] = 77;
+    assert_eq_i64(source[1], 20);
+    copied.push(40);
+    assert_eq_u64(copied.len(), 4u);
+    assert_eq_i64(copied[2], 30);
+    assert_eq_i64(copied[-1], 40);
+    var round_trip: i64[] = copied.to_array();
+    assert_eq_u64(round_trip.len(), 4u);
+    assert_eq_i64(round_trip[1], 77);
+    round_trip[0] = 88;
+    assert_eq_i64(copied[0], 10);
+}
+
+fn exercise_inline_optional_and_nested() -> unit {
+    var records: Record[] = Record[]{Record(5), Record(6)};
+    var copied: Vec<Record> = Vec<Record>.from_array(records);
+    records[0].value = 99;
+    assert_eq_i64(copied[0].value, 5);
+    copied[1] = Record(7);
+    assert_eq_i64(records[1].value, 6);
+
+    var optional: i64?[] = i64?[]{none, 42};
+    var optionals: Vec<i64?> = Vec<i64?>.from_array(optional);
+    assert_eq_u64(optionals.len(), 2u);
+    assert_true(optionals[0] is none);
+    assert_eq_i64(optionals[1]!, 42);
+    optional[1] = none;
+    assert_eq_i64(optionals[1]!, 42);
+
+    var nested: i64[][] = i64[][]{i64[]{1, 2}, i64[]{3}};
+    var rows: Vec<i64[]> = Vec<i64[]>.from_array(nested);
+    nested[0][0] = 99;
+    assert_eq_i64(rows[0][0], 1);
+    assert_eq_i64(rows[1][0], 3);
+}
+
+fn exercise_shared_ownership() -> unit {
+    var source: (shared Readable)[] = (shared Readable)[]{new Tracked(17)};
+    var values: Vec<shared Readable> = Vec<shared Readable>.from_array(source);
+    source = (shared Readable)[]{};
+    assert_eq_i64(Tracked.destroyed, 0);
+    assert_eq_i64(values[0]->read(), 17);
+    values.clear();
+    assert_eq_i64(Tracked.destroyed, 1);
+}
+
+fn main() -> i64 {
+    exercise_primitives();
+    exercise_inline_optional_and_nested();
+    exercise_shared_ownership();
+    return 0;
+}

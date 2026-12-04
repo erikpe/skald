@@ -32,14 +32,7 @@ fn minimum_instructions(ref barcode: Str) -> i64 {
 
 fn main() -> i64 {
     var lines: Vec<Str> = read_stdin().splitlines();
-    var bytes: Vec<u8> = Vec<u8>();
-    for (line in lines) {
-        for (index in 0 .. (i64) line.len()) {
-            bytes.push(line[index]);
-        }
-    }
-    var joined: u8[] = bytes.to_array();
-    var barcode: Str = Str.from_bytes(joined);
+    var barcode: Str = "".join(lines);
     println_i64(minimum_instructions(barcode));
     return 0;
 }

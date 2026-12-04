@@ -3,6 +3,9 @@
 `values.golden.toml` owns shared default-empty construction, byte-preserving
 values, slices, copies, conversions, concatenation, equality, joining,
 delimiter splitting, and line splitting across LF, CRLF, and CR separators.
+Iteration coverage includes empty and singleton strings, ordered binary bytes,
+slice bounds and retained backing, exhausted iterator state, interface and
+generic-bound dispatch, nested loops, loop exits, and produced string sources.
 Operator coverage includes `+`, `==`, and `!=` on literals, dynamic values,
 slices, empty strings, and binary bytes, plus generic and interface dispatch.
 `conversions.golden.toml` owns primitive parsing and formatting observations.

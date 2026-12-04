@@ -1,6 +1,14 @@
 schema = 1
 
 [[test]]
+name = "from_array"
+mode = "run"
+source = "vec_from_array.ska"
+
+[[test.run]]
+name = "exact_capacity_copy_independence_and_element_ownership"
+
+[[test]]
 name = "extend"
 mode = "run"
 source = "vec_extend.ska"

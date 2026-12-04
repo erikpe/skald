@@ -19,6 +19,15 @@ public class Vec<T> implements Iterable<T, u64> {
         return Vec<T>(capacity);
     }
 
+    static fn from_array(ref values: T[]) -> Vec<T> {
+        var result: Vec<T> = Vec<T>.with_capacity(values.len());
+        for (index in 0 .. (i64) values.len()) {
+            result._storage[index] = values[index];
+        }
+        result._length = values.len();
+        return result;
+    }
+
     fn len() -> u64 {
         return self._length;
     }
