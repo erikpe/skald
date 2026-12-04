@@ -1,0 +1,61 @@
+from std::error import panic;
+from std::i64 import BoxI64;
+from std::io import println_i64, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn parse_pair(ref line: Str) -> i64[] {
+    var pair: i64[] = i64[](2u);
+    var column: i64 = 0;
+    var index: i64 = 0;
+    while (index < (i64) line.len()) {
+        if (line[index] == ' ' || line[index] == '\t') {
+            index = index + 1;
+            continue;
+        }
+        var start: i64 = index;
+        while (index < (i64) line.len() && line[index] != ' ' && line[index] != '\t') {
+            index = index + 1;
+        }
+        if (column == 2) {
+            panic("expected two location IDs per line");
+        }
+        pair[column] = line[start:index].to_i64()!;
+        column = column + 1;
+    }
+    if (column != 2) {
+        panic("expected two location IDs per line");
+    }
+    return pair;
+}
+
+fn main() -> i64 {
+    var lines: Vec<Str> = read_stdin().splitlines();
+    var left: Vec<i64> = Vec<i64>();
+    var counts: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    for (line in lines) {
+        if (line.len() == 0u) {
+            continue;
+        }
+        var pair: i64[] = parse_pair(line);
+        left.push(pair[0]);
+        var id: BoxI64 = BoxI64(pair[1]);
+        if (counts.contains(id)) {
+            counts[id] = counts[id] + 1;
+        }
+        else {
+            counts[id] = 1;
+        }
+    }
+
+    var total: i64 = 0;
+    for (value in left) {
+        var id: BoxI64 = BoxI64(value);
+        if (counts.contains(id)) {
+            total = total + value * counts[id];
+        }
+    }
+    println_i64(total);
+    return 0;
+}

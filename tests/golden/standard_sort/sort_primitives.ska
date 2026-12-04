@@ -1,0 +1,94 @@
+from std::sort import Sort;
+from std::test import assert_eq_i64, assert_eq_u64, assert_eq_u8, assert_eq_f64, assert_true;
+from std::vec import Vec;
+
+fn exhaustive_small_inputs() -> unit {
+    var combinations: i64 = 1;
+    for (length in 0 .. 7) {
+        for (code in 0 .. combinations) {
+            var values: i64[] = i64[]((u64) length);
+            var expected_counts: i64[] = i64[](3u);
+            var digits: i64 = code;
+            for (index in 0 .. length) {
+                var digit: i64 = digits % 3;
+                digits = digits / 3;
+                values[index] = digit - 1;
+                expected_counts[digit] = expected_counts[digit] + 1;
+            }
+            var vector: Vec<i64> = Vec<i64>.from_array(values);
+            var capacity: u64 = vector.capacity();
+            Sort<i64>.array(values);
+            Sort<i64>.vector(vector);
+            assert_eq_u64(vector.len(), (u64) length);
+            assert_eq_u64(vector.capacity(), capacity);
+            var position: i64 = 0;
+            for (digit in 0 .. 3) {
+                for (repeat in 0 .. expected_counts[digit]) {
+                    assert_eq_i64(values[position], digit - 1);
+                    assert_eq_i64(vector[position], digit - 1);
+                    position = position + 1;
+                }
+            }
+            assert_eq_i64(position, length);
+        }
+        combinations = combinations * 3;
+    }
+}
+
+fn other_primitives() -> unit {
+    var signed: i64[] = i64[]{9223372036854775807, 0, -9223372036854775808, -1};
+    Sort<i64>.array(signed);
+    assert_eq_i64(signed[0], -9223372036854775808);
+    assert_eq_i64(signed[1], -1);
+    assert_eq_i64(signed[2], 0);
+    assert_eq_i64(signed[3], 9223372036854775807);
+
+    var unsigned: u64[] = u64[]{18446744073709551615u, 1u, 0u};
+    Sort<u64>.array(unsigned);
+    assert_eq_u64(unsigned[0], 0u);
+    assert_eq_u64(unsigned[1], 1u);
+    assert_eq_u64(unsigned[2], 18446744073709551615u);
+    var unsigned_vector: Vec<u64> = Vec<u64>.from_array(unsigned);
+    Sort<u64>.vector(unsigned_vector);
+    assert_eq_u64(unsigned_vector[2], 18446744073709551615u);
+
+    var bytes: u8[] = u8[]{255u8, 0u8, 128u8};
+    var byte_vector: Vec<u8> = Vec<u8>.from_array(bytes);
+    Sort<u8>.array(bytes);
+    Sort<u8>.vector(byte_vector);
+    assert_eq_u8(bytes[0], 0u8);
+    assert_eq_u8(bytes[1], 128u8);
+    assert_eq_u8(byte_vector[2], 255u8);
+
+    var floats: f64[] = f64[]{3.5, -0.0, -7.25, 0.0, 1.0};
+    var float_vector: Vec<f64> = Vec<f64>.from_array(floats);
+    Sort<f64>.array(floats);
+    Sort<f64>.vector(float_vector);
+    assert_eq_f64(floats[0], -7.25);
+    assert_eq_f64(floats[1], 0.0);
+    assert_eq_f64(floats[2], 0.0);
+    assert_eq_f64(floats[3], 1.0);
+    assert_eq_f64(float_vector[4], 3.5);
+
+    // Spare capacity and removed elements are outside the vector's sort range.
+    var spare: Vec<i64> = Vec<i64>.with_capacity(16u);
+    spare.push(3);
+    spare.push(1);
+    spare.push(-99);
+    assert_eq_i64(spare.pop(), -99);
+    Sort<i64>.vector(spare);
+    assert_eq_u64(spare.len(), 2u);
+    assert_eq_u64(spare.capacity(), 16u);
+    assert_eq_i64(spare[0], 1);
+    assert_eq_i64(spare[1], 3);
+    spare.clear();
+    Sort<i64>.vector(spare);
+    assert_true(spare.is_empty());
+    assert_eq_u64(spare.capacity(), 16u);
+}
+
+fn main() -> i64 {
+    exhaustive_small_inputs();
+    other_primitives();
+    return 0;
+}

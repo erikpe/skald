@@ -27,6 +27,8 @@ Use the authority closest to the behavior:
 - the implemented source-visible invocation-vector, byte, snapshot, ownership, and
   Linux discovery contract belongs in
   [process arguments](language/PROCESS.md);
+- the implemented array and vector heapsort contract belongs in
+  [sorting](language/SORTING.md);
 - the implemented `std::vec::Vec<T>` collection contract belongs in
   [vectors](language/VECTORS.md);
 - the implemented source-visible structural bracket protocol, including array

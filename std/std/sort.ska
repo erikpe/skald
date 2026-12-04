@@ -1,0 +1,116 @@
+from std::ops import OpLess;
+from std::vec import Vec;
+
+public interface Comparator<T> {
+    fn less(ref left: T, ref right: T) -> bool;
+}
+
+class _NaturalOrder<T> implements Comparator<T> where T: OpLess<T> {
+    init() {}
+
+    fn less(ref left: T, ref right: T) -> bool {
+        return left < right;
+    }
+}
+
+public class Sort<T> where T: OpLess<T> {
+    private init() {}
+
+    static fn array(mut ref values: T[]) -> unit {
+        var order: _NaturalOrder<T> = _NaturalOrder<T>();
+        SortBy<T, _NaturalOrder<T>>.array(values, order);
+    }
+
+    static fn vector(mut ref values: Vec<T>) -> unit {
+        var order: _NaturalOrder<T> = _NaturalOrder<T>();
+        SortBy<T, _NaturalOrder<T>>.vector(values, order);
+    }
+}
+
+public class SortBy<T, Order> where Order: Comparator<T> {
+    private init() {}
+
+    static fn array(mut ref values: T[], ref order: Order) -> unit {
+        var length: i64 = (i64) values.len();
+        // Build a max heap, then extract its maximum into the sorted suffix.
+        var root: i64 = length / 2;
+        while (root > 0) {
+            root = root - 1;
+            SortBy<T, Order>._sift_array(values, root, length, order);
+        }
+        var end: i64 = length;
+        while (end > 1) {
+            end = end - 1;
+            var value: T = values[end];
+            values[end] = values[0];
+            values[0] = value;
+            SortBy<T, Order>._sift_array(values, 0, end, order);
+        }
+    }
+
+    static fn vector(mut ref values: Vec<T>, ref order: Order) -> unit {
+        var length: i64 = (i64) values.len();
+        var root: i64 = length / 2;
+        while (root > 0) {
+            root = root - 1;
+            SortBy<T, Order>._sift_vector(values, root, length, order);
+        }
+        var end: i64 = length;
+        while (end > 1) {
+            end = end - 1;
+            var value: T = values[end];
+            values[end] = values[0];
+            values[0] = value;
+            SortBy<T, Order>._sift_vector(values, 0, end, order);
+        }
+    }
+
+    private static fn _sift_array(
+        mut ref values: T[], start: i64, length: i64, ref order: Order
+    ) -> unit {
+        var root: i64 = start;
+        var value: T = values[root];
+        // Test for a child before multiplying, avoiding signed index overflow.
+        while (root < length / 2) {
+            var child: i64 = root * 2 + 1;
+            var selected: T = values[child];
+            if (child + 1 < length) {
+                var right: T = values[child + 1];
+                if (order.less(selected, right)) {
+                    child = child + 1;
+                    selected = right;
+                }
+            }
+            if (!order.less(value, selected)) {
+                break;
+            }
+            values[root] = selected;
+            root = child;
+        }
+        values[root] = value;
+    }
+
+    private static fn _sift_vector(
+        mut ref values: Vec<T>, start: i64, length: i64, ref order: Order
+    ) -> unit {
+        var root: i64 = start;
+        var value: T = values[root];
+        while (root < length / 2) {
+            var child: i64 = root * 2 + 1;
+            var selected: T = values[child];
+            if (child + 1 < length) {
+                var right: T = values[child + 1];
+                if (order.less(selected, right)) {
+                    child = child + 1;
+                    selected = right;
+                }
+            }
+            if (!order.less(value, selected)) {
+                break;
+            }
+            values[root] = selected;
+            root = child;
+        }
+        values[root] = value;
+    }
+}

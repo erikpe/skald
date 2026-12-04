@@ -1,0 +1,14 @@
+from std::sort import Sort;
+from std::vec import Vec;
+
+class Item {
+    value: i64;
+    init(value: i64) { self.value = value; }
+}
+
+fn main() -> i64 {
+    var values: Vec<Item> = Vec<Item>();
+    values.push(Item(1));
+    Sort<Item>.vector(values);
+    return 0;
+}

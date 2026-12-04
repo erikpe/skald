@@ -1,0 +1,33 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "3   4\n4   3\n2   5\n1   3\n3   9\n3   3\n" }
+expect = { stdout = { inline = "11\n" } }
+
+[[test.run]]
+name = "reordered_matches"
+stdin = { inline = "3 1\n1 2\n2 3\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "repeated_ids"
+stdin = { inline = "2 2\n2 2\n2 9\n" }
+expect = { stdout = { inline = "7\n" } }
+
+[[test.run]]
+name = "mixed_whitespace"
+stdin = { inline = " 1\t2 \r\n\t2   1\r\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+# Keep the downloaded input archive owned as a read-only fixture directory.
+cwd = { fixture = "../../inputs" }
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "3714264\n" } }

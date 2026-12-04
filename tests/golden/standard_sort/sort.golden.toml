@@ -1,0 +1,33 @@
+schema = 1
+
+[[test]]
+name = "primitives"
+mode = "run"
+source = "sort_primitives.ska"
+
+[[test.run]]
+name = "exhaustive_small_inputs_and_primitive_ordering"
+
+[[test]]
+name = "objects"
+mode = "run"
+source = "sort_objects.ska"
+
+[[test.run]]
+name = "comparators_natural_classes_ownership_and_complexity"
+
+[[test]]
+name = "missing_order"
+mode = "compile-fail"
+source = "sort_missing_order.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "does not satisfy `T`'s bound"
+
+[[test]]
+name = "wrong_comparator"
+mode = "compile-fail"
+source = "sort_wrong_comparator.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "does not satisfy `Order`'s bound"

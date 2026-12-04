@@ -1,0 +1,155 @@
+from std::ops import OpLess;
+from std::sort import Comparator, Sort, SortBy;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from std::vec import Vec;
+
+class Record {
+    key: i64;
+    id: i64;
+    init(key: i64, id: i64) { self.key = key; self.id = id; }
+    copy(ref other: Record) { self.key = other.key; self.id = other.id; }
+    assign(ref other: Record) { self.key = other.key; self.id = other.id; }
+}
+
+class ByKey implements Comparator<Record> {
+    init() {}
+    fn less(ref left: Record, ref right: Record) -> bool {
+        return left.key < right.key;
+    }
+}
+
+class Descending implements Comparator<i64> {
+    static comparisons: i64;
+    init() {}
+    fn less(ref left: i64, ref right: i64) -> bool {
+        Descending.comparisons = Descending.comparisons + 1;
+        return left > right;
+    }
+}
+
+class Ordered implements OpLess<Ordered> {
+    value: i64;
+    init(value: i64) { self.value = value; }
+    fn op_less(ref other: Ordered) -> bool { return self.value < other.value; }
+}
+
+class Tracked {
+    static destroyed: i64;
+    value: i64;
+    init(value: i64) { self.value = value; }
+    destroy { Tracked.destroyed = Tracked.destroyed + 1; }
+}
+
+class ByValue implements Comparator<shared Tracked> {
+    init() {}
+    fn less(ref left: shared Tracked, ref right: shared Tracked) -> bool {
+        return left->value < right->value;
+    }
+}
+
+class OptionalFirst implements Comparator<i64?> {
+    init() {}
+    fn less(ref left: i64?, ref right: i64?) -> bool {
+        if (left is none) { return right is some; }
+        if (right is none) { return false; }
+        return left! < right!;
+    }
+}
+
+fn records() -> unit {
+    var values: Record[] = Record[]{Record(2, 0), Record(1, 1), Record(2, 2), Record(0, 3)};
+    var vector: Vec<Record> = Vec<Record>.from_array(values);
+    var order: ByKey = ByKey();
+    SortBy<Record, ByKey>.array(values, order);
+    SortBy<Record, ByKey>.vector(vector, order);
+    var seen: i64[] = i64[](4u);
+    var vector_seen: i64[] = i64[](4u);
+    for (index in 0 .. 4) {
+        seen[values[index].id] = seen[values[index].id] + 1;
+        vector_seen[vector[index].id] = vector_seen[vector[index].id] + 1;
+        if (index > 0) {
+            assert_true(values[index - 1].key <= values[index].key);
+            assert_true(vector[index - 1].key <= vector[index].key);
+        }
+    }
+    for (index in 0 .. 4) {
+        assert_eq_i64(seen[index], 1);
+        assert_eq_i64(vector_seen[index], 1);
+    }
+    values[0].key = 99;
+    assert_eq_i64(vector[0].key, 0);
+
+    var ordered: Ordered[] = Ordered[]{Ordered(3), Ordered(1), Ordered(2)};
+    var ordered_vector: Vec<Ordered> = Vec<Ordered>.from_array(ordered);
+    Sort<Ordered>.array(ordered);
+    Sort<Ordered>.vector(ordered_vector);
+    for (index in 0 .. 3) {
+        assert_eq_i64(ordered[index].value, index + 1);
+        assert_eq_i64(ordered_vector[index].value, index + 1);
+    }
+}
+
+fn custom_order_and_complexity() -> unit {
+    var order: Descending = Descending();
+    // Sorted, reversed, equal, and mixed inputs exercise heap construction
+    // and extraction; a broad comparison bound catches quadratic algorithms.
+    for (shape in 0 .. 4) {
+        var values: i64[] = i64[](256u; index => index);
+        for (index in 0 .. 256) {
+            if (shape == 1) { values[index] = 255 - index; }
+            if (shape == 2) { values[index] = 7; }
+            if (shape == 3) { values[index] = (index * 73) % 256; }
+        }
+        var vector: Vec<i64> = Vec<i64>.from_array(values);
+        Descending.comparisons = 0;
+        SortBy<i64, Descending>.array(values, order);
+        assert_true(Descending.comparisons <= 8192);
+        Descending.comparisons = 0;
+        SortBy<i64, Descending>.vector(vector, order);
+        assert_true(Descending.comparisons <= 8192);
+        for (index in 0 .. 256) {
+            var expected: i64 = 255 - index;
+            if (shape == 2) { expected = 7; }
+            assert_eq_i64(values[index], expected);
+            assert_eq_i64(vector[index], expected);
+        }
+    }
+}
+
+fn ownership_and_optionals() -> unit {
+    var source: (shared Tracked)[] = (shared Tracked)[]{new Tracked(3), new Tracked(1), new Tracked(2)};
+    var vector: Vec<shared Tracked> = Vec<shared Tracked>.from_array(source);
+    var order: ByValue = ByValue();
+    SortBy<shared Tracked, ByValue>.array(source, order);
+    SortBy<shared Tracked, ByValue>.vector(vector, order);
+    assert_eq_i64(Tracked.destroyed, 0);
+    for (index in 0 .. 3) {
+        assert_eq_i64(source[index]->value, index + 1);
+        assert_eq_i64(vector[index]->value, index + 1);
+    }
+    source = (shared Tracked)[]{};
+    assert_eq_i64(Tracked.destroyed, 0);
+    vector.clear();
+    assert_eq_i64(Tracked.destroyed, 3);
+
+    var optional: i64?[] = i64?[]{3, none, 1, none};
+    var optionals: Vec<i64?> = Vec<i64?>.from_array(optional);
+    var optional_order: OptionalFirst = OptionalFirst();
+    SortBy<i64?, OptionalFirst>.array(optional, optional_order);
+    SortBy<i64?, OptionalFirst>.vector(optionals, optional_order);
+    assert_true(optional[0] is none);
+    assert_true(optional[1] is none);
+    assert_eq_i64(optional[2]!, 1);
+    assert_eq_i64(optional[3]!, 3);
+    assert_true(optionals[0] is none);
+    assert_true(optionals[1] is none);
+    assert_eq_i64(optionals[2]!, 1);
+    assert_eq_i64(optionals[3]!, 3);
+}
+
+fn main() -> i64 {
+    records();
+    custom_order_and_complexity();
+    ownership_and_optionals();
+    return 0;
+}

@@ -214,6 +214,9 @@ a second complete-vector copy.
 
 ## General iteration
 
+In-place sorting is provided by the separate [sorting helpers](SORTING.md).
+Their ordering requirements do not constrain `Vec<T>` itself.
+
 `Vec<T>` is an ordinary `Iterable<T, u64>` implementation under the
 [general-iteration contract](ITERATION.md). Index zero is its initial state.
 Each next call checks the current logical length, advances the state, and

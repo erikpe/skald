@@ -1,0 +1,15 @@
+from std::sort import Comparator, SortBy;
+
+class UnsignedOrder implements Comparator<u64> {
+    init() {}
+    fn less(ref left: u64, ref right: u64) -> bool {
+        return left < right;
+    }
+}
+
+fn main() -> i64 {
+    var values: i64[] = i64[]{3, 1, 2};
+    var order: UnsignedOrder = UnsignedOrder();
+    SortBy<i64, UnsignedOrder>.array(values, order);
+    return 0;
+}
