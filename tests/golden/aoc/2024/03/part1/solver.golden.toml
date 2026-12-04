@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "part1_example"
+stdin = { inline = "xmul(2,4)%&mul[3,7]!@^do_not_mul(5,5)+mul(32,64]then(mul(11,8)mul(8,5))" }
+expect = { stdout = { inline = "161\n" } }
+
+[[test.run]]
+name = "part2_example"
+stdin = { inline = "xmul(2,4)&mul[3,7]!^don't()_mul(5,5)+mul(32,64](mul(11,8)undo()?mul(8,5))" }
+expect = { stdout = { inline = "161\n" } }
+
+[[test.run]]
+name = "digit_limits"
+stdin = { inline = "mul(0,999)mul(001,02)mul(999,999)mul(1234,5)mul(1,2345)mul(,2)mul(-1,2)mul(1, 2)mul(2,3)" }
+expect = { stdout = { inline = "998009\n" } }
+
+[[test.run]]
+name = "overlapping_and_truncated"
+stdin = { inline = "mmul(2,3)mul(mul(4,5),6)mul(7,8" }
+expect = { stdout = { inline = "26\n" } }
+
+[[test.run]]
+name = "control_state_across_lines"
+stdin = { inline = "don't()mul(2,3)\nmul(4,5)do()mul(6,7)don't()don't()mul(8,9)undo()mul(1,2)" }
+expect = { stdout = { inline = "142\n" } }
+
+[[test.run]]
+name = "broken_instructions"
+stdin = { inline = "mul(1,\n2)mul [2,3]do( )don't( )mul(3,4)mul(12,3" }
+expect = { stdout = { inline = "12\n" } }
+
+[[test.run]]
+name = "empty_input"
+stdin = { inline = "" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "179571322\n" } }
+
+[[test.run]]
+name = "adjacent_instructions_and_zero_product"
+stdin = { inline = "mul(0,123)mul(2,3)don't()mul(9,9)do()mul(4,5)" }
+expect = { stdout = { inline = "107\n" } }

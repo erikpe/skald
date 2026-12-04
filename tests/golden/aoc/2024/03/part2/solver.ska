@@ -1,0 +1,73 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+
+fn matches_at(ref memory: Str, mut ref index: i64, ref instruction: Str) -> bool {
+    var end: i64 = index + (i64) instruction.len();
+    if (end > (i64) memory.len() || memory[index:end] != instruction) {
+        return false;
+    }
+    index = end;
+    return true;
+}
+
+fn multiplication(ref memory: Str, mut ref index: i64) -> i64? {
+    var cursor: i64 = index;
+    if (!matches_at(memory, cursor, "mul(")) {
+        return none;
+    }
+    var product: i64 = 1;
+    for (operand in 0 .. 2) {
+        var number: i64 = 0;
+        var digits: i64 = 0;
+        while (cursor < (i64) memory.len() && digits < 3
+            && memory[cursor] >= '0' && memory[cursor] <= '9') {
+            number = number * 10 + (i64) (memory[cursor] - '0');
+            cursor = cursor + 1;
+            digits = digits + 1;
+        }
+        if (digits == 0 || cursor == (i64) memory.len()) {
+            return none;
+        }
+        var separator: u8 = ',';
+        if (operand == 1) {
+            separator = ')';
+        }
+        if (memory[cursor] != separator) {
+            return none;
+        }
+        cursor = cursor + 1;
+        product = product * number;
+    }
+    index = cursor;
+    return product;
+}
+
+fn main() -> i64 {
+    var memory: Str = read_stdin();
+    var total: i64 = 0;
+    var enabled: bool = true;
+    var index: i64 = 0;
+    while (index < (i64) memory.len()) {
+        if (matches_at(memory, index, "do()")) {
+            enabled = true;
+        }
+        elif (matches_at(memory, index, "don't()")) {
+            enabled = false;
+        }
+        elif (enabled) {
+            var product: i64? = multiplication(memory, index);
+            if (product is some) {
+                total = total + product!;
+            }
+            else {
+                // Failed prefixes may contain the start of another instruction.
+                index = index + 1;
+            }
+        }
+        else {
+            index = index + 1;
+        }
+    }
+    println_i64(total);
+    return 0;
+}
