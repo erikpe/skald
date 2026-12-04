@@ -1,0 +1,45 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn matches_period(ref barcode: Str, period: i64) -> bool {
+    var colors: u8[] = u8[]((u64) period);
+    for (index in 0 .. (i64) barcode.len()) {
+        var color: u8 = barcode[index];
+        if (color == '?') {
+            continue;
+        }
+        // All readable positions with the same remainder must agree.
+        var slot: i64 = index % period;
+        if (colors[slot] != 0u8 && colors[slot] != color) {
+            return false;
+        }
+        colors[slot] = color;
+    }
+    return true;
+}
+
+fn minimum_instructions(ref barcode: Str) -> i64 {
+    var length: i64 = (i64) barcode.len();
+    for (period in 1 .. length) {
+        if (matches_period(barcode, period)) {
+            return period;
+        }
+    }
+    // Printing the entire barcode always works, with any unknowns filled in.
+    return length;
+}
+
+fn main() -> i64 {
+    var lines: Vec<Str> = read_stdin().splitlines();
+    var bytes: Vec<u8> = Vec<u8>();
+    for (line in lines) {
+        for (index in 0 .. (i64) line.len()) {
+            bytes.push(line[index]);
+        }
+    }
+    var joined: u8[] = bytes.to_array();
+    var barcode: Str = Str.from_bytes(joined);
+    println_i64(minimum_instructions(barcode));
+    return 0;
+}

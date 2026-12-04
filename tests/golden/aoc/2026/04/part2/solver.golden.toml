@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r\n" }
+expect = { stdout = { inline = "16\n" } }
+
+[[test.run]]
+name = "example_without_newlines"
+stdin = { inline = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r" }
+expect = { stdout = { inline = "16\n" } }
+
+[[test.run]]
+name = "repetition_across_lines"
+stdin = { inline = "rg\nbrg\nbrgbr\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "all_unknown"
+stdin = { inline = "??\n???\n?\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "conflicting_colors_across_unknowns"
+stdin = { inline = "r\n?\no\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "windows_newlines"
+stdin = { inline = "rg\r\nb\r\nrg\r\nb\r\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1684\n" } }

@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???\n" }
+expect = { stdout = { inline = "16\n" } }
+
+[[test.run]]
+name = "truncated_repetition"
+stdin = { inline = "rgbrgbrgbr\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "leading_unknown"
+stdin = { inline = "?rv\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "five_instructions"
+stdin = { inline = "o??v???y\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "four_instructions"
+stdin = { inline = "??bg?v??\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "one_known_color"
+stdin = { inline = "??b?????\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "all_unknown"
+stdin = { inline = "???\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "7934\n" } }
