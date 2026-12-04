@@ -1,0 +1,135 @@
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from std::vec import Vec;
+
+class Record {
+    value: i64;
+
+    init(value: i64) {
+        self.value = value;
+    }
+
+    copy(ref other: Record) {
+        self.value = other.value;
+    }
+
+    assign(ref other: Record) {
+        self.value = other.value;
+    }
+}
+
+class Tracked {
+    static destroyed: i64;
+    value: i64;
+
+    init(value: i64) {
+        self.value = value;
+    }
+
+    destroy {
+        Tracked.destroyed = Tracked.destroyed + 1;
+    }
+}
+
+fn exercise_lengths_and_growth() -> unit {
+    var source: Vec<i64> = Vec<i64>.with_capacity(8u);
+    source.push(10);
+    source.push(20);
+    var target: Vec<i64> = Vec<i64>.with_capacity(0u);
+    target.extend(source);
+    assert_eq_u64(target.len(), 2u);
+    assert_eq_u64(target.capacity(), 4u);
+    assert_eq_i64(target[0], 10);
+    assert_eq_i64(target[1], 20);
+    assert_eq_u64(source.len(), 2u);
+    assert_eq_u64(source.capacity(), 8u);
+
+    // Appending within capacity preserves both the prefix and allocation size.
+    target.extend(source);
+    assert_eq_u64(target.len(), 4u);
+    assert_eq_u64(target.capacity(), 4u);
+    for (index in 0 .. 4) {
+        assert_eq_i64(target[index], source[index % 2]);
+    }
+    // A further append grows and preserves the previous logical elements.
+    target.extend(source);
+    assert_eq_u64(target.len(), 6u);
+    assert_eq_u64(target.capacity(), 8u);
+    for (index in 0 .. 6) {
+        assert_eq_i64(target[index], source[index % 2]);
+    }
+    source[0] = 99;
+    assert_eq_i64(target[0], 10);
+    target[1] = 77;
+    assert_eq_i64(source[1], 20);
+
+    // A cleared source contributes neither spare slots nor removed elements.
+    source.clear();
+    target.extend(source);
+    assert_eq_u64(target.len(), 6u);
+    assert_eq_u64(target.capacity(), 8u);
+    var empty: Vec<i64> = Vec<i64>.with_capacity(0u);
+    empty.extend(source);
+    empty.extend(empty);
+    assert_true(empty.is_empty());
+    assert_eq_u64(empty.capacity(), 0u);
+}
+
+fn exercise_self_extension() -> unit {
+    var values: Vec<i64> = Vec<i64>.with_capacity(4u);
+    values.push(3);
+    values.push(7);
+    values.extend(values);
+    assert_eq_u64(values.len(), 4u);
+    assert_eq_u64(values.capacity(), 4u);
+    values.extend(values);
+    assert_eq_u64(values.len(), 8u);
+    assert_eq_u64(values.capacity(), 8u);
+    for (index in 0 .. 8) {
+        assert_eq_i64(values[index], 3 + (index % 2) * 4);
+    }
+}
+
+fn exercise_inline_and_optional_values() -> unit {
+    var source: Vec<Record> = Vec<Record>();
+    source.push(Record(42));
+    var target: Vec<Record> = Vec<Record>();
+    target.extend(source);
+    source[0] = Record(99);
+    assert_eq_i64(target[0].value, 42);
+    target.extend(target);
+    target[0] = Record(7);
+    assert_eq_i64(target[1].value, 42);
+
+    var optional: Vec<i64?> = Vec<i64?>();
+    optional.push(none);
+    optional.push(5);
+    var appended: Vec<i64?> = Vec<i64?>();
+    appended.extend(optional);
+    optional.clear();
+    assert_eq_u64(appended.len(), 2u);
+    assert_true(appended[0] is none);
+    assert_eq_i64(appended[1]!, 5);
+}
+
+fn exercise_shared_ownership() -> unit {
+    var source: Vec<shared Tracked> = Vec<shared Tracked>();
+    source.push(new Tracked(17));
+    var target: Vec<shared Tracked> = Vec<shared Tracked>();
+    target.extend(source);
+    source.clear();
+    assert_eq_i64(Tracked.destroyed, 0);
+    assert_eq_i64(target[0]->value, 17);
+    target.extend(target);
+    assert_eq_u64(target.len(), 2u);
+    assert_eq_i64(Tracked.destroyed, 0);
+    target.clear();
+    assert_eq_i64(Tracked.destroyed, 1);
+}
+
+fn main() -> i64 {
+    exercise_lengths_and_growth();
+    exercise_self_extension();
+    exercise_inline_and_optional_values();
+    exercise_shared_ownership();
+    return 0;
+}

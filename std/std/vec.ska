@@ -67,6 +67,21 @@ public class Vec<T> implements Iterable<T, u64> {
         self._length = self._length + 1u;
     }
 
+    mut fn extend(ref other: Vec<T>) -> unit {
+        var added: u64 = other._length;
+        if (added == 0u) {
+            return;
+        }
+        if (added > Vec<T>._maximum_capacity() - self._length) {
+            panic("Vec: capacity too large");
+        }
+        var previous: u64 = self._length;
+        var length: u64 = previous + added;
+        self._ensure_capacity(length);
+        self._storage[(i64) previous:(i64) length] = other._storage[:(i64) added];
+        self._length = length;
+    }
+
     mut fn pop() -> T {
         if (self._length == 0u) {
             panic("Vec.pop: empty vector");

@@ -25,6 +25,7 @@ public class Vec<T> implements Iterable<T, u64> {
     fn iter_next(mut ref state: u64) -> T?;
     mut fn clear() -> unit;
     mut fn push(value: T) -> unit;
+    mut fn extend(ref other: Vec<T>) -> unit;
     mut fn pop() -> T;
     fn last() -> T;
     fn index_get(index: i64) -> T;
@@ -86,6 +87,16 @@ element count instead of wrapping; attempting to grow beyond it terminates
 with `Vec: capacity too large`. Element-layout overflow and host allocation
 failure within that element-count limit retain the distinct built-in array
 failures.
+
+`extend(ref other: Vec<T>)` appends the source's logical elements in order,
+leaving the source unchanged when it is a distinct vector. It borrows the
+source rather than copying the vector argument, ensures destination capacity
+once, and copies the logical source prefix with one array slice assignment.
+Elements follow ordinary copy or shared-owner retention semantics. An empty
+source changes neither length nor capacity. Self-extension appends the original
+contents exactly once, including when growth is required. The combined length
+is checked against the maximum element count before addition or allocation;
+an excessive length terminates with `Vec: capacity too large`.
 
 `index_get`, `index_set`, and bracket indexing accept non-negative indices
 from the beginning and negative indices relative to the current logical

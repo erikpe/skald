@@ -1,6 +1,14 @@
 schema = 1
 
 [[test]]
+name = "extend"
+mode = "run"
+source = "vec_extend.ska"
+
+[[test.run]]
+name = "growth_self_extension_and_element_ownership"
+
+[[test]]
 name = "generic_values"
 mode = "run"
 source = "vec_generic.ska"

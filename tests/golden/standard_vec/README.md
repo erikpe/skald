@@ -1,6 +1,10 @@
 # Standard vector golden tests
 
 `vectors.golden.toml` owns executable behavior for generic `std::vec::Vec<T>`.
+`extend()` coverage checks empty and cleared sources, logical-prefix copying,
+growth and spare capacity, source independence, self-extension with and without
+growth, non-defaultable inline values, optional elements, and retained shared
+owners with prompt final release.
 Coverage includes default and requested capacity, geometric growth, positive
 and negative indexing, replacement, pop and clear cleanup, independent
 structural copies, logical-length bounds, empty last/pop failure, exact inline
