@@ -1,0 +1,94 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn distances(ref rows: Vec<Str>, start: i64) -> i64[] {
+    var width: i64 = (i64) rows[0].len();
+    var height: i64 = (i64) rows.len();
+    var distance: i64[] = i64[]((u64) (width * height); index => -1);
+    var queue: i64[] = i64[](distance.len());
+    var head: i64 = 0;
+    var tail: i64 = 1;
+    queue[0] = start;
+    distance[start] = 0;
+    var dx: i64[] = i64[]{1, 0, -1, 0};
+    var dy: i64[] = i64[]{0, 1, 0, -1};
+    while (head < tail) {
+        var position: i64 = queue[head];
+        head = head + 1;
+        for (direction in 0 .. 4) {
+            var x: i64 = position % width + dx[direction];
+            var y: i64 = position / width + dy[direction];
+            if (x < 0 || x >= width || y < 0 || y >= height) {
+                continue;
+            }
+            var next: i64 = y * width + x;
+            if (rows[y][x] == '#' || distance[next] >= 0) {
+                continue;
+            }
+            distance[next] = distance[position] + 1;
+            queue[tail] = next;
+            tail = tail + 1;
+        }
+    }
+    return distance;
+}
+
+public fn solve_with_saving(input: Str, minimum_saving: i64) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var width: i64 = (i64) rows[0].len();
+    var height: i64 = (i64) rows.len();
+    var start: i64 = 0;
+    var end: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] == 'S') {
+                start = y * width + x;
+            }
+            elif (rows[y][x] == 'E') {
+                end = y * width + x;
+            }
+        }
+    }
+    var from_start: i64[] = distances(rows, start);
+    var to_end: i64[] = distances(rows, end);
+    var normal_time: i64 = from_start[end];
+    // Each offset identifies one endpoint, including diagonal two-step cheats.
+    var dx: i64[] = i64[]{1, 0, -1, 0, 2, 1, 0, -1, -2, -1, 0, 1};
+    var dy: i64[] = i64[]{0, 1, 0, -1, 0, 1, 2, 1, 0, -1, -2, -1};
+    var total: i64 = 0;
+    for (position in 0 .. (i64) from_start.len()) {
+        if (from_start[position] < 0) {
+            continue;
+        }
+        for (offset in 0 .. (i64) dx.len()) {
+            var x: i64 = position % width + dx[offset];
+            var y: i64 = position / width + dy[offset];
+            if (x < 0 || x >= width || y < 0 || y >= height) {
+                continue;
+            }
+            var destination: i64 = y * width + x;
+            if (to_end[destination] < 0) {
+                continue;
+            }
+            var duration: i64 = 2;
+            if (offset < 4) {
+                duration = 1;
+            }
+            var time: i64 = from_start[position] + duration + to_end[destination];
+            if (normal_time - time >= minimum_saving) {
+                total = total + 1;
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+public fn solve(input: Str) -> Str {
+    return solve_with_saving(input, 100);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

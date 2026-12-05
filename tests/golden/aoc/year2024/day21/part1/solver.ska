@@ -1,0 +1,108 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn transition_costs(ref keypad: Str, ref controller: i64[]) -> i64[] {
+    var count: i64 = (i64) keypad.len();
+    var costs: i64[] = i64[]((u64) (count * count); index => -1);
+    var dx: i64[] = i64[]{1, 0, -1, 0};
+    var dy: i64[] = i64[]{0, 1, 0, -1};
+    // Indices of >, v, <, ^ in the directional keypad " ^A<v>".
+    var commands: i64[] = i64[]{5, 4, 3, 1};
+    for (start in 0 .. count) {
+        if (keypad[start] == ' ') {
+            continue;
+        }
+        // State includes the controlling arm's position: its next press cost
+        // depends on the last direction sent. It starts at A (index 2).
+        var distance: i64[] = i64[]((u64) (count * 6); index => -1);
+        var settled: bool[] = bool[](distance.len());
+        distance[start * 6 + 2] = 0;
+        while (true) {
+            var state: i64 = -1;
+            for (candidate in 0 .. (i64) distance.len()) {
+                if (!settled[candidate] && distance[candidate] >= 0
+                    && (state < 0 || distance[candidate] < distance[state])) {
+                    state = candidate;
+                }
+            }
+            if (state < 0) {
+                break;
+            }
+            settled[state] = true;
+            var position: i64 = state / 6;
+            var last: i64 = state % 6;
+            for (direction in 0 .. 4) {
+                var x: i64 = position % 3 + dx[direction];
+                var y: i64 = position / 3 + dy[direction];
+                if (x < 0 || x >= 3 || y < 0 || y >= count / 3) {
+                    continue;
+                }
+                var next_position: i64 = y * 3 + x;
+                if (keypad[next_position] == ' ') {
+                    continue;
+                }
+                var command: i64 = commands[direction];
+                var next: i64 = next_position * 6 + command;
+                var cost: i64 = distance[state] + controller[last * 6 + command];
+                if (distance[next] < 0 || cost < distance[next]) {
+                    distance[next] = cost;
+                }
+            }
+        }
+        for (end in 0 .. count) {
+            if (keypad[end] == ' ') {
+                continue;
+            }
+            var best: i64 = -1;
+            for (last in 0 .. 6) {
+                var cost: i64 = distance[end * 6 + last];
+                if (cost < 0) {
+                    continue;
+                }
+                // Finish by pressing A, leaving the controlling arm at A again.
+                cost = cost + controller[last * 6 + 2];
+                if (best < 0 || cost < best) {
+                    best = cost;
+                }
+            }
+            costs[start * count + end] = best;
+        }
+    }
+    return costs;
+}
+
+public fn solve(input: Str) -> Str {
+    var directional: Str = " ^A<v>";
+    var numeric: Str = "789456123 0A";
+    // A human directly presses any directional key at a cost of one.
+    var costs: i64[] = i64[](36u; index => 1);
+    for (layer in 0 .. 2) {
+        costs = transition_costs(directional, costs);
+    }
+    costs = transition_costs(numeric, costs);
+    var codes: Vec<Str> = input.splitlines();
+    var total: i64 = 0;
+    for (code in codes) {
+        var previous: i64 = 11;
+        var length: i64 = 0;
+        for (key in code) {
+            var next: i64 = 11;
+            for (index in 0 .. (i64) numeric.len()) {
+                if (numeric[index] == key) {
+                    next = index;
+                    break;
+                }
+            }
+            length = length + costs[previous * 12 + next];
+            previous = next;
+        }
+        total = total + length * code[:(i64) code.len() - 1].to_i64()!;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

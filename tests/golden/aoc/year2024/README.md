@@ -4,8 +4,8 @@ Each completed problem lives in `dayDD/partN/`, with `solver.ska`, `input.txt`,
 and `solver.golden.toml`. Solvers export `public solve(input: Str) -> Str` and
 retain a small stdin/stdout `main` for their individual golden runs.
 
-`all.ska` imports both parts of Days 1–13 directly from those directories
-and prints a labeled result for each part. It reads each part's own `input.txt`,
+`all.ska` imports both parts of Days 1–21 directly from those
+directories and prints a labeled result for each part. It reads each part's own `input.txt`,
 relative to this year directory. It does not use the temporary `inputs` archive.
 
 Compile from the repository root with:

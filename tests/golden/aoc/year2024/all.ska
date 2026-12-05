@@ -25,6 +25,22 @@ import day12::part1::solver as day12_part1;
 import day12::part2::solver as day12_part2;
 import day13::part1::solver as day13_part1;
 import day13::part2::solver as day13_part2;
+import day14::part1::solver as day14_part1;
+import day14::part2::solver as day14_part2;
+import day15::part1::solver as day15_part1;
+import day15::part2::solver as day15_part2;
+import day16::part1::solver as day16_part1;
+import day16::part2::solver as day16_part2;
+import day17::part1::solver as day17_part1;
+import day17::part2::solver as day17_part2;
+import day18::part1::solver as day18_part1;
+import day18::part2::solver as day18_part2;
+import day19::part1::solver as day19_part1;
+import day19::part2::solver as day19_part2;
+import day20::part1::solver as day20_part1;
+import day20::part2::solver as day20_part2;
+import day21::part1::solver as day21_part1;
+import day21::part2::solver as day21_part2;
 
 fn main() -> i64 {
     println_str("2024/01/part1: " + day01_part1::solve(read_file("day01/part1/input.txt")));
@@ -53,5 +69,21 @@ fn main() -> i64 {
     println_str("2024/12/part2: " + day12_part2::solve(read_file("day12/part2/input.txt")));
     println_str("2024/13/part1: " + day13_part1::solve(read_file("day13/part1/input.txt")));
     println_str("2024/13/part2: " + day13_part2::solve(read_file("day13/part2/input.txt")));
+    println_str("2024/14/part1: " + day14_part1::solve(read_file("day14/part1/input.txt")));
+    println_str("2024/14/part2: " + day14_part2::solve(read_file("day14/part2/input.txt")));
+    println_str("2024/15/part1: " + day15_part1::solve(read_file("day15/part1/input.txt")));
+    println_str("2024/15/part2: " + day15_part2::solve(read_file("day15/part2/input.txt")));
+    println_str("2024/16/part1: " + day16_part1::solve(read_file("day16/part1/input.txt")));
+    println_str("2024/16/part2: " + day16_part2::solve(read_file("day16/part2/input.txt")));
+    println_str("2024/17/part1: " + day17_part1::solve(read_file("day17/part1/input.txt")));
+    println_str("2024/17/part2: " + day17_part2::solve(read_file("day17/part2/input.txt")));
+    println_str("2024/18/part1: " + day18_part1::solve(read_file("day18/part1/input.txt")));
+    println_str("2024/18/part2: " + day18_part2::solve(read_file("day18/part2/input.txt")));
+    println_str("2024/19/part1: " + day19_part1::solve(read_file("day19/part1/input.txt")));
+    println_str("2024/19/part2: " + day19_part2::solve(read_file("day19/part2/input.txt")));
+    println_str("2024/20/part1: " + day20_part1::solve(read_file("day20/part1/input.txt")));
+    println_str("2024/20/part2: " + day20_part2::solve(read_file("day20/part2/input.txt")));
+    println_str("2024/21/part1: " + day21_part1::solve(read_file("day21/part1/input.txt")));
+    println_str("2024/21/part2: " + day21_part2::solve(read_file("day21/part2/input.txt")));
     return 0;
 }

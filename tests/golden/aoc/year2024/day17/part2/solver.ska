@@ -1,0 +1,103 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn combo(operand: i64, ref registers: i64[]) -> i64 {
+    if (operand <= 3) {
+        return operand;
+    }
+    return registers[operand - 4];
+}
+
+fn divide(value: i64, exponent: i64) -> i64 {
+    // Avoid constructing a power of two that exceeds the register width.
+    var result: i64 = value;
+    var remaining: i64 = exponent;
+    while (remaining > 0 && result != 0) {
+        result = result / 2;
+        remaining = remaining - 1;
+    }
+    return result;
+}
+
+fn matches_output(a: i64, b: i64, c: i64, ref program: i64[], start: i64) -> bool {
+    var registers: i64[] = i64[]{a, b, c};
+    var matched: i64 = start;
+    var ip: i64 = 0;
+    while (ip < (i64) program.len()) {
+        var opcode: i64 = program[ip];
+        var operand: i64 = program[ip + 1];
+        ip = ip + 2;
+        if (opcode == 0) {
+            registers[0] = divide(registers[0], combo(operand, registers));
+        }
+        elif (opcode == 1) {
+            registers[1] = registers[1] ^ operand;
+        }
+        elif (opcode == 2) {
+            registers[1] = combo(operand, registers) % 8;
+        }
+        elif (opcode == 3) {
+            if (registers[0] != 0) {
+                ip = operand;
+            }
+        }
+        elif (opcode == 4) {
+            registers[1] = registers[1] ^ registers[2];
+        }
+        elif (opcode == 5) {
+            if (matched >= (i64) program.len()
+                || combo(operand, registers) % 8 != program[matched]) {
+                return false;
+            }
+            matched = matched + 1;
+        }
+        elif (opcode == 6) {
+            registers[1] = divide(registers[0], combo(operand, registers));
+        }
+        else {
+            registers[2] = divide(registers[0], combo(operand, registers));
+        }
+    }
+    return matched == (i64) program.len();
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var b: i64 = lines[1][12:].to_i64()!;
+    var c: i64 = lines[2][12:].to_i64()!;
+    var fields: Vec<Str> = lines[4][9:].split(",");
+    var program: i64[] = i64[](fields.len(); index => fields[index].to_i64()!);
+
+    // The puzzle's loop emits once, divides A by 8, and overwrites B and C
+    // before reading them. Extend octal candidates to match longer suffixes.
+    // This search depends on that loop structure, rather than arbitrary VM code.
+    var candidates: Vec<i64> = Vec<i64>();
+    candidates.push(0);
+    var start: i64 = (i64) program.len();
+    while (start > 0) {
+        start = start - 1;
+        var next: Vec<i64> = Vec<i64>();
+        for (prefix in candidates) {
+            for (digit in 0 .. 8) {
+                var a: i64 = prefix * 8 + digit;
+                if (matches_output(a, b, c, program, start)) {
+                    next.push(a);
+                }
+            }
+        }
+        candidates = next;
+    }
+    var best: i64 = -1;
+    for (a in candidates) {
+        if (a > 0 && (best < 0 || a < best)) {
+            best = a;
+        }
+    }
+    return Str.from_i64(best);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

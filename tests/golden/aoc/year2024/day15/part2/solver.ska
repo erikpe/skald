@@ -1,0 +1,105 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var height: i64 = 0;
+    while (lines[height].len() != 0u) {
+        height = height + 1;
+    }
+    var width: i64 = 2 * (i64) lines[0].len();
+    var grid: u8[] = u8[]((u64) (height * width); index => '.');
+    var robot: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width / 2) {
+            var position: i64 = y * width + 2 * x;
+            var tile: u8 = lines[y][x];
+            if (tile == '#') {
+                grid[position] = '#';
+                grid[position + 1] = '#';
+            }
+            elif (tile == 'O') {
+                grid[position] = '[';
+                grid[position + 1] = ']';
+            }
+            elif (tile == '@') {
+                robot = position;
+            }
+        }
+    }
+
+    var pending: Vec<i64> = Vec<i64>();
+    var boxes: Vec<i64> = Vec<i64>();
+    var seen: i64[] = i64[](grid.len());
+    var stamp: i64 = 0;
+    for (line in height + 1 .. (i64) lines.len()) {
+        for (move in lines[line]) {
+            var step: i64 = width;
+            if (move == '<') {
+                step = -1;
+            }
+            elif (move == '>') {
+                step = 1;
+            }
+            elif (move == '^') {
+                step = -width;
+            }
+            pending.clear();
+            boxes.clear();
+            stamp = stamp + 1;
+            pending.push(robot + step);
+            var index: i64 = 0;
+            var blocked: bool = false;
+            while (index < (i64) pending.len()) {
+                var position: i64 = pending[index];
+                index = index + 1;
+                var tile: u8 = grid[position];
+                if (tile == '#') {
+                    blocked = true;
+                    break;
+                }
+                if (tile == '.') {
+                    continue;
+                }
+                // Identify a box by its left half, even when pushing its right half.
+                if (tile == ']') {
+                    position = position - 1;
+                }
+                if (seen[position] == stamp) {
+                    continue;
+                }
+                seen[position] = stamp;
+                boxes.push(position);
+                pending.push(position + step);
+                pending.push(position + step + 1);
+            }
+            if (blocked) {
+                continue;
+            }
+            // Clear every source before writing destinations, which may overlap them.
+            for (position in boxes) {
+                grid[position] = '.';
+                grid[position + 1] = '.';
+            }
+            for (position in boxes) {
+                grid[position + step] = '[';
+                grid[position + step + 1] = ']';
+            }
+            robot = robot + step;
+        }
+    }
+
+    var total: i64 = 0;
+    for (position in 0 .. (i64) grid.len()) {
+        if (grid[position] == '[') {
+            total = total + 100 * (position / width) + position % width;
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

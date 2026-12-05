@@ -1,0 +1,64 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Robot {
+    x: i64;
+    y: i64;
+    vx: i64;
+    vy: i64;
+
+    init(x: i64, y: i64, vx: i64, vy: i64) {
+        self.x = x;
+        self.y = y;
+        self.vx = vx;
+        self.vy = vy;
+    }
+}
+
+fn wrap(position: i64, size: i64) -> i64 {
+    var result: i64 = position % size;
+    if (result < 0) {
+        result = result + size;
+    }
+    return result;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var robots: Vec<Robot> = Vec<Robot>();
+    for (line in lines) {
+        var fields: Vec<Str> = line.split(" ");
+        var position: Vec<Str> = fields[0][2:].split(",");
+        var velocity: Vec<Str> = fields[1][2:].split(",");
+        robots.push(Robot(position[0].to_i64()!, position[1].to_i64()!,
+            velocity[0].to_i64()!, velocity[1].to_i64()!));
+    }
+
+    // The supplied input has exactly one collision-free frame per cycle,
+    // verified to display the tree. The rendered-frame golden preserves it.
+    var seen: i64[] = i64[](10403u);
+    for (seconds in 0 .. 101 * 103) {
+        var stamp: i64 = seconds + 1;
+        var collision: bool = false;
+        for (robot in robots) {
+            var x: i64 = wrap(robot.x + seconds * robot.vx, 101);
+            var y: i64 = wrap(robot.y + seconds * robot.vy, 103);
+            var position: i64 = y * 101 + x;
+            if (seen[position] == stamp) {
+                collision = true;
+                break;
+            }
+            seen[position] = stamp;
+        }
+        if (!collision) {
+            return Str.from_i64(seconds);
+        }
+    }
+    return "-1";
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

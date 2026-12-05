@@ -1,0 +1,160 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Entry {
+    state: i64;
+    score: i64;
+
+    init(state: i64, score: i64) {
+        self.state = state;
+        self.score = score;
+    }
+}
+
+fn push(mut ref heap: Vec<Entry>, entry: Entry) -> unit {
+    var index: i64 = (i64) heap.len();
+    heap.push(entry);
+    while (index > 0) {
+        var parent: i64 = (index - 1) / 2;
+        if (heap[parent].score <= entry.score) {
+            break;
+        }
+        heap[index] = heap[parent];
+        index = parent;
+    }
+    heap[index] = entry;
+}
+
+fn pop(mut ref heap: Vec<Entry>) -> Entry {
+    var result: Entry = heap[0];
+    var last: Entry = heap.pop();
+    var length: i64 = (i64) heap.len();
+    if (length == 0) {
+        return result;
+    }
+    var index: i64 = 0;
+    while (2 * index + 1 < length) {
+        var child: i64 = 2 * index + 1;
+        if (child + 1 < length && heap[child + 1].score < heap[child].score) {
+            child = child + 1;
+        }
+        if (last.score <= heap[child].score) {
+            break;
+        }
+        heap[index] = heap[child];
+        index = child;
+    }
+    heap[index] = last;
+    return result;
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var start: i64 = 0;
+    var end: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] == 'S') {
+                start = y * width + x;
+            }
+            elif (rows[y][x] == 'E') {
+                end = y * width + x;
+            }
+        }
+    }
+
+    // State = tile * 4 + direction; directions are east, south, west, north.
+    var dx: i64[] = i64[]{1, 0, -1, 0};
+    var dy: i64[] = i64[]{0, 1, 0, -1};
+    var distance: i64[] = i64[]((u64) (height * width * 4); index => -1);
+    var heap: Vec<Entry> = Vec<Entry>();
+    distance[start * 4] = 0;
+    push(heap, Entry(start * 4, 0));
+    var best: i64 = -1;
+    while (!heap.is_empty()) {
+        var entry: Entry = pop(heap);
+        if (entry.score != distance[entry.state]) {
+            continue;
+        }
+        var position: i64 = entry.state / 4;
+        var direction: i64 = entry.state % 4;
+        if (position == end) {
+            best = entry.score;
+            break;
+        }
+        for (action in 0 .. 3) {
+            var next: i64 = position * 4;
+            var cost: i64 = 1000;
+            if (action == 0) {
+                var x: i64 = position % width + dx[direction];
+                var y: i64 = position / width + dy[direction];
+                if (rows[y][x] == '#') {
+                    continue;
+                }
+                next = (y * width + x) * 4 + direction;
+                cost = 1;
+            }
+            elif (action == 1) {
+                next = next + (direction + 1) % 4;
+            }
+            else {
+                next = next + (direction + 3) % 4;
+            }
+            var score: i64 = entry.score + cost;
+            if (distance[next] < 0 || score < distance[next]) {
+                distance[next] = score;
+                push(heap, Entry(next, score));
+            }
+        }
+    }
+    // Every predecessor of an optimal end state has a smaller score and has
+    // already been settled, including predecessors of other tied end facings.
+    var pending: Vec<i64> = Vec<i64>();
+    for (direction in 0 .. 4) {
+        if (distance[end * 4 + direction] == best) {
+            pending.push(end * 4 + direction);
+        }
+    }
+    var seen: bool[] = bool[](distance.len());
+    var tiles: bool[] = bool[]((u64) (height * width));
+    var total: i64 = 0;
+    while (!pending.is_empty()) {
+        var state: i64 = pending.pop();
+        if (seen[state]) {
+            continue;
+        }
+        seen[state] = true;
+        var position: i64 = state / 4;
+        var direction: i64 = state % 4;
+        if (!tiles[position]) {
+            tiles[position] = true;
+            total = total + 1;
+        }
+        for (action in 0 .. 3) {
+            var previous: i64 = position * 4;
+            var cost: i64 = 1000;
+            if (action == 0) {
+                previous = (position - dy[direction] * width - dx[direction]) * 4 + direction;
+                cost = 1;
+            }
+            elif (action == 1) {
+                previous = previous + (direction + 1) % 4;
+            }
+            else {
+                previous = previous + (direction + 3) % 4;
+            }
+            if (distance[previous] >= 0 && distance[previous] + cost == distance[state]) {
+                pending.push(previous);
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

@@ -1,0 +1,58 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve_for_size(input: Str, size: i64, byte_count: i64) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var blocked: bool[] = bool[]((u64) (size * size));
+    for (index in 0 .. byte_count) {
+        var coordinates: Vec<Str> = lines[index].split(",");
+        var x: i64 = coordinates[0].to_i64()!;
+        var y: i64 = coordinates[1].to_i64()!;
+        blocked[y * size + x] = true;
+    }
+    var end: i64 = size * size - 1;
+    if (blocked[0] || blocked[end]) {
+        return "-1";
+    }
+
+    var distance: i64[] = i64[](blocked.len(); index => -1);
+    var queue: i64[] = i64[](blocked.len());
+    var head: i64 = 0;
+    var tail: i64 = 1;
+    queue[0] = 0;
+    distance[0] = 0;
+    var dx: i64[] = i64[]{1, 0, -1, 0};
+    var dy: i64[] = i64[]{0, 1, 0, -1};
+    while (head < tail) {
+        var position: i64 = queue[head];
+        head = head + 1;
+        if (position == end) {
+            return Str.from_i64(distance[position]);
+        }
+        for (direction in 0 .. 4) {
+            var x: i64 = position % size + dx[direction];
+            var y: i64 = position / size + dy[direction];
+            if (x < 0 || x >= size || y < 0 || y >= size) {
+                continue;
+            }
+            var next: i64 = y * size + x;
+            if (blocked[next] || distance[next] >= 0) {
+                continue;
+            }
+            distance[next] = distance[position] + 1;
+            queue[tail] = next;
+            tail = tail + 1;
+        }
+    }
+    return "-1";
+}
+
+public fn solve(input: Str) -> Str {
+    return solve_for_size(input, 71, 1024);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

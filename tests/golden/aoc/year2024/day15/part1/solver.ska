@@ -1,0 +1,76 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var height: i64 = 0;
+    while (lines[height].len() != 0u) {
+        height = height + 1;
+    }
+    var width: i64 = (i64) lines[0].len();
+    var grid: u8[][] = u8[][]((u64) height; row => lines[row].to_bytes());
+    var x: i64 = 0;
+    var y: i64 = 0;
+    for (row in 0 .. height) {
+        for (column in 0 .. width) {
+            if (grid[row][column] == '@') {
+                x = column;
+                y = row;
+                grid[y][x] = '.';
+            }
+        }
+    }
+
+    for (line in height + 1 .. (i64) lines.len()) {
+        for (move in lines[line]) {
+            var dx: i64 = 0;
+            var dy: i64 = 0;
+            if (move == '<') {
+                dx = -1;
+            }
+            elif (move == '>') {
+                dx = 1;
+            }
+            elif (move == '^') {
+                dy = -1;
+            }
+            else {
+                dy = 1;
+            }
+            var next_x: i64 = x + dx;
+            var next_y: i64 = y + dy;
+            var end_x: i64 = next_x;
+            var end_y: i64 = next_y;
+            while (grid[end_y][end_x] == 'O') {
+                end_x = end_x + dx;
+                end_y = end_y + dy;
+            }
+            if (grid[end_y][end_x] == '#') {
+                continue;
+            }
+            // Interior boxes stay occupied; only the chain's endpoints change.
+            if (grid[next_y][next_x] == 'O') {
+                grid[end_y][end_x] = 'O';
+                grid[next_y][next_x] = '.';
+            }
+            x = next_x;
+            y = next_y;
+        }
+    }
+
+    var total: i64 = 0;
+    for (row in 0 .. height) {
+        for (column in 0 .. width) {
+            if (grid[row][column] == 'O') {
+                total = total + 100 * row + column;
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

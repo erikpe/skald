@@ -1,0 +1,15 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+import part1::solver as vm;
+import part2::solver as search;
+
+fn main() -> i64 {
+    var input: Str = read_stdin();
+    var lines: Vec<Str> = input.splitlines();
+    var a: Str = search::solve(input);
+    var corrected: Str = "Register A: " + a + "\n" + lines[1] + "\n"
+        + lines[2] + "\n\n" + lines[4] + "\n";
+    println_str(vm::solve(corrected));
+    return 0;
+}

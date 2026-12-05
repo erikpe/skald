@@ -1,0 +1,38 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1032257\n" } }
+
+[[test.run]]
+name = "example_at_100"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test]]
+name = "example"
+mode = "run"
+source = "example.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "save_at_least_fifty"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "285\n" } }
+
+[[test]]
+name = "edge_cases"
+mode = "run"
+source = "test_solver.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "savings_distribution_and_unique_endpoints"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "" } }

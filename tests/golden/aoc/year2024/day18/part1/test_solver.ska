@@ -1,0 +1,16 @@
+from std::test import assert_eq_str;
+from solver import solve_for_size;
+
+fn main() -> i64 {
+    // Open grid, and the zero-step path when start and exit coincide.
+    assert_eq_str(solve_for_size("", 3, 0), "4");
+    assert_eq_str(solve_for_size("", 1, 0), "0");
+    // Later bytes do not affect the current path.
+    assert_eq_str(solve_for_size("1,0\n0,1\n", 3, 1), "4");
+    assert_eq_str(solve_for_size("1,0\n0,1\n", 3, 2), "-1");
+    // A winding corridor requires a detour, including a step to the left.
+    assert_eq_str(solve_for_size("0,1\n1,1\n2,1\n3,1\n1,3\n2,3\n3,3\n4,3\n", 5, 8), "16");
+    assert_eq_str(solve_for_size("0,0\n", 3, 1), "-1");
+    assert_eq_str(solve_for_size("2,2\n", 3, 1), "-1");
+    return 0;
+}

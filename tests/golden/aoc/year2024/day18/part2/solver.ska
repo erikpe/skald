@@ -1,0 +1,79 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn reachable(ref blocked_at: i64[], size: i64, byte_count: i64) -> bool {
+    var end: i64 = size * size - 1;
+    if (blocked_at[0] <= byte_count || blocked_at[end] <= byte_count) {
+        return false;
+    }
+    var seen: bool[] = bool[](blocked_at.len());
+    var queue: i64[] = i64[](blocked_at.len());
+    var head: i64 = 0;
+    var tail: i64 = 1;
+    queue[0] = 0;
+    seen[0] = true;
+    var dx: i64[] = i64[]{1, 0, -1, 0};
+    var dy: i64[] = i64[]{0, 1, 0, -1};
+    while (head < tail) {
+        var position: i64 = queue[head];
+        head = head + 1;
+        if (position == end) {
+            return true;
+        }
+        for (direction in 0 .. 4) {
+            var x: i64 = position % size + dx[direction];
+            var y: i64 = position / size + dy[direction];
+            if (x < 0 || x >= size || y < 0 || y >= size) {
+                continue;
+            }
+            var next: i64 = y * size + x;
+            if (blocked_at[next] <= byte_count || seen[next]) {
+                continue;
+            }
+            seen[next] = true;
+            queue[tail] = next;
+            tail = tail + 1;
+        }
+    }
+    return false;
+}
+
+public fn solve_for_size(input: Str, size: i64) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var count: i64 = (i64) lines.len();
+    // Store the first fall time, so each search can use the same parsed grid.
+    var blocked_at: i64[] = i64[]((u64) (size * size); index => count + 1);
+    for (index in 0 .. count) {
+        var coordinates: Vec<Str> = lines[index].split(",");
+        var x: i64 = coordinates[0].to_i64()!;
+        var y: i64 = coordinates[1].to_i64()!;
+        var position: i64 = y * size + x;
+        if (index + 1 < blocked_at[position]) {
+            blocked_at[position] = index + 1;
+        }
+    }
+
+    // low bytes leave a path; high bytes block it.
+    var low: i64 = 0;
+    var high: i64 = count;
+    while (high - low > 1) {
+        var middle: i64 = low + (high - low) / 2;
+        if (reachable(blocked_at, size, middle)) {
+            low = middle;
+        }
+        else {
+            high = middle;
+        }
+    }
+    return lines[high - 1];
+}
+
+public fn solve(input: Str) -> Str {
+    return solve_for_size(input, 71);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

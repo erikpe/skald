@@ -1,0 +1,7 @@
+from std::io import println_str, read_stdin;
+from solver import solve_for_size;
+
+fn main() -> i64 {
+    println_str(solve_for_size(read_stdin(), 7, 12));
+    return 0;
+}

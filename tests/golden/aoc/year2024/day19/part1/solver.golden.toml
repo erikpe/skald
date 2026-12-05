@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "r, wr, b, g, bwu, rb, gb, br\n\nbrwrr\nbggr\ngbbr\nrrbgbr\nubwu\nbwurrg\nbrgr\nbbrgwb\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "reuse_and_exact_match"
+stdin = { inline = "rg\n\nrg\nrgrgrg\nr\nrgg\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "shorter_prefix_needed"
+stdin = { inline = "rb, r, bu\n\nrbu\nrb\nbu\nb\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "longer_prefix_needed"
+stdin = { inline = "r, rg, b\n\nrgb\nrg\nrrgb\ngb\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "patterns_cannot_reverse"
+stdin = { inline = "ggr\n\nggr\nrgg\nggrggr\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "count_designs_not_arrangements"
+stdin = { inline = "r, rr, rrr\n\nrrrrrr\nrrr\nrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrru\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "pattern_longer_than_design"
+stdin = { inline = "rgggg, buuuu\n\nr\nb\ng\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "319\n" } }

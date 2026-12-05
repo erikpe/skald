@@ -1,0 +1,41 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn possible(ref design: Str, ref patterns: Vec<Str>) -> bool {
+    var length: i64 = (i64) design.len();
+    var reachable: bool[] = bool[](design.len() + 1u);
+    reachable[0] = true;
+    for (start in 0 .. length) {
+        if (!reachable[start]) {
+            continue;
+        }
+        for (pattern in patterns) {
+            var end: i64 = start + (i64) pattern.len();
+            if (end <= length && design[start:end] == pattern) {
+                if (end == length) {
+                    return true;
+                }
+                reachable[end] = true;
+            }
+        }
+    }
+    return reachable[length];
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var patterns: Vec<Str> = lines[0].split(", ");
+    var total: i64 = 0;
+    for (index in 2 .. (i64) lines.len()) {
+        if (possible(lines[index], patterns)) {
+            total = total + 1;
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

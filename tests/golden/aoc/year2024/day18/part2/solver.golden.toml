@@ -1,0 +1,32 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "25,6\n" } }
+
+[[test]]
+name = "example"
+mode = "run"
+source = "example.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "seven_by_seven"
+stdin = { inline = "5,4\n4,2\n4,5\n3,0\n2,1\n6,3\n2,4\n1,5\n0,6\n3,3\n2,6\n5,1\n1,2\n5,5\n2,5\n6,5\n1,4\n0,4\n6,4\n1,1\n6,1\n1,0\n0,5\n1,6\n2,0\n" }
+expect = { stdout = { inline = "6,1\n" } }
+
+[[test]]
+name = "edge_cases"
+mode = "run"
+source = "test_solver.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "first_blocker_and_repeated_coordinates"
+expect = { stdout = { inline = "" } }

@@ -1,0 +1,16 @@
+from std::test import assert_eq_str;
+from solver import solve_for_size;
+
+fn main() -> i64 {
+    // The first byte can block either endpoint, even in a one-cell grid.
+    assert_eq_str(solve_for_size("0,0\n1,0\n", 3), "0,0");
+    assert_eq_str(solve_for_size("2,2\n1,0\n", 3), "2,2");
+    assert_eq_str(solve_for_size("0,0\n", 1), "0,0");
+    // The last byte closes the only remaining gap in a wall.
+    assert_eq_str(solve_for_size("1,0\n1,2\n1,1\n", 3), "1,1");
+    // Later bytes must not obscure the first blocking byte.
+    assert_eq_str(solve_for_size("1,0\n0,1\n1,1\n2,1\n", 3), "0,1");
+    // Repeated coordinates retain their earliest fall time.
+    assert_eq_str(solve_for_size("1,0\n0,1\n1,0\n", 3), "0,1");
+    return 0;
+}

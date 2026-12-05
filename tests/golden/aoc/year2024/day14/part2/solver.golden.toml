@@ -1,0 +1,22 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "7037\n" } }
+
+[[test]]
+name = "tree"
+mode = "run"
+source = "test_tree.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "selected_time_displays_tree"
+stdin = { file = "input.txt" }
+expect = { stdout = { file = "tree.stdout" } }

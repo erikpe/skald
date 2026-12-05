@@ -1,0 +1,66 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "029A\n980A\n179A\n456A\n379A\n" }
+expect = { stdout = { inline = "154115708116294\n" } }
+
+[[test.run]]
+name = "example_029A"
+stdin = { inline = "029A\n" }
+expect = { stdout = { inline = "2379451789590\n" } }
+
+[[test.run]]
+name = "example_980A"
+stdin = { inline = "980A\n" }
+expect = { stdout = { inline = "70797185862200\n" } }
+
+[[test.run]]
+name = "example_179A"
+stdin = { inline = "179A\n" }
+expect = { stdout = { inline = "14543936021812\n" } }
+
+[[test.run]]
+name = "example_456A"
+stdin = { inline = "456A\n" }
+expect = { stdout = { inline = "36838581189648\n" } }
+
+[[test.run]]
+name = "example_379A"
+stdin = { inline = "379A\n" }
+expect = { stdout = { inline = "29556553253044\n" } }
+
+[[test.run]]
+name = "repeated_key"
+stdin = { inline = "111A\n" }
+expect = { stdout = { inline = "6490497087696\n" } }
+
+[[test.run]]
+name = "zero_complexity"
+stdin = { inline = "000A\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "numeric_gap"
+stdin = { inline = "700A\n" }
+expect = { stdout = { inline = "50932619397800\n" } }
+
+[[test.run]]
+name = "alternating_keys"
+stdin = { inline = "101A\n" }
+expect = { stdout = { inline = "11811535240066\n" } }
+
+[[test.run]]
+name = "independent_codes"
+stdin = { inline = "029A\n029A\n" }
+expect = { stdout = { inline = "4758903579180\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "203640915832208\n" } }

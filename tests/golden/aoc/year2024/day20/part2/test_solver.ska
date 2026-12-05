@@ -1,0 +1,22 @@
+from std::io import read_stdin;
+from std::str import Str;
+from std::test import assert_eq_str;
+from solver import solve_with_saving;
+
+fn main() -> i64 {
+    var sample: Str = read_stdin();
+    // Differences between cumulative totals check every listed savings group.
+    var savings: i64[] = i64[]{50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 77, 100};
+    var counts: i64[] = i64[]{285, 253, 222, 193, 154, 129, 106, 86, 67, 55, 41, 29, 7, 3, 0, 0};
+    for (index in 0 .. (i64) savings.len()) {
+        assert_eq_str(solve_with_saving(sample, savings[index]), Str.from_i64(counts[index]));
+    }
+    assert_eq_str(solve_with_saving("#######\n#S...E#\n#######\n", 1), "0");
+    var hairpin: Str = "#######\n#S....#\n#####.#\n#E....#\n#######\n";
+    // Multiple routes through walls still count as one cheat per endpoint pair.
+    assert_eq_str(solve_with_saving(hairpin, 2), "16");
+    assert_eq_str(solve_with_saving(hairpin, 6), "4");
+    assert_eq_str(solve_with_saving(hairpin, 8), "1");
+    assert_eq_str(solve_with_saving(hairpin, 9), "0");
+    return 0;
+}

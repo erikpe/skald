@@ -1,0 +1,47 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "Register A: 2024\nRegister B: 0\nRegister C: 0\n\nProgram: 0,3,5,4,3,0\n" }
+expect = { stdout = { inline = "117440\n" } }
+
+[[test.run]]
+name = "initial_a_ignored"
+stdin = { inline = "Register A: 0\nRegister B: 0\nRegister C: 0\n\nProgram: 0,3,5,4,3,0\n" }
+expect = { stdout = { inline = "117440\n" } }
+
+[[test.run]]
+name = "unused_initial_b_and_c"
+stdin = { inline = "Register A: 2024\nRegister B: 63\nRegister C: 64\n\nProgram: 0,3,5,4,3,0\n" }
+expect = { stdout = { inline = "117440\n" } }
+
+[[test.run]]
+name = "overwritten_initial_b_and_c"
+stdin = { inline = "Register A: 27334280\nRegister B: 123\nRegister C: 456\n\nProgram: 2,4,1,2,7,5,0,3,1,7,4,1,5,5,3,0\n" }
+expect = { stdout = { inline = "190615597431823\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "190615597431823\n" } }
+
+[[test]]
+name = "verify_output"
+mode = "run"
+source = "verify_output.ska"
+compiler_args = ["--module-root", ".."]
+
+[[test.run]]
+name = "example_reproduces_program"
+stdin = { inline = "Register A: 2024\nRegister B: 0\nRegister C: 0\n\nProgram: 0,3,5,4,3,0\n" }
+expect = { stdout = { inline = "0,3,5,4,3,0\n" } }
+
+[[test.run]]
+name = "full_input_reproduces_program"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "2,4,1,2,7,5,0,3,1,7,4,1,5,5,3,0\n" } }

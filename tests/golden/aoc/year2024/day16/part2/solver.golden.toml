@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "first_example"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "45\n" } }
+
+[[test.run]]
+name = "second_example"
+stdin = { file = "test2_input.txt" }
+expect = { stdout = { inline = "64\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "645\n" } }
+
+[[test.run]]
+name = "straight_east"
+stdin = { inline = "#######\n#S...E#\n#######\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "initial_turn_north"
+stdin = { inline = "###\n#E#\n#.#\n#S#\n###\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "initial_turn_south"
+stdin = { inline = "###\n#S#\n#.#\n#E#\n###\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "turn_around_in_place"
+stdin = { inline = "#######\n#E...S#\n#######\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "equal_cost_routes"
+stdin = { inline = "#######\n#.....#\n#S#.#E#\n#.....#\n#######\n" }
+expect = { stdout = { inline = "12\n" } }

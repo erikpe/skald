@@ -1,0 +1,57 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "stationary_quadrants"
+stdin = { inline = "p=0,0 v=0,0\np=100,0 v=0,0\np=0,102 v=0,0\np=100,102 v=0,0\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "middle_lines_excluded"
+stdin = { inline = "p=0,0 v=0,0\np=100,0 v=0,0\np=0,102 v=0,0\np=100,102 v=0,0\np=50,0 v=0,0\np=0,51 v=0,0\np=50,51 v=0,0\np=0,0 v=-50,0\np=0,0 v=0,-17\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "shared_tiles_count_each_robot"
+stdin = { inline = "p=0,0 v=0,0\np=100,0 v=0,0\np=0,102 v=0,0\np=100,102 v=0,0\np=0,0 v=0,0\np=100,0 v=0,0\np=0,102 v=0,0\np=100,102 v=0,0\n" }
+expect = { stdout = { inline = "16\n" } }
+
+[[test.run]]
+name = "negative_wrapping"
+stdin = { inline = "p=0,0 v=-1,-1\np=0,0 v=-1,1\np=0,0 v=1,-1\np=0,0 v=1,1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "multiple_wraps"
+stdin = { inline = "p=0,0 v=-203,-207\np=0,0 v=-203,207\np=0,0 v=203,-207\np=0,0 v=203,207\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "whole_period_velocities"
+stdin = { inline = "p=0,0 v=101,103\np=100,0 v=-101,-103\np=0,102 v=202,206\np=100,102 v=-202,-206\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "empty_quadrant"
+stdin = { inline = "p=0,0 v=0,0\np=100,0 v=0,0\np=0,102 v=0,0\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "218965032\n" } }
+
+[[test]]
+name = "example"
+mode = "run"
+source = "example.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "eleven_by_seven_room"
+stdin = { inline = "p=0,4 v=3,-3\np=6,3 v=-1,-3\np=10,3 v=-1,2\np=2,0 v=2,-1\np=0,0 v=1,3\np=3,0 v=-2,-2\np=7,6 v=-1,-3\np=3,0 v=-1,-2\np=9,3 v=2,3\np=7,3 v=-1,2\np=2,4 v=2,-3\np=9,5 v=-3,-3\n" }
+expect = { stdout = { inline = "12\n" } }

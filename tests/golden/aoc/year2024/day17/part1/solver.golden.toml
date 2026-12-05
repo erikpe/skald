@@ -1,0 +1,76 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "Register A: 729\nRegister B: 0\nRegister C: 0\n\nProgram: 0,1,5,4,3,0\n" }
+expect = { stdout = { inline = "4,6,3,5,6,3,5,2,1,0\n" } }
+
+[[test.run]]
+name = "bst_from_c"
+stdin = { inline = "Register A: 0\nRegister B: 0\nRegister C: 9\n\nProgram: 2,6,5,5\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "literal_and_register_output"
+stdin = { inline = "Register A: 10\nRegister B: 0\nRegister C: 0\n\nProgram: 5,0,5,1,5,4\n" }
+expect = { stdout = { inline = "0,1,2\n" } }
+
+[[test.run]]
+name = "division_loop"
+stdin = { inline = "Register A: 2024\nRegister B: 0\nRegister C: 0\n\nProgram: 0,1,5,4,3,0\n" }
+expect = { stdout = { inline = "4,2,5,6,7,7,7,7,3,1,0\n" } }
+
+[[test.run]]
+name = "literal_xor"
+stdin = { inline = "Register A: 0\nRegister B: 29\nRegister C: 0\n\nProgram: 1,7,5,5\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "register_xor_ignored_operand"
+stdin = { inline = "Register A: 0\nRegister B: 2024\nRegister C: 43690\n\nProgram: 4,7,5,5\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "divide_into_b_and_c"
+stdin = { inline = "Register A: 100\nRegister B: 1\nRegister C: 2\n\nProgram: 6,5,7,6,5,5,5,6,5,4\n" }
+expect = { stdout = { inline = "2,1,4\n" } }
+
+[[test.run]]
+name = "large_combo_exponents"
+stdin = { inline = "Register A: 42\nRegister B: 63\nRegister C: 64\n\nProgram: 6,5,7,6,0,4,5,4,5,5,5,6\n" }
+expect = { stdout = { inline = "0,0,0\n" } }
+
+[[test.run]]
+name = "zero_exponent"
+stdin = { inline = "Register A: 13\nRegister B: 0\nRegister C: 0\n\nProgram: 0,0,6,0,7,0,5,4,5,5,5,6\n" }
+expect = { stdout = { inline = "5,5,5\n" } }
+
+[[test.run]]
+name = "jump_uses_literal"
+stdin = { inline = "Register A: 1\nRegister B: 0\nRegister C: 0\n\nProgram: 3,4,5,0,5,1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "zero_a_falls_through"
+stdin = { inline = "Register A: 0\nRegister B: 0\nRegister C: 0\n\nProgram: 3,4,5,0,5,1\n" }
+expect = { stdout = { inline = "0,1\n" } }
+
+[[test.run]]
+name = "jump_past_end"
+stdin = { inline = "Register A: 1\nRegister B: 0\nRegister C: 0\n\nProgram: 3,7\n" }
+expect = { stdout = { inline = "\n" } }
+
+[[test.run]]
+name = "no_output"
+stdin = { inline = "Register A: 0\nRegister B: 29\nRegister C: 0\n\nProgram: 1,7\n" }
+expect = { stdout = { inline = "\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "7,6,5,3,6,5,7,0,4\n" } }

@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "small_example"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "2028\n" } }
+
+[[test.run]]
+name = "large_example"
+stdin = { file = "test2_input.txt" }
+expect = { stdout = { inline = "10092\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1499739\n" } }
+
+[[test.run]]
+name = "push_left_chain"
+stdin = { inline = "#######\n#..OO@#\n#######\n\n<<<<\n" }
+expect = { stdout = { inline = "203\n" } }
+
+[[test.run]]
+name = "push_up_chain"
+stdin = { inline = "#####\n#...#\n#.O.#\n#.O.#\n#.@.#\n#####\n\n^^\n" }
+expect = { stdout = { inline = "304\n" } }
+
+[[test.run]]
+name = "blocked_push_keeps_robot_in_place"
+stdin = { inline = "#######\n#@OO#.#\n#.....#\n#######\n\n>v>^\n" }
+expect = { stdout = { inline = "205\n" } }
+
+[[test.run]]
+name = "no_boxes"
+stdin = { inline = "#####\n#.@.#\n#...#\n#####\n\n<>^v\nv>\n" }
+expect = { stdout = { inline = "0\n" } }

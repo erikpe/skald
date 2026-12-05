@@ -1,0 +1,68 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn combo(operand: i64, ref registers: i64[]) -> i64 {
+    if (operand <= 3) {
+        return operand;
+    }
+    return registers[operand - 4];
+}
+
+fn divide(value: i64, exponent: i64) -> i64 {
+    // Avoid constructing a power of two that exceeds the register width.
+    var result: i64 = value;
+    var remaining: i64 = exponent;
+    while (remaining > 0 && result != 0) {
+        result = result / 2;
+        remaining = remaining - 1;
+    }
+    return result;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var registers: i64[] = i64[](3u; index => lines[index][12:].to_i64()!);
+    var fields: Vec<Str> = lines[4][9:].split(",");
+    var program: i64[] = i64[](fields.len(); index => fields[index].to_i64()!);
+    var output: Vec<Str> = Vec<Str>();
+    var ip: i64 = 0;
+    while (ip < (i64) program.len()) {
+        var opcode: i64 = program[ip];
+        var operand: i64 = program[ip + 1];
+        ip = ip + 2;
+        if (opcode == 0) {
+            registers[0] = divide(registers[0], combo(operand, registers));
+        }
+        elif (opcode == 1) {
+            registers[1] = registers[1] ^ operand;
+        }
+        elif (opcode == 2) {
+            registers[1] = combo(operand, registers) % 8;
+        }
+        elif (opcode == 3) {
+            if (registers[0] != 0) {
+                ip = operand;
+            }
+        }
+        elif (opcode == 4) {
+            registers[1] = registers[1] ^ registers[2];
+        }
+        elif (opcode == 5) {
+            output.push(Str.from_i64(combo(operand, registers) % 8));
+        }
+        elif (opcode == 6) {
+            registers[1] = divide(registers[0], combo(operand, registers));
+        }
+        else {
+            registers[2] = divide(registers[0], combo(operand, registers));
+        }
+    }
+    var separator: Str = ",";
+    return separator.join(output);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

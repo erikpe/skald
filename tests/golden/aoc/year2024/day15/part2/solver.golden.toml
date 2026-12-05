@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "large_example"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "9021\n" } }
+
+[[test.run]]
+name = "branching_example"
+stdin = { file = "test2_input.txt" }
+expect = { stdout = { inline = "618\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1522215\n" } }
+
+[[test.run]]
+name = "branching_push"
+stdin = { inline = "#######\n#...#.#\n#.....#\n#..OO@#\n#..O..#\n#.....#\n#######\n\n<vv<<^\n" }
+expect = { stdout = { inline = "718\n" } }
+
+[[test.run]]
+name = "one_branch_blocked"
+stdin = { inline = "#######\n#...#.#\n#.....#\n#..OO@#\n#..O..#\n#.....#\n#######\n\n<vv<<^^\n" }
+expect = { stdout = { inline = "718\n" } }
+
+[[test.run]]
+name = "horizontal_chain_and_wall"
+stdin = { inline = "#######\n#@OO..#\n#######\n\n>>>>>>>><<<<<<<<<\n" }
+expect = { stdout = { inline = "218\n" } }
+
+[[test.run]]
+name = "aligned_vertical_chain"
+stdin = { inline = "#####\n#...#\n#.O.#\n#.O.#\n#.@.#\n#####\n\n^^\n" }
+expect = { stdout = { inline = "308\n" } }
+
+[[test.run]]
+name = "no_boxes"
+stdin = { inline = "#####\n#.@.#\n#...#\n#####\n\n<>^v\nv>\n" }
+expect = { stdout = { inline = "0\n" } }
