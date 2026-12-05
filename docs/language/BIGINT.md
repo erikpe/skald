@@ -3,8 +3,8 @@
 Status: **implemented value contract**. `std::bigint::BigInt` is an immutable
 signed integer value with primitive construction, checked conversion,
 comparison, hashing, collection integration, signed addition/subtraction, and
-unary negation. Multiplication, division, and decimal text conversion are not
-yet implemented. Primitive factories and additive arithmetic can construct
+unary negation, and multiplication. Division and decimal text conversion are
+not yet implemented. Primitive factories and arithmetic can construct
 values beyond primitive range; the magnitude representation grows with results.
 The [status matrix](STATUS.md) owns feature maturity.
 
@@ -84,6 +84,33 @@ An unrepresentable capacity panics with `BigInt: capacity overflow`; runtime
 allocation failure retains existing behavior. No public raw-capacity constructor
 is provided.
 
+## Multiplication
+
+`OpMul<BigInt, BigInt>` provides exact signed `*` with borrowed operands.
+The result is negative exactly when one nonzero operand is negative. A zero
+operand yields canonical nonnegative zero; multiplying by either sign of one
+shares the other operand's backing with the appropriate result sign.
+
+For other operands the implementation uses schoolbook multiplication directly
+on the base-2^32 digits. It checks the sum of operand lengths before allocating
+one n+m-limb, zero-initialized destination. Each outer row accumulates one input
+digit's partial products into this destination and passes its carry along the
+row. Zero input digits can skip their row entirely. The final carry slot for a
+row has not been touched by earlier rows, so no additional propagation loop or
+scratch array is required.
+
+For radix B = 2^32, each multiply/add intermediate is bounded by
+`(B-1)^2 + (B-1) + (B-1) = B^2-1`, exactly the largest u64. Splitting its low
+32 bits and high carry therefore needs no wrapping or 128-bit arithmetic.
+Capacity overflow uses the same checked allocation contract as addition.
+Publication normalizes logical length without copying the destination.
+
+Operands may be the same value or share backing. `value = value * value`
+computes into fresh storage before replacing the descriptor, leaving retained
+copies and map keys unchanged. As with other operators, bind a result to a
+local before calling its methods; operator-result method receivers are not
+currently supported by the frontend.
+
 ## Equality, hashing, and collections
 
 `BigInt` implements `std::lang::Equatable` and `Hashable`.
@@ -150,6 +177,7 @@ mutating their source.
 | Comparison/equality | O(1) for differing signs or lengths; O(n) worst case for n limbs |
 | Hashing | O(n) in used limbs; no backing allocation |
 | Addition/subtraction | O(max(n, m)) time and result storage for n- and m-limb operands; at most one backing allocation, with allocation-free zero/cancellation fast paths |
+| Multiplication | O(n*m) worst-case time and O(n+m) result storage; one backing allocation, with allocation-free zero and unit-magnitude fast paths |
 
 Last-owner destruction also reclaims backing through the existing runtime.
 The descriptor and operator implementation add no compiler intrinsic, runtime

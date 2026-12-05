@@ -1,12 +1,12 @@
 from std::error import panic;
 from std::hash import mix_u64;
 from std::lang import Equatable, Hashable;
-from std::ops import OpEq, OpLess, OpLessEq, OpGreater, OpGreaterEq, OpAdd, OpSub, OpNeg;
+from std::ops import OpEq, OpLess, OpLessEq, OpGreater, OpGreaterEq, OpAdd, OpSub, OpNeg, OpMul;
 
 // Published backing is immutable. Ordinary descriptor copies retain its owner.
 public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
     OpLess<BigInt>, OpLessEq<BigInt>, OpGreater<BigInt>, OpGreaterEq<BigInt>,
-    OpAdd<BigInt, BigInt>, OpSub<BigInt, BigInt>, OpNeg<BigInt> {
+    OpAdd<BigInt, BigInt>, OpSub<BigInt, BigInt>, OpNeg<BigInt>, OpMul<BigInt, BigInt> {
     private final static _EMPTY: shared u64[] = new u64[]();
     private final _negative: bool;
     private final _limbs: shared u64[];
@@ -102,6 +102,47 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
 
     fn op_sub(ref other: BigInt) -> BigInt {
         return self._combine(other, true);
+    }
+
+    fn op_mul(ref other: BigInt) -> BigInt {
+        if (self.is_zero() || other.is_zero()) {
+            return BigInt.zero();
+        }
+        var negative: bool = self._negative != other._negative;
+        if (self._is_unit_magnitude()) {
+            return BigInt(negative, other._limbs, other._length);
+        }
+        if (other._is_unit_magnitude()) {
+            return BigInt(negative, self._limbs, self._length);
+        }
+        if (other._length > BigInt._maximum_limbs() - self._length) {
+            panic("BigInt: capacity overflow");
+        }
+        var capacity: u64 = self._length + other._length;
+        var limbs: shared u64[] = BigInt._allocate_limbs(capacity);
+        for (left_index in 0u .. self._length) {
+            var left: u64 = self._limbs->[(i64) left_index];
+            if (left == 0u) {
+                continue;
+            }
+            var carry: u64 = 0u;
+            for (right_index in 0u .. other._length) {
+                var index: i64 = (i64) (left_index + right_index);
+                var right: u64 = other._limbs->[(i64) right_index];
+                // For radix B = 2^32, the maximum is
+                // (B-1)^2 + (B-1) + (B-1) = B^2-1, exactly u64::MAX.
+                var product: u64 = left * right + limbs->[index] + carry;
+                limbs->[index] = product & 0xffffffffu;
+                carry = product >> 32u;
+            }
+            // Earlier rows end strictly before this slot, so it is still zero.
+            limbs->[(i64) (left_index + other._length)] = carry;
+        }
+        return BigInt._from_parts(negative, limbs, capacity);
+    }
+
+    private fn _is_unit_magnitude() -> bool {
+        return self._length == 1u && self._limbs->[0] == 1u;
     }
 
     private fn _combine(ref other: BigInt, subtract: bool) -> BigInt {

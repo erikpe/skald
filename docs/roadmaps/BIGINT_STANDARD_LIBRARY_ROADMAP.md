@@ -1,6 +1,6 @@
 # Arbitrary-Precision Integer Standard Library Roadmap
 
-Status: in progress; BI01 and BI02 are complete; BI03 is next.
+Status: in progress; BI01–BI03 are complete; BI04 is next.
 Planning baseline: `528605d5243eb767972c9e2d33637d7502372502`.
 Implementation baseline: `528605d5243eb767972c9e2d33637d7502372502`
 (the planning documents were uncommitted at the start of BI01).
@@ -105,7 +105,7 @@ separately scoped prerequisite; do not silently expand a library task.
 
 - [x] BI01 — Immutable value representation, comparison, and hashing
 - [x] BI02 — Signed addition and subtraction
-- [ ] BI03 — Multiplication
+- [x] BI03 — Multiplication
 - [ ] BI04 — Division and floor remainder
 - [ ] BI05 — Decimal parsing and formatting
 - [ ] BI06 — Differential coverage, integration, and efficiency measurements
@@ -140,7 +140,8 @@ BI01 validation: `make golden-filter GOLDEN_FILTER='standard_bigint/**'`
 passed all four focused cases; `make check` passed, including all 1,156 golden
 leaves (984 executions and 172 compile-fail cases). Emitted copy/return code
 was inspected and retains the shared owner without limb allocation/copying.
-The implementation and tests are uncommitted relative to the baseline above.
+At BI01 validation the implementation and tests were uncommitted relative to
+the baseline above; they were subsequently committed with BI02.
 No compiler/runtime changes, temporary adapters, or independent follow-up
 maintainability findings were needed. Public factories currently cover at most
 two limbs; wider arithmetic/reference coverage follows the later tasks rather
@@ -182,19 +183,22 @@ shared by primitive construction and additive result construction. No temporary
 adapter or export was introduced. The existing operator-result receiver gate
 is recorded in [the discoveries file](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
 for work after this roadmap; named result locals keep arithmetic tests within
-the implemented language contract. BI01 and BI02 remain uncommitted relative
-to the recorded baselines.
+the implemented language contract. BI01 and BI02 were subsequently committed together in
+`804901853080b0a41bda454e76a9b2b38fa9e12e`.
 
 ### BI03 — Multiplication
+
+Task baseline: `804901853080b0a41bda454e76a9b2b38fa9e12e`
+(the combined, validated BI01/BI02 implementation).
 
 **Purpose:** Supply practical multiplication with predictable allocation and
 no wide native arithmetic dependency.
 
-- [ ] Implement schoolbook magnitude multiplication, O(n*m) in limb counts,
+- [x] Implement schoolbook magnitude multiplication, O(n*m) in limb counts,
   with one n+m-limb result buffer and no temporary BigInt per partial product.
-- [ ] Prove the inner bound for 32-bit digits: product + existing result digit
+- [x] Prove the inner bound for 32-bit digits: product + existing result digit
   + carry fits u64, including maximal digits. Add zero and one fast paths.
-- [ ] Implement `OpMul<BigInt, BigInt>` and document its complexity.
+- [x] Implement `OpMul<BigInt, BigInt>` and document its complexity.
 
 **Tests:** Maximal-digit products, unbalanced lengths, signs, squares, zero,
 one, distributivity, and a factorial beyond primitive range. Check known
@@ -203,6 +207,22 @@ conversion is available. Run focused goldens and `make check`.
 
 **Exit criteria:** Multiplication handles carry propagation correctly without
 per-inner-loop allocation, 128-bit primitives, or packed-limb conversion.
+
+BI03 validation: all six `standard_bigint/**` focused cases passed;
+`make check` passed all repository gates, including 1,158 golden leaves
+(986 executions and 172 compile-fail cases). The multiplication corpus includes
+primitive reference products, independently calculated chunk constants through
+unbalanced 20-word operands, signed maximal-digit products, 514-bit squares,
+distributivity/associativity, retained values/map keys, and the 215-bit value
+of 50!. Expected arbitrary-size values are assembled with addition alone.
+Native output shows one checked allocation and one publication call in
+`op_mul`, with no per-partial-product allocation.
+
+The implementation remains uncommitted relative to the BI03 baseline. No
+compiler/runtime changes, temporary adapters/exports, or new independent
+follow-up findings were introduced; existing receiver work stays deferred in
+the discoveries file. No Rust or manifest changes require an additional MSRV
+check for this task.
 
 ### BI04 — Division and floor remainder
 
@@ -326,7 +346,7 @@ complete and measured; any parser migration is separate work.
 
 ## Artifact ledger
 
-No temporary implementation artifacts were introduced in BI01 or BI02. Record each
+No temporary implementation artifacts were introduced in BI01–BI03. Record each
 introduced bridge, workaround, adapter, or temporary export here with its
 introducing task/commit, removal task, and final disposition. Committed reference
 fixtures and their generator are permanent test assets, not temporary scaffolding.

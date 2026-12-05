@@ -1,0 +1,207 @@
+from std::bigint import BigInt;
+from std::map import Map;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
+
+// Assemble high-first numeric base-2^32 chunks with addition alone. Expected
+// products remain independent of multiplication and need no raw-limb API.
+fn from_words(ref words: u64[]) -> BigInt {
+    var result: BigInt = BigInt.zero();
+    for (index in 0 .. (i64) words.len()) {
+        for (bit in 0 .. 32) {
+            result = result + result;
+        }
+        result = result + BigInt.from_u64(words[index]);
+    }
+    return result;
+}
+
+fn check_product(left: u64[], right: u64[], words: u64[]) -> unit {
+    var a: BigInt = from_words(left);
+    var b: BigInt = from_words(right);
+    var expected: BigInt = from_words(words);
+    var product: BigInt = a * b;
+    assert_true(product == expected);
+    assert_true(b * a == expected);
+    assert_true((-a) * b == -expected);
+    assert_true(a * (-b) == -expected);
+    assert_true((-a) * (-b) == expected);
+    assert_eq_u64(product.hash_code(), expected.hash_code());
+    assert_true(a == from_words(left));
+    assert_true(b == from_words(right));
+}
+
+fn primitive_products() -> unit {
+    for (left in -20 .. 21) {
+        for (right in -20 .. 21) {
+            var a: BigInt = BigInt.from_i64(left);
+            var b: BigInt = BigInt.from_i64(right);
+            var product: BigInt = a * b;
+            assert_eq_i64(product.to_i64()!, left * right);
+        }
+    }
+    var boundaries: i64[] = i64[]{-2147483648, -2147483647, -1, 0, 1, 2147483647, 2147483648};
+    for (a in 0 .. (i64) boundaries.len()) {
+        for (b in 0 .. (i64) boundaries.len()) {
+            var product: BigInt = BigInt.from_i64(boundaries[a]) * BigInt.from_i64(boundaries[b]);
+            assert_eq_i64(product.to_i64()!, boundaries[a] * boundaries[b]);
+        }
+    }
+    var minimum: BigInt = BigInt.from_i64(-9223372036854775808);
+    var minus_one: BigInt = BigInt.from_i64(-1);
+    var positive: BigInt = minimum * minus_one;
+    assert_eq_u64(positive.to_u64()!, 9223372036854775808u);
+    assert_true(positive.to_i64() is none);
+    assert_true(minus_one * minimum == -minimum);
+    var max_digit: BigInt = BigInt.from_u64(0xffffffffu);
+    var square: BigInt = max_digit * max_digit;
+    assert_eq_u64(square.to_u64()!, 18446744065119617025u);
+}
+
+fn algebra_and_ownership() -> unit {
+    var one: BigInt = BigInt.from_u64(1u);
+    var a: BigInt = one;
+    for (bit in 0 .. 257) {
+        a = a + a;
+    }
+    var b: BigInt = a - one;
+    var c: BigInt = BigInt.from_u64(4294967297u);
+    assert_true(a * (b + c) == a * b + a * c);
+    assert_true((a - c) * b == a * b - c * b);
+    assert_true(a * b * c == a * (b * c));
+    var expected_square: BigInt = a;
+    for (bit in 0 .. 257) {
+        expected_square = expected_square + expected_square;
+    }
+    assert_true(a * a == expected_square);
+    assert_true(b * b == expected_square - a - a + one);
+
+    var retained: BigInt = a;
+    var negative_one: BigInt = -one;
+    var negative_copy: BigInt = a * negative_one;
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    map[a] = 17;
+    a = a * a;
+    assert_true(a == expected_square);
+    assert_true(retained == -negative_copy);
+    assert_true(retained * one == retained);
+    assert_true(one * retained == retained);
+    assert_true(negative_one * negative_copy == retained);
+    assert_eq_i64(map[retained], 17);
+    assert_eq_i64(map[-negative_copy], 17);
+    var zero: BigInt = BigInt.zero();
+    var left_zero: BigInt = zero * (-retained);
+    var right_zero: BigInt = retained * zero;
+    assert_true(left_zero.is_zero());
+    assert_false(left_zero.is_negative());
+    assert_eq_u64(left_zero.hash_code(), zero.hash_code());
+    assert_true(right_zero == zero);
+    a = a * zero;
+    assert_true(a.is_zero());
+    assert_true(retained == -negative_copy);
+}
+
+fn known_products() -> unit {
+    // Fixed expected chunks calculated with Python arbitrary-precision integers.
+    check_product(u64[]{0xffffffffu},
+        u64[]{0xffffffffu},
+        u64[]{0xfffffffeu, 0x1u});
+    check_product(u64[]{0xffffffffu, 0xffffffffu},
+        u64[]{0xffffffffu, 0xffffffffu},
+        u64[]{0xffffffffu, 0xfffffffeu, 0x0u, 0x1u});
+    check_product(u64[]{0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu},
+        u64[]{0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu},
+        u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xfffffffeu,
+            0x0u, 0x0u, 0x0u, 0x1u
+        });
+    check_product(u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu
+        },
+        u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu
+        },
+        u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xfffffffeu,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x1u
+        });
+    check_product(u64[]{0x1u, 0x0u, 0x1u},
+        u64[]{0x1u, 0x0u, 0x1u},
+        u64[]{0x1u, 0x0u, 0x2u, 0x0u, 0x1u});
+    check_product(u64[]{0x3u, 0x0u, 0x0u, 0x0u, 0x1u},
+        u64[]{0x1u, 0x0u, 0x7u},
+        u64[]{
+            0x3u, 0x0u, 0x15u, 0x0u,
+            0x1u, 0x0u, 0x7u
+        });
+    check_product(u64[]{0x3u},
+        u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu
+        },
+        u64[]{
+            0x2u, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xfffffffdu
+        });
+    check_product(u64[]{0x80000000u, 0x1u},
+        u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0xffffffffu
+        },
+        u64[]{
+            0x80000000u, 0x1u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x7fffffffu, 0x80000000u,
+            0xffffffffu
+        });
+    check_product(u64[]{0x12345678u, 0xffffffffu, 0x0u, 0xdeadbeefu},
+        u64[]{0xfedcba98u, 0x0u, 0xabcdef01u},
+        u64[]{
+            0x121fa00bu, 0x33e341d7u, 0xd5ae013u, 0xde84b087u,
+            0xff7914e7u, 0x95712f90u, 0x9e51dfefu
+        });
+    check_product(u64[]{0x1u, 0x0u, 0x0u},
+        u64[]{0x1u, 0x0u, 0x0u},
+        u64[]{0x1u, 0x0u, 0x0u, 0x0u, 0x0u});
+    check_product(u64[]{0x55555555u, 0x55555555u, 0x55555555u, 0x55555555u, 0x55555555u},
+        u64[]{0xaaaaaaaau, 0xaaaaaaaau, 0xaaaaaaaau},
+        u64[]{
+            0x38e38e38u, 0xe38e38e3u, 0x8e38e38du, 0xffffffffu,
+            0xffffffffu, 0xc71c71c7u, 0x1c71c71cu, 0x71c71c72u
+        });
+}
+
+fn factorial() -> unit {
+    var value: BigInt = BigInt.from_i64(1);
+    for (factor in 2 .. 51) {
+        value = value * BigInt.from_i64(factor);
+    }
+    var expected_words: u64[] = u64[]{
+            0x49eebcu, 0x961ed279u, 0xb02b1ef4u, 0xf28d19a8u,
+            0x4f5973a1u, 0xd2c78000u, 0x0u
+        };
+    var expected: BigInt = from_words(expected_words);
+    assert_true(value == expected);
+    assert_eq_u64(value.bit_length(), 215u);
+}
+
+fn main() -> i64 {
+    primitive_products();
+    known_products();
+    algebra_and_ownership();
+    factorial();
+    return 0;
+}

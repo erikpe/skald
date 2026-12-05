@@ -42,3 +42,12 @@ source = "arithmetic.ska"
 [[test.run]]
 name = "signed_add_sub_negate_carries_borrows_and_ownership"
 expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "multiplication"
+mode = "run"
+source = "multiplication.ska"
+
+[[test.run]]
+name = "signed_products_carries_unbalanced_sizes_factorial_and_ownership"
+expect = { stdout = { inline = "" } }
