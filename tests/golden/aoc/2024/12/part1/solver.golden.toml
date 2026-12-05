@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "small_example"
+stdin = { inline = "AAAA\nBBCD\nBBCC\nEEEC\n" }
+expect = { stdout = { inline = "140\n" } }
+
+[[test.run]]
+name = "holes_example"
+stdin = { inline = "OOOOO\nOXOXO\nOOOOO\nOXOXO\nOOOOO\n" }
+expect = { stdout = { inline = "772\n" } }
+
+[[test.run]]
+name = "large_example"
+stdin = { inline = "RRRRIICCFF\nRRRRIICCCF\nVVRRRCCFFF\nVVRCCCJFFF\nVVVVCJJCFE\nVVIVCCJJEE\nVVIIICJJEE\nMIIIIIJJEE\nMIIISIJEEE\nMMMISSJEEE\n" }
+expect = { stdout = { inline = "1930\n" } }
+
+[[test.run]]
+name = "single_plot"
+stdin = { inline = "A\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "uniform_rectangle"
+stdin = { inline = "AAA\nAAA\n" }
+expect = { stdout = { inline = "60\n" } }
+
+[[test.run]]
+name = "diagonal_plots_are_separate"
+stdin = { inline = "AB\nBA\n" }
+expect = { stdout = { inline = "16\n" } }
+
+[[test.run]]
+name = "enclosed_region"
+stdin = { inline = "AAA\nABA\nAAA\n" }
+expect = { stdout = { inline = "132\n" } }
+
+[[test.run]]
+name = "separate_same_plant_regions"
+stdin = { inline = "AABBA\n" }
+expect = { stdout = { inline = "28\n" } }
+
+[[test.run]]
+name = "concave_region"
+stdin = { inline = "AA\nAB\n" }
+expect = { stdout = { inline = "28\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1546338\n" } }

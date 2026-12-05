@@ -1,0 +1,47 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn coordinates(ref line: Str) -> i64[] {
+    var parts: Vec<Str> = line.split(": ");
+    var axes: Vec<Str> = parts[1].split(", ");
+    return i64[]{axes[0][2:].to_i64()!, axes[1][2:].to_i64()!};
+}
+
+fn minimum_tokens(ref a: i64[], ref b: i64[], ref prize: i64[]) -> i64 {
+    var best: i64 = -1;
+    for (a_presses in 0 .. 101) {
+        for (b_presses in 0 .. 101) {
+            if (a_presses * a[0] + b_presses * b[0] == prize[0]
+                && a_presses * a[1] + b_presses * b[1] == prize[1]) {
+                var cost: i64 = 3 * a_presses + b_presses;
+                if (best < 0 || cost < best) {
+                    best = cost;
+                }
+            }
+        }
+    }
+    if (best < 0) {
+        return 0;
+    }
+    return best;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var total: i64 = 0;
+    var index: i64 = 0;
+    while (index < (i64) lines.len()) {
+        var a: i64[] = coordinates(lines[index]);
+        var b: i64[] = coordinates(lines[index + 1]);
+        var prize: i64[] = coordinates(lines[index + 2]);
+        total = total + minimum_tokens(a, b, prize);
+        index = index + 4;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

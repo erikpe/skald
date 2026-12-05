@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "125 17\n" }
+expect = { stdout = { inline = "65601038650482\n" } }
+
+[[test.run]]
+name = "all_transformation_rules"
+stdin = { inline = "0 1 10 99 999\n" }
+expect = { stdout = { inline = "149161030616311\n" } }
+
+[[test.run]]
+name = "zero"
+stdin = { inline = "0\n" }
+expect = { stdout = { inline = "22938365706844\n" } }
+
+[[test.run]]
+name = "split_discards_leading_zeroes"
+stdin = { inline = "1000\n" }
+expect = { stdout = { inline = "40150331310771\n" } }
+
+[[test.run]]
+name = "equal_halves"
+stdin = { inline = "99\n" }
+expect = { stdout = { inline = "40889132749468\n" } }
+
+[[test.run]]
+name = "odd_digit_multiplication"
+stdin = { inline = "999\n" }
+expect = { stdout = { inline = "12450033205963\n" } }
+
+[[test.run]]
+name = "duplicate_stones"
+stdin = { inline = "125 17 125 17\n" }
+expect = { stdout = { inline = "131202077300964\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "221291560078593\n" } }

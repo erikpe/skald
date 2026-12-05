@@ -1,0 +1,101 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn coordinates(ref line: Str) -> i64[] {
+    var parts: Vec<Str> = line.split(": ");
+    var axes: Vec<Str> = parts[1].split(", ");
+    return i64[]{axes[0][2:].to_i64()!, axes[1][2:].to_i64()!};
+}
+
+fn gcd(left: i64, right: i64) -> i64 {
+    var a: i64 = left;
+    var b: i64 = right;
+    while (b != 0) {
+        var remainder: i64 = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a;
+}
+
+fn parallel_tokens(a: i64, b: i64, target: i64) -> i64 {
+    if (a == 0) {
+        if (b != 0 && target % b == 0) { return target / b; }
+        return 0;
+    }
+    if (b == 0) {
+        if (target % a == 0) { return 3 * (target / a); }
+        return 0;
+    }
+    var divisor: i64 = gcd(a, b);
+    if (target % divisor != 0) {
+        return 0;
+    }
+    var step_a: i64 = b / divisor;
+    var step_b: i64 = a / divisor;
+    // Find a solution in one residue period, then shift toward the cheaper
+    // button. This never enumerates the enormous number of required presses.
+    var a_presses: i64 = 0;
+    while (a_presses < step_a && a_presses <= target / a) {
+        var remaining: i64 = target - a_presses * a;
+        if (remaining % b == 0) {
+            var b_presses: i64 = remaining / b;
+            if (3 * step_a < step_b) {
+                var shifts: i64 = b_presses / step_b;
+                a_presses = a_presses + shifts * step_a;
+                b_presses = b_presses - shifts * step_b;
+            }
+            return 3 * a_presses + b_presses;
+        }
+        a_presses = a_presses + 1;
+    }
+    return 0;
+}
+
+fn minimum_tokens(ref a: i64[], ref b: i64[], ref prize: i64[]) -> i64 {
+    var determinant: i64 = a[0] * b[1] - a[1] * b[0];
+    if (determinant == 0) {
+        if (a[0] * prize[1] != a[1] * prize[0]
+            || b[0] * prize[1] != b[1] * prize[0]) {
+            return 0;
+        }
+        if (a[0] != 0 || b[0] != 0) {
+            return parallel_tokens(a[0], b[0], prize[0]);
+        }
+        return parallel_tokens(a[1], b[1], prize[1]);
+    }
+    // Cramer's rule gives the unique candidate using exact integer arithmetic.
+    var a_numerator: i64 = prize[0] * b[1] - prize[1] * b[0];
+    var b_numerator: i64 = a[0] * prize[1] - a[1] * prize[0];
+    if (a_numerator % determinant != 0 || b_numerator % determinant != 0) {
+        return 0;
+    }
+    var a_presses: i64 = a_numerator / determinant;
+    var b_presses: i64 = b_numerator / determinant;
+    if (a_presses < 0 || b_presses < 0) {
+        return 0;
+    }
+    return 3 * a_presses + b_presses;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var total: i64 = 0;
+    var index: i64 = 0;
+    while (index < (i64) lines.len()) {
+        var a: i64[] = coordinates(lines[index]);
+        var b: i64[] = coordinates(lines[index + 1]);
+        var prize: i64[] = coordinates(lines[index + 2]);
+        prize[0] = prize[0] + 10000000000000;
+        prize[1] = prize[1] + 10000000000000;
+        total = total + minimum_tokens(a, b, prize);
+        index = index + 4;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

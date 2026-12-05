@@ -1,4 +1,4 @@
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 
 fn matches_at(ref memory: Str, mut ref index: i64, ref instruction: Str) -> bool {
@@ -42,8 +42,8 @@ fn multiplication(ref memory: Str, mut ref index: i64) -> i64? {
     return product;
 }
 
-fn main() -> i64 {
-    var memory: Str = read_stdin();
+public fn solve(input: Str) -> Str {
+    var memory: Str = input;
     var total: i64 = 0;
     var enabled: bool = true;
     var index: i64 = 0;
@@ -68,6 +68,10 @@ fn main() -> i64 {
             index = index + 1;
         }
     }
-    println_i64(total);
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

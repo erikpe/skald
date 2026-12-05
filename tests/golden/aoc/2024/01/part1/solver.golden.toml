@@ -22,7 +22,5 @@ expect = { stdout = { inline = "7\n" } }
 
 [[test.run]]
 name = "full_input"
-# Keep the downloaded input archive owned as a read-only fixture directory.
-cwd = { fixture = "../../inputs" }
 stdin = { file = "input.txt" }
 expect = { stdout = { inline = "3714264\n" } }

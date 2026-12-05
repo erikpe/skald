@@ -139,3 +139,8 @@ public fn println_f64(value: f64) -> unit {
     _write_stdout_line(std::str::Str.from_f64(value));
     return;
 }
+
+public fn println_str(ref text: std::str::Str) -> unit {
+    _write_stdout_line(text);
+    return;
+}

@@ -1,0 +1,51 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn rating(ref rows: Vec<Str>, mut ref cache: i64?[][], x: i64, y: i64) -> i64 {
+    if (cache[y][x] is some) {
+        return cache[y][x]!;
+    }
+    if (rows[y][x] == '9') {
+        cache[y][x] = 1;
+        return 1;
+    }
+    var next: u8 = rows[y][x] + 1u8;
+    var total: i64 = 0;
+    if (x > 0 && rows[y][x - 1] == next) {
+        total = total + rating(rows, cache, x - 1, y);
+    }
+    if (x + 1 < (i64) rows[0].len() && rows[y][x + 1] == next) {
+        total = total + rating(rows, cache, x + 1, y);
+    }
+    if (y > 0 && rows[y - 1][x] == next) {
+        total = total + rating(rows, cache, x, y - 1);
+    }
+    if (y + 1 < (i64) rows.len() && rows[y + 1][x] == next) {
+        total = total + rating(rows, cache, x, y + 1);
+    }
+    // Cache suffix trail counts, including dead ends, across all trailheads.
+    cache[y][x] = total;
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var cache: i64?[][] = i64?[][](rows.len(); row => i64?[]((u64) width));
+    var total: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] == '0') {
+                total = total + rating(rows, cache, x, y);
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

@@ -1,0 +1,76 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "Button A: X+94, Y+34\nButton B: X+22, Y+67\nPrize: X=8400, Y=5400\n\nButton A: X+26, Y+66\nButton B: X+67, Y+21\nPrize: X=12748, Y=12176\n\nButton A: X+17, Y+86\nButton B: X+84, Y+37\nPrize: X=7870, Y=6450\n\nButton A: X+69, Y+23\nButton B: X+27, Y+71\nPrize: X=18641, Y=10279\n" }
+expect = { stdout = { inline = "875318608908\n" } }
+
+[[test.run]]
+name = "cheapest_of_multiple_solutions"
+stdin = { inline = "Button A: X+1, Y+1\nButton B: X+2, Y+2\nPrize: X=10, Y=10\n" }
+expect = { stdout = { inline = "5000000000005\n" } }
+
+[[test.run]]
+name = "a_can_be_better_value"
+stdin = { inline = "Button A: X+5, Y+5\nButton B: X+1, Y+1\nPrize: X=10, Y=10\n" }
+expect = { stdout = { inline = "6000000000006\n" } }
+
+[[test.run]]
+name = "noninteger_solution"
+stdin = { inline = "Button A: X+2, Y+1\nButton B: X+1, Y+2\nPrize: X=1, Y=1\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "incompatible_coordinates"
+stdin = { inline = "Button A: X+1, Y+1\nButton B: X+2, Y+2\nPrize: X=10, Y=11\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "independent_axes"
+stdin = { inline = "Button A: X+1, Y+0\nButton B: X+0, Y+1\nPrize: X=0, Y=0\n" }
+expect = { stdout = { inline = "40000000000000\n" } }
+
+[[test.run]]
+name = "only_a_after_offset"
+stdin = { inline = "Button A: X+1, Y+1\nButton B: X+1, Y+2\nPrize: X=0, Y=0\n" }
+expect = { stdout = { inline = "30000000000000\n" } }
+
+[[test.run]]
+name = "only_b_after_offset"
+stdin = { inline = "Button A: X+1, Y+2\nButton B: X+1, Y+1\nPrize: X=0, Y=0\n" }
+expect = { stdout = { inline = "10000000000000\n" } }
+
+[[test.run]]
+name = "negative_press_solution"
+stdin = { inline = "Button A: X+2, Y+1\nButton B: X+3, Y+1\nPrize: X=0, Y=0\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "parallel_with_remainder"
+stdin = { inline = "Button A: X+5, Y+5\nButton B: X+2, Y+2\nPrize: X=1, Y=1\n" }
+expect = { stdout = { inline = "5000000000001\n" } }
+
+[[test.run]]
+name = "parallel_gcd_blocks_solution"
+stdin = { inline = "Button A: X+6, Y+6\nButton B: X+4, Y+4\nPrize: X=1, Y=1\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "zero_a_movement"
+stdin = { inline = "Button A: X+0, Y+0\nButton B: X+1, Y+1\nPrize: X=0, Y=0\n" }
+expect = { stdout = { inline = "10000000000000\n" } }
+
+[[test.run]]
+name = "zero_b_movement"
+stdin = { inline = "Button A: X+1, Y+1\nButton B: X+0, Y+0\nPrize: X=0, Y=0\n" }
+expect = { stdout = { inline = "30000000000000\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "103729094227877\n" } }

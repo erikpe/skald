@@ -1,0 +1,61 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "Button A: X+94, Y+34\nButton B: X+22, Y+67\nPrize: X=8400, Y=5400\n\nButton A: X+26, Y+66\nButton B: X+67, Y+21\nPrize: X=12748, Y=12176\n\nButton A: X+17, Y+86\nButton B: X+84, Y+37\nPrize: X=7870, Y=6450\n\nButton A: X+69, Y+23\nButton B: X+27, Y+71\nPrize: X=18641, Y=10279\n" }
+expect = { stdout = { inline = "480\n" } }
+
+[[test.run]]
+name = "inclusive_press_limits"
+stdin = { inline = "Button A: X+1, Y+2\nButton B: X+2, Y+1\nPrize: X=300, Y=300\n" }
+expect = { stdout = { inline = "400\n" } }
+
+[[test.run]]
+name = "over_a_press_limit"
+stdin = { inline = "Button A: X+1, Y+2\nButton B: X+2, Y+1\nPrize: X=101, Y=202\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "over_b_press_limit"
+stdin = { inline = "Button A: X+1, Y+2\nButton B: X+2, Y+1\nPrize: X=202, Y=101\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "only_a"
+stdin = { inline = "Button A: X+2, Y+1\nButton B: X+1, Y+2\nPrize: X=14, Y=7\n" }
+expect = { stdout = { inline = "21\n" } }
+
+[[test.run]]
+name = "only_b"
+stdin = { inline = "Button A: X+2, Y+1\nButton B: X+1, Y+2\nPrize: X=7, Y=14\n" }
+expect = { stdout = { inline = "7\n" } }
+
+[[test.run]]
+name = "cheapest_of_multiple_solutions"
+stdin = { inline = "Button A: X+1, Y+1\nButton B: X+2, Y+2\nPrize: X=10, Y=10\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "a_can_be_better_value"
+stdin = { inline = "Button A: X+5, Y+5\nButton B: X+1, Y+1\nPrize: X=10, Y=10\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "noninteger_solution"
+stdin = { inline = "Button A: X+2, Y+1\nButton B: X+1, Y+2\nPrize: X=1, Y=1\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "incompatible_coordinates"
+stdin = { inline = "Button A: X+1, Y+1\nButton B: X+2, Y+2\nPrize: X=10, Y=11\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "29436\n" } }

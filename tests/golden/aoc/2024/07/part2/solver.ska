@@ -1,4 +1,4 @@
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
@@ -36,8 +36,8 @@ fn can_produce(ref numbers: Vec<i64>, index: i64, target: i64) -> bool {
     return can_produce(numbers, index - 1, prefix);
 }
 
-fn main() -> i64 {
-    var lines: Vec<Str> = read_stdin().splitlines();
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
     var total: i64 = 0;
     for (line in lines) {
         var equation: Vec<Str> = line.split(": ");
@@ -51,6 +51,10 @@ fn main() -> i64 {
             total = total + target;
         }
     }
-    println_i64(total);
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

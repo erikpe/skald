@@ -1,0 +1,57 @@
+from std::i64 import BoxI64;
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn count_stones(value: i64, remaining: i64, mut ref cache: Map<BoxI64, i64>[]) -> i64 {
+    if (remaining == 0) {
+        return 1;
+    }
+    var key: BoxI64 = BoxI64(value);
+    if (cache[remaining].contains(key)) {
+        return cache[remaining][key];
+    }
+    var total: i64 = 0;
+    if (value == 0) {
+        total = count_stones(1, remaining - 1, cache);
+    }
+    else {
+        var digits: i64 = 0;
+        var rest: i64 = value;
+        while (rest > 0) {
+            digits = digits + 1;
+            rest = rest / 10;
+        }
+        if (digits % 2 == 0) {
+            var divisor: i64 = 1;
+            for (digit in 0 .. digits / 2) {
+                divisor = divisor * 10;
+            }
+            total = count_stones(value / divisor, remaining - 1, cache)
+                + count_stones(value % divisor, remaining - 1, cache);
+        }
+        else {
+            total = count_stones(value * 2024, remaining - 1, cache);
+        }
+    }
+    cache[remaining][key] = total;
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var line: Str = input.splitlines()[0];
+    var stones: Vec<Str> = line.split(" ");
+    // Each blink depth has its own cache, keyed by the stone's numeric value.
+    var cache: Map<BoxI64, i64>[] = Map<BoxI64, i64>[](26u; depth => Map<BoxI64, i64>());
+    var total: i64 = 0;
+    for (stone in stones) {
+        total = total + count_stones(stone.to_i64()!, 25, cache);
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

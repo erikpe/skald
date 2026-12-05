@@ -1,4 +1,4 @@
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
@@ -46,8 +46,8 @@ fn is_safe_with_dampener(ref levels: Vec<i64>) -> bool {
     return false;
 }
 
-fn main() -> i64 {
-    var lines: Vec<Str> = read_stdin().splitlines();
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
     var total: i64 = 0;
     for (line in lines) {
         var levels: Vec<i64> = parse_report(line);
@@ -55,6 +55,10 @@ fn main() -> i64 {
             total = total + 1;
         }
     }
-    println_i64(total);
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

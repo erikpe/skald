@@ -1,9 +1,9 @@
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
-fn main() -> i64 {
-    var rows: Vec<Str> = read_stdin().splitlines();
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
     var x: i64 = 0;
@@ -40,6 +40,10 @@ fn main() -> i64 {
             y = next_y;
         }
     }
-    println_i64(total);
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

@@ -1,0 +1,52 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn score(ref rows: Vec<Str>, mut ref seen: i64[][], x: i64, y: i64, trailhead: i64) -> i64 {
+    if (seen[y][x] == trailhead) {
+        return 0;
+    }
+    // Rejoining paths must not count the same summit twice for this trailhead.
+    seen[y][x] = trailhead;
+    if (rows[y][x] == '9') {
+        return 1;
+    }
+    var next: u8 = rows[y][x] + 1u8;
+    var total: i64 = 0;
+    if (x > 0 && rows[y][x - 1] == next) {
+        total = total + score(rows, seen, x - 1, y, trailhead);
+    }
+    if (x + 1 < (i64) rows[0].len() && rows[y][x + 1] == next) {
+        total = total + score(rows, seen, x + 1, y, trailhead);
+    }
+    if (y > 0 && rows[y - 1][x] == next) {
+        total = total + score(rows, seen, x, y - 1, trailhead);
+    }
+    if (y + 1 < (i64) rows.len() && rows[y + 1][x] == next) {
+        total = total + score(rows, seen, x, y + 1, trailhead);
+    }
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var seen: i64[][] = i64[][](rows.len(); row => i64[]((u64) width));
+    var trailhead: i64 = 0;
+    var total: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] == '0') {
+                trailhead = trailhead + 1;
+                total = total + score(rows, seen, x, y, trailhead);
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

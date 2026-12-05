@@ -1,0 +1,64 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn same_plant(ref rows: Vec<Str>, x: i64, y: i64, plant: u8) -> bool {
+    return x >= 0 && x < (i64) rows[0].len() && y >= 0 && y < (i64) rows.len()
+        && rows[y][x] == plant;
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var visited: bool[][] = bool[][](rows.len(); row => bool[]((u64) width));
+    var pending: Vec<i64> = Vec<i64>();
+    var dx: i64[] = i64[]{0, 1, 0, -1};
+    var dy: i64[] = i64[]{-1, 0, 1, 0};
+    var total: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (visited[y][x]) {
+                continue;
+            }
+            var plant: u8 = rows[y][x];
+            var area: i64 = 0;
+            var sides: i64 = 0;
+            visited[y][x] = true;
+            pending.push(y * width + x);
+            while (!pending.is_empty()) {
+                var position: i64 = pending.pop();
+                var current_x: i64 = position % width;
+                var current_y: i64 = position / width;
+                area = area + 1;
+                for (direction in 0 .. 4) {
+                    var next_x: i64 = current_x + dx[direction];
+                    var next_y: i64 = current_y + dy[direction];
+                    var along: bool = same_plant(rows, next_x, next_y, plant);
+                    if (along && !visited[next_y][next_x]) {
+                        visited[next_y][next_x] = true;
+                        pending.push(next_y * width + next_x);
+                    }
+                    var clockwise: i64 = (direction + 1) % 4;
+                    var beside: bool = same_plant(rows,
+                        current_x + dx[clockwise], current_y + dy[clockwise], plant);
+                    // Each convex or concave corner starts one straight side.
+                    if (!along && !beside) {
+                        sides = sides + 1;
+                    }
+                    elif (along && beside && !same_plant(rows,
+                        next_x + dx[clockwise], next_y + dy[clockwise], plant)) {
+                        sides = sides + 1;
+                    }
+                }
+            }
+            total = total + area * sides;
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

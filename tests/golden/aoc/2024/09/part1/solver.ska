@@ -1,8 +1,8 @@
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 
-fn main() -> i64 {
-    var disk_map: Str = read_stdin().splitlines()[0];
+public fn solve(input: Str) -> Str {
+    var disk_map: Str = input.splitlines()[0];
     var length: u64 = 0u;
     for (digit in disk_map) {
         length = length + (u64) (digit - '0');
@@ -43,6 +43,10 @@ fn main() -> i64 {
             checksum = checksum + index * disk[index];
         }
     }
-    println_i64(checksum);
+    return Str.from_i64(checksum);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

@@ -1,0 +1,61 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "small_example"
+stdin = { inline = "0123\n1234\n8765\n9876\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "two_summits"
+stdin = { inline = "...0...\n...1...\n...2...\n6543456\n7.....7\n8.....8\n9.....9\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "four_reachable_summits"
+stdin = { inline = "..90..9\n...1.98\n...2..7\n6543456\n765.987\n876....\n987....\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "two_trailheads"
+stdin = { inline = "10..9..\n2...8..\n3...7..\n4567654\n...8..3\n...9..2\n.....01\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "large_example"
+stdin = { inline = "89010123\n78121874\n87430965\n96549874\n45678903\n32019012\n01329801\n10456732\n" }
+expect = { stdout = { inline = "36\n" } }
+
+[[test.run]]
+name = "reverse_horizontal_trail"
+stdin = { inline = "9876543210\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "shared_summit"
+stdin = { inline = ".0........\n0123456789\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "no_diagonal_steps"
+stdin = { inline = "0.........\n.1........\n..2.......\n...3......\n....4.....\n.....5....\n......6...\n.......7..\n........8.\n.........9\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "no_summit"
+stdin = { inline = "012345678\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "no_trailheads"
+stdin = { inline = "999\n999\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "709\n" } }

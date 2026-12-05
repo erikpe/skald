@@ -1,5 +1,5 @@
 from std::i64 import BoxI64;
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::map import Map;
 from std::str import Str;
 from std::vec import Vec;
@@ -29,8 +29,8 @@ fn score_update(ref line: Str, ref rules: Vec<Rule>) -> i64 {
     return pages[(i64) pages.len() / 2].to_i64()!;
 }
 
-fn main() -> i64 {
-    var lines: Vec<Str> = read_stdin().splitlines();
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
     var rules: Vec<Rule> = Vec<Rule>();
     var reading_rules: bool = true;
     var total: i64 = 0;
@@ -46,6 +46,10 @@ fn main() -> i64 {
             total = total + score_update(line, rules);
         }
     }
-    println_i64(total);
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }
