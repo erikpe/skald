@@ -1,3 +1,4 @@
+from std::str import Str;
 from std::error import panic;
 from std::hash import mix_u64;
 from std::lang import Equatable, Hashable;
@@ -35,6 +36,171 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
             magnitude = 0u - magnitude;
         }
         return BigInt._from_magnitude(value < 0, magnitude);
+    }
+
+    static fn parse(ref text: Str) -> BigInt? {
+        if (text.len() > 9223372036854775807u) {
+            panic("BigInt: capacity overflow");
+        }
+        var length: i64 = (i64) text.len();
+        if (length == 0) {
+            return none;
+        }
+        var negative: bool = text[0] == '-';
+        var start: i64 = 0;
+        if (negative) {
+            start = 1;
+        }
+        if (start == length) {
+            return none;
+        }
+        // Validate before allocating magnitude storage, including any suffix.
+        var first: i64 = length;
+        for (index in start .. length) {
+            var digit: u8 = text[index];
+            if (digit < '0' || digit > '9') {
+                return none;
+            }
+            if (first == length && digit != '0') {
+                first = index;
+            }
+        }
+        if (first == length) {
+            var zero: BigInt = BigInt.zero();
+            return zero;
+        }
+        var limbs: shared u64[] = BigInt._allocate_limbs(1u);
+        var used: u64 = 0u;
+        var index: i64 = first;
+        while (index < length) {
+            var end: i64 = length;
+            if (length - index > 9) {
+                end = index + 9;
+            }
+            var chunk: u64 = 0u;
+            var multiplier: u64 = 1u;
+            while (index < end) {
+                chunk = chunk * 10u + (u64) (text[index] - '0');
+                multiplier = multiplier * 10u;
+                index = index + 1;
+            }
+            var carry: u64 = chunk;
+            for (limb in 0u .. used) {
+                // multiplier <= 10^9 and carry < multiplier, so the product
+                // is at most 2^32 * 10^9 - 1, safely below 2^62.
+                var product: u64 = limbs->[(i64) limb] * multiplier + carry;
+                limbs->[(i64) limb] = product & 0xffffffffu;
+                carry = product >> 32u;
+            }
+            if (carry != 0u) {
+                if (used == limbs->len()) {
+                    limbs = BigInt._grow_parse_buffer(*limbs, used);
+                }
+                limbs->[(i64) used] = carry;
+                used = used + 1u;
+            }
+        }
+        var result: BigInt = BigInt._from_parts(negative, limbs, used);
+        return result;
+    }
+
+    private static fn _grow_parse_buffer(ref current: u64[], used: u64) -> shared u64[] {
+        var capacity: u64 = current.len();
+        var maximum: u64 = BigInt._maximum_limbs();
+        if (capacity == maximum) {
+            panic("BigInt: capacity overflow");
+        }
+        var next: u64 = maximum;
+        if (capacity <= maximum / 2u) {
+            next = capacity * 2u;
+        }
+        var limbs: shared u64[] = BigInt._allocate_limbs(next);
+        limbs->[0:(i64) used] = current[0:(i64) used];
+        return limbs;
+    }
+
+    fn to_string() -> Str {
+        if (self.is_zero()) {
+            return "0";
+        }
+        var scratch: shared u64[] = self._copy_limbs();
+        var length: u64 = self._length;
+        // 10^9 > 2^29, so ceil(bit_length / 29) bounds the chunk count.
+        // Use quotient/remainder instead of adding 28 to a possibly large size.
+        var bits: u64 = self.bit_length();
+        var capacity: u64 = bits / 29u;
+        if (bits % 29u != 0u) {
+            capacity = capacity + 1u;
+        }
+        var chunks: shared u64[] = BigInt._allocate_limbs(capacity);
+        var count: u64 = 0u;
+        while (length > 0u) {
+            chunks->[(i64) count] = BigInt._divide_small_in_place(*scratch, length, 1000000000u);
+            count = count + 1u;
+            while (length > 0u && scratch->[(i64) (length - 1u)] == 0u) {
+                length = length - 1u;
+            }
+        }
+        var first_digits: u64 = BigInt._decimal_digits(chunks->[(i64) (count - 1u)]);
+        var sign_length: u64 = 0u;
+        if (self._negative) {
+            sign_length = 1u;
+        }
+        // Bound both the output byte count and its signed indexing before
+        // multiplying the number of padded chunks by nine.
+        if (count - 1u > (9223372036854775807u - first_digits - sign_length) / 9u) {
+            panic("BigInt: capacity overflow");
+        }
+        var text_length: u64 = (count - 1u) * 9u + first_digits + sign_length;
+        var bytes: u8[] = u8[](text_length);
+        var offset: u64 = text_length;
+        for (index in 0u .. count) {
+            var value: u64 = chunks->[(i64) index];
+            var width: u64 = 9u;
+            if (index == count - 1u) {
+                width = first_digits;
+            }
+            for (digit in 0u .. width) {
+                offset = offset - 1u;
+                bytes[(i64) offset] = (u8) (value % 10u) + '0';
+                value = value / 10u;
+            }
+        }
+        if (self._negative) {
+            bytes[0] = '-';
+        }
+        return Str.from_bytes(bytes);
+    }
+
+    private static fn _decimal_digits(value: u64) -> u64 {
+        var remaining: u64 = value;
+        var count: u64 = 1u;
+        while (remaining >= 10u) {
+            remaining = remaining / 10u;
+            count = count + 1u;
+        }
+        return count;
+    }
+
+    private fn _copy_limbs() -> shared u64[] {
+        var limbs: shared u64[] = BigInt._allocate_limbs(self._length);
+        limbs->[0:(i64) self._length] = self._limbs->[0:(i64) self._length];
+        return limbs;
+    }
+
+    // divisor is nonzero and below 2^32. Descending writes only replace digits
+    // already read, allowing both quotient construction and formatter scratch.
+    private static fn _divide_small_in_place(mut ref limbs: u64[], length: u64,
+        divisor: u64) -> u64 {
+        var remainder: u64 = 0u;
+        var index: u64 = length;
+        while (index > 0u) {
+            index = index - 1u;
+            var numerator: u64 = (remainder << 32u) | limbs[(i64) index];
+            limbs[(i64) index] = numerator / divisor;
+            remainder = numerator % divisor;
+        }
+        return remainder;
     }
 
     private static fn _from_magnitude(negative: bool, magnitude: u64) -> BigInt {
@@ -192,16 +358,8 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
     }
 
     private fn _divide_single(divisor: u64) -> DivRem {
-        var limbs: shared u64[] = BigInt._allocate_limbs(self._length);
-        var remainder: u64 = 0u;
-        var index: u64 = self._length;
-        while (index > 0u) {
-            index = index - 1u;
-            // remainder < divisor < 2^32, so the numerator fits in u64.
-            var numerator: u64 = (remainder << 32u) | self._limbs->[(i64) index];
-            limbs->[(i64) index] = numerator / divisor;
-            remainder = numerator % divisor;
-        }
+        var limbs: shared u64[] = self._copy_limbs();
+        var remainder: u64 = BigInt._divide_small_in_place(*limbs, self._length, divisor);
         return DivRem(BigInt._from_parts(false, limbs, self._length),
             BigInt.from_u64(remainder));
     }

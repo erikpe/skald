@@ -36,13 +36,23 @@
   `div_rem`, including 0/0.
 - `support.ska` owns the shared addition-only, high-first numeric-chunk builder
   used by multiplication and division reference tests. It uses no private API.
+- `decimal.ska` covers complete-input grammar rejection, raw invalid bytes,
+  canonical zero/leading zeroes, primitive limits, every decimal length from 1
+  through 100, zero-filled chunk padding, positive/negative 1,000- and
+  10,000-digit round trips, and ownership/map-key independence.
+- `decimal_reference.ska` consumes the fixed `decimal_reference_input.txt`
+  corpus: canonical decimal text, magnitude bit length, and high-first numeric
+  32-bit chunks separated by `|`. Its 53 cases include 50!, signed powers of two
+  and their neighbors through 2^1024, decimal chunk boundaries, and a 100-digit
+  decimal power. Python integers supplied these constants; addition-only
+  construction independently checks formatting and parsing against the same
+  mathematical values rather than relying solely on round trips.
 - The compile-fail cases reject external access to shared limb storage and
   direct use of the representation constructor.
 
-Primitive factories and arithmetic construct values of arbitrary limb count.
-Decimal conversion and the larger differential
-corpus will extend these tests as those public operations are implemented. The
-tests do not expose representation solely to manufacture test values.
+Primitive factories, arithmetic, and decimal parsing construct arbitrary-size
+values. The broader differential corpus and performance measurements follow in
+the remaining roadmap tasks. No test-only raw-limb API is exposed.
 
 Run with:
 

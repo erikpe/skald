@@ -1,0 +1,126 @@
+from std::bigint import BigInt;
+from std::map import Map;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_eq_u64, assert_eq_str, assert_true, assert_false;
+
+fn canonical(ref text: Str, ref expected: Str) -> unit {
+    var parsed: BigInt? = BigInt.parse(text);
+    assert_true(parsed is some);
+    var value: BigInt = parsed!;
+    parsed = none;
+    assert_eq_str(value.to_string(), expected);
+    var round_trip: BigInt = BigInt.parse(value.to_string())!;
+    assert_true(round_trip == value);
+    assert_eq_u64(round_trip.hash_code(), value.hash_code());
+}
+
+fn grammar_and_boundaries() -> unit {
+    canonical("0", "0");
+    canonical("-0", "0");
+    canonical("0000000000000000000000000000", "0");
+    canonical("-0000000000000000000000000000", "0");
+    canonical("000000001000000000", "1000000000");
+    canonical("-000000001000000000", "-1000000000");
+    var negative_zero: BigInt = BigInt.parse("-000")!;
+    assert_false(negative_zero.is_negative());
+    assert_eq_u64(negative_zero.hash_code(), BigInt.zero().hash_code());
+    assert_true(BigInt.parse("") is none);
+    assert_true(BigInt.parse("-") is none);
+    assert_true(BigInt.parse("+") is none);
+    assert_true(BigInt.parse("+1") is none);
+    assert_true(BigInt.parse("--1") is none);
+    assert_true(BigInt.parse("-+1") is none);
+    assert_true(BigInt.parse("1-") is none);
+    assert_true(BigInt.parse("1+") is none);
+    assert_true(BigInt.parse(" 1") is none);
+    assert_true(BigInt.parse("1 ") is none);
+    assert_true(BigInt.parse("\t1") is none);
+    assert_true(BigInt.parse("1\n") is none);
+    assert_true(BigInt.parse("1\r") is none);
+    assert_true(BigInt.parse("1_000") is none);
+    assert_true(BigInt.parse("0x10") is none);
+    assert_true(BigInt.parse("1.0") is none);
+    assert_true(BigInt.parse("1e3") is none);
+    assert_true(BigInt.parse("NaN") is none);
+    assert_true(BigInt.parse("123456789012345678901234567890x") is none);
+    assert_true(BigInt.parse("000000000000000000000000x") is none);
+    var raw: u8[] = u8[]{'1', 0u8, '2'};
+    var non_ascii: u8[] = u8[]{'1', 255u8};
+    assert_true(BigInt.parse(Str.from_bytes(raw)) is none);
+    assert_true(BigInt.parse(Str.from_bytes(non_ascii)) is none);
+
+    var boundaries: u64[] = u64[]{1u, 9u, 10u, 99u, 100u, 99999999u, 100000000u,
+        999999999u, 1000000000u, 1000000001u, 4294967295u, 4294967296u,
+        999999999999999999u, 1000000000000000000u, 9223372036854775807u,
+        9223372036854775808u, 18446744073709551615u};
+    for (index in 0 .. (i64) boundaries.len()) {
+        var expected: Str = Str.from_u64(boundaries[index]);
+        var value: BigInt = BigInt.from_u64(boundaries[index]);
+        assert_eq_str(value.to_string(), expected);
+        var parsed: BigInt = BigInt.parse(expected)!;
+        assert_true(parsed == value);
+        assert_eq_u64(parsed.to_u64()!, boundaries[index]);
+        var negative: BigInt = -value;
+        assert_eq_str(negative.to_string(), "-" + expected);
+        assert_true(BigInt.parse("-" + expected)! == negative);
+    }
+    var minimum: BigInt = BigInt.parse("-9223372036854775808")!;
+    assert_eq_i64(minimum.to_i64()!, -9223372036854775808);
+    var too_negative: BigInt = BigInt.parse("-9223372036854775809")!;
+    assert_true(too_negative.to_i64() is none);
+    var too_unsigned: BigInt = BigInt.parse("18446744073709551616")!;
+    assert_true(too_unsigned.to_u64() is none);
+}
+
+fn chunks_and_long_values() -> unit {
+    // Every short length exercises different full/partial nine-digit groups.
+    for (length in 1 .. 101) {
+        var bytes: u8[] = u8[]((u64) length; index => (u8) ((u64) index % 10u) + '0');
+        bytes[0] = '7';
+        var text: Str = Str.from_bytes(bytes);
+        canonical(text, text);
+        canonical("-" + text, "-" + text);
+    }
+    canonical("1000000000000000000000000001", "1000000000000000000000000001");
+    var sizes: i64[] = i64[]{1000, 10000};
+    for (index in 0 .. 2) {
+        var bytes: u8[] = u8[]((u64) sizes[index]; digit => '0');
+        bytes[0] = '9';
+        bytes[sizes[index] - 1] = '1';
+        var text: Str = Str.from_bytes(bytes);
+        canonical(text, text);
+        canonical("-" + text, "-" + text);
+        assert_true(BigInt.parse(text + "x") is none);
+    }
+}
+
+fn ownership() -> unit {
+    var text: Str = "000123456789012345678901234567890";
+    var value: BigInt = BigInt.parse(text)!;
+    var saved: BigInt = value;
+    var hash: u64 = value.hash_code();
+    var formatted: Str = value.to_string();
+    text = "different input";
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    map[value] = 17;
+    var negative: BigInt = -value;
+    assert_eq_str(negative.to_string(), "-" + formatted);
+    assert_eq_u64(value.hash_code(), hash);
+    value = BigInt.zero();
+    assert_eq_str(saved.to_string(), formatted);
+    assert_eq_i64(map[BigInt.parse(formatted)!], 17);
+    assert_eq_str(formatted, "123456789012345678901234567890");
+    // Public formatting must not alter storage retained by results or copies.
+    var divisor: BigInt = BigInt.from_i64(97);
+    var quotient: BigInt = saved / divisor;
+    var before: Str = quotient.to_string();
+    assert_eq_str(saved.to_string(), formatted);
+    assert_eq_str(quotient.to_string(), before);
+}
+
+fn main() -> i64 {
+    grammar_and_boundaries();
+    chunks_and_long_values();
+    ownership();
+    return 0;
+}

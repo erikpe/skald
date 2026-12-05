@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [BigInt standard library](BIGINT_STANDARD_LIBRARY_ROADMAP.md) | In progress | Provide immutable arbitrary-precision signed integers with efficient arithmetic, decimal conversion, and collection integration | BI05: decimal parsing and formatting | Existing shared arrays and operator protocols; no compiler changes planned |
+| [BigInt standard library](BIGINT_STANDARD_LIBRARY_ROADMAP.md) | In progress | Provide immutable arbitrary-precision signed integers with efficient arithmetic, decimal conversion, and collection integration | BI06: differential coverage, integration, and efficiency measurements | Existing shared arrays and operator protocols; no compiler changes planned |
 
 Completed work is indexed in the [archive](../archive/README.md).
 
@@ -18,7 +18,7 @@ Completed work is indexed in the [archive](../archive/README.md).
 
 | Record | Status | Purpose | Next step | Dependencies |
 | --- | --- | --- | --- | --- |
-| [BigInt standard library discoveries](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md) | Deferred until after bigint delivery | Track operator-result receivers and comparison/generic parsing ambiguity | Review frontend ergonomics after the roadmap | Frontend resolution and temporary ownership; no dependency for bigint arithmetic |
+| [BigInt standard library discoveries](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md) | Deferred until after bigint delivery | Track receiver, parsing, optional-return, and backend reachability findings | Review frontend ergonomics after the roadmap | Frontend resolution and temporary ownership; no dependency for bigint arithmetic |
 | [x86 integer-immediate formation discoveries](X86_INTEGER_IMMEDIATE_FORMATION_DISCOVERIES.md) | One deferred candidate after measured no-go | Investigate pressure-aware formation with a new design boundary | Attribute allocator and frame compensation before a new proposal | [Paired capture](../../tests/measurements/low_level_compiler/integer_immediate_xi06_49738332/README.md) |
 | [Low-level compiler architecture](LOW_LEVEL_COMPILER_ARCHITECTURE_DESIGN_PROPOSAL.md) | Accepted direction; LA01–LA06 complete | Maintain explicit LIR phases and shared/target ownership while choosing subsequent architecture work from measured evidence | Select the next focused architectural or optimization workstream | [archived register-allocation design](../archive/REGISTER_ALLOCATION_DESIGN_PROPOSAL.md); [archived roadmap](../archive/REGISTER_ALLOCATION_ROADMAP.md); [archived baseline recovery investigation](../archive/LOW_LEVEL_NATIVE_BASELINE_RECOVERY_INVESTIGATION.md) |
 | [Low-level compiler adoption discoveries](LOW_LEVEL_COMPILER_ADOPTION_DISCOVERIES.md) | LA05R and LA06 obligations resolved; broader compiler-cost and one diagnostic follow-up remain | Retain measured compile-time/RSS costs and deferred error-boundary ownership with concrete evidence | Reassess the broader compiler-cost evidence or implement the target-neutral diagnostic boundary | Indexed [AM07 evidence](../../tests/measurements/low_level_compiler/address_mode_formation_am07_a6caf3e6/README.md) and [complete cutover proof](../../tests/measurements/low_level_compiler/cutover_correction_cc07_2b7cb17a/README.md) |

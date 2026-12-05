@@ -1,11 +1,9 @@
 # Arbitrary-Precision Integer Values
 
-Status: **implemented value contract**. `std::bigint::BigInt` is an immutable
-signed integer value with primitive construction, checked conversion,
-comparison, hashing, collection integration, signed addition/subtraction, and
-unary negation, multiplication, and floor division/remainder. Decimal text
-conversion is not yet implemented. Primitive factories and arithmetic can construct
-values beyond primitive range; the magnitude representation grows with results.
+Status: **implemented contract**. `std::bigint::BigInt` is an immutable signed
+integer with checked primitive conversions, decimal parsing/formatting, exact
+arithmetic, floor division/remainder, comparison, hashing, and collection
+integration. Magnitude storage grows with values beyond primitive range.
 The [status matrix](STATUS.md) owns feature maturity.
 
 ## Construction and observation
@@ -24,6 +22,8 @@ var fits_signed: i64? = largest.to_i64(); // none
 | `static fn zero() -> BigInt` | Return canonical nonnegative zero. |
 | `static fn from_i64(value: i64) -> BigInt` | Exact signed construction, including -9223372036854775808. |
 | `static fn from_u64(value: u64) -> BigInt` | Exact unsigned construction, including 18446744073709551615. |
+| `static fn parse(ref text: Str) -> BigInt?` | Parse a complete decimal byte string, or return `none` for invalid syntax. |
+| `fn to_string() -> Str` | Return canonical decimal text. |
 | `fn to_i64() -> i64?` | Exact signed conversion; `none` outside the signed range. |
 | `fn to_u64() -> u64?` | Exact unsigned conversion; `none` for negative or oversized values. |
 | `fn is_zero() -> bool` | Whether the value is zero. |
@@ -40,6 +40,51 @@ All six comparison operators are supported through `OpEq<BigInt>`,
 `OpLess<BigInt>`, `OpLessEq<BigInt>`, `OpGreater<BigInt>`, and
 `OpGreaterEq<BigInt>`. `!=` uses the ordinary equality protocol. Comparison is
 by mathematical value, including reversed magnitude order for negative values.
+
+## Decimal text conversion
+
+```ska
+from std::bigint import BigInt;
+
+var value: BigInt = BigInt.parse("-123456789012345678901234567890")!;
+var text: Str = value.to_string();
+```
+
+Parsing accepts exactly an optional leading `-` followed by one or more ASCII
+digits. It accepts leading zeroes, normalizing every spelling of zero (including
+`-000`) to nonnegative zero. It rejects `+`, whitespace, separators, prefixes,
+exponents, embedded NUL, and non-ASCII bytes. There is no partial consumption:
+invalid trailing bytes return `none` even after a long valid prefix. The full
+input is validated before allocating magnitude storage. The library then skips
+leading zeroes; an all-zero input needs no magnitude allocation.
+
+Significant digits are processed in groups of up to nine. Each group multiplies
+one private magnitude buffer by the corresponding power of ten and adds the
+group's value. With multiplier at most 10^9 and carry below that multiplier,
+each limb intermediate is at most `2^32 * 10^9 - 1`, below 2^62. One extra
+32-bit digit suffices for carry. A full buffer grows geometrically with one
+slice copy of its used prefix; publication normalizes without shrinking it.
+There is no BigInt construction or backing allocation per input digit.
+
+Formatting returns `"0"` for zero. Otherwise it copies the active magnitude
+once and repeatedly divides that private scratch buffer in place by 10^9.
+The scalar division kernel is shared with ordinary single-limb division. A
+preallocated chunk buffer uses `ceil(bit_length / 29)` slots, a safe bound
+because 10^9 exceeds 2^29. Neither extraction nor digit rendering allocates
+per chunk. The highest chunk determines its own digit count; every lower chunk
+is padded to nine digits, preserving internal zeroes. A single minus sign is
+written only for negative values.
+
+The exact output byte count is checked and allocated before rendering. The
+finished bytes are passed to `Str.from_bytes`, whose existing contract copies
+into fresh immutable string storage. There is one final byte copy, no public
+storage-adoption API, and no per-chunk strings. Published integer backing and
+caller-owned text remain unchanged throughout conversion.
+
+Malformed text returns `none`; unrepresentable index spans, magnitude/scratch
+capacities, or output sizes panic with `BigInt: capacity overflow`. Allocation
+failure retains the runtime's existing behavior rather than becoming an invalid
+parse result. Decimal output is canonical and independent of locale.
 
 ## Signed addition, subtraction, and negation
 
@@ -144,8 +189,9 @@ when both values are needed.
 Magnitude division handles smaller and equal operands, and unit divisors,
 before entering its arithmetic loops. Single-limb division scans high to low:
 `remainder*2^32 + digit` fits u64 because remainder is smaller than the divisor,
-which is at most 2^32-1. It allocates a quotient buffer once and constructs the
-final scalar remainder after the loop.
+which is at most 2^32-1. It copies the magnitude into a quotient buffer once, applies the same in-place
+scalar division kernel used by formatting, and constructs the final scalar
+remainder after the loop.
 
 Multi-limb division uses normalized base-2^32 long division. It shifts copies
 of both operands by 0–31 bits until the divisor's top digit has its high bit
@@ -218,8 +264,9 @@ Synthesized field-wise lifecycle retains shared backing on copy, securely
 replaces it on assignment, and releases it on destruction. Explicit copy
 construction, owning parameters/results, arrays, vectors, optional values,
 heap copies, and borrowed aliases follow the ordinary language rules. Replacing
-one descriptor cannot alter values retained by copies or map keys. `abs` and unary negation share backing even when changing the sign, without
-mutating their source.
+one descriptor cannot alter values retained by copies or map keys. `abs` and
+unary negation share backing even when changing the sign, without mutating
+their source.
 
 ## Costs and current limits
 
@@ -237,6 +284,8 @@ mutating their source.
 | Multiplication | O(n*m) worst-case time and O(n+m) result storage; one backing allocation, with allocation-free zero and unit-magnitude fast paths |
 | Single-limb division | O(n) time and quotient storage for an n-limb dividend |
 | Multi-limb division | O((n-m+1)*m) arithmetic plus O(n+m) normalization/storage for an n-limb dividend and m-limb divisor, n >= m |
+| Decimal parsing | O(d + s²) worst-case time for d input bytes and s significant digits; O(s) magnitude storage and logarithmically many geometric growth allocations |
+| Decimal formatting | O(n²) worst-case time for n limbs; O(n) scratch, chunks, and output storage; O(d) final copy for d output bytes |
 
 Last-owner destruction also reclaims backing through the existing runtime.
 The descriptor and operator implementation add no compiler intrinsic, runtime

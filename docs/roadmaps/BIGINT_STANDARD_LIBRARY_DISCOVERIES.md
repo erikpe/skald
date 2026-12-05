@@ -62,3 +62,61 @@ and cast syntax. Add positive comparison-condition and generic-call regression
 cases before changing disambiguation; evaluate diagnostic behavior on malformed
 inputs as well. Exit criterion: this valid condition parses as comparisons
 without requiring statement restructuring, with existing generic syntax intact.
+
+## Produced object returned directly into an optional
+
+Found during BI05; priority: high, compiler correctness. A direct object-returning
+call in a function returning that object's optional type panics during preliminary
+MIR verification, rather than producing a diagnostic or valid optional lifting:
+
+```ska
+class Value {
+    number: i64;
+    init(number: i64) { self.number = number; }
+    static fn make() -> Value { return Value(1); }
+    static fn maybe() -> Value? { return Value.make(); }
+}
+fn main() -> i64 {
+    var result: Value = Value.maybe()!;
+    return result.number;
+}
+```
+
+The verifier reports that the object-returning call needs complete destination
+storage. Binding the produced value to an exact local and returning that local
+works. `BigInt.parse` uses explicit `zero` and `result` locals for this reason;
+keep them during this roadmap. They are ordinary named publication values, not
+new public adapters. After the roadmap, review optional return destination
+selection in `crates/skald-compiler/src/mir/lower/` and its verifier contract.
+Test fresh constructors, static/instance calls, grouping, owning lifetimes,
+cleanup, and optional absence before changing lowering. Exit criterion: the
+reproducer executes without a compiler panic and retains/destroys owners
+correctly.
+
+## Optional parser result consumed in a string-array loop
+
+Found during BI05; priority: high, compiler backend/reachability correctness.
+This valid source fails with `native pipeline planning failed: low-level
+planning invariant: AbsentBody` under the default optimization profile:
+
+```ska
+from std::bigint import BigInt;
+from std::str import Str;
+from std::test import assert_true;
+fn main() -> i64 {
+    var inputs: Str[] = Str[]{""};
+    for (index in 0 .. (i64) inputs.len()) {
+        assert_true(BigInt.parse(inputs[index]) is none);
+    }
+    return 0;
+}
+```
+
+Direct malformed-input assertions compile and preserve the intended conversion
+coverage; `decimal.ska` uses those assertions. After the roadmap, isolate the
+missing body and its reachability/native-planning provenance in
+`crates/skald-compiler/src/passes/` and `crates/skald-compiler/src/backend/`.
+Compare default and unoptimized MIR before selecting a fix; do not assume the
+array, optional, or parser itself is the root cause. Exit criterion: this valid
+program compiles and executes with both optimization profiles, with regression
+tests for any affected metadata/body retention boundary.

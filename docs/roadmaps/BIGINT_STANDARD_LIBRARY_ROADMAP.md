@@ -1,6 +1,6 @@
 # Arbitrary-Precision Integer Standard Library Roadmap
 
-Status: in progress; BI01–BI04 are complete; BI05 is next.
+Status: in progress; BI01–BI05 are complete; BI06 is next.
 Planning baseline: `528605d5243eb767972c9e2d33637d7502372502`.
 Implementation baseline: `528605d5243eb767972c9e2d33637d7502372502`
 (the planning documents were uncommitted at the start of BI01).
@@ -107,7 +107,7 @@ separately scoped prerequisite; do not silently expand a library task.
 - [x] BI02 — Signed addition and subtraction
 - [x] BI03 — Multiplication
 - [x] BI04 — Division and floor remainder
-- [ ] BI05 — Decimal parsing and formatting
+- [x] BI05 — Decimal parsing and formatting
 - [ ] BI06 — Differential coverage, integration, and efficiency measurements
 - [ ] BI07 — Cumulative review, cleanup, and closure
 
@@ -268,21 +268,25 @@ extracted from multiplication tests for both arithmetic consumers. No temporary
 public adapter or compiler/runtime change was introduced. A reproduced parser
 comparison/generic-lookahead ambiguity is recorded in the discoveries file;
 the explicit guarded-intermediate loop also improves the overflow proof.
-The implementation remains uncommitted relative to the BI04 baseline. No Rust
+The BI04 implementation was subsequently committed as
+`42cfb6e9bc79f985d814063db5771ad2ccfd870f`. No Rust
 or manifest changes require an additional MSRV check for this task.
 
 ### BI05 — Decimal parsing and formatting
 
+Task baseline: `42cfb6e9bc79f985d814063db5771ad2ccfd870f`
+(the validated BI04 implementation).
+
 **Purpose:** Make arbitrary values convenient to construct and inspect while
 avoiding Niflheim's per-digit allocation and bitwise formatting costs.
 
-- [ ] Parse decimal in groups of up to nine digits using magnitude
+- [x] Parse decimal in groups of up to nine digits using magnitude
   multiply/add and a reusable growing scratch buffer. Validate the entire input
   before exposing a value; handle partial chunks and canonical zero.
-- [ ] Format using repeated single-limb div/rem by 10^9 on private scratch,
+- [x] Format using repeated single-limb div/rem by 10^9 on private scratch,
   then render the highest chunk normally and lower chunks with nine digits.
   Size output storage before rendering and use existing Str construction.
-- [ ] Implement the optional-returning parser and canonical formatter; document
+- [x] Implement the optional-returning parser and canonical formatter; document
   grammar, failure behavior, and conversion complexity.
 
 **Tests:** Positive/negative round trips, leading zeroes, `-0`, chunk boundaries
@@ -292,6 +296,29 @@ cross-checks. Run focused goldens and `make check`.
 
 **Exit criteria:** Decimal conversion is exact, has no per-digit backing
 allocation, and round-trips independently supplied large reference values.
+
+BI05 validation: all 13 `standard_bigint/**` focused cases passed;
+`make check` passed all repository gates, including 1,165 golden leaves
+(993 executions and 172 compile-fail cases). Conversion tests cover malformed
+ASCII/raw bytes, canonical zero/leading zeroes, primitive limits, every length
+from 1 through 100 digits, padded zero chunks, positive/negative 1,000- and
+10,000-digit round trips, ownership/map use, and 53 independent decimal/chunk
+reference values including 50! and signed powers through 2^1024.
+
+Native output was inspected: parsing has one initial magnitude allocation and
+calls the geometric growth helper when full; formatter chunk extraction uses
+an allocation-free in-place division kernel shared with single-limb division.
+Growth copies the logical prefix with one slice assignment. Formatting sizes
+its output before rendering and uses the existing copying Str constructor.
+No compiler/runtime change or new public storage-adoption API was introduced.
+The implementation remains uncommitted relative to the BI05 baseline. No Rust
+or manifest changes require an additional MSRV check for this task.
+
+Two reproduced compiler issues (direct object-to-optional return and missing
+backend body for an optional parser result in an array loop) are recorded in
+the discoveries file for work after this roadmap. Named publication locals and
+explicit malformed-input assertions keep the current implementation/test corpus
+within working compiler paths; their retention is recorded below.
 
 ### BI06 — Differential coverage, integration, and efficiency measurements
 
@@ -369,7 +396,14 @@ complete and measured; any parser migration is separate work.
 
 ## Artifact ledger
 
-No temporary implementation artifacts were introduced in BI01–BI04. Record each
+No temporary public adapters or exports were introduced in BI01–BI05. Record each
 introduced bridge, workaround, adapter, or temporary export here with its
 introducing task/commit, removal task, and final disposition. Committed reference
 fixtures and their generator are permanent test assets, not temporary scaffolding.
+
+Supported-form choices retained during BI05:
+
+| File/symbol | Introduced | Removal/retention criterion | Disposition |
+| --- | --- | --- | --- |
+| `std/std/bigint.ska`, `BigInt.parse` exact `zero`/`result` locals | BI05 | Retain through this roadmap; reassess after the optional-produced-return compiler finding is resolved | Ordinary named publication values ensure valid destination storage; no API or algorithm change |
+| `tests/golden/standard_bigint/decimal.ska`, explicit malformed-input assertions | BI05 | Retain the grammar coverage; array-loop consolidation is optional after the backend body-retention finding is resolved | Direct assertions compile and test the same invalid-input cases without a helper API |

@@ -1,0 +1,25 @@
+from std::bigint import BigInt;
+from std::io import read_stdin;
+from std::str import Str;
+from std::test import assert_eq_u64, assert_eq_str, assert_true;
+from std::vec import Vec;
+from support import from_words;
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    for (row in rows) {
+        var fields: Vec<Str> = row.split("|");
+        var chunks: Vec<Str> = fields[2].split(",");
+        var words: u64[] = u64[](chunks.len(); index => chunks[index].to_u64()!);
+        var expected: BigInt = from_words(words);
+        if (fields[0][0] == '-') {
+            expected = -expected;
+        }
+        assert_eq_str(expected.to_string(), fields[0]);
+        var parsed: BigInt = BigInt.parse(fields[0])!;
+        assert_true(parsed == expected);
+        assert_eq_u64(parsed.bit_length(), fields[1].to_u64()!);
+        assert_eq_u64(parsed.hash_code(), expected.hash_code());
+    }
+    return 0;
+}

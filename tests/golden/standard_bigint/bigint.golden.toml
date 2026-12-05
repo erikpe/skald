@@ -87,3 +87,23 @@ expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: 
 name = "zero_divided_by_zero"
 args = ["zero"]
 expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: BigInt: division by zero\n" } }
+
+[[test]]
+name = "decimal"
+mode = "run"
+source = "decimal.ska"
+
+[[test.run]]
+name = "grammar_chunk_boundaries_long_values_and_ownership"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "decimal_reference"
+mode = "run"
+source = "decimal_reference.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "independent_numeric_chunks_and_decimal_constants"
+stdin = { file = "decimal_reference_input.txt" }
+expect = { stdout = { inline = "" } }
