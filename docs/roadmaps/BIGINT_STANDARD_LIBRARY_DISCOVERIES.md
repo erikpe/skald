@@ -1,8 +1,8 @@
 # BigInt Standard Library Discoveries
 
 Actionable follow-ups found during the
-[bigint roadmap](BIGINT_STANDARD_LIBRARY_ROADMAP.md). These do not expand its
-current implementation scope.
+[bigint roadmap](../archive/BIGINT_STANDARD_LIBRARY_ROADMAP.md). These are separate from
+the implemented [library contract](../language/BIGINT.md).
 
 ## Operator-result method receivers
 

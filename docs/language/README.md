@@ -198,10 +198,8 @@ makes a result source-observable.
   Linux `/proc/self/cmdline` by ordinary standard-library code. It does not
   change the parameterless entry function or runtime ABI.
 - [Big integers](BIGINT.md) defines immutable `std::bigint::BigInt` values,
-  checked primitive and decimal conversions, signed arithmetic with floor division,
-  comparison,
-  hashing,
-  and collection use.
+  checked primitive and decimal conversions, signed arithmetic with floor
+  division, comparison, hashing, and collection use.
 - [Sorting](SORTING.md) defines in-place array and vector heapsort, natural
   operator ordering, custom comparators, complexity, and ownership.
 - [Vectors](VECTORS.md) defines the implemented generic `std::vec::Vec<T>`

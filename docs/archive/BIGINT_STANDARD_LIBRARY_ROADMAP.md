@@ -1,6 +1,6 @@
 # Arbitrary-Precision Integer Standard Library Roadmap
 
-Status: in progress; BI01–BI06 are complete; BI07 is next.
+Status: complete; BI01–BI07 delivered and cumulatively reviewed.
 Planning baseline: `528605d5243eb767972c9e2d33637d7502372502`.
 Implementation baseline: `528605d5243eb767972c9e2d33637d7502372502`
 (the planning documents were uncommitted at the start of BI01).
@@ -109,7 +109,7 @@ separately scoped prerequisite; do not silently expand a library task.
 - [x] BI04 — Division and floor remainder
 - [x] BI05 — Decimal parsing and formatting
 - [x] BI06 — Differential coverage, integration, and efficiency measurements
-- [ ] BI07 — Cumulative review, cleanup, and closure
+- [x] BI07 — Cumulative review, cleanup, and closure
 
 ## PR-sized implementation sequence
 
@@ -181,7 +181,7 @@ adds no per-limb allocation, compiler change, or runtime dependency.
 The checked allocator is a permanent private owner of capacity validation,
 shared by primitive construction and additive result construction. No temporary
 adapter or export was introduced. The existing operator-result receiver gate
-is recorded in [the discoveries file](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
+is recorded in [the discoveries file](../roadmaps/BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
 for work after this roadmap; named result locals keep arithmetic tests within
 the implemented language contract. BI01 and BI02 were subsequently committed together in
 `804901853080b0a41bda454e76a9b2b38fa9e12e`.
@@ -378,27 +378,26 @@ No production bigint implementation or compiler/runtime change was needed.
 The large-arithmetic profiling candidate is recorded in discoveries rather
 than selecting a speculative advanced algorithm. Generator, oracle fixtures,
 integration tests, benchmark worker/collector/unit tests, retained report, and
-measurement guide are permanent validation assets. The task is uncommitted
-relative to its baseline; BI07 must include these untracked/working-tree assets
-in its cumulative review.
+measurement guide are permanent validation assets. BI06 was subsequently
+committed as `d1bce9da`; BI07 includes those assets in its cumulative review.
 
 ### BI07 — Cumulative review, cleanup, and closure
 
 **Purpose:** Review the library as one coherent result before declaring it
 complete.
 
-- [ ] Review cumulative source, tests, and docs from the implementation baseline
+- [x] Review cumulative source, tests, and docs from the implementation baseline
   through HEAD, including staged, unstaged, and untracked work. Check API scope,
   signed arithmetic contracts, normalization, ownership publication boundaries,
   encapsulation, allocation bounds, and absence of duplicate public APIs.
-- [ ] Remove temporary adapters, measurement scaffolding without a continuing
+- [x] Remove temporary adapters, measurement scaffolding without a continuing
   owner, unused helpers, and stale transitional documentation. Reconcile the
   artifact ledger and ensure task codes occur only in roadmap/archive records.
-- [ ] Verify that existing parser helpers and primitive behavior are unchanged;
+- [x] Verify that existing parser helpers and primitive behavior are unchanged;
   ensure the living guide and indexes describe the final supported API.
-- [ ] Run `make check` from an artifact-free snapshot or clean checkout, plus
+- [x] Run `make check` from an artifact-free snapshot or clean checkout, plus
   required MSRV checks. Preserve unrelated user files, including local binaries.
-- [ ] Record reviewed baseline/endpoint, remaining uncommitted changes,
+- [x] Record reviewed baseline/endpoint, remaining uncommitted changes,
   validation, and artifact dispositions; archive this roadmap and update both
   roadmap/archive indexes. Leave committing to the user unless requested.
 
@@ -408,6 +407,34 @@ fixture regeneration, and final cumulative diff/status review.
 **Exit criteria:** All earlier tasks meet their exit criteria; the cumulative
 review and complete validation pass; no temporary work or unresolved correctness
 issue remains within scope.
+
+BI07 cumulative review: baseline `528605d5243eb767972c9e2d33637d7502372502`
+through `d1bce9da9c9d87cd1c7b20332c56c30b6fa747f2`, plus the closing
+working-tree changes. Reviewed the cumulative diff/stat/file inventory, complete
+library, fixed/generated reference tests, lifecycle/collection coverage,
+measurement worker/collector/helper tests, retained report identities, and
+living documentation. Signed dispatch, carry/borrow bounds, normalization,
+floor correction, scratch publication, capacity checks, and private storage
+meet the accepted contract. The original parser helper, primitive types,
+compiler, runtime, manifests, and ABI are unchanged. No production fixup or
+additional temporary API was needed; retained artifacts are reconciled below.
+
+Validation: `make check` passed from a fresh tracked-source snapshot under
+`/tmp/skald-bigint-closure-9w5wjtfm`, initially containing no target/build outputs,
+runtime objects, or local `all` executable. Formatting, workspace build/lint,
+documentation, workspace/runtime tests, and all 1,167 golden leaves passed
+(995 executions, 172 compile-fail cases; zero failures). In that snapshot,
+`make bigint-reference-check` reproduced all 386 cases and
+`make measurement-support-test` passed all 77 tests. Retained measurement source
+hashes match the current library, worker, and collector. No Rust target,
+manifest, or supported syntax changed, so an additional MSRV gate is not
+required. Final archive/index/link edits also passed `make docs-check`.
+
+The uncommitted closing change consists of this archive move and review record,
+ledger dispositions, documentation wording cleanup, and repaired indexes/links.
+Compiler findings and arithmetic profiling remain in the active discoveries
+record; its index now prioritizes the correctness findings. The user's untracked
+`all` binary is preserved. No commits were created.
 
 ## Ordering and dependencies
 
@@ -435,8 +462,8 @@ Supported-form choices retained during BI05:
 
 | File/symbol | Introduced | Removal/retention criterion | Disposition |
 | --- | --- | --- | --- |
-| `std/std/bigint.ska`, `BigInt.parse` exact `zero`/`result` locals | BI05 | Retain through this roadmap; reassess after the optional-produced-return compiler finding is resolved | Ordinary named publication values ensure valid destination storage; no API or algorithm change |
-| `tests/golden/standard_bigint/decimal.ska`, explicit malformed-input assertions | BI05 | Retain the grammar coverage; array-loop consolidation is optional after the backend body-retention finding is resolved | Direct assertions compile and test the same invalid-input cases without a helper API |
+| `std/std/bigint.ska`, `BigInt.parse` exact `zero`/`result` locals | BI05, `f8dedccf` | Retain after closure; reassess after the optional-produced-return compiler finding is resolved | Reviewed in BI07: ordinary named publication values ensure valid destination storage; no API or algorithm change |
+| `tests/golden/standard_bigint/decimal.ska`, explicit malformed-input assertions | BI05, `f8dedccf` | Retain the grammar coverage after closure; array-loop consolidation is optional after the backend body-retention finding is resolved | Reviewed in BI07: direct assertions compile and test the same invalid-input cases without a helper API |
 
 BI06 permanent asset ownership: `scripts/generate_bigint_references.py` owns
 `tests/golden/standard_bigint/reference_input.txt`; its native reader and
@@ -444,4 +471,6 @@ integration goldens stay in that test family. `scripts/measure_bigint.py` owns
 the worker in `tests/benchmarks/bigint/`, ignored run artifacts, and the retained
 report in `tests/measurements/bigint/`. Python helper tests remain under
 `scripts/tests/`; the measurement guide is the authoritative protocol/result
-summary. Retain these assets through closure, with no scheduled removal.
+summary. Reviewed in BI07 against `d1bce9da`: retain these assets after closure,
+with no scheduled removal. Ignored build/run outputs remain local artifacts;
+no duplicate implementation, temporary adapter, or extra public export remains.

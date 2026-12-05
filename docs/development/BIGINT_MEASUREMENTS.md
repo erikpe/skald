@@ -139,8 +139,8 @@ Source and emitted control flow were reviewed together:
   nothing. Output bytes are sized after extraction; `Str.from_bytes` makes the
   documented final immutable copy. No per-chunk strings are constructed.
 
-No design-requirement failure called for a production-library change in this
-measurement task. The [discoveries record](../roadmaps/BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
+The measurements did not identify a failure of the library's allocation or
+complexity requirements. The [discoveries record](../roadmaps/BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
 retains compiler ergonomics/correctness findings and a scoped arithmetic
 profiling follow-up, separate from the current library contract.
 
