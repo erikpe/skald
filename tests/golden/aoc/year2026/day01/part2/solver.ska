@@ -1,14 +1,14 @@
 from std::error import panic;
 from std::i64 import BoxI64;
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::map import Map;
 from std::str import Str;
 from std::vec import Vec;
 
-fn main() -> i64 {
+public fn solve(input: Str) -> Str {
     var counts: Map<BoxI64, i64> = Map<BoxI64, i64>();
     var ids: Vec<BoxI64> = Vec<BoxI64>();
-    var lines: Vec<Str> = read_stdin().splitlines();
+    var lines: Vec<Str> = input.splitlines();
     for (line in lines) {
         if (line.len() == 0u) {
             continue;
@@ -47,6 +47,10 @@ fn main() -> i64 {
         }
     }
 
-    println_i64(least_ids[0] * least_ids[1] * least_ids[2]);
+    return Str.from_i64(least_ids[0] * least_ids[1] * least_ids[2]);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

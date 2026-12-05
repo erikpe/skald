@@ -1,4 +1,4 @@
-from std::io import println_i64, read_stdin;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
@@ -30,12 +30,16 @@ fn minimum_instructions(ref barcode: Str) -> i64 {
     return length;
 }
 
-fn main() -> i64 {
-    var barcodes: Vec<Str> = read_stdin().splitlines();
+public fn solve(input: Str) -> Str {
+    var barcodes: Vec<Str> = input.splitlines();
     var total: i64 = 0;
     for (barcode in barcodes) {
         total = total + minimum_instructions(barcode);
     }
-    println_i64(total);
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

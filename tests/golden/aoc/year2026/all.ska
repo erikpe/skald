@@ -1,0 +1,21 @@
+from std::io import println_str, read_file;
+import day01::part1::solver as day01_part1;
+import day01::part2::solver as day01_part2;
+import day02::part1::solver as day02_part1;
+import day02::part2::solver as day02_part2;
+import day03::part1::solver as day03_part1;
+import day03::part2::solver as day03_part2;
+import day04::part1::solver as day04_part1;
+import day04::part2::solver as day04_part2;
+
+fn main() -> i64 {
+    println_str("2026/01/part1: " + day01_part1::solve(read_file("day01/part1/input.txt")));
+    println_str("2026/01/part2: " + day01_part2::solve(read_file("day01/part2/input.txt")));
+    println_str("2026/02/part1: " + day02_part1::solve(read_file("day02/part1/input.txt")));
+    println_str("2026/02/part2: " + day02_part2::solve(read_file("day02/part2/input.txt")));
+    println_str("2026/03/part1: " + day03_part1::solve(read_file("day03/part1/input.txt")));
+    println_str("2026/03/part2: " + day03_part2::solve(read_file("day03/part2/input.txt")));
+    println_str("2026/04/part1: " + day04_part1::solve(read_file("day04/part1/input.txt")));
+    println_str("2026/04/part2: " + day04_part2::solve(read_file("day04/part2/input.txt")));
+    return 0;
+}

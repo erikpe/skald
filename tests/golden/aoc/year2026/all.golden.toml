@@ -1,0 +1,12 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "all.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "all_main_inputs"
+cwd = { fixture = "." }
+expect = { stdout = { file = "all.stdout" } }
