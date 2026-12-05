@@ -1,12 +1,14 @@
 from std::error import panic;
 from std::hash import mix_u64;
 from std::lang import Equatable, Hashable;
-from std::ops import OpEq, OpLess, OpLessEq, OpGreater, OpGreaterEq, OpAdd, OpSub, OpNeg, OpMul;
+from std::ops import OpEq, OpLess, OpLessEq, OpGreater, OpGreaterEq, OpAdd, OpSub, OpNeg, OpMul,
+    OpDiv, OpRem;
 
 // Published backing is immutable. Ordinary descriptor copies retain its owner.
 public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
     OpLess<BigInt>, OpLessEq<BigInt>, OpGreater<BigInt>, OpGreaterEq<BigInt>,
-    OpAdd<BigInt, BigInt>, OpSub<BigInt, BigInt>, OpNeg<BigInt>, OpMul<BigInt, BigInt> {
+    OpAdd<BigInt, BigInt>, OpSub<BigInt, BigInt>, OpNeg<BigInt>, OpMul<BigInt, BigInt>,
+    OpDiv<BigInt, BigInt>, OpRem<BigInt, BigInt> {
     private final static _EMPTY: shared u64[] = new u64[]();
     private final _negative: bool;
     private final _limbs: shared u64[];
@@ -139,6 +141,190 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
             limbs->[(i64) (left_index + other._length)] = carry;
         }
         return BigInt._from_parts(negative, limbs, capacity);
+    }
+
+    fn op_div(ref other: BigInt) -> BigInt {
+        var result: DivRem = self.div_rem(other);
+        return result.quotient;
+    }
+
+    fn op_rem(ref other: BigInt) -> BigInt {
+        var result: DivRem = self.div_rem(other);
+        return result.remainder;
+    }
+
+    fn div_rem(ref other: BigInt) -> DivRem {
+        if (other.is_zero()) {
+            panic("BigInt: division by zero");
+        }
+        var magnitude: DivRem = self._divide_magnitude(other);
+        var quotient: BigInt = magnitude.quotient;
+        var remainder: BigInt = magnitude.remainder;
+        if (self._negative != other._negative) {
+            if (!remainder.is_zero()) {
+                quotient = quotient + BigInt.from_u64(1u);
+                remainder = other.abs() - remainder;
+            }
+            quotient = -quotient;
+        }
+        if (other._negative) {
+            remainder = -remainder;
+        }
+        return DivRem(quotient, remainder);
+    }
+
+    // Return nonnegative quotient and remainder, independent of operand signs.
+    private fn _divide_magnitude(ref other: BigInt) -> DivRem {
+        var order: i64 = self._compare_magnitude(other);
+        if (order < 0) {
+            return DivRem(BigInt.zero(), self.abs());
+        }
+        if (order == 0) {
+            return DivRem(BigInt.from_u64(1u), BigInt.zero());
+        }
+        if (other._is_unit_magnitude()) {
+            return DivRem(self.abs(), BigInt.zero());
+        }
+        if (other._length == 1u) {
+            return self._divide_single(other._limbs->[0]);
+        }
+        return self._divide_normalized(other);
+    }
+
+    private fn _divide_single(divisor: u64) -> DivRem {
+        var limbs: shared u64[] = BigInt._allocate_limbs(self._length);
+        var remainder: u64 = 0u;
+        var index: u64 = self._length;
+        while (index > 0u) {
+            index = index - 1u;
+            // remainder < divisor < 2^32, so the numerator fits in u64.
+            var numerator: u64 = (remainder << 32u) | self._limbs->[(i64) index];
+            limbs->[(i64) index] = numerator / divisor;
+            remainder = numerator % divisor;
+        }
+        return DivRem(BigInt._from_parts(false, limbs, self._length),
+            BigInt.from_u64(remainder));
+    }
+
+    private fn _normalized_limbs(shift: u64, extra: bool) -> shared u64[] {
+        var capacity: u64 = self._length;
+        if (extra) {
+            if (capacity >= BigInt._maximum_limbs()) {
+                panic("BigInt: capacity overflow");
+            }
+            capacity = capacity + 1u;
+        }
+        var limbs: shared u64[] = BigInt._allocate_limbs(capacity);
+        var carry: u64 = 0u;
+        for (index in 0u .. self._length) {
+            // shift <= 31; a shifted digit plus carry needs at most 63 bits.
+            var value: u64 = (self._limbs->[(i64) index] << shift) | carry;
+            limbs->[(i64) index] = value & 0xffffffffu;
+            carry = value >> 32u;
+        }
+        if (extra) {
+            limbs->[(i64) self._length] = carry;
+        }
+        // Without the extra slot, the caller's normalization shift guarantees
+        // that the divisor's highest digit cannot overflow.
+        return limbs;
+    }
+
+    private fn _divide_normalized(ref other: BigInt) -> DivRem {
+        var length: i64 = (i64) other._length;
+        var shift: u64 = 0u;
+        var top: u64 = other._limbs->[length - 1];
+        while (top < 0x80000000u) {
+            top = top << 1u;
+            shift = shift + 1u;
+        }
+        var dividend: shared u64[] = self._normalized_limbs(shift, true);
+        var divisor: shared u64[] = other._normalized_limbs(shift, false);
+        top = divisor->[length - 1];
+        var quotient_length: u64 = self._length - other._length + 1u;
+        var quotient: shared u64[] = BigInt._allocate_limbs(quotient_length);
+        var start: i64 = (i64) quotient_length;
+        while (start > 0) {
+            start = start - 1;
+            var high: u64 = dividend->[start + length];
+            var low: u64 = dividend->[start + length - 1];
+            var estimate: u64 = 0xffffffffu;
+            var residual: u64 = low + top;
+            // The high digit is <= top. Clamp equality instead of allowing an
+            // estimate of radix B (or B+1) into the multiply/subtract loop.
+            if (high < top) {
+                var numerator: u64 = (high << 32u) | low;
+                estimate = numerator / top;
+                residual = numerator % top;
+            }
+            // Only form residual*B while residual < B, keeping the comparison
+            // within u64. Normalization bounds this correction to two decrements.
+            while (residual < 0x100000000u) {
+                var product: u64 = estimate * divisor->[length - 2];
+                var bound: u64 = (residual << 32u) | dividend->[start + length - 2];
+                if (product <= bound) {
+                    break;
+                }
+                estimate = estimate - 1u;
+                residual = residual + top;
+            }
+            if (BigInt._subtract_product(*dividend, *divisor, start, estimate)) {
+                // Lower digits can still expose a one-too-large estimate.
+                estimate = estimate - 1u;
+                BigInt._add_back(*dividend, *divisor, start);
+            }
+            quotient->[start] = estimate;
+        }
+        if (shift != 0u) {
+            for (index in 0 .. length) {
+                var upper: u64 = 0u;
+                if (index + 1 < length) {
+                    upper = (dividend->[index + 1] << (32u - shift)) & 0xffffffffu;
+                }
+                dividend->[index] = (dividend->[index] >> shift) | upper;
+            }
+        }
+        // The dividend scratch now contains the remainder. Publish it directly;
+        // no scratch storage is mutated after these descriptors are returned.
+        return DivRem(BigInt._from_parts(false, quotient, quotient_length),
+            BigInt._from_parts(false, dividend, other._length));
+    }
+
+    private static fn _subtract_product(mut ref dividend: u64[], ref divisor: u64[],
+        start: i64, estimate: u64) -> bool {
+        var carry: u64 = 0u;
+        var borrow: u64 = 0u;
+        for (index in 0 .. (i64) divisor.len()) {
+            // estimate*digit + carry <= (B-1)^2 + (B-1) < 2^64.
+            var product: u64 = estimate * divisor[index] + carry;
+            carry = product >> 32u;
+            var subtrahend: u64 = (product & 0xffffffffu) + borrow;
+            var current: u64 = dividend[start + index];
+            if (current < subtrahend) {
+                dividend[start + index] = 0x100000000u + current - subtrahend;
+                borrow = 1u;
+            }
+            else {
+                dividend[start + index] = current - subtrahend;
+                borrow = 0u;
+            }
+        }
+        var last: i64 = start + (i64) divisor.len();
+        var subtrahend: u64 = carry + borrow;
+        var negative: bool = dividend[last] < subtrahend;
+        dividend[last] = (0x100000000u + dividend[last] - subtrahend) & 0xffffffffu;
+        return negative;
+    }
+
+    private static fn _add_back(mut ref dividend: u64[], ref divisor: u64[], start: i64) -> unit {
+        var carry: u64 = 0u;
+        for (index in 0 .. (i64) divisor.len()) {
+            var sum: u64 = dividend[start + index] + divisor[index] + carry;
+            dividend[start + index] = sum & 0xffffffffu;
+            carry = sum >> 32u;
+        }
+        var last: i64 = start + (i64) divisor.len();
+        dividend[last] = (dividend[last] + carry) & 0xffffffffu;
     }
 
     private fn _is_unit_magnitude() -> bool {
@@ -341,5 +527,15 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
             hash = mix_u64(hash ^ self._limbs->[(i64) index]);
         }
         return hash;
+    }
+}
+
+public class DivRem {
+    final quotient: BigInt;
+    final remainder: BigInt;
+
+    init(quotient: BigInt, remainder: BigInt) {
+        self.quotient = quotient;
+        self.remainder = remainder;
     }
 }

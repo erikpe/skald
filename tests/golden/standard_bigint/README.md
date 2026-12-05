@@ -24,11 +24,23 @@
   integers and assembled using addition alone. It also checks 50! against its
   fixed 215-bit value, algebraic identities, alias/self-assignment, zero and
   unit-magnitude fast paths, and retention of map keys.
+- `division.ska` checks every dividend from -32 through 32 and every nonzero
+  divisor in that range against primitive floor division/remainder. Fixed Python
+  `divmod` reference chunks cover all sign combinations, 32-bit divisors,
+  normalization shifts 0 and 31, estimate clamping and two corrections,
+  multiply/subtract add-back, exact division, and unbalanced 1025-bit operands.
+  It also checks reconstruction/remainder bounds, canonical zero/hashes, and
+  ownership across operand replacement and map use. The random reference inputs
+  were fixed with Python seed 2404 before calculating expected constants.
+- `division_by_zero.ska` checks the stable panic prefix through `/`, `%`, and
+  `div_rem`, including 0/0.
+- `support.ska` owns the shared addition-only, high-first numeric-chunk builder
+  used by multiplication and division reference tests. It uses no private API.
 - The compile-fail cases reject external access to shared limb storage and
   direct use of the representation constructor.
 
 Primitive factories and arithmetic construct values of arbitrary limb count.
-Decimal conversion, division, and the larger differential
+Decimal conversion and the larger differential
 corpus will extend these tests as those public operations are implemented. The
 tests do not expose representation solely to manufacture test values.
 

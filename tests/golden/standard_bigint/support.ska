@@ -1,0 +1,15 @@
+from std::bigint import BigInt;
+
+// Assemble high-first numeric base-2^32 chunks with addition alone, keeping
+// reference construction independent of multiplication and division.
+public fn from_words(ref words: u64[]) -> BigInt {
+    var result: BigInt = BigInt.zero();
+    for (index in 0 .. (i64) words.len()) {
+        for (bit in 0 .. 32) {
+            result = result + result;
+        }
+        result = result + BigInt.from_u64(words[index]);
+    }
+    return result;
+}
+

@@ -47,7 +47,43 @@ expect = { stdout = { inline = "" } }
 name = "multiplication"
 mode = "run"
 source = "multiplication.ska"
+compiler_args = ["--module-root", "."]
 
 [[test.run]]
 name = "signed_products_carries_unbalanced_sizes_factorial_and_ownership"
 expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "division"
+mode = "run"
+source = "division.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "floor_semantics_normalization_estimates_add_back_and_ownership"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "division_by_zero"
+mode = "run"
+source = "division_by_zero.ska"
+
+[[test.run]]
+name = "division"
+args = ["division"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: BigInt: division by zero\n" } }
+
+[[test.run]]
+name = "remainder"
+args = ["remainder"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: BigInt: division by zero\n" } }
+
+[[test.run]]
+name = "combined_division"
+args = ["div_rem"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: BigInt: division by zero\n" } }
+
+[[test.run]]
+name = "zero_divided_by_zero"
+args = ["zero"]
+expect = { exit = "failure", stderr = { match = "starts-with", inline = "panic: BigInt: division by zero\n" } }

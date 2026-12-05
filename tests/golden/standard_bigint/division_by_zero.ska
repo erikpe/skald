@@ -1,0 +1,24 @@
+from std::bigint import BigInt, DivRem;
+from std::process import args;
+from std::str import Str;
+
+fn main() -> i64 {
+    var arguments: Str[] = args();
+    var a: BigInt = BigInt.from_i64(7);
+    var zero: BigInt = BigInt.zero();
+    if (arguments[1] == "zero") {
+        a = zero;
+    }
+    if (arguments[1] == "div_rem" || arguments[1] == "zero") {
+        var pair: DivRem = a.div_rem(zero);
+        return pair.quotient.to_i64()!;
+    }
+    var result: BigInt = zero;
+    if (arguments[1] == "division") {
+        result = a / zero;
+    }
+    else {
+        result = a % zero;
+    }
+    return result.to_i64()!;
+}

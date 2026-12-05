@@ -1,0 +1,384 @@
+from support import from_words;
+from std::bigint import BigInt, DivRem;
+from std::map import Map;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
+
+
+fn check(ref a: BigInt, ref b: BigInt, ref q: BigInt, ref r: BigInt) -> unit {
+    var result: DivRem = a.div_rem(b);
+    assert_true(result.quotient == q);
+    assert_true(result.remainder == r);
+    assert_true(a / b == q);
+    assert_true(a % b == r);
+    assert_true(result.quotient * b + result.remainder == a);
+    var bound: BigInt = b.abs();
+    var magnitude: BigInt = result.remainder.abs();
+    assert_true(magnitude < bound);
+    if (!result.remainder.is_zero()) {
+        assert_true(result.remainder.is_negative() == b.is_negative());
+    }
+    else {
+        assert_false(result.remainder.is_negative());
+        assert_eq_u64(result.remainder.hash_code(), BigInt.zero().hash_code());
+    }
+    assert_eq_u64(result.quotient.hash_code(), q.hash_code());
+    assert_eq_u64(result.remainder.hash_code(), r.hash_code());
+}
+
+fn check_words(a_words: u64[], b_words: u64[], q_words: u64[], r_words: u64[]) -> unit {
+    var a: BigInt = from_words(a_words);
+    var b: BigInt = from_words(b_words);
+    var q: BigInt = from_words(q_words);
+    var r: BigInt = from_words(r_words);
+    var negative_a: BigInt = -a;
+    var negative_b: BigInt = -b;
+    var negative_q: BigInt = -q;
+    var negative_r: BigInt = -r;
+    check(a, b, q, r);
+    check(negative_a, negative_b, q, negative_r);
+    if (r.is_zero()) {
+        check(negative_a, b, negative_q, r);
+        check(a, negative_b, negative_q, r);
+    }
+    else {
+        var floor_q: BigInt = negative_q - BigInt.from_i64(1);
+        var floor_r: BigInt = b - r;
+        var negative_floor_r: BigInt = -floor_r;
+        check(negative_a, b, floor_q, floor_r);
+        check(a, negative_b, floor_q, negative_floor_r);
+    }
+}
+
+fn small_signed() -> unit {
+    for (left in -32 .. 33) {
+        for (right in -32 .. 33) {
+            if (right == 0) {
+                continue;
+            }
+            var a: BigInt = BigInt.from_i64(left);
+            var b: BigInt = BigInt.from_i64(right);
+            var result: DivRem = a.div_rem(b);
+            assert_eq_i64(result.quotient.to_i64()!, left / right);
+            assert_eq_i64(result.remainder.to_i64()!, left % right);
+            assert_true(a / b == result.quotient);
+            assert_true(a % b == result.remainder);
+        }
+    }
+    var minimum: BigInt = BigInt.from_i64(-9223372036854775808);
+    var minus_one: BigInt = BigInt.from_i64(-1);
+    var result: DivRem = minimum.div_rem(minus_one);
+    assert_true(result.quotient == -minimum);
+    assert_eq_u64(result.quotient.to_u64()!, 9223372036854775808u);
+    assert_true(result.quotient.to_i64() is none);
+    assert_true(result.remainder.is_zero());
+}
+
+fn ownership() -> unit {
+    var one: BigInt = BigInt.from_i64(1);
+    var wide: BigInt = one;
+    for (bit in 0 .. 257) {
+        wide = wide + wide;
+    }
+    var retained: BigInt = wide;
+    var divisor: BigInt = wide - one;
+    var result: DivRem = wide.div_rem(divisor);
+    wide = BigInt.zero();
+    divisor = BigInt.from_i64(3);
+    assert_true(result.quotient == one);
+    assert_true(result.remainder == one);
+    var exact: DivRem = retained.div_rem(retained);
+    assert_true(exact.quotient == one);
+    assert_true(exact.remainder.is_zero());
+    var unit_result: DivRem = retained.div_rem(one);
+    retained = retained / divisor;
+    assert_true(retained * divisor + one + one == unit_result.quotient);
+    // The original result remains owned independently after operand replacement.
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    map[unit_result.quotient] = 9;
+    var original: BigInt = retained * divisor + BigInt.from_i64(2);
+    assert_eq_i64(map[original], 9);
+    var small: DivRem = one.div_rem(unit_result.quotient);
+    assert_true(small.quotient.is_zero());
+    assert_true(small.remainder == one);
+}
+
+fn reference_cases() -> unit {
+    // zero dividend.
+    check_words(u64[]{0x0u},
+        u64[]{0x11u},
+        u64[]{0x0u},
+        u64[]{0x0u});
+    // smaller dividend.
+    check_words(u64[]{0x11u},
+        u64[]{0x1u, 0x0u, 0x3u},
+        u64[]{0x0u},
+        u64[]{0x11u});
+    // equal magnitudes.
+    check_words(u64[]{0x1u, 0x0u, 0x0u, 0x7bu},
+        u64[]{0x1u, 0x0u, 0x0u, 0x7bu},
+        u64[]{0x1u},
+        u64[]{0x0u});
+    // unit divisor.
+    check_words(u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x3u
+        },
+        u64[]{0x1u},
+        u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x3u
+        },
+        u64[]{0x0u});
+    // single digit: maximum divisor.
+    check_words(u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu
+        },
+        u64[]{0xffffffffu},
+        u64[]{
+            0x1u, 0x1u, 0x1u, 0x1u,
+            0x1u, 0x1u, 0x1u, 0x1u
+        },
+        u64[]{0x0u});
+    // single digit: decimal chunk divisor.
+    check_words(u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x12345678u
+        },
+        u64[]{0x3b9aca00u},
+        u64[]{
+            0x4u, 0x4b82fa09u, 0xb5a52cb9u, 0x8b405447u,
+            0xc4a98187u, 0xeebb22f0u, 0x8d5d64fu, 0x9c394ae9u,
+            0x21301535u
+        },
+        u64[]{0x28968478u});
+    // single digit: high-bit divisor.
+    check_words(u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0xabcdef01u
+        },
+        u64[]{0x80000000u},
+        u64[]{0x2u, 0x0u, 0x0u, 0x1u},
+        u64[]{0x2bcdef01u});
+    // normalization shift 31 with cross-digit carry.
+    check_words(u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0xabcdef01u, 0x23456789u
+        },
+        u64[]{0x1u, 0xffffffffu},
+        u64[]{0x80000000u, 0x40000000u, 0x20000000u, 0x65e6f780u},
+        u64[]{0x1u, 0x892c5f09u});
+    // normalization shift 0.
+    check_words(u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu, 0xffffffffu
+        },
+        u64[]{0x80000000u, 0x11u},
+        u64[]{
+            0x1u, 0xffffffffu, 0xffffffbcu, 0x0u,
+            0x907u
+        },
+        u64[]{0x7fffffffu, 0xffff6688u});
+    // estimate clamped at radix minus one.
+    check_words(u64[]{0xffffffffu, 0xfffffffeu, 0xffffffffu},
+        u64[]{0xffffffffu, 0xffffffffu},
+        u64[]{0xffffffffu},
+        u64[]{0xffffffffu, 0xfffffffeu});
+    // two quotient estimate decrements.
+    check_words(u64[]{
+            0x53613ee2u, 0x88703ad0u, 0x552bf180u, 0x4ee71e1du,
+            0x4f6a7e7fu, 0x1459213du
+        },
+        u64[]{0xae30bffdu, 0xe3f47a4au, 0xa7d7d401u, 0xd562e9b3u},
+        u64[]{0x7a8a2ac7u, 0xf05b7804u},
+        u64[]{0xae1e0f2du, 0xa5a1f0abu, 0xd3db50bu, 0x7ea09271u});
+    // multiply-subtract underflow requires add-back.
+    check_words(u64[]{0x1u, 0x0u, 0x0u, 0x1u},
+        u64[]{0x80000000u, 0x0u, 0x1u},
+        u64[]{0x1u},
+        u64[]{0x80000000u, 0x0u, 0x0u});
+    // exact multi-digit division.
+    check_words(u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0xfffffffeu, 0xffffffffu, 0xffffffffu, 0xffffffffu
+        },
+        u64[]{0x1u, 0x0u, 0x0u, 0x1u},
+        u64[]{0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu},
+        u64[]{0x0u});
+    // unbalanced operands.
+    check_words(u64[]{
+            0x1u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x2u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x0u, 0x0u, 0x0u, 0x0u,
+            0x7bu
+        },
+        u64[]{0x2u, 0x0u, 0x11u},
+        u64[]{
+            0x7fffffffu, 0xfffffffbu, 0xc0000000u, 0x24u,
+            0x1fffffffu, 0xfffffeccu, 0xf0000000u, 0xa32u,
+            0x7ffffffu, 0xffffa956u, 0xbc000000u, 0x2e09eu,
+            0xc1ffffffu, 0xffe78abau, 0x8f000000u, 0xcfe4cfu,
+            0x407fffffu, 0xf918e71eu, 0x5bc00000u, 0x3aac537du,
+            0xf41ffffeu, 0xd473a51u, 0x64f00010u, 0x8f22904cu,
+            0x2607ff73u, 0x3f5a3578u, 0xbcbc04acu, 0x6581397du,
+            0xbbc1d846u, 0xa1359753u
+        },
+        u64[]{0x8820a34fu, 0x4b70f3f8u});
+    // floor adjustment grows quotient magnitude.
+    check_words(u64[]{
+            0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+            0xffffffffu
+        },
+        u64[]{0x1u, 0x0u},
+        u64[]{0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu},
+        u64[]{0xffffffffu});
+    // fixed reference case 1.
+    check_words(u64[]{0x51be3ad7u, 0xc6cebffu, 0x1506e1du, 0x995d365eu},
+        u64[]{0xc0cdbd8fu, 0xa6d2ad46u},
+        u64[]{0x6c8955feu, 0x84e83bccu},
+        u64[]{0x5b734a78u, 0xfc1c0096u});
+    // fixed reference case 2.
+    check_words(u64[]{
+            0x563ee5u, 0x16ac5878u, 0xa53f614eu, 0xe4a76934u,
+            0x2e0d6341u, 0x13cf4028u, 0x85023e29u, 0xfdeaf913u,
+            0x970dffdeu, 0x2a667383u, 0x2275aff8u, 0xd9b5dbccu,
+            0xfb6a6844u, 0x8d462993u, 0x85feb6d3u, 0x51aaa2ebu
+        },
+        u64[]{0x8763daeeu, 0xc969180cu},
+        u64[]{
+            0xa31381u, 0x1a9900b1u, 0xa1f61916u, 0x328aff4bu,
+            0x50d561efu, 0x1fc4651eu, 0x340418c9u, 0xe577ba47u,
+            0x9795d80eu, 0x337fa3e5u, 0xf2462de9u, 0x24a4848du,
+            0xb970f2b8u, 0x8b1397d6u
+        },
+        u64[]{0x3dc936eeu, 0xa9bd74e3u});
+    // fixed reference case 3.
+    check_words(u64[]{
+            0x22da301bu, 0xab01037bu, 0x41666966u, 0x7964bc24u,
+            0x75128fdbu, 0xec859a9eu, 0x7ee1419fu, 0x8a0fd0b3u,
+            0x583d17b8u, 0xce4465abu, 0xb7b0608bu, 0x36d55484u,
+            0x49e59cb3u, 0xddd35066u, 0x8f0722f4u, 0x33ebb0a0u
+        },
+        u64[]{0x78e5d2aau, 0x88f0bd65u, 0x5d8d4075u, 0x6eb468efu},
+        u64[]{
+            0x49cca92du, 0x6900c6b9u, 0xc3ae8ea8u, 0x9cfd6683u,
+            0x71703da1u, 0x5ec9c794u, 0xb08b82eau, 0x201b67fbu,
+            0x7a6941d5u, 0x1a7124c2u, 0x9dde371bu, 0x3d7480d1u
+        },
+        u64[]{0x4b5e445u, 0xbceb286au, 0x5c0f3ac5u, 0x1ede8581u});
+    // fixed reference case 4.
+    check_words(u64[]{
+            0x6b282582u, 0x12c3647cu, 0xa85b0e74u, 0x6eb1a4d8u,
+            0x89c21dc4u, 0x1763de31u
+        },
+        u64[]{0xc50d97f0u, 0xd185d0e6u},
+        u64[]{0x8b364270u, 0xb7491758u, 0x253e87bdu, 0x321cec1au},
+        u64[]{0x40631ce9u, 0xae109ed5u});
+    // fixed reference case 5.
+    check_words(u64[]{
+            0xce0e7136u, 0x41a696b7u, 0x19d515a1u, 0xa319ef18u,
+            0x8e5947d3u, 0x4fac8b9eu
+        },
+        u64[]{0x9a9b97e8u},
+        u64[]{
+            0x1u, 0x553053f0u, 0x9512df4du, 0x94058b12u,
+            0x5161c7f6u, 0x1f338898u
+        },
+        u64[]{0x7f5f19deu});
+    // fixed reference case 6.
+    check_words(u64[]{
+            0x254d5ba0u, 0xe5d8ca9u, 0x8d0c5c9bu, 0x7eb3ebedu,
+            0xe25026f2u, 0xa5b0cc8eu, 0xc9978fa9u, 0x7241d208u,
+            0x83396451u, 0x225d05d2u, 0x2d58f42fu, 0xfc8b24e1u,
+            0x4976e419u, 0x66240744u, 0xd066e66eu, 0x34e2f65au
+        },
+        u64[]{0x798249fdu, 0xcab0be34u},
+        u64[]{
+            0x4e96fa2au, 0x6e1f88f2u, 0xa9af1600u, 0xa170bc6cu,
+            0xe2b7cb93u, 0xd479ce92u, 0x31687598u, 0xb4aa3983u,
+            0xd4dc47d5u, 0x6bc8799au, 0xeaef1ca6u, 0x2e287aecu,
+            0x502f8b05u, 0x822a3e1du
+        },
+        u64[]{0x61e218fdu, 0xd444d276u});
+    // fixed reference case 7.
+    check_words(u64[]{
+            0xf06be61cu, 0x561699bu, 0xc2258a35u, 0x1c48c6fcu,
+            0x8036ad97u, 0x60426466u, 0xe04f95eau, 0xcf5d20eeu
+        },
+        u64[]{0x7eca4c52u, 0x6ebb7e3cu, 0xff39febdu},
+        u64[]{
+            0x1u, 0xe56e51f4u, 0x6765c35cu, 0x4e6dd556u,
+            0xfd9b40d4u, 0x8d734566u
+        },
+        u64[]{0x502a4947u, 0x9760bf2u, 0xf4b1b0a0u});
+    // fixed reference case 8.
+    check_words(u64[]{
+            0xe00bebcfu, 0x94d33fbeu, 0x2cc4bdf7u, 0x6e7f6b7u,
+            0xb9c254c0u, 0xb5c3675du, 0x9fc6b95au, 0x452a89eau
+        },
+        u64[]{0x564b3345u, 0xd0847227u},
+        u64[]{
+            0x2u, 0x98a8b65du, 0x1ed7fc14u, 0x8ce19b44u,
+            0xa92ac94cu, 0xf7b276f8u, 0x36013483u
+        },
+        u64[]{0x3694fde4u, 0xfe0d33f5u});
+    // fixed reference case 9.
+    check_words(u64[]{
+            0x5e53e10bu, 0x140be230u, 0xbd608718u, 0x85b0399cu,
+            0x39c7f98eu, 0x544dedf2u, 0xc58af8dau, 0x223b219cu,
+            0x3382194cu, 0x3e86b484u, 0xa01377eu, 0xf72c6eeeu,
+            0xe5cec99eu, 0xa7f7bd4cu, 0x8064ebeau, 0x26855fcdu
+        },
+        u64[]{0x1u, 0xd7fa29fu},
+        u64[]{
+            0x599a5dc8u, 0xed2f849u, 0x241bb6c9u, 0xa378dcc1u,
+            0xd9c9e585u, 0xa5ef53f1u, 0x5c59ba84u, 0xb93889eau,
+            0x13faac2bu, 0x94b62acbu, 0xd10d4673u, 0xe34f88b6u,
+            0x4e7876eeu, 0x921cf203u, 0x35efa672u
+        },
+        u64[]{0xa2cadaffu});
+    // fixed reference case 10.
+    check_words(u64[]{0x5929abefu, 0xcf4e378au, 0xddb6296eu, 0x155d942fu},
+        u64[]{0x1u, 0x11ad77b6u, 0x37799e3bu},
+        u64[]{0x53674c13u, 0xb5164c7cu},
+        u64[]{0xab8710feu, 0xcb696b9bu});
+    // fixed reference case 11.
+    check_words(u64[]{
+            0x84da2ab6u, 0x4e881221u, 0x95520e89u, 0x910d32efu,
+            0xa7f85585u, 0xc413421fu, 0x6c28f657u, 0xb158e116u,
+            0xec55c03eu, 0x6a3a792eu, 0x87ba0875u, 0x874cb5d6u,
+            0x95322edfu, 0x3a9b1ccau, 0xbd6caa6eu, 0x9736dd5bu
+        },
+        u64[]{0x303e870eu, 0xb0ac847du},
+        u64[]{
+            0x2u, 0xc0f53cd4u, 0x40a7ec6eu, 0xc7c6e342u,
+            0xed02ede9u, 0x38d9c8a9u, 0x877e86dbu, 0xc0393e89u,
+            0x6485522cu, 0xa1857c51u, 0xead0f034u, 0x368ee8abu,
+            0x842cdc34u, 0x40915c6bu, 0x4a9e0198u
+        },
+        u64[]{0x1d1d3600u, 0x1d1db623u});
+    // fixed reference case 12.
+    check_words(u64[]{
+            0xd076cb52u, 0x11e9fb81u, 0xe0685b65u, 0x5909d243u,
+            0x44aa6477u, 0x40410009u, 0x6909a4dfu, 0x7fb6659cu
+        },
+        u64[]{0x84ce9789u, 0x2e92dae7u},
+        u64[]{
+            0x1u, 0x91d65361u, 0x67d9d182u, 0x135be546u,
+            0x46b338c3u, 0xbfa128a8u, 0xa7250c4eu
+        },
+        u64[]{0x57ecc346u, 0x1851df3au});
+}
+
+fn main() -> i64 {
+    small_signed();
+    reference_cases();
+    ownership();
+    return 0;
+}

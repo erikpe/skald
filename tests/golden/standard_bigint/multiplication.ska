@@ -1,19 +1,8 @@
+from support import from_words;
 from std::bigint import BigInt;
 from std::map import Map;
 from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
 
-// Assemble high-first numeric base-2^32 chunks with addition alone. Expected
-// products remain independent of multiplication and need no raw-limb API.
-fn from_words(ref words: u64[]) -> BigInt {
-    var result: BigInt = BigInt.zero();
-    for (index in 0 .. (i64) words.len()) {
-        for (bit in 0 .. 32) {
-            result = result + result;
-        }
-        result = result + BigInt.from_u64(words[index]);
-    }
-    return result;
-}
 
 fn check_product(left: u64[], right: u64[], words: u64[]) -> unit {
     var a: BigInt = from_words(left);

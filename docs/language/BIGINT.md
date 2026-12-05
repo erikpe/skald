@@ -3,8 +3,8 @@
 Status: **implemented value contract**. `std::bigint::BigInt` is an immutable
 signed integer value with primitive construction, checked conversion,
 comparison, hashing, collection integration, signed addition/subtraction, and
-unary negation, and multiplication. Division and decimal text conversion are
-not yet implemented. Primitive factories and arithmetic can construct
+unary negation, multiplication, and floor division/remainder. Decimal text
+conversion is not yet implemented. Primitive factories and arithmetic can construct
 values beyond primitive range; the magnitude representation grows with results.
 The [status matrix](STATUS.md) owns feature maturity.
 
@@ -111,6 +111,63 @@ copies and map keys unchanged. As with other operators, bind a result to a
 local before calling its methods; operator-result method receivers are not
 currently supported by the frontend.
 
+## Floor division and remainder
+
+`OpDiv<BigInt, BigInt>` and `OpRem<BigInt, BigInt>` provide `/` and `%`.
+`div_rem(ref other: BigInt) -> DivRem` computes both results once. The public
+`std::bigint::DivRem` value has final `quotient: BigInt` and `remainder: BigInt`
+fields and ordinary synthesized ownership/copy behavior.
+
+```ska
+from std::bigint import BigInt, DivRem;
+
+var a: BigInt = BigInt.from_i64(-7);
+var b: BigInt = BigInt.from_i64(3);
+var result: DivRem = a.div_rem(b);
+var quotient: i64 = result.quotient.to_i64()!; // -3
+var remainder: i64 = result.remainder.to_i64()!; // 2
+```
+
+Division matches Skald's signed integer semantics: the quotient rounds toward
+negative infinity, `a = quotient*b + remainder`, and a nonzero remainder has the
+divisor's sign with magnitude strictly smaller than the divisor's. For example,
+`7 / -3 == -3`, `7 % -3 == -2`, and `-7 % -3 == -1`. Exact division returns
+canonical zero remainder. BigInt has no signed-minimum overflow exception:
+signed minimum divided by -1 produces its exact positive magnitude outside
+the i64 range.
+
+All three entry points panic with `BigInt: division by zero` for a zero divisor,
+including 0/0. Inputs are borrowed and their published backing is never modified.
+The separate `/` and `%` operators each call `div_rem`; use the combined API
+when both values are needed.
+
+Magnitude division handles smaller and equal operands, and unit divisors,
+before entering its arithmetic loops. Single-limb division scans high to low:
+`remainder*2^32 + digit` fits u64 because remainder is smaller than the divisor,
+which is at most 2^32-1. It allocates a quotient buffer once and constructs the
+final scalar remainder after the loop.
+
+Multi-limb division uses normalized base-2^32 long division. It shifts copies
+of both operands by 0–31 bits until the divisor's top digit has its high bit
+set; the dividend receives one extra carry slot. Three buffers are allocated
+before the quotient loop: normalized dividend, normalized divisor, and quotient.
+Each quotient digit is estimated from two dividend digits divided by the top
+normalized divisor digit. Equal high digits clamp the estimate to 2^32-1.
+A second-digit comparison corrects an estimate up to twice; it forms the
+comparison numerator only while the residual is below 2^32, preventing overflow.
+Multiply/subtract tracks product carry and subtraction borrow separately;
+underflow triggers one estimate decrement and divisor add-back. The inner
+product plus carry fits u64, and subtract/add-back intermediates fit 33 bits.
+No scratch allocation occurs inside the quotient loop.
+
+After division, the low dividend digits are denormalized in place and published
+as remainder backing. Quotient and remainder use logical normalization without
+trim-copying. A final sign adjustment converts the unsigned result into floor
+division: for differing signs and nonzero remainder, increment the quotient's
+magnitude and complement the remainder within the divisor magnitude. This
+adjustment runs once, after magnitude division, and may allocate additive
+results. The remainder then receives the divisor's sign.
+
 ## Equality, hashing, and collections
 
 `BigInt` implements `std::lang::Equatable` and `Hashable`.
@@ -178,6 +235,8 @@ mutating their source.
 | Hashing | O(n) in used limbs; no backing allocation |
 | Addition/subtraction | O(max(n, m)) time and result storage for n- and m-limb operands; at most one backing allocation, with allocation-free zero/cancellation fast paths |
 | Multiplication | O(n*m) worst-case time and O(n+m) result storage; one backing allocation, with allocation-free zero and unit-magnitude fast paths |
+| Single-limb division | O(n) time and quotient storage for an n-limb dividend |
+| Multi-limb division | O((n-m+1)*m) arithmetic plus O(n+m) normalization/storage for an n-limb dividend and m-limb divisor, n >= m |
 
 Last-owner destruction also reclaims backing through the existing runtime.
 The descriptor and operator implementation add no compiler intrinsic, runtime

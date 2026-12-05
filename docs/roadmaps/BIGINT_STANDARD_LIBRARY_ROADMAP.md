@@ -1,6 +1,6 @@
 # Arbitrary-Precision Integer Standard Library Roadmap
 
-Status: in progress; BI01–BI03 are complete; BI04 is next.
+Status: in progress; BI01–BI04 are complete; BI05 is next.
 Planning baseline: `528605d5243eb767972c9e2d33637d7502372502`.
 Implementation baseline: `528605d5243eb767972c9e2d33637d7502372502`
 (the planning documents were uncommitted at the start of BI01).
@@ -106,7 +106,7 @@ separately scoped prerequisite; do not silently expand a library task.
 - [x] BI01 — Immutable value representation, comparison, and hashing
 - [x] BI02 — Signed addition and subtraction
 - [x] BI03 — Multiplication
-- [ ] BI04 — Division and floor remainder
+- [x] BI04 — Division and floor remainder
 - [ ] BI05 — Decimal parsing and formatting
 - [ ] BI06 — Differential coverage, integration, and efficiency measurements
 - [ ] BI07 — Cumulative review, cleanup, and closure
@@ -218,7 +218,8 @@ of 50!. Expected arbitrary-size values are assembled with addition alone.
 Native output shows one checked allocation and one publication call in
 `op_mul`, with no per-partial-product allocation.
 
-The implementation remains uncommitted relative to the BI03 baseline. No
+The BI03 implementation was subsequently committed as
+`2fd19d02174f6a5a1df8c7217aee5063fce79da7`. No
 compiler/runtime changes, temporary adapters/exports, or new independent
 follow-up findings were introduced; existing receiver work stays deferred in
 the discoveries file. No Rust or manifest changes require an additional MSRV
@@ -226,18 +227,21 @@ check for this task.
 
 ### BI04 — Division and floor remainder
 
+Task baseline: `2fd19d02174f6a5a1df8c7217aee5063fce79da7`
+(the validated BI03 implementation).
+
 **Purpose:** Complete arithmetic and provide the single-limb division needed
 for efficient decimal formatting.
 
-- [ ] Implement unsigned magnitude div/rem: smaller/equal magnitude and
+- [x] Implement unsigned magnitude div/rem: smaller/equal magnitude and
   single-limb fast paths, then normalized base-2^32 long division with quotient
   estimation, correction, multiply/subtract, and add-back.
-- [ ] Document intermediate bounds, normalization shifts, and quotient-estimate
+- [x] Document intermediate bounds, normalization shifts, and quotient-estimate
   edge cases. Reuse preallocated scratch buffers through the quotient loop.
-- [ ] Add public `DivRem`, `div_rem`, `OpDiv<BigInt, BigInt>`, and
+- [x] Add public `DivRem`, `div_rem`, `OpDiv<BigInt, BigInt>`, and
   `OpRem<BigInt, BigInt>`. Apply sign/floor correction once after magnitude
   division; `/` and `%` delegate to the same algorithm.
-- [ ] Add the zero-divisor panic and update the bigint guide.
+- [x] Add the zero-divisor panic and update the bigint guide.
 
 **Tests:** Exhaustive small signed pairs excluding zero divisors; all sign
 combinations with exact and inexact division; `a=q*b+r` and remainder bounds;
@@ -247,6 +251,25 @@ zero-divisor failure goldens. Run focused goldens and `make check`.
 
 **Exit criteria:** Both results satisfy Skald floor semantics and multi-limb
 long division passes targeted correction cases without bit-at-a-time division.
+
+BI04 validation: all 11 `standard_bigint/**` focused cases passed;
+`make check` passed all repository gates, including 1,163 golden leaves
+(991 executions and 172 compile-fail cases). Division tests cover 4,160 small
+signed pairs and 27 fixed magnitude-reference cases with all sign combinations,
+including 0/31-bit normalization, quotient clamping, two estimate decrements,
+explicit add-back, unbalanced 1025-bit operands, floor correction growing the
+quotient, ownership, and all three zero-divisor entry points including 0/0.
+
+Native output was inspected: normalized division obtains its dividend,
+divisor, and quotient buffers before the quotient loop; subtract-product and
+add-back helpers allocate nothing. The dividend scratch becomes remainder
+backing. The shared addition-only test builder is permanent test support,
+extracted from multiplication tests for both arithmetic consumers. No temporary
+public adapter or compiler/runtime change was introduced. A reproduced parser
+comparison/generic-lookahead ambiguity is recorded in the discoveries file;
+the explicit guarded-intermediate loop also improves the overflow proof.
+The implementation remains uncommitted relative to the BI04 baseline. No Rust
+or manifest changes require an additional MSRV check for this task.
 
 ### BI05 — Decimal parsing and formatting
 
@@ -346,7 +369,7 @@ complete and measured; any parser migration is separate work.
 
 ## Artifact ledger
 
-No temporary implementation artifacts were introduced in BI01–BI03. Record each
+No temporary implementation artifacts were introduced in BI01–BI04. Record each
 introduced bridge, workaround, adapter, or temporary export here with its
 introducing task/commit, removal task, and final disposition. Committed reference
 fixtures and their generator are permanent test assets, not temporary scaffolding.
