@@ -161,6 +161,82 @@ fn rejects_sources_owned_by_multiple_specs() {
 }
 
 #[test]
+fn explicit_file_ownership_allows_aggregate_module_and_working_directory_roots() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "year2024/all_solvers.ska",
+        "fn main() -> i64 { return 0; }\n",
+    );
+    fixture.write(
+        "year2024/day01/solver.ska",
+        "fn main() -> i64 { return 0; }\n",
+    );
+    fixture.write("year2024/day01/input.txt", "input\n");
+    fixture.write(
+        "year2024/support.ska",
+        "public fn value() -> i64 { return 1; }\n",
+    );
+    fixture.write(
+        "year2024/day01/solver.golden.toml",
+        r#"
+schema = 1
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+[[test.run]]
+name = "input"
+stdin = { file = "input.txt" }
+"#,
+    );
+    fixture.write(
+        "year2024/all_solvers.golden.toml",
+        r#"
+schema = 1
+[[test]]
+name = "all"
+mode = "run"
+source = "all_solvers.ska"
+compiler_args = ["--module-root", "."]
+[[test.run]]
+name = "all_inputs"
+cwd = { fixture = "." }
+"#,
+    );
+
+    let plan = fixture.plan();
+
+    assert_eq!(plan.tests().len(), 2);
+    assert_eq!(plan.leaves().len(), 2);
+}
+
+#[test]
+fn overlapping_directory_owners_still_require_a_unique_owner() {
+    let fixture = Fixture::new();
+    fixture.write("shared/app.ska", "fn main() -> i64 { return 0; }\n");
+    for spec in ["first", "second"] {
+        fixture.write(
+            &format!("{spec}.golden.toml"),
+            r#"
+schema = 1
+[[test]]
+name = "app"
+mode = "run"
+compiler_args = ["--entry", "app", "--module-root", "shared"]
+[[test.run]]
+name = "run"
+"#,
+        );
+    }
+
+    let error = build_plan(&fixture.root, &fixture.artifacts, &[]).unwrap_err();
+
+    assert!(error
+        .message_text()
+        .contains("shared/app.ska: first, second"));
+}
+
+#[test]
 fn provider_trees_and_oracle_tools_have_explicit_non_direct_ownership() {
     let fixture = Fixture::new();
     fixture.directory("feature/cases/modules");

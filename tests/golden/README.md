@@ -15,9 +15,13 @@ share one compilation without obscuring the behavior under test.
 
 Planning validates every spec and referenced path before filtering. It also
 audits the complete fixture tree: every source, external expectation, and data
-file must have exactly one spec owner. Compiler module and standard-library
-roots own their contained provider files, and read-only fixture working
-directories own their contained data. `oracles/` is the sole non-discovered
+file must have exactly one spec owner. Explicit source and data references
+determine ownership first. Compiler module and standard-library roots own
+otherwise unowned provider files, and read-only fixture working directories
+own otherwise unowned contained data. This lets aggregate tests import and
+read fixtures owned by individual specs; competing explicit owners or competing
+directory owners for an otherwise unowned file are still errors.
+`oracles/` is the sole non-discovered
 area; it contains independent generators for checked-in corpora, and each
 generator names the spec and external files it updates.
 

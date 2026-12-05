@@ -240,7 +240,7 @@ mod tests {
         let mut trace = TraceFacts {
             strings: vec![
                 b"test_solver::decode_button".to_vec(),
-                b"tests/golden/aoc/2025/10/part2/test_solver.ska".to_vec(),
+                b"tests/golden/aoc/year2025/day10/part2/test_solver.ska".to_vec(),
             ],
             contexts: vec![TraceContext {
                 name: DataKey::TraceBytes(0),
@@ -255,11 +255,11 @@ mod tests {
         };
         assert_eq!(
             trace_comment(&trace, DataKey::TraceContext(0)).as_deref(),
-            Some("trace context: test_solver::decode_button (tests/golden/aoc/2025/10/part2/test_solver.ska)")
+            Some("trace context: test_solver::decode_button (tests/golden/aoc/year2025/day10/part2/test_solver.ska)")
         );
         assert_eq!(
             trace_comment(&trace, DataKey::TraceLocation(0)).as_deref(),
-            Some("trace location: test_solver::decode_button (tests/golden/aoc/2025/10/part2/test_solver.ska:112:25)")
+            Some("trace location: test_solver::decode_button (tests/golden/aoc/year2025/day10/part2/test_solver.ska:112:25)")
         );
         assert!(trace_comment(&trace, DataKey::TraceLocation(1)).is_none());
         trace.strings[1] = "x".repeat(300).into_bytes();

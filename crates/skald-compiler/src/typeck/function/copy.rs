@@ -546,6 +546,14 @@ impl CallableChecker<'_, '_> {
         expression: &crate::resolve::ResolvedExpression,
     ) -> Option<ClassId> {
         match expression {
+            expression
+                if crate::typeck::expression::is_selected_operator_expression(expression) =>
+            {
+                match self.static_expression_type(expression) {
+                    Type::Class(class) => Some(class),
+                    _ => None,
+                }
+            }
             crate::resolve::ResolvedExpression::Binding(binding) => {
                 match self.binding_type(binding.binding) {
                     Type::Class(class) => Some(class),

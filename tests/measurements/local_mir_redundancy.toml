@@ -53,7 +53,7 @@ golden_runs = ["startup_entry_shutdown_and_ownership"]
 [[workload]]
 id = "solver/full-input"
 category = "solver"
-golden_build = "aoc/2025/10/part2/solver::solver::default"
+golden_build = "aoc/year2025/day10/part2/solver::solver::default"
 golden_runs = ["full_input"]
 
 [[workload]]

@@ -28,6 +28,8 @@ fn main() -> i64 {
     var combined: Str = left + right;
     var chained: Str = left + " " + "world";
     assert_eq_str(combined, "hello world");
+    assert_eq_str(left + right, "hello world");
+    assert_eq_str((left + " ") + "world", "hello world");
     assert_eq_str(chained, left.concat(right));
     assert_eq_str(left, "hello");
     assert_eq_str(right, " world");

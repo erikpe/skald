@@ -25,9 +25,14 @@ pub(super) fn validate(plan: &TestPlan) -> Result<(), PlanError> {
     let mut multiply_owned = Vec::new();
     for candidate in candidates {
         let mut owners = files.get(&candidate).cloned().unwrap_or_default();
-        for (root, owner) in &roots {
-            if candidate.starts_with(root) {
-                owners.insert(owner.clone());
+        // Explicit source and data references determine ownership. Directory
+        // roots cover supporting files but can also contain independently
+        // owned tests imported or read by an aggregate program.
+        if owners.is_empty() {
+            for (root, owner) in &roots {
+                if candidate.starts_with(root) {
+                    owners.insert(owner.clone());
+                }
             }
         }
         match owners.len() {

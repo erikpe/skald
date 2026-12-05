@@ -214,7 +214,7 @@ golden plan before compiling any workload.
 | `standard-library/generic-vector-values` | `standard_vec/vectors::generic_values::default` | `complete_element_and_lifecycle_profile` | Generic specialization, growth, ownership, and library code |
 | `standard-library/generic-vector-iteration` | `standard_vec/vectors::iteration::default` | `stored_values_generic_dispatch_and_loop_exits` | Generic iteration and stored scalar consumers |
 | `whole-world/reachability` | `whole_world_reachability/reachability::profile_equivalence::default` | `startup_entry_shutdown_and_ownership` | Reachability-adjusted definitions and static lifecycle |
-| `solver/full-input` | `aoc/2025/10/part2/solver::solver::default` | `full_input` | Largest available application-shaped solver workload |
+| `solver/full-input` | `aoc/year2025/day10/part2/solver::solver::default` | `full_input` | Largest available application-shaped solver workload |
 | `benchmark/generic-vector-growth` | `tests/benchmarks/generic_vec/growth.ska` | default process invocation | Allocation-heavy generic benchmark |
 | `benchmark/range-i64` | `tests/benchmarks/range_loop/i64_range.ska` | default process invocation | Signed range lowering |
 | `benchmark/while-i64` | `tests/benchmarks/range_loop/i64_while.ska` | default process invocation | Signed while-loop comparison |
