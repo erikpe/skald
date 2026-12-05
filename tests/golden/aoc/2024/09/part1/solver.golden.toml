@@ -1,0 +1,61 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "2333133121414131402\n" }
+expect = { stdout = { inline = "1928\n" } }
+
+[[test.run]]
+name = "small_example"
+stdin = { inline = "12345\n" }
+expect = { stdout = { inline = "60\n" } }
+
+[[test.run]]
+name = "no_gaps"
+stdin = { inline = "90909\n" }
+expect = { stdout = { inline = "513\n" } }
+
+[[test.run]]
+name = "zero_length_file"
+stdin = { inline = "012\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "zero_length_gaps"
+stdin = { inline = "10101\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "trailing_free_space"
+stdin = { inline = "1234\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "empty_disk"
+stdin = { inline = "0\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "only_free_space"
+stdin = { inline = "010\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "one_move"
+stdin = { inline = "111\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "multi_digit_file_ids"
+stdin = { inline = "101010101010101010101\n" }
+expect = { stdout = { inline = "385\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "6225730762521\n" } }

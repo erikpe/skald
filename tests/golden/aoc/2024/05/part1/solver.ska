@@ -1,0 +1,51 @@
+from std::i64 import BoxI64;
+from std::io import println_i64, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+class Rule {
+    before: BoxI64;
+    after: BoxI64;
+
+    init(before: i64, after: i64) {
+        self.before = BoxI64(before);
+        self.after = BoxI64(after);
+    }
+}
+
+fn score_update(ref line: Str, ref rules: Vec<Rule>) -> i64 {
+    var pages: Vec<Str> = line.split(",");
+    var positions: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    for (index in 0 .. (i64) pages.len()) {
+        positions[BoxI64(pages[index].to_i64()!)] = index;
+    }
+    for (rule in rules) {
+        if (positions.contains(rule.before) && positions.contains(rule.after)
+            && positions[rule.before] > positions[rule.after]) {
+            return 0;
+        }
+    }
+    return pages[(i64) pages.len() / 2].to_i64()!;
+}
+
+fn main() -> i64 {
+    var lines: Vec<Str> = read_stdin().splitlines();
+    var rules: Vec<Rule> = Vec<Rule>();
+    var reading_rules: bool = true;
+    var total: i64 = 0;
+    for (line in lines) {
+        if (line.len() == 0u) {
+            reading_rules = false;
+        }
+        elif (reading_rules) {
+            var pages: Vec<Str> = line.split("|");
+            rules.push(Rule(pages[0].to_i64()!, pages[1].to_i64()!));
+        }
+        else {
+            total = total + score_update(line, rules);
+        }
+    }
+    println_i64(total);
+    return 0;
+}

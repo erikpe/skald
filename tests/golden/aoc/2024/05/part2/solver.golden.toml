@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "47|53\n97|13\n97|61\n97|47\n75|29\n61|13\n75|53\n29|13\n97|29\n53|29\n61|53\n97|53\n61|29\n47|13\n75|47\n97|75\n47|61\n75|61\n47|29\n75|13\n53|13\n\n75,47,61,53,29\n97,61,53,29,13\n75,29,13\n75,97,47,61,53\n61,13,29\n97,13,75,29,47\n" }
+expect = { stdout = { inline = "123\n" } }
+
+[[test.run]]
+name = "transitive_chain"
+stdin = { inline = "1|2\n2|3\n\n3,2,1\n3,1,2\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "only_incorrect_updates"
+stdin = { inline = "9|5\n5|1\n\n9,5,1\n1,5,9\n9\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "missing_pages"
+stdin = { inline = "1|2\n2|3\n\n1,4,5\n4,2,5\n4,5,3\n3,9,1\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "cycle_outside_update"
+stdin = { inline = "1|2\n2|3\n3|1\n\n2,1,7\n1,2,7\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "longer_chain"
+stdin = { inline = "1|2\n2|3\n3|4\n4|5\n\n5,4,3,2,1\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "6004\n" } }

@@ -1,0 +1,65 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+
+fn main() -> i64 {
+    var disk_map: Str = read_stdin().splitlines()[0];
+    var file_count: i64 = (i64) ((disk_map.len() + 1u) / 2u);
+    var starts: i64[] = i64[]((u64) file_count);
+    var sizes: i64[] = i64[]((u64) file_count);
+    var gap_starts: i64[] = i64[](disk_map.len() / 2u);
+    var gap_sizes: i64[] = i64[](disk_map.len() / 2u);
+    var gaps: i64 = 0;
+    var position: i64 = 0;
+    for (index in 0 .. (i64) disk_map.len()) {
+        var size: i64 = (i64) (disk_map[index] - '0');
+        if (index % 2 == 0) {
+            starts[index / 2] = position;
+            sizes[index / 2] = size;
+        }
+        elif (size > 0) {
+            // A zero-length file can join two free spans into one larger gap.
+            if (gaps > 0 && gap_starts[gaps - 1] + gap_sizes[gaps - 1] == position) {
+                gap_sizes[gaps - 1] = gap_sizes[gaps - 1] + size;
+            }
+            else {
+                gap_starts[gaps] = position;
+                gap_sizes[gaps] = size;
+                gaps = gaps + 1;
+            }
+        }
+        position = position + size;
+    }
+
+    // Files have sizes 1..9. For each size, gaps already too small can be
+    // skipped permanently because the remaining gaps only shrink.
+    var first_gap: i64[] = i64[](10u);
+    var file: i64 = file_count;
+    while (file > 0) {
+        file = file - 1;
+        var size: i64 = sizes[file];
+        if (size == 0) {
+            continue;
+        }
+        var gap: i64 = first_gap[size];
+        while (gap < gaps && gap_sizes[gap] < size) {
+            gap = gap + 1;
+        }
+        first_gap[size] = gap;
+        if (gap < gaps && gap_starts[gap] < starts[file]) {
+            starts[file] = gap_starts[gap];
+            gap_starts[gap] = gap_starts[gap] + size;
+            gap_sizes[gap] = gap_sizes[gap] - size;
+            // The vacated span is to the right of every lower-ID file,
+            // so no later move can use it.
+        }
+    }
+
+    var checksum: i64 = 0;
+    for (id in 0 .. file_count) {
+        var size: i64 = sizes[id];
+        var positions: i64 = size * starts[id] + size * (size - 1) / 2;
+        checksum = checksum + id * positions;
+    }
+    println_i64(checksum);
+    return 0;
+}

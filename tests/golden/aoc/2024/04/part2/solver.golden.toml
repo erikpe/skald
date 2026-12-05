@@ -1,0 +1,66 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "MMMSXXMASM\nMSAMXMSMSA\nAMXSXMAAMM\nMSAMASMSMX\nXMASAMXAMM\nXXAMMXXAMA\nSMSMSASXSS\nSAXAMASAAA\nMAMMMXMMMM\nMXMXAXMASX\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "masked_example"
+stdin = { inline = ".M.S......\n..A..MSMS.\n.M.S.MAA..\n..A.ASMSM.\n.M.S.M....\n..........\nS.S.S.S.S.\n.A.A.A.A..\nM.M.M.M.M.\n..........\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "m_on_left"
+stdin = { inline = "M.S\n.A.\nM.S\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "m_on_right"
+stdin = { inline = "S.M\n.A.\nS.M\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "m_on_top"
+stdin = { inline = "M.M\n.A.\nS.S\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "m_on_bottom"
+stdin = { inline = "S.S\n.A.\nM.M\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "overlapping_matches"
+stdin = { inline = "M.S.M\n.A.A.\nM.S.M\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "one_diagonal_only"
+stdin = { inline = "M.M\n.A.\nM.S\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "plus_shape"
+stdin = { inline = ".M.\nMAS\n.S.\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "wrong_center"
+stdin = { inline = "M.S\n.X.\nM.S\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "too_small"
+stdin = { inline = "MA\nAS\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "2011\n" } }

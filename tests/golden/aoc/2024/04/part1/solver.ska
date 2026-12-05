@@ -1,0 +1,42 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var word: Str = "XMAS";
+    var total: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] != 'X') {
+                continue;
+            }
+            for (dy in -1 .. 2) {
+                for (dx in -1 .. 2) {
+                    if (dx == 0 && dy == 0) {
+                        continue;
+                    }
+                    var end_x: i64 = x + 3 * dx;
+                    var end_y: i64 = y + 3 * dy;
+                    if (end_x < 0 || end_x >= width || end_y < 0 || end_y >= height) {
+                        continue;
+                    }
+                    var matched: bool = true;
+                    for (step in 1 .. 4) {
+                        if (rows[y + step * dy][x + step * dx] != word[step]) {
+                            matched = false;
+                            break;
+                        }
+                    }
+                    if (matched) {
+                        total = total + 1;
+                    }
+                }
+            }
+        }
+    }
+    println_i64(total);
+    return 0;
+}

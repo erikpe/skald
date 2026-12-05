@@ -1,0 +1,53 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Antenna {
+    x: i64;
+    y: i64;
+    frequency: u8;
+
+    init(x: i64, y: i64, frequency: u8) {
+        self.x = x;
+        self.y = y;
+        self.frequency = frequency;
+    }
+}
+
+fn mark(mut ref antinodes: bool[][], x: i64, y: i64) -> i64 {
+    if (x < 0 || y < 0 || y >= (i64) antinodes.len()
+        || x >= (i64) antinodes[0].len() || antinodes[y][x]) {
+        return 0;
+    }
+    antinodes[y][x] = true;
+    return 1;
+}
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var antennas: Vec<Antenna> = Vec<Antenna>();
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] != '.') {
+                antennas.push(Antenna(x, y, rows[y][x]));
+            }
+        }
+    }
+
+    var antinodes: bool[][] = bool[][](rows.len(); row => bool[]((u64) width));
+    var total: i64 = 0;
+    for (left in 0 .. (i64) antennas.len()) {
+        var first: Antenna = antennas[left];
+        for (right in left + 1 .. (i64) antennas.len()) {
+            var second: Antenna = antennas[right];
+            if (first.frequency == second.frequency) {
+                total = total + mark(antinodes, 2 * first.x - second.x, 2 * first.y - second.y);
+                total = total + mark(antinodes, 2 * second.x - first.x, 2 * second.y - first.y);
+            }
+        }
+    }
+    println_i64(total);
+    return 0;
+}

@@ -1,0 +1,91 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "2333133121414131402\n" }
+expect = { stdout = { inline = "2858\n" } }
+
+[[test.run]]
+name = "small_example"
+stdin = { inline = "12345\n" }
+expect = { stdout = { inline = "132\n" } }
+
+[[test.run]]
+name = "no_gaps"
+stdin = { inline = "90909\n" }
+expect = { stdout = { inline = "513\n" } }
+
+[[test.run]]
+name = "zero_length_file"
+stdin = { inline = "012\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "zero_length_gaps"
+stdin = { inline = "10101\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "trailing_free_space"
+stdin = { inline = "1234\n" }
+expect = { stdout = { inline = "12\n" } }
+
+[[test.run]]
+name = "empty_disk"
+stdin = { inline = "0\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "only_free_space"
+stdin = { inline = "010\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "one_move"
+stdin = { inline = "111\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "multi_digit_file_ids"
+stdin = { inline = "101010101010101010101\n" }
+expect = { stdout = { inline = "385\n" } }
+
+[[test.run]]
+name = "exact_fit"
+stdin = { inline = "122\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "leftmost_gap_and_remainder"
+stdin = { inline = "13122\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "joined_gaps"
+stdin = { inline = "12023\n" }
+expect = { stdout = { inline = "12\n" } }
+
+[[test.run]]
+name = "joined_gap_larger_than_nine"
+stdin = { inline = "19099\n" }
+expect = { stdout = { inline = "90\n" } }
+
+[[test.run]]
+name = "free_space_only_to_right"
+stdin = { inline = "1012\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "smaller_file_moves_after_failed_fit"
+stdin = { inline = "12113\n" }
+expect = { stdout = { inline = "37\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "6250605700557\n" } }

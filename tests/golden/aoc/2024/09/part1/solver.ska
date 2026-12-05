@@ -1,0 +1,48 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+
+fn main() -> i64 {
+    var disk_map: Str = read_stdin().splitlines()[0];
+    var length: u64 = 0u;
+    for (digit in disk_map) {
+        length = length + (u64) (digit - '0');
+    }
+    var disk: i64[] = i64[](length);
+    var position: i64 = 0;
+    for (index in 0 .. (i64) disk_map.len()) {
+        var file: i64 = -1;
+        if (index % 2 == 0) {
+            file = index / 2;
+        }
+        for (block in 0 .. (i64) (disk_map[index] - '0')) {
+            disk[position] = file;
+            position = position + 1;
+        }
+    }
+
+    var left: i64 = 0;
+    var right: i64 = (i64) length - 1;
+    while (left < right) {
+        while (left < right && disk[left] != -1) {
+            left = left + 1;
+        }
+        while (left < right && disk[right] == -1) {
+            right = right - 1;
+        }
+        if (left < right) {
+            disk[left] = disk[right];
+            disk[right] = -1;
+            left = left + 1;
+            right = right - 1;
+        }
+    }
+
+    var checksum: i64 = 0;
+    for (index in 0 .. (i64) length) {
+        if (disk[index] != -1) {
+            checksum = checksum + index * disk[index];
+        }
+    }
+    println_i64(checksum);
+    return 0;
+}

@@ -1,0 +1,84 @@
+from std::i64 import BoxI64;
+from std::io import println_i64, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+class Rule {
+    before: BoxI64;
+    after: BoxI64;
+
+    init(before: i64, after: i64) {
+        self.before = BoxI64(before);
+        self.after = BoxI64(after);
+    }
+}
+
+fn score_update(ref line: Str, ref rules: Vec<Rule>) -> i64 {
+    var parts: Vec<Str> = line.split(",");
+    var pages: Vec<BoxI64> = Vec<BoxI64>();
+    var positions: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    for (index in 0 .. (i64) parts.len()) {
+        var page: BoxI64 = BoxI64(parts[index].to_i64()!);
+        positions[page] = index;
+        pages.push(page);
+    }
+
+    var length: i64 = (i64) pages.len();
+    var successors: bool[][] = bool[][](pages.len(); index => bool[](pages.len()));
+    var incoming: i64[] = i64[](pages.len());
+    var already_ordered: bool = true;
+    for (rule in rules) {
+        if (positions.contains(rule.before) && positions.contains(rule.after)) {
+            var before: i64 = positions[rule.before];
+            var after: i64 = positions[rule.after];
+            successors[before][after] = true;
+            incoming[after] = incoming[after] + 1;
+            if (before > after) {
+                already_ordered = false;
+            }
+        }
+    }
+    if (already_ordered) {
+        return 0;
+    }
+
+    var printed: bool[] = bool[](pages.len());
+    var ordered: Vec<BoxI64> = Vec<BoxI64>.with_capacity(pages.len());
+    for (rank in 0 .. length) {
+        // Choose a page with no remaining prerequisites. Ties follow input order.
+        var next: i64 = 0;
+        while (printed[next] || incoming[next] != 0) {
+            next = next + 1;
+        }
+        ordered.push(pages[next]);
+        printed[next] = true;
+        for (after in 0 .. length) {
+            if (successors[next][after]) {
+                incoming[after] = incoming[after] - 1;
+            }
+        }
+    }
+    return ordered[length / 2].value;
+}
+
+fn main() -> i64 {
+    var lines: Vec<Str> = read_stdin().splitlines();
+    var rules: Vec<Rule> = Vec<Rule>();
+    var reading_rules: bool = true;
+    var total: i64 = 0;
+    for (line in lines) {
+        if (line.len() == 0u) {
+            reading_rules = false;
+        }
+        elif (reading_rules) {
+            var pages: Vec<Str> = line.split("|");
+            rules.push(Rule(pages[0].to_i64()!, pages[1].to_i64()!));
+        }
+        else {
+            total = total + score_update(line, rules);
+        }
+    }
+    println_i64(total);
+    return 0;
+}

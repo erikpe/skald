@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "............\n........0...\n.....0......\n.......0....\n....0.......\n......A.....\n............\n............\n........A...\n.........A..\n............\n............\n" }
+expect = { stdout = { inline = "14\n" } }
+
+[[test.run]]
+name = "diagonal_pair"
+stdin = { inline = "..........\n..........\n..........\n....a.....\n..........\n.....a....\n..........\n..........\n..........\n..........\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "three_antennas"
+stdin = { inline = "..........\n..........\n..........\n....a.....\n........a.\n.....a....\n..........\n..........\n..........\n..........\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "antinode_on_other_frequency"
+stdin = { inline = "..........\n..........\n..........\n....a.....\n........a.\n.....a....\n..........\n......A...\n..........\n..........\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "overlap_and_occupied_positions"
+stdin = { inline = "aaa..\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "case_sensitive"
+stdin = { inline = "a.A\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "off_grid"
+stdin = { inline = "a.a\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "vertical_pair"
+stdin = { inline = ".\na\na\n.\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "no_pairs"
+stdin = { inline = "A.0\n...\n..a\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "305\n" } }

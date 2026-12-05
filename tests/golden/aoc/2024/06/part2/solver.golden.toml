@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "....#.....\n.........#\n..........\n..#.......\n.......#..\n..........\n.#..^.....\n........#.\n#.........\n......#...\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "single_position"
+stdin = { inline = "^\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "immediate_exit"
+stdin = { inline = ".^.\n...\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "straight_patrol"
+stdin = { inline = ".\n.\n^\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "open_area"
+stdin = { inline = ".....\n..^..\n.....\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "trapped_by_four_turns"
+stdin = { inline = "###\n#^.\n###\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "consecutive_turns"
+stdin = { inline = "###\n#^#\n#.#\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "corridor_revisits"
+stdin = { inline = "###..\n#^...\n###..\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1909\n" } }

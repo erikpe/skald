@@ -1,0 +1,114 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Patrol {
+    next: i64[];
+    ahead: i64[];
+    turns: i64[];
+    private seen: i64[];
+
+    init(states: u64) {
+        self.next = i64[](states);
+        self.ahead = i64[](states);
+        self.turns = i64[](states);
+        self.seen = i64[](states);
+    }
+
+    static fn create(ref rows: Vec<Str>) -> Patrol {
+        var height: i64 = (i64) rows.len();
+        var width: i64 = (i64) rows[0].len();
+        var states: u64 = (u64) (height * width * 4);
+        var result: Patrol = Patrol(states);
+        var dx: i64[] = i64[]{0, 1, 0, -1};
+        var dy: i64[] = i64[]{-1, 0, 1, 0};
+        for (y in 0 .. height) {
+            for (x in 0 .. width) {
+                for (direction in 0 .. 4) {
+                    var state: i64 = (y * width + x) * 4 + direction;
+                    result.turns[state] = (y * width + x) * 4 + (direction + 1) % 4;
+                    var next_x: i64 = x + dx[direction];
+                    var next_y: i64 = y + dy[direction];
+                    if (next_x < 0 || next_x >= width || next_y < 0 || next_y >= height) {
+                        result.ahead[state] = -1;
+                        result.next[state] = -1;
+                    }
+                    else {
+                        result.ahead[state] = next_y * width + next_x;
+                        if (rows[next_y][next_x] == '#') {
+                            result.next[state] = result.turns[state];
+                        }
+                        else {
+                            result.next[state] = result.ahead[state] * 4 + direction;
+                        }
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    mut fn loops(start: i64, obstacle: i64, trial: i64) -> bool {
+        var state: i64 = start;
+        while (state >= 0) {
+            if (self.seen[state] == trial) {
+                return true;
+            }
+            // Trial stamps reuse the state table without clearing it.
+            self.seen[state] = trial;
+            if (self.ahead[state] == obstacle) {
+                state = self.turns[state];
+            }
+            else {
+                state = self.next[state];
+            }
+        }
+        return false;
+    }
+}
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var start: i64 = 0;
+    var found: bool = false;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] == '^') {
+                start = y * width + x;
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            break;
+        }
+    }
+
+    var patrol: Patrol = Patrol.create(rows);
+    var visited: bool[] = bool[]((u64) (height * width));
+    visited[start] = true;
+    var state: i64 = start * 4;
+    var trial: i64 = 0;
+    var total: i64 = 0;
+    while (state >= 0) {
+        var following: i64 = patrol.next[state];
+        if (following < 0) {
+            break;
+        }
+        var position: i64 = following / 4;
+        if (!visited[position]) {
+            visited[position] = true;
+            trial = trial + 1;
+            // Only original-path cells can affect the patrol. Start each trial
+            // at its first changed turn, skipping the unchanged route prefix.
+            if (patrol.loops(patrol.turns[state], position, trial)) {
+                total = total + 1;
+            }
+        }
+        state = following;
+    }
+    println_i64(total);
+    return 0;
+}

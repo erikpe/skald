@@ -1,0 +1,66 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "190: 10 19\n3267: 81 40 27\n83: 17 5\n156: 15 6\n7290: 6 8 6 15\n161011: 16 10 13\n192: 17 8 14\n21037: 9 7 18 13\n292: 11 6 16 20\n" }
+expect = { stdout = { inline = "11387\n" } }
+
+[[test.run]]
+name = "left_to_right"
+stdin = { inline = "20: 2 3 4\n14: 2 3 4\n" }
+expect = { stdout = { inline = "20\n" } }
+
+[[test.run]]
+name = "operand_order"
+stdin = { inline = "18: 2 3 4\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "multiple_solutions_count_once"
+stdin = { inline = "3267: 81 40 27\n" }
+expect = { stdout = { inline = "3267\n" } }
+
+[[test.run]]
+name = "single_operand"
+stdin = { inline = "5: 5\n6: 5\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "zero_resets_and_identity"
+stdin = { inline = "5: 9 0 5\n10: 10 1\n7: 0 7\n" }
+expect = { stdout = { inline = "22\n" } }
+
+[[test.run]]
+name = "concatenation"
+stdin = { inline = "156: 15 6\n" }
+expect = { stdout = { inline = "156\n" } }
+
+[[test.run]]
+name = "large_intermediate_products"
+stdin = { inline = "5: 9223372036854775807 2 0 5\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "zero_digits_in_concatenation"
+stdin = { inline = "120: 12 0\n1002: 10 0 2\n" }
+expect = { stdout = { inline = "1122\n" } }
+
+[[test.run]]
+name = "concatenation_at_i64_limit"
+stdin = { inline = "9223372036854775807: 922337203685477580 7\n" }
+expect = { stdout = { inline = "9223372036854775807\n" } }
+
+[[test.run]]
+name = "large_right_operand"
+stdin = { inline = "5: 1 9223372036854775807\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "105517128211543\n" } }

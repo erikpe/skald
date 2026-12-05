@@ -1,0 +1,66 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "............\n........0...\n.....0......\n.......0....\n....0.......\n......A.....\n............\n............\n........A...\n.........A..\n............\n............\n" }
+expect = { stdout = { inline = "34\n" } }
+
+[[test.run]]
+name = "three_t_antennas"
+stdin = { inline = "T.........\n...T......\n.T........\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "horizontal_intermediate_cells"
+stdin = { inline = "a.a..\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "vertical_intermediate_cells"
+stdin = { inline = ".\na\n.\na\n.\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "diagonal_intermediate_cells"
+stdin = { inline = "a....\n.....\n..a..\n.....\n.....\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "steep_line"
+stdin = { inline = "a..\n...\n...\n...\n..a\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "intersecting_frequencies"
+stdin = { inline = "A...b\n...b.\n..A..\n.....\n.....\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "antinode_on_singleton_frequency"
+stdin = { inline = "a.B.a\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "overlapping_pairs"
+stdin = { inline = "a.a.a\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "case_sensitive"
+stdin = { inline = "a.A\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "no_pairs"
+stdin = { inline = "A.0\n...\n..a\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1150\n" } }

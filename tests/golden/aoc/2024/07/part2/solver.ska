@@ -1,0 +1,56 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn can_produce(ref numbers: Vec<i64>, index: i64, target: i64) -> bool {
+    if (index == 0) {
+        return numbers[0] == target;
+    }
+    // Undo the final operation. This preserves left-to-right evaluation
+    // without calculating potentially overflowing intermediate products.
+    var last: i64 = numbers[index];
+    if (last == 0 && target == 0) {
+        return true;
+    }
+    if (target >= last && can_produce(numbers, index - 1, target - last)) {
+        return true;
+    }
+    if (last != 0 && target % last == 0
+        && can_produce(numbers, index - 1, target / last)) {
+        return true;
+    }
+    // Undo concatenation by matching and removing the final operand's digits.
+    // This also handles zero and avoids overflowing a decimal scale factor.
+    var prefix: i64 = target;
+    var suffix: i64 = last;
+    while (true) {
+        if (prefix % 10 != suffix % 10) {
+            return false;
+        }
+        prefix = prefix / 10;
+        suffix = suffix / 10;
+        if (suffix == 0) {
+            break;
+        }
+    }
+    return can_produce(numbers, index - 1, prefix);
+}
+
+fn main() -> i64 {
+    var lines: Vec<Str> = read_stdin().splitlines();
+    var total: i64 = 0;
+    for (line in lines) {
+        var equation: Vec<Str> = line.split(": ");
+        var target: i64 = equation[0].to_i64()!;
+        var parts: Vec<Str> = equation[1].split(" ");
+        var numbers: Vec<i64> = Vec<i64>();
+        for (part in parts) {
+            numbers.push(part.to_i64()!);
+        }
+        if (can_produce(numbers, (i64) numbers.len() - 1, target)) {
+            total = total + target;
+        }
+    }
+    println_i64(total);
+    return 0;
+}

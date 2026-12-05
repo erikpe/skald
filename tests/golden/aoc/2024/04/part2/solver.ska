@@ -1,0 +1,25 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn is_mas_pair(first: u8, last: u8) -> bool {
+    return (first == 'M' && last == 'S') || (first == 'S' && last == 'M');
+}
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var total: i64 = 0;
+    for (y in 1 .. height - 1) {
+        for (x in 1 .. width - 1) {
+            if (rows[y][x] == 'A'
+                && is_mas_pair(rows[y - 1][x - 1], rows[y + 1][x + 1])
+                && is_mas_pair(rows[y - 1][x + 1], rows[y + 1][x - 1])) {
+                total = total + 1;
+            }
+        }
+    }
+    println_i64(total);
+    return 0;
+}

@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "MMMSXXMASM\nMSAMXMSMSA\nAMXSXMAAMM\nMSAMASMSMX\nXMASAMXAMM\nXXAMMXXAMA\nSMSMSASXSS\nSAXAMASAAA\nMAMMMXMMMM\nMXMXAXMASX\n" }
+expect = { stdout = { inline = "18\n" } }
+
+[[test.run]]
+name = "all_eight_directions"
+stdin = { inline = "S..S..S\n.A.A.A.\n..MMM..\nSAMXMAS\n..MMM..\n.A.A.A.\nS..S..S\n" }
+expect = { stdout = { inline = "8\n" } }
+
+[[test.run]]
+name = "horizontal_overlap"
+stdin = { inline = "SAMXMAS\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "vertical_overlap"
+stdin = { inline = "S\nA\nM\nX\nM\nA\nS\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "too_small"
+stdin = { inline = "XMA\nMAS\nASX\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "no_matches"
+stdin = { inline = "XXXX\nMMMM\nAAAA\nXXXX\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "2618\n" } }

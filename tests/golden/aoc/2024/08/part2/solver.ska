@@ -1,0 +1,80 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Antenna {
+    x: i64;
+    y: i64;
+    frequency: u8;
+
+    init(x: i64, y: i64, frequency: u8) {
+        self.x = x;
+        self.y = y;
+        self.frequency = frequency;
+    }
+}
+
+fn gcd(left: i64, right: i64) -> i64 {
+    var a: i64 = left;
+    var b: i64 = right;
+    if (a < 0) { a = -a; }
+    if (b < 0) { b = -b; }
+    while (b != 0) {
+        var remainder: i64 = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a;
+}
+
+fn mark_line(mut ref antinodes: bool[][], start_x: i64, start_y: i64, dx: i64, dy: i64) -> i64 {
+    var height: i64 = (i64) antinodes.len();
+    var width: i64 = (i64) antinodes[0].len();
+    var x: i64 = start_x;
+    var y: i64 = start_y;
+    var total: i64 = 0;
+    while (x >= 0 && x < width && y >= 0 && y < height) {
+        if (!antinodes[y][x]) {
+            antinodes[y][x] = true;
+            total = total + 1;
+        }
+        x = x + dx;
+        y = y + dy;
+    }
+    return total;
+}
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var antennas: Vec<Antenna> = Vec<Antenna>();
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] != '.') {
+                antennas.push(Antenna(x, y, rows[y][x]));
+            }
+        }
+    }
+
+    var antinodes: bool[][] = bool[][](rows.len(); row => bool[]((u64) width));
+    var total: i64 = 0;
+    for (left in 0 .. (i64) antennas.len()) {
+        var first: Antenna = antennas[left];
+        for (right in left + 1 .. (i64) antennas.len()) {
+            var second: Antenna = antennas[right];
+            if (first.frequency == second.frequency) {
+                var dx: i64 = second.x - first.x;
+                var dy: i64 = second.y - first.y;
+                // Reduce to the smallest grid step to include every collinear cell.
+                var divisor: i64 = gcd(dx, dy);
+                dx = dx / divisor;
+                dy = dy / divisor;
+                total = total + mark_line(antinodes, first.x, first.y, dx, dy);
+                total = total + mark_line(antinodes, first.x - dx, first.y - dy, -dx, -dy);
+            }
+        }
+    }
+    println_i64(total);
+    return 0;
+}

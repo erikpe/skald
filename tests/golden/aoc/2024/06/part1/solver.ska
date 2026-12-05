@@ -1,0 +1,45 @@
+from std::io import println_i64, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var x: i64 = 0;
+    var y: i64 = 0;
+    for (row in 0 .. height) {
+        for (column in 0 .. width) {
+            if (rows[row][column] == '^') {
+                x = column;
+                y = row;
+            }
+        }
+    }
+
+    var visited: bool[][] = bool[][](rows.len(); row => bool[]((u64) width));
+    var dx: i64[] = i64[]{0, 1, 0, -1};
+    var dy: i64[] = i64[]{-1, 0, 1, 0};
+    var direction: i64 = 0;
+    var total: i64 = 0;
+    while (true) {
+        if (!visited[y][x]) {
+            visited[y][x] = true;
+            total = total + 1;
+        }
+        var next_x: i64 = x + dx[direction];
+        var next_y: i64 = y + dy[direction];
+        if (next_x < 0 || next_x >= width || next_y < 0 || next_y >= height) {
+            break;
+        }
+        if (rows[next_y][next_x] == '#') {
+            direction = (direction + 1) % 4;
+        }
+        else {
+            x = next_x;
+            y = next_y;
+        }
+    }
+    println_i64(total);
+    return 0;
+}
