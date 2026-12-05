@@ -1,0 +1,44 @@
+schema = 1
+
+[[test]]
+name = "value"
+mode = "run"
+source = "value.ska"
+
+[[test.run]]
+name = "constructors_conversions_comparison_hashing"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "lifecycle"
+mode = "run"
+source = "lifecycle.ska"
+
+[[test.run]]
+name = "ownership_map_and_natural_sort"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "private_storage"
+mode = "compile-fail"
+source = "private_storage.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "member `_limbs` is private to class `BigInt`"
+
+[[test]]
+name = "private_constructor"
+mode = "compile-fail"
+source = "private_constructor.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "initializer of class `BigInt` is private"
+
+[[test]]
+name = "arithmetic"
+mode = "run"
+source = "arithmetic.ska"
+
+[[test.run]]
+name = "signed_add_sub_negate_carries_borrows_and_ownership"
+expect = { stdout = { inline = "" } }

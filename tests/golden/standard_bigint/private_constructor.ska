@@ -1,0 +1,7 @@
+from std::bigint import BigInt;
+
+fn main() -> i64 {
+    var storage: shared u64[] = new u64[](1u);
+    var value: BigInt = BigInt(false, storage, 1u);
+    return 0;
+}

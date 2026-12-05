@@ -1,0 +1,7 @@
+from std::bigint import BigInt;
+
+fn main() -> i64 {
+    var value: BigInt = BigInt.from_u64(42u);
+    var storage: shared u64[] = value._limbs;
+    return 0;
+}

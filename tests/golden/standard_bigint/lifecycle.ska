@@ -1,0 +1,91 @@
+from std::bigint import BigInt;
+from std::map import Map;
+from std::sort import Sort;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from std::vec import Vec;
+
+fn returned_copy() -> BigInt {
+    var original: BigInt = BigInt.from_i64(-9223372036854775808);
+    var copy: BigInt = original;
+    original = BigInt.zero();
+    return copy;
+}
+
+fn returned_abs() -> BigInt {
+    var negative: BigInt = returned_copy();
+    return negative.abs();
+}
+
+fn pass_value(value: BigInt) -> BigInt {
+    return value;
+}
+
+fn check_alias(ref value: BigInt) -> unit {
+    assert_eq_u64(value.to_u64()!, 9223372036854775808u);
+}
+
+fn replace(mut ref value: BigInt) -> unit {
+    value = BigInt.from_i64(7);
+}
+
+fn main() -> i64 {
+    var original: BigInt = returned_copy();
+    var saved: BigInt = BigInt(copy original);
+    var positive: BigInt = original.abs();
+    replace(original);
+    assert_eq_i64(original.to_i64()!, 7);
+    assert_eq_i64(saved.to_i64()!, -9223372036854775808);
+    check_alias(positive);
+    check_alias(returned_abs());
+    var heap: shared BigInt = new BigInt(copy saved);
+    var heap_copy: BigInt = BigInt(copy *heap);
+    heap = new BigInt(copy original);
+    assert_eq_i64(heap_copy.to_i64()!, -9223372036854775808);
+    var optional: BigInt? = pass_value(saved);
+    var extracted: BigInt = optional!;
+    optional = none;
+    assert_eq_i64(extracted.to_i64()!, -9223372036854775808);
+    saved = saved;
+    assert_eq_i64(saved.to_i64()!, -9223372036854775808);
+    for (iteration in 0 .. 100) {
+        var temporary: BigInt = saved;
+        temporary = returned_abs();
+        check_alias(temporary);
+    }
+
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    map[positive] = 42;
+    positive = BigInt.zero();
+    assert_eq_i64(map[returned_abs()], 42);
+    map[BigInt.from_u64(9223372036854775808u)] = 99;
+    assert_eq_u64(map.len(), 1u);
+    assert_eq_i64(map[returned_abs()], 99);
+    // Force growth and exercise distinct signed keys sharing magnitudes.
+    for (index in -40 .. 41) {
+        map[BigInt.from_i64(index)] = index;
+    }
+    for (index in -40 .. 41) {
+        assert_eq_i64(map[BigInt.from_i64(index)], index);
+    }
+    assert_true(map.remove(returned_abs()));
+    assert_eq_u64(map.len(), 81u);
+
+    var values: BigInt[] = BigInt[]{BigInt.from_u64(18446744073709551615u),
+        BigInt.from_i64(-1), BigInt.zero(), returned_copy(), BigInt.from_i64(1),
+        BigInt.from_i64(-1), returned_abs()};
+    var vector: Vec<BigInt> = Vec<BigInt>.from_array(values);
+    Sort<BigInt>.array(values);
+    Sort<BigInt>.vector(vector);
+    for (index in 0 .. (i64) values.len()) {
+        assert_true(values[index] == vector[index]);
+        if (index > 0) {
+            assert_true(values[index - 1] <= values[index]);
+        }
+    }
+    assert_eq_i64(values[0].to_i64()!, -9223372036854775808);
+    assert_eq_u64(values[6].to_u64()!, 18446744073709551615u);
+    values[0] = BigInt.zero();
+    vector.clear();
+    assert_eq_i64(saved.to_i64()!, -9223372036854775808);
+    return 0;
+}

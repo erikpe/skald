@@ -1,0 +1,79 @@
+from std::bigint import BigInt;
+from std::i64 import BoxI64;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
+
+fn main() -> i64 {
+    var zero: BigInt = BigInt.zero();
+    assert_true(zero.is_zero());
+    assert_false(zero.is_negative());
+    assert_eq_u64(zero.bit_length(), 0u);
+    assert_eq_i64(zero.to_i64()!, 0);
+    assert_eq_u64(zero.to_u64()!, 0u);
+    assert_true(zero == BigInt.from_i64(-0));
+    assert_true(zero == BigInt.from_u64(0u));
+    assert_false(zero.abs().is_negative());
+    assert_eq_u64(zero.hash_code(), BigInt.from_i64(0).hash_code());
+
+    var values: u64[] = u64[]{1u, 2u, 0x7fffffffu, 0x80000000u,
+        0xffffffffu, 0x100000000u, 0x100000001u, 0x100000002u,
+        0x1ffffffffu, 0x200000000u, 9223372036854775807u,
+        9223372036854775808u, 18446744073709551615u};
+    var lengths: u64[] = u64[]{1u, 2u, 31u, 32u, 32u, 33u, 33u, 33u,
+        33u, 34u, 63u, 64u, 64u};
+    for (index in 0 .. (i64) values.len()) {
+        var value: BigInt = BigInt.from_u64(values[index]);
+        assert_eq_u64(value.to_u64()!, values[index]);
+        assert_eq_u64(value.bit_length(), lengths[index]);
+        assert_false(value.is_negative());
+        assert_false(value.is_zero());
+        assert_true(value == value.abs());
+        if (values[index] <= 9223372036854775807u) {
+            assert_eq_i64(value.to_i64()!, (i64) values[index]);
+            var signed: BigInt = BigInt.from_i64((i64) values[index]);
+            assert_true(value == signed);
+            assert_eq_u64(value.hash_code(), signed.hash_code());
+        }
+        else {
+            assert_true(value.to_i64() is none);
+        }
+        for (other in 0 .. (i64) values.len()) {
+            var right: BigInt = BigInt.from_u64(values[other]);
+            var order: i64 = 0;
+            if (index < other) { order = -1; }
+            elif (index > other) { order = 1; }
+            assert_eq_i64(value.compare(right), order);
+            assert_true((value == right) == (index == other));
+            assert_true((value != right) == (index != other));
+            assert_true((value < right) == (index < other));
+            assert_true((value <= right) == (index <= other));
+            assert_true((value > right) == (index > other));
+            assert_true((value >= right) == (index >= other));
+        }
+    }
+    var signed_values: i64[] = i64[]{-9223372036854775808, -9223372036854775807,
+        -4294967296, -4294967295, -1, 0, 1, 4294967295, 4294967296, 9223372036854775807};
+    for (index in 0 .. (i64) signed_values.len()) {
+        var value: BigInt = BigInt.from_i64(signed_values[index]);
+        assert_eq_i64(value.to_i64()!, signed_values[index]);
+        assert_true(value.is_negative() == (signed_values[index] < 0));
+        if (value.is_negative()) {
+            assert_true(value.to_u64() is none);
+            assert_false(value.abs().is_negative());
+            assert_eq_u64(value.abs().to_u64()!, 0u - (u64) signed_values[index]);
+            assert_eq_u64(value.bit_length(), value.abs().bit_length());
+        }
+        for (other in 0 .. (i64) signed_values.len()) {
+            var right: BigInt = BigInt.from_i64(signed_values[other]);
+            var order: i64 = 0;
+            if (index < other) { order = -1; }
+            elif (index > other) { order = 1; }
+            assert_eq_i64(value.compare(right), order);
+        }
+    }
+    var minimum_abs: BigInt = BigInt.from_i64(-9223372036854775808).abs();
+    assert_true(minimum_abs.to_i64() is none);
+    assert_eq_u64(minimum_abs.to_u64()!, 9223372036854775808u);
+    assert_false(zero.equals(BoxI64(0)));
+    assert_true(zero.equals(BigInt.from_i64(0)));
+    return 0;
+}

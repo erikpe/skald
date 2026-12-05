@@ -1,0 +1,160 @@
+# Arbitrary-Precision Integer Values
+
+Status: **implemented value contract**. `std::bigint::BigInt` is an immutable
+signed integer value with primitive construction, checked conversion,
+comparison, hashing, collection integration, signed addition/subtraction, and
+unary negation. Multiplication, division, and decimal text conversion are not
+yet implemented. Primitive factories and additive arithmetic can construct
+values beyond primitive range; the magnitude representation grows with results.
+The [status matrix](STATUS.md) owns feature maturity.
+
+## Construction and observation
+
+```ska
+from std::bigint import BigInt;
+
+var negative: BigInt = BigInt.from_i64(-42);
+var magnitude: BigInt = negative.abs();
+var largest: BigInt = BigInt.from_u64(18446744073709551615u);
+var fits_signed: i64? = largest.to_i64(); // none
+```
+
+| API | Behavior |
+| --- | --- |
+| `static fn zero() -> BigInt` | Return canonical nonnegative zero. |
+| `static fn from_i64(value: i64) -> BigInt` | Exact signed construction, including -9223372036854775808. |
+| `static fn from_u64(value: u64) -> BigInt` | Exact unsigned construction, including 18446744073709551615. |
+| `fn to_i64() -> i64?` | Exact signed conversion; `none` outside the signed range. |
+| `fn to_u64() -> u64?` | Exact unsigned conversion; `none` for negative or oversized values. |
+| `fn is_zero() -> bool` | Whether the value is zero. |
+| `fn is_negative() -> bool` | Whether the value is strictly negative. |
+| `fn abs() -> BigInt` | Nonnegative magnitude sharing the original backing. |
+| `fn bit_length() -> u64` | Number of bits in the magnitude; zero returns zero. |
+| `fn compare(ref other: BigInt) -> i64` | Exactly -1, 0, or 1 for less, equal, or greater. |
+
+Conversions do not wrap or saturate. In particular, the absolute value of the
+signed minimum is a valid positive BigInt which converts to `u64` but not to
+`i64`. Its bit length is 64. There are no implicit primitive conversions.
+
+All six comparison operators are supported through `OpEq<BigInt>`,
+`OpLess<BigInt>`, `OpLessEq<BigInt>`, `OpGreater<BigInt>`, and
+`OpGreaterEq<BigInt>`. `!=` uses the ordinary equality protocol. Comparison is
+by mathematical value, including reversed magnitude order for negative values.
+
+## Signed addition, subtraction, and negation
+
+`OpAdd<BigInt, BigInt>`, `OpSub<BigInt, BigInt>`, and `OpNeg<BigInt>` provide
+`+`, binary `-`, and unary `-`. Their results are exact mathematical integers,
+including values outside both primitive integer ranges.
+
+```ska
+from std::bigint import BigInt;
+
+var one: BigInt = BigInt.from_i64(1);
+var wide: BigInt = BigInt.from_u64(18446744073709551615u) + one;
+var negative: BigInt = -wide;
+var restored: BigInt = wide - one;
+var primitive: u64 = restored.to_u64()!;
+```
+
+Both binary operators borrow their operands. A shared signed-dispatch helper
+chooses magnitude addition when effective signs agree and magnitude subtraction
+otherwise. For subtraction the effective right sign is inverted without copying
+its limbs. Equal magnitudes of opposite effective signs yield canonical zero.
+Negating zero also yields nonnegative zero; negating the signed primitive
+minimum produces its exact positive magnitude.
+
+A magnitude operation allocates one destination array, fills it using bounded
+u64 intermediates, then publishes through the normalizing factory. Adding two
+32-bit digits and a carry requires at most 33 bits. Subtraction compares a digit
+against the other digit plus borrow (at most 2^32), adding the radix explicitly
+when a borrow is needed. No signed overflow or wrapping limb arithmetic is
+needed. Logical normalization does not shrink-copy backing storage.
+
+Zero fast paths and negation share existing backing; source operands and any
+retained descriptors or map keys remain unchanged. Named self-use such as
+`value = value + value` and `value = value - value` follows ordinary owning
+assignment semantics.
+
+Capacity is checked before reserving an extra carry limb or allocating storage.
+A buffer may have at most `floor(u64::MAX / 32)` limbs, keeping magnitude bit
+length, signed indices, and its eight-byte-per-limb allocation size representable.
+The limit is an internal metadata bound, not an available-memory guarantee.
+An unrepresentable capacity panics with `BigInt: capacity overflow`; runtime
+allocation failure retains existing behavior. No public raw-capacity constructor
+is provided.
+
+## Equality, hashing, and collections
+
+`BigInt` implements `std::lang::Equatable` and `Hashable`.
+`equals(ref other: Obj)` returns false for objects outside the BigInt hierarchy;
+for BigInt views it compares the integer value. `hash_code()` depends only on
+the sign and normalized magnitude. Equal values have equal hashes regardless
+of factories, backing identity, copies, or use of `abs`. Exact hash numbers are
+not a persistent serialization contract.
+
+```ska
+from std::bigint import BigInt;
+from std::map import Map;
+from std::sort import Sort;
+
+var counts: Map<BigInt, i64> = Map<BigInt, i64>();
+counts[BigInt.from_u64(42u)] = 7;
+var count: i64 = counts[BigInt.from_i64(42)];
+var values: BigInt[] = BigInt[]{BigInt.from_i64(3), BigInt.from_i64(-2)};
+Sort<BigInt>.array(values);
+```
+
+`Sort<BigInt>.vector` also supports `Vec<BigInt>`. Hashing and comparison borrow
+their operands through `ref`; they do not copy limb arrays.
+
+## Representation and ownership
+
+The implementation owns these private final descriptor fields:
+
+- `_negative: bool`;
+- `_limbs: shared u64[]`;
+- `_length: u64`, the logical number of used limbs.
+
+Used limbs are little-endian base-2^32 digits stored in `u64`. Each is at most
+`0xffffffffu`. Nonzero values have a nonzero highest used limb. Zero has zero
+used limbs, a false sign, and shared private empty backing. Unused backing
+capacity is not part of the mathematical value. These details are internal,
+not caller-visible representation or serialization APIs.
+
+A private publication factory normalizes logical length and zero without
+copying or shrinking the backing. Fresh storage is mutable only while being
+built inside the library; published backing is never modified. The descriptor
+constructor, backing, and publication factory are inaccessible to callers.
+`final` protects descriptor slots; encapsulation and the absence of mutating
+methods protect the shared array contents.
+
+BigInt declares no custom copy constructor, assignment, or destructor.
+Synthesized field-wise lifecycle retains shared backing on copy, securely
+replaces it on assignment, and releases it on destruction. Explicit copy
+construction, owning parameters/results, arrays, vectors, optional values,
+heap copies, and borrowed aliases follow the ordinary language rules. Replacing
+one descriptor cannot alter values retained by copies or map keys. `abs` and unary negation share backing even when changing the sign, without
+mutating their source.
+
+## Costs and current limits
+
+| Operation | Cost |
+| --- | --- |
+| Zero construction | O(1), retaining the shared empty backing; no per-value allocation |
+| Primitive construction | O(1), at most one allocation for one or two limbs |
+| Copy, assignment, `abs`, unary negation | O(1) shared-descriptor operations; no limb copy |
+| Checked primitive conversion | O(1); rejects magnitudes with more than two used limbs |
+| Predicates | O(1) |
+| Bit length | O(1), inspecting only the highest used limb |
+| Comparison/equality | O(1) for differing signs or lengths; O(n) worst case for n limbs |
+| Hashing | O(n) in used limbs; no backing allocation |
+| Addition/subtraction | O(max(n, m)) time and result storage for n- and m-limb operands; at most one backing allocation, with allocation-free zero/cancellation fast paths |
+
+Last-owner destruction also reclaims backing through the existing runtime.
+The descriptor and operator implementation add no compiler intrinsic, runtime
+ABI, or native bigint dependency. The bounded `BigUnsigned` floating-parser
+helper retains its separate capacity and failure contracts.
+
+Tests and their inventory are in
+[standard bigint goldens](../../tests/golden/standard_bigint/README.md).

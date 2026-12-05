@@ -197,6 +197,9 @@ makes a result source-observable.
   snapshot, including the host invocation name at index zero, decoded from
   Linux `/proc/self/cmdline` by ordinary standard-library code. It does not
   change the parameterless entry function or runtime ABI.
+- [Big integers](BIGINT.md) defines immutable `std::bigint::BigInt` values,
+  checked primitive conversions, signed additive arithmetic, comparison, hashing,
+  and collection use.
 - [Sorting](SORTING.md) defines in-place array and vector heapsort, natural
   operator ordering, custom comparators, complexity, and ownership.
 - [Vectors](VECTORS.md) defines the implemented generic `std::vec::Vec<T>`

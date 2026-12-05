@@ -1,0 +1,128 @@
+from std::bigint import BigInt;
+from std::map import Map;
+from std::sort import Sort;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
+
+fn check_pair(left: i64, right: i64) -> unit {
+    var a: BigInt = BigInt.from_i64(left);
+    var b: BigInt = BigInt.from_i64(right);
+    var sum: BigInt = a + b;
+    var difference: BigInt = a - b;
+    assert_eq_i64(sum.to_i64()!, left + right);
+    assert_eq_i64(difference.to_i64()!, left - right);
+    assert_true(sum == b + a);
+    assert_eq_i64(a.to_i64()!, left);
+    assert_eq_i64(b.to_i64()!, right);
+    assert_eq_u64(sum.hash_code(), BigInt.from_i64(left + right).hash_code());
+    assert_eq_u64(difference.hash_code(), BigInt.from_i64(left - right).hash_code());
+}
+
+fn small_and_boundary_cases() -> unit {
+    for (a in -32 .. 33) {
+        for (b in -32 .. 33) {
+            check_pair(a, b);
+        }
+    }
+    var boundaries: i64[] = i64[]{-4294967297, -4294967296, -4294967295,
+        -1, 0, 1, 4294967295, 4294967296, 4294967297};
+    for (a in 0 .. (i64) boundaries.len()) {
+        for (b in 0 .. (i64) boundaries.len()) {
+            check_pair(boundaries[a], boundaries[b]);
+        }
+    }
+    var minimum: BigInt = BigInt.from_i64(-9223372036854775808);
+    var maximum: BigInt = BigInt.from_i64(9223372036854775807);
+    var one: BigInt = BigInt.from_u64(1u);
+    var extrema_sum: BigInt = minimum + maximum;
+    assert_eq_i64(extrema_sum.to_i64()!, -1);
+    assert_true(-minimum == maximum + one);
+    var positive_minimum: BigInt = -minimum;
+    assert_true(positive_minimum.to_i64() is none);
+    assert_eq_u64(positive_minimum.to_u64()!, 9223372036854775808u);
+    assert_true(-(-minimum) == minimum);
+    var negated_zero: BigInt = -BigInt.zero();
+    assert_false(negated_zero.is_negative());
+    assert_eq_u64(negated_zero.hash_code(), BigInt.zero().hash_code());
+}
+
+fn carry_borrow_and_normalization() -> unit {
+    var one: BigInt = BigInt.from_u64(1u);
+    var max_u64: BigInt = BigInt.from_u64(18446744073709551615u);
+    var two_pow_64: BigInt = max_u64 + one;
+    assert_eq_u64(two_pow_64.bit_length(), 65u);
+    assert_true(two_pow_64.to_u64() is none);
+    assert_true(two_pow_64.to_i64() is none);
+    assert_true(two_pow_64 - one == max_u64);
+    assert_true(two_pow_64 - max_u64 == one);
+    assert_true(max_u64 - two_pow_64 == -one);
+    var negative_max: BigInt = -max_u64;
+    assert_true(negative_max.to_i64() is none);
+    assert_true(negative_max.to_u64() is none);
+
+    var power: BigInt = one;
+    var filled: BigInt = BigInt.zero();
+    for (bit in 1 .. 514) {
+        power = power + power;
+        filled = filled + filled + one;
+        assert_eq_u64(power.bit_length(), (u64) bit + 1u);
+        assert_eq_u64(filled.bit_length(), (u64) bit);
+        assert_true(power - one == filled);
+        assert_true(power - filled == one);
+        assert_true(filled - power == -one);
+        assert_true(power + (-filled) == one);
+        assert_true((-power) + filled == -one);
+    }
+    // Normalization must ignore unused capacity and canonicalize cancellation.
+    var forty_two: BigInt = BigInt.from_i64(42);
+    var recovered: BigInt = power - (power - forty_two);
+    assert_true(recovered == forty_two);
+    assert_eq_u64(recovered.bit_length(), 6u);
+    assert_eq_i64(recovered.to_i64()!, 42);
+    assert_eq_u64(recovered.hash_code(), forty_two.hash_code());
+    var recovered_negative: BigInt = power - (power + forty_two);
+    assert_eq_i64(recovered_negative.to_i64()!, -42);
+    var cancelled: BigInt = power + (-power);
+    assert_true(cancelled.is_zero());
+    assert_false(cancelled.is_negative());
+    assert_true(cancelled == BigInt.zero());
+    assert_eq_u64(cancelled.hash_code(), BigInt.zero().hash_code());
+    var self_difference: BigInt = power - power;
+    assert_true(self_difference.is_zero());
+    assert_true(power - BigInt.zero() == power);
+    assert_true(BigInt.zero() - power == -power);
+    assert_true(BigInt.zero() + (-power) == -power);
+    assert_true(power + two_pow_64 - power == two_pow_64);
+}
+
+fn retained_values_and_wide_keys() -> unit {
+    var one: BigInt = BigInt.from_i64(1);
+    var original: BigInt = BigInt.from_u64(18446744073709551615u) + one;
+    var retained: BigInt = original;
+    var negative: BigInt = -original;
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    map[original] = 99;
+    original = original + original;
+    assert_eq_u64(original.bit_length(), 66u);
+    assert_eq_u64(retained.bit_length(), 65u);
+    assert_true(negative.abs() == retained);
+    assert_eq_i64(map[original - retained], 99);
+    map[-negative] = 100;
+    assert_eq_u64(map.len(), 1u);
+    assert_eq_i64(map[retained], 100);
+    original = original - original;
+    assert_true(original.is_zero());
+    assert_true(-negative == retained);
+    var values: BigInt[] = BigInt[]{retained + one, negative, retained, negative - one};
+    Sort<BigInt>.array(values);
+    assert_true(values[0] == negative - one);
+    assert_true(values[1] == negative);
+    assert_true(values[2] == retained);
+    assert_true(values[3] == retained + one);
+}
+
+fn main() -> i64 {
+    small_and_boundary_cases();
+    carry_borrow_and_normalization();
+    retained_values_and_wide_keys();
+    return 0;
+}

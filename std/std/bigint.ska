@@ -1,0 +1,304 @@
+from std::error import panic;
+from std::hash import mix_u64;
+from std::lang import Equatable, Hashable;
+from std::ops import OpEq, OpLess, OpLessEq, OpGreater, OpGreaterEq, OpAdd, OpSub, OpNeg;
+
+// Published backing is immutable. Ordinary descriptor copies retain its owner.
+public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
+    OpLess<BigInt>, OpLessEq<BigInt>, OpGreater<BigInt>, OpGreaterEq<BigInt>,
+    OpAdd<BigInt, BigInt>, OpSub<BigInt, BigInt>, OpNeg<BigInt> {
+    private final static _EMPTY: shared u64[] = new u64[]();
+    private final _negative: bool;
+    private final _limbs: shared u64[];
+    private final _length: u64;
+
+    private init(negative: bool, limbs: shared u64[], length: u64) {
+        self._negative = negative;
+        self._limbs = limbs;
+        self._length = length;
+    }
+
+    static fn zero() -> BigInt {
+        return BigInt(false, BigInt._EMPTY, 0u);
+    }
+
+    static fn from_u64(value: u64) -> BigInt {
+        return BigInt._from_magnitude(false, value);
+    }
+
+    static fn from_i64(value: i64) -> BigInt {
+        var magnitude: u64 = (u64) value;
+        if (value < 0) {
+            // Unsigned subtraction also handles the signed minimum exactly.
+            magnitude = 0u - magnitude;
+        }
+        return BigInt._from_magnitude(value < 0, magnitude);
+    }
+
+    private static fn _from_magnitude(negative: bool, magnitude: u64) -> BigInt {
+        if (magnitude == 0u) {
+            return BigInt.zero();
+        }
+        var length: u64 = 1u;
+        if (magnitude > 0xffffffffu) {
+            length = 2u;
+        }
+        var limbs: shared u64[] = BigInt._allocate_limbs(length);
+        limbs->[0] = magnitude & 0xffffffffu;
+        if (length == 2u) {
+            limbs->[1] = magnitude >> 32u;
+        }
+        return BigInt._from_parts(negative, limbs, length);
+    }
+
+    private static fn _maximum_limbs() -> u64 {
+        // Keep bit_length() representable. This also bounds allocation bytes
+        // (eight per limb) and signed array indices without overflowing either.
+        return 18446744073709551615u / 32u;
+    }
+
+    private static fn _allocate_limbs(length: u64) -> shared u64[] {
+        if (length > BigInt._maximum_limbs()) {
+            panic("BigInt: capacity overflow");
+        }
+        return new u64[](length);
+    }
+
+    // Only private scratch storage may enter this publication boundary. The
+    // caller must never mutate its backing after publishing the descriptor.
+    private static fn _from_parts(negative: bool, limbs: shared u64[], length: u64) -> BigInt {
+        var used: u64 = length;
+        while (used > 0u && limbs->[(i64) (used - 1u)] == 0u) {
+            used = used - 1u;
+        }
+        if (used == 0u) {
+            return BigInt.zero();
+        }
+        return BigInt(negative, limbs, used);
+    }
+
+    fn is_zero() -> bool {
+        return self._length == 0u;
+    }
+
+    fn is_negative() -> bool {
+        return self._negative;
+    }
+
+    fn abs() -> BigInt {
+        return BigInt(false, self._limbs, self._length);
+    }
+
+    fn op_neg() -> BigInt {
+        if (self.is_zero()) {
+            return self;
+        }
+        return BigInt(!self._negative, self._limbs, self._length);
+    }
+
+    fn op_add(ref other: BigInt) -> BigInt {
+        return self._combine(other, false);
+    }
+
+    fn op_sub(ref other: BigInt) -> BigInt {
+        return self._combine(other, true);
+    }
+
+    private fn _combine(ref other: BigInt, subtract: bool) -> BigInt {
+        if (other.is_zero()) {
+            return self;
+        }
+        if (self.is_zero()) {
+            if (subtract) {
+                return -other;
+            }
+            return other;
+        }
+        var right_negative: bool = other._negative != subtract;
+        if (self._negative == right_negative) {
+            return self._add_magnitude(other);
+        }
+        var order: i64 = self._compare_magnitude(other);
+        if (order == 0) {
+            return BigInt.zero();
+        }
+        if (order > 0) {
+            return self._subtract_magnitude(other, self._negative);
+        }
+        return other._subtract_magnitude(self, right_negative);
+    }
+
+    private fn _limb_or_zero(index: u64) -> u64 {
+        if (index >= self._length) {
+            return 0u;
+        }
+        return self._limbs->[(i64) index];
+    }
+
+    private fn _add_magnitude(ref other: BigInt) -> BigInt {
+        var length: u64 = self._length;
+        if (other._length > length) {
+            length = other._length;
+        }
+        // Check before adding the spare carry limb; do not wrap capacity.
+        if (length >= BigInt._maximum_limbs()) {
+            panic("BigInt: capacity overflow");
+        }
+        var capacity: u64 = length + 1u;
+        var limbs: shared u64[] = BigInt._allocate_limbs(capacity);
+        var carry: u64 = 0u;
+        for (index in 0u .. length) {
+            // Two base-2^32 digits plus a one-bit carry need at most 33 bits.
+            var sum: u64 = self._limb_or_zero(index) + other._limb_or_zero(index) + carry;
+            limbs->[(i64) index] = sum & 0xffffffffu;
+            carry = sum >> 32u;
+        }
+        limbs->[(i64) length] = carry;
+        return BigInt._from_parts(self._negative, limbs, capacity);
+    }
+
+    // Requires self's magnitude to be strictly greater than other's.
+    private fn _subtract_magnitude(ref other: BigInt, negative: bool) -> BigInt {
+        var limbs: shared u64[] = BigInt._allocate_limbs(self._length);
+        var borrow: u64 = 0u;
+        for (index in 0u .. self._length) {
+            var left: u64 = self._limbs->[(i64) index];
+            // The subtrahend can equal 2^32, but still fits comfortably in u64.
+            var right: u64 = other._limb_or_zero(index) + borrow;
+            if (left >= right) {
+                limbs->[(i64) index] = left - right;
+                borrow = 0u;
+            }
+            else {
+                limbs->[(i64) index] = 0x100000000u + left - right;
+                borrow = 1u;
+            }
+        }
+        return BigInt._from_parts(negative, limbs, self._length);
+    }
+
+    fn bit_length() -> u64 {
+        if (self.is_zero()) {
+            return 0u;
+        }
+        var top: u64 = self._limbs->[(i64) (self._length - 1u)];
+        var bits: u64 = 0u;
+        while (top != 0u) {
+            top = top >> 1u;
+            bits = bits + 1u;
+        }
+        return (self._length - 1u) * 32u + bits;
+    }
+
+    // The caller has established that the magnitude occupies at most two limbs.
+    private fn _small_magnitude() -> u64 {
+        var magnitude: u64 = 0u;
+        var index: u64 = self._length;
+        while (index > 0u) {
+            index = index - 1u;
+            magnitude = (magnitude << 32u) | self._limbs->[(i64) index];
+        }
+        return magnitude;
+    }
+
+    fn to_u64() -> u64? {
+        if (self._negative || self._length > 2u) {
+            return none;
+        }
+        return self._small_magnitude();
+    }
+
+    fn to_i64() -> i64? {
+        if (self._length > 2u) {
+            return none;
+        }
+        var magnitude: u64 = self._small_magnitude();
+        if (self._negative) {
+            if (magnitude > 9223372036854775808u) {
+                return none;
+            }
+            if (magnitude == 9223372036854775808u) {
+                return -9223372036854775808;
+            }
+            return -((i64) magnitude);
+        }
+        if (magnitude > 9223372036854775807u) {
+            return none;
+        }
+        return (i64) magnitude;
+    }
+
+    private fn _compare_magnitude(ref other: BigInt) -> i64 {
+        if (self._length < other._length) {
+            return -1;
+        }
+        if (self._length > other._length) {
+            return 1;
+        }
+        var index: u64 = self._length;
+        while (index > 0u) {
+            index = index - 1u;
+            var left: u64 = self._limbs->[(i64) index];
+            var right: u64 = other._limbs->[(i64) index];
+            if (left < right) {
+                return -1;
+            }
+            if (left > right) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    fn compare(ref other: BigInt) -> i64 {
+        if (self._negative != other._negative) {
+            if (self._negative) {
+                return -1;
+            }
+            return 1;
+        }
+        var order: i64 = self._compare_magnitude(other);
+        if (self._negative) {
+            return -order;
+        }
+        return order;
+    }
+
+    fn op_eq(ref other: BigInt) -> bool {
+        return self.compare(other) == 0;
+    }
+
+    fn op_less(ref other: BigInt) -> bool {
+        return self.compare(other) < 0;
+    }
+
+    fn op_less_eq(ref other: BigInt) -> bool {
+        return self.compare(other) <= 0;
+    }
+
+    fn op_greater(ref other: BigInt) -> bool {
+        return self.compare(other) > 0;
+    }
+
+    fn op_greater_eq(ref other: BigInt) -> bool {
+        return self.compare(other) >= 0;
+    }
+
+    fn equals(ref other: Obj) -> bool {
+        if (!(other is BigInt)) {
+            return false;
+        }
+        return self.compare((BigInt) other) == 0;
+    }
+
+    fn hash_code() -> u64 {
+        var hash: u64 = mix_u64(0x626967696e740001u ^ self._length);
+        if (self._negative) {
+            hash = mix_u64(hash ^ 1u);
+        }
+        for (index in 0u .. self._length) {
+            hash = mix_u64(hash ^ self._limbs->[(i64) index]);
+        }
+        return hash;
+    }
+}
