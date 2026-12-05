@@ -118,3 +118,15 @@ and comparison, requires exact policy/semantic/artifact/observation parity,
 applies the immutable RA09 gates, classifies every allocator-path stack slot,
 and reproduces the recorded go decision. The retained bundle and invocation
 are owned by the same guide.
+
+`generate_bigint_references.py` regenerates the versioned Python-integer oracle
+consumed by the [bigint goldens](../tests/golden/standard_bigint/README.md).
+`make bigint-reference-check` compares committed bytes without rewriting them;
+ordinary goldens require no Python process.
+
+`measure_bigint.py` measures batched conversion, multiplication/division, and
+copy/negation with matched zero-iteration setup baselines, checked checksums,
+artifact identities, and native allocation-call observations. Run
+`make bigint-benchmark`; see [BigInt measurements](../docs/development/BIGINT_MEASUREMENTS.md)
+for the exact protocol, retained data, and limitations. These scripts use the
+existing measurement-support helpers and have no timing gates.

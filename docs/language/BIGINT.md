@@ -294,3 +294,20 @@ helper retains its separate capacity and failure contracts.
 
 Tests and their inventory are in
 [standard bigint goldens](../../tests/golden/standard_bigint/README.md).
+
+## Validation and measured scope
+
+The generated Python-integer differential corpus exercises primitive factories,
+all arithmetic/comparison entry points, floor division, conversion, and hashing
+through 8,192-bit operands and 16,384-bit products. Collection/lifecycle coverage
+includes keys through 2,055 bits. These are tested ranges, not library size
+limits. Larger values remain subject to the documented metadata/allocation
+bounds; the deterministic corpus is not an exhaustive correctness proof.
+
+The opt-in [measurement protocol](../development/BIGINT_MEASUREMENTS.md) covers
+100/1,000/10,000-digit conversion, balanced and unbalanced multiplication and
+division, and shared copies/negation. It retains raw timing samples, setup
+baselines, toolchain/source/runtime identities, and native allocation-call
+observations. Timings are local observations with no correctness thresholds.
+The current schoolbook/long-division/chunk-conversion complexity contracts
+remain unchanged; no speculative advanced arithmetic algorithm is introduced.

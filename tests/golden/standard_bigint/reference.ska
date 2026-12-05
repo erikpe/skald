@@ -1,0 +1,79 @@
+from std::bigint import BigInt, DivRem;
+from std::io import read_stdin;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_eq_u64, assert_eq_str, assert_true, fail;
+from std::vec import Vec;
+
+fn decimal(ref value: BigInt, ref expected: Str, ref name: Str) -> unit {
+    if (value.to_string() != expected) {
+        fail(name + ": decimal mismatch; expected " + expected + ", got " + value.to_string());
+    }
+}
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_eq_str(header[0], "bigint-reference-v1");
+    assert_eq_str(header[1], "seed=2406");
+    assert_eq_i64((i64) rows.len() - 1, header[2][6:].to_i64()!);
+    for (index in 1 .. (i64) rows.len()) {
+        var f: Vec<Str> = rows[index].split("|");
+        var a: BigInt = BigInt.parse(f[1])!;
+        var b: BigInt = BigInt.parse(f[2])!;
+        decimal(a, f[1], f[0]);
+        decimal(b, f[2], f[0]);
+        var sum: BigInt = a + b;
+        var difference: BigInt = a - b;
+        var product: BigInt = a * b;
+        decimal(sum, f[3], f[0]);
+        decimal(difference, f[4], f[0]);
+        decimal(product, f[5], f[0]);
+        var magnitude: BigInt = a.abs();
+        var negative: BigInt = -a;
+        decimal(magnitude, f[9], f[0]);
+        decimal(negative, f[10], f[0]);
+        assert_eq_u64(a.bit_length(), f[11].to_u64()!);
+        var order: i64 = f[8].to_i64()!;
+        assert_eq_i64(a.compare(b), order);
+        assert_true((a == b) == (order == 0));
+        assert_true((a != b) == (order != 0));
+        assert_true((a < b) == (order < 0));
+        assert_true((a <= b) == (order <= 0));
+        assert_true((a > b) == (order > 0));
+        assert_true((a >= b) == (order >= 0));
+        if (f[12] == "none") {
+            assert_true(a.to_i64() is none);
+        }
+        else {
+            var native: i64 = f[12].to_i64()!;
+            assert_eq_i64(a.to_i64()!, native);
+            assert_true(BigInt.from_i64(native) == a);
+        }
+        if (f[13] == "none") {
+            assert_true(a.to_u64() is none);
+        }
+        else {
+            var native: u64 = f[13].to_u64()!;
+            assert_eq_u64(a.to_u64()!, native);
+            assert_true(BigInt.from_u64(native) == a);
+        }
+        var spelling: Str = "000" + f[1];
+        if (a.is_negative()) {
+            spelling = "-000" + f[1][1:];
+        }
+        var equivalent: BigInt = BigInt.parse(spelling)!;
+        assert_true(a.equals(equivalent));
+        assert_eq_u64(a.hash_code(), equivalent.hash_code());
+        if (!b.is_zero()) {
+            var both: DivRem = a.div_rem(b);
+            decimal(both.quotient, f[6], f[0]);
+            decimal(both.remainder, f[7], f[0]);
+            var quotient: BigInt = a / b;
+            var remainder: BigInt = a % b;
+            decimal(quotient, f[6], f[0]);
+            decimal(remainder, f[7], f[0]);
+            assert_true(both.quotient * b + both.remainder == a);
+        }
+    }
+    return 0;
+}

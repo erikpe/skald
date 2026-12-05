@@ -21,6 +21,9 @@ The native-pipeline phase baseline and placement scalability protocol are
 documented in
 [Placement Checking Performance](PLACEMENT_CHECKING_PERFORMANCE.md).
 
+The bigint arithmetic/conversion measurements and reference regeneration are
+documented in [BigInt Measurements](BIGINT_MEASUREMENTS.md).
+
 ## Prerequisites
 
 Skald development currently requires:

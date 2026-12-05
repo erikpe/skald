@@ -1,6 +1,6 @@
 # Arbitrary-Precision Integer Standard Library Roadmap
 
-Status: in progress; BI01–BI05 are complete; BI06 is next.
+Status: in progress; BI01–BI06 are complete; BI07 is next.
 Planning baseline: `528605d5243eb767972c9e2d33637d7502372502`.
 Implementation baseline: `528605d5243eb767972c9e2d33637d7502372502`
 (the planning documents were uncommitted at the start of BI01).
@@ -108,7 +108,7 @@ separately scoped prerequisite; do not silently expand a library task.
 - [x] BI03 — Multiplication
 - [x] BI04 — Division and floor remainder
 - [x] BI05 — Decimal parsing and formatting
-- [ ] BI06 — Differential coverage, integration, and efficiency measurements
+- [x] BI06 — Differential coverage, integration, and efficiency measurements
 - [ ] BI07 — Cumulative review, cleanup, and closure
 
 ## PR-sized implementation sequence
@@ -311,7 +311,8 @@ an allocation-free in-place division kernel shared with single-limb division.
 Growth copies the logical prefix with one slice assignment. Formatting sizes
 its output before rendering and uses the existing copying Str constructor.
 No compiler/runtime change or new public storage-adoption API was introduced.
-The implementation remains uncommitted relative to the BI05 baseline. No Rust
+The BI05 implementation was subsequently committed as
+`f8dedccf64eb99eb645cb6c61cb9ded7fb4be79a`. No Rust
 or manifest changes require an additional MSRV check for this task.
 
 Two reproduced compiler issues (direct object-to-optional return and missing
@@ -322,26 +323,29 @@ within working compiler paths; their retention is recorded below.
 
 ### BI06 — Differential coverage, integration, and efficiency measurements
 
+Task baseline: `f8dedccf64eb99eb645cb6c61cb9ded7fb4be79a`
+(the validated BI05 implementation).
+
 **Purpose:** Validate the complete public API independently and establish
 measured performance before considering more complicated algorithms.
 
-- [ ] Add a deterministic Python-integer reference generator under `scripts/`,
+- [x] Add a deterministic Python-integer reference generator under `scripts/`,
   with committed golden fixtures for constructors, arithmetic, comparison,
   decimal conversion, and signed floor div/rem. Include seed/version and
   regeneration instructions; normal golden runs consume fixtures without
   requiring Python. Cover values through several thousand bits, limb boundaries,
   long carry chains, and division estimate-correction cases.
-- [ ] Exercise arbitrary-size map keys, equal values built by different
+- [x] Exercise arbitrary-size map keys, equal values built by different
   calculations, natural array/Vec sorting, alias operands, returned temporaries,
   and shared-copy independence through public APIs.
-- [ ] Measure parsing/formatting at roughly 100, 1,000, and 10,000 digits, balanced
+- [x] Measure parsing/formatting at roughly 100, 1,000, and 10,000 digits, balanced
   and unbalanced multiplication/division at representative limb counts, and
   copy/negation scaling. Record toolchain, optimization flags, inputs, and
   repeatable commands. Keep timing thresholds out of correctness tests.
-- [ ] Inspect ownership/allocation behavior: shared copies and negation must not
+- [x] Inspect ownership/allocation behavior: shared copies and negation must not
   duplicate limbs, and arithmetic inner loops must not allocate. Fix failures of
   these design requirements here; record unrelated optimization ideas separately.
-- [ ] Document achieved complexity, measured limits, and fixture/measurement
+- [x] Document achieved complexity, measured limits, and fixture/measurement
   regeneration. Use the existing Makefile validation interface; no new CI.
 
 **Tests:** Reference-fixture regeneration diff, all bigint goldens, affected
@@ -351,6 +355,32 @@ collection/string goldens, measurements, and `make check`. Use
 **Exit criteria:** Every supported operation agrees with independent reference
 cases, collection/lifecycle integration works, and measured behavior supports
 the allocation/complexity claims without speculative advanced algorithms.
+
+BI06 validation: `make bigint-reference-check` confirms byte-for-byte
+regeneration of all 386 version-1/seed-2406 reference cases. All 15 focused
+bigint golden leaves pass; `make measurement-support-test` passes all 77 tests,
+including oracle/check-mode and measurement inspection tests. `make check`
+passes all repository gates, including 1,167 golden leaves (995 executions and
+172 compile-fail cases). No Rust target, manifest, or supported syntax changed,
+so an additional MSRV gate is not required for this task.
+
+The retained [measurement protocol and results](../development/BIGINT_MEASUREMENTS.md)
+record 27 workload shapes, one warmup pair and five measured baseline/batch
+pairs per shape, checked Python checksums, exact source/compiler/runtime/input
+identities, all samples, and native allocation-call observations. Copies and
+negation stay around 0.14–0.15 microseconds across 1/32/512 limbs; 10,000-digit
+parse/format estimates are about 12.6/7.3 milliseconds on the recorded host.
+These are local baseline-adjusted consistency observations, not timing gates.
+Native/source inspection confirms shared-copy ownership, pre-loop arithmetic
+allocation, geometric parse growth, and allocation-free formatter chunk loops.
+
+No production bigint implementation or compiler/runtime change was needed.
+The large-arithmetic profiling candidate is recorded in discoveries rather
+than selecting a speculative advanced algorithm. Generator, oracle fixtures,
+integration tests, benchmark worker/collector/unit tests, retained report, and
+measurement guide are permanent validation assets. The task is uncommitted
+relative to its baseline; BI07 must include these untracked/working-tree assets
+in its cumulative review.
 
 ### BI07 — Cumulative review, cleanup, and closure
 
@@ -396,7 +426,7 @@ complete and measured; any parser migration is separate work.
 
 ## Artifact ledger
 
-No temporary public adapters or exports were introduced in BI01–BI05. Record each
+No temporary public adapters or exports were introduced in BI01–BI06. Record each
 introduced bridge, workaround, adapter, or temporary export here with its
 introducing task/commit, removal task, and final disposition. Committed reference
 fixtures and their generator are permanent test assets, not temporary scaffolding.
@@ -407,3 +437,11 @@ Supported-form choices retained during BI05:
 | --- | --- | --- | --- |
 | `std/std/bigint.ska`, `BigInt.parse` exact `zero`/`result` locals | BI05 | Retain through this roadmap; reassess after the optional-produced-return compiler finding is resolved | Ordinary named publication values ensure valid destination storage; no API or algorithm change |
 | `tests/golden/standard_bigint/decimal.ska`, explicit malformed-input assertions | BI05 | Retain the grammar coverage; array-loop consolidation is optional after the backend body-retention finding is resolved | Direct assertions compile and test the same invalid-input cases without a helper API |
+
+BI06 permanent asset ownership: `scripts/generate_bigint_references.py` owns
+`tests/golden/standard_bigint/reference_input.txt`; its native reader and
+integration goldens stay in that test family. `scripts/measure_bigint.py` owns
+the worker in `tests/benchmarks/bigint/`, ignored run artifacts, and the retained
+report in `tests/measurements/bigint/`. Python helper tests remain under
+`scripts/tests/`; the measurement guide is the authoritative protocol/result
+summary. Retain these assets through closure, with no scheduled removal.

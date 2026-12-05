@@ -12,7 +12,7 @@ CLEANUP_BASELINE_ARGS ?=
 	golden-release-tools golden-expectations-test golden-test \
 	golden-release-test golden-filter golden-exact \
 	golden-determinism-test runtime-test runtime-trace-benchmark test-core test \
-	generic-vec-benchmark range-loop-benchmark cleanup-baseline \
+	generic-vec-benchmark range-loop-benchmark bigint-reference-check bigint-benchmark cleanup-baseline \
 	mir-redundancy-measure \
 	msrv-check robustness-long check-core check check-long
 
@@ -51,6 +51,8 @@ help:
 	@echo "  make measurement-support-test Run measurement harness unit tests"
 	@echo "  make runtime-trace-benchmark Compare enabled and omitted panic trace overhead"
 	@echo "  make generic-vec-benchmark Measure representative generic Vec growth"
+	@echo "  make bigint-reference-check Verify the committed Python-integer reference corpus"
+	@echo "  make bigint-benchmark Measure bigint operations with matched setup baselines"
 	@echo "  make range-loop-benchmark Compare fused ranges with matched while loops"
 	@echo "  make cleanup-baseline Capture the repository cleanup measurement baseline"
 	@echo "  make mir-redundancy-measure Measure the reviewed final-MIR redundancy corpus"
@@ -145,6 +147,12 @@ runtime-trace-benchmark: runtime golden-tools
 
 generic-vec-benchmark: runtime golden-tools
 	python3 scripts/measure_generic_vec.py --compiler $(GOLDEN_COMPILER)
+
+bigint-reference-check:
+	python3 scripts/generate_bigint_references.py --check
+
+bigint-benchmark: runtime golden-tools
+	python3 scripts/measure_bigint.py --compiler $(GOLDEN_COMPILER)
 
 range-loop-benchmark: runtime golden-tools
 	python3 scripts/measure_range_loops.py --compiler $(GOLDEN_COMPILER) --require-target

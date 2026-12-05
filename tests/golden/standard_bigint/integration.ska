@@ -1,0 +1,84 @@
+from std::bigint import BigInt, DivRem;
+from std::map import Map;
+from std::sort import Sort;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from std::vec import Vec;
+
+fn power(bits: i64) -> BigInt {
+    var result: BigInt = BigInt.from_i64(1);
+    for (bit in 0 .. bits) {
+        result = result + result;
+    }
+    return result;
+}
+
+fn returned_value() -> BigInt {
+    var value: BigInt = BigInt.parse("1234567890123456789012345678901234567890")!;
+    return value;
+}
+
+fn alias_sum(ref a: BigInt, ref b: BigInt) -> BigInt {
+    return a + b;
+}
+
+fn square(mut ref value: BigInt) -> unit {
+    value = value * value;
+}
+
+fn main() -> i64 {
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    var values: Vec<BigInt> = Vec<BigInt>();
+    var one: BigInt = BigInt.from_i64(1);
+    // Force map/vector growth with independently calculated equal keys.
+    for (index in 0 .. 40) {
+        var value: BigInt = power(65 + index * 51) + BigInt.from_i64(index);
+        var negative: BigInt = -value;
+        map[value] = index;
+        map[negative] = -index - 1;
+        values.push(value);
+        values.push(negative);
+        var equivalent: BigInt = (value - one) + one;
+        assert_eq_i64(map[equivalent], index);
+        var parsed: BigInt = BigInt.parse(value.to_string())!;
+        assert_eq_u64(parsed.hash_code(), equivalent.hash_code());
+        assert_eq_i64(map[-parsed], -index - 1);
+        value = BigInt.zero();
+        negative = BigInt.zero();
+    }
+    assert_eq_u64(map.len(), 80u);
+    var array: BigInt[] = values.to_array();
+    var vector: Vec<BigInt> = values;
+    values.clear();
+    Sort<BigInt>.array(array);
+    Sort<BigInt>.vector(vector);
+    for (index in 0 .. (i64) array.len()) {
+        assert_true(array[index] == vector[index]);
+        if (index > 0) {
+            assert_true(array[index - 1] < array[index]);
+        }
+        assert_eq_i64(map[array[index]], map[vector[index]]);
+    }
+    var retained: BigInt = array[0];
+    var hash: u64 = retained.hash_code();
+    array[0] = BigInt.zero();
+    var changed: BigInt = vector[0];
+    square(changed);
+    vector[0] = changed;
+    assert_eq_u64(retained.hash_code(), hash);
+    assert_true(vector[0] != retained);
+    assert_true(map.remove(retained));
+    assert_eq_u64(map.len(), 79u);
+    var sum: BigInt = alias_sum(returned_value(), returned_value());
+    assert_true(sum == returned_value() + returned_value());
+    var optional: BigInt? = sum;
+    var extracted: BigInt = optional!;
+    optional = none;
+    sum = BigInt.zero();
+    assert_true(extracted == returned_value() + returned_value());
+    var both: DivRem = extracted.div_rem(returned_value());
+    var kept: DivRem = both;
+    both = DivRem(BigInt.zero(), BigInt.zero());
+    assert_eq_i64(kept.quotient.to_i64()!, 2);
+    assert_true(kept.remainder.is_zero());
+    return 0;
+}

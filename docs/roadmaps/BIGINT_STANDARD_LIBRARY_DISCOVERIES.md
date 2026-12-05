@@ -120,3 +120,22 @@ Compare default and unoptimized MIR before selecting a fix; do not assume the
 array, optional, or parser itself is the root cause. Exit criterion: this valid
 program compiles and executes with both optimization profiles, with regression
 tests for any affected metadata/body retention boundary.
+
+## Profile large arithmetic before selecting an advanced algorithm
+
+Found during BI06; priority: low, performance follow-up. The retained
+[measurement report](../development/BIGINT_MEASUREMENTS.md) shows balanced
+512-limb multiplication around eight milliseconds on the measured host, with
+quadratic scaling consistent with the accepted schoolbook design. Copying and
+negation remain flat across the measured sizes, and digit loops allocate no
+partial-product objects. This is not a failure of the current roadmap contract.
+
+If representative applications need substantially larger operands, profile
+arithmetic digit loops and emitted bounds/alias/call overhead before selecting
+Karatsuba, specialized squaring, or backend improvements. Compare candidates
+against the retained balanced/unbalanced workload shapes with fresh paired
+measurements and independent integer fixtures. Keep thresholds local until a
+stable crossover is demonstrated. Owners are `std/std/bigint.ska` and, only if
+profiling supports it, the compiler's ordinary indexed-access lowering. Exit
+criterion: a separately scoped measured proposal with a demonstrated benefit
+and an explicit complexity/maintenance tradeoff; no algorithm is preselected.

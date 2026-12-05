@@ -10,7 +10,7 @@ not by roadmap history.
 
 | Roadmap | Status | Purpose | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
-| [BigInt standard library](BIGINT_STANDARD_LIBRARY_ROADMAP.md) | In progress | Provide immutable arbitrary-precision signed integers with efficient arithmetic, decimal conversion, and collection integration | BI06: differential coverage, integration, and efficiency measurements | Existing shared arrays and operator protocols; no compiler changes planned |
+| [BigInt standard library](BIGINT_STANDARD_LIBRARY_ROADMAP.md) | In progress | Provide immutable arbitrary-precision signed integers with efficient arithmetic, decimal conversion, and collection integration | BI07: cumulative review, cleanup, and closure | Existing shared arrays and operator protocols; no compiler changes planned |
 
 Completed work is indexed in the [archive](../archive/README.md).
 

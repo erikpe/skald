@@ -62,3 +62,52 @@ make golden-filter GOLDEN_FILTER='standard_bigint/**'
 
 The implemented contract is in the
 [bigint guide](../../../docs/language/BIGINT.md).
+
+## Generated differential corpus
+
+`reference.ska` consumes the committed `reference_input.txt`; golden runs do not
+invoke Python. `scripts/generate_bigint_references.py` owns this corpus, using
+format version 1 and seed 2406. Regenerate or verify it from the repository root:
+
+```sh
+python3 scripts/generate_bigint_references.py
+make bigint-reference-check
+```
+
+Python 3.10+ is needed only for these developer commands. On Python versions
+with an integer-to-decimal digit limit, the generator disables that limit only
+while converting its trusted generated values, then restores it. Case order is
+fixed; no timestamp, host version, or filesystem path enters fixture bytes.
+Changes to the schema require a format-version update and reader changes.
+
+The header records version, seed, and case count. Each remaining `|`-separated
+row has these columns, in order:
+
+1. Case name, canonical dividend `a`, canonical divisor `b`.
+2. Expected `a+b`, `a-b`, and `a*b`.
+3. Python floor quotient and divisor-sign remainder, or `none` for zero divisor.
+4. Three-way comparison, absolute value of `a`, negated `a`, magnitude bit length.
+5. Exact i64 and u64 conversions of `a`, or `none` when outside their ranges.
+
+The 386 cases cover small/extreme values, long carry/borrow chains, signed limb
+boundaries, division correction/add-back cases, deterministic random values,
+and balanced/unbalanced values through 8,192-bit operands (16,384-bit products).
+The reader checks every arithmetic entry point, all comparisons, constructors,
+checked conversion, canonical text, equivalent leading-zero spellings, and hash
+equality. Zero-divisor behavior remains covered by the dedicated failure tests.
+Earlier fixed reference cases remain independent hand-selected regression data.
+
+`integration.ska` adds map/vector growth and natural array/Vec sorting with
+80 distinct keys through 2,055 bits, equivalent keys calculated by arithmetic
+and parsing, borrowed/owning/optional/returned values, mutable aliases, and
+retained values after owner replacement. Vector indexing returns a value; the
+mutable-alias test uses a named local before putting its result back.
+
+Generator and measurement helper tests run through:
+
+```sh
+make measurement-support-test
+```
+
+Non-gating timings and allocation inspection are documented in
+[BigInt measurements](../../../docs/development/BIGINT_MEASUREMENTS.md).

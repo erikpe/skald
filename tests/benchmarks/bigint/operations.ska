@@ -1,0 +1,84 @@
+from std::bigint import BigInt;
+from std::io import println_str, read_file;
+from std::process import args;
+from std::str import Str;
+from std::vec import Vec;
+
+// Owning parameter and result exercise ordinary descriptor copies, with no
+// arithmetic or hash traversal proportional to the magnitude in the loop.
+fn copy_value(value: BigInt) -> BigInt {
+    return value;
+}
+
+fn copies(ref a: BigInt, repeats: i64) -> u64 {
+    var checksum: u64 = 0u;
+    for (index in 0 .. repeats) {
+        var value: BigInt = copy_value(a);
+        checksum = checksum + value.bit_length() + (u64) index;
+    }
+    return checksum;
+}
+
+fn negations(ref a: BigInt, repeats: i64) -> u64 {
+    var checksum: u64 = 0u;
+    for (index in 0 .. repeats) {
+        var value: BigInt = -a;
+        checksum = checksum + value.bit_length() + (u64) index;
+    }
+    return checksum;
+}
+
+fn products(ref a: BigInt, ref b: BigInt, repeats: i64) -> u64 {
+    var checksum: u64 = 0u;
+    for (index in 0 .. repeats) {
+        var value: BigInt = a * b;
+        checksum = checksum + value.bit_length() + (u64) index;
+    }
+    return checksum;
+}
+
+fn quotients(ref a: BigInt, ref b: BigInt, repeats: i64) -> u64 {
+    var checksum: u64 = 0u;
+    for (index in 0 .. repeats) {
+        var value: BigInt = a / b;
+        checksum = checksum + value.bit_length() + (u64) index;
+    }
+    return checksum;
+}
+
+fn parses(ref text: Str, repeats: i64) -> u64 {
+    var checksum: u64 = 0u;
+    for (index in 0 .. repeats) {
+        var value: BigInt = BigInt.parse(text)!;
+        checksum = checksum + value.bit_length() + (u64) index;
+    }
+    return checksum;
+}
+
+fn formats(ref a: BigInt, repeats: i64) -> u64 {
+    var checksum: u64 = 0u;
+    for (index in 0 .. repeats) {
+        var text: Str = a.to_string();
+        checksum = checksum + text.len() + (u64) index;
+    }
+    return checksum;
+}
+
+fn main() -> i64 {
+    var arguments: Str[] = args();
+    var mode: Str = arguments[1];
+    var repeats: i64 = arguments[2].to_i64()!;
+    var rows: Vec<Str> = read_file(arguments[3]).splitlines();
+    var a: BigInt = BigInt.parse(rows[0])!;
+    var b: BigInt = BigInt.parse(rows[1])!;
+    var checksum: u64 = a.bit_length() + b.bit_length();
+    if (mode == "copy") { checksum = checksum + copies(a, repeats); }
+    elif (mode == "negate") { checksum = checksum + negations(a, repeats); }
+    elif (mode == "multiply") { checksum = checksum + products(a, b, repeats); }
+    elif (mode == "divide") { checksum = checksum + quotients(a, b, repeats); }
+    elif (mode == "parse") { checksum = checksum + parses(rows[0], repeats); }
+    elif (mode == "format") { checksum = checksum + formats(a, repeats); }
+    else { return 1; }
+    println_str(Str.from_u64(checksum));
+    return 0;
+}

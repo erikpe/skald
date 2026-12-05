@@ -107,3 +107,22 @@ compiler_args = ["--module-root", "."]
 name = "independent_numeric_chunks_and_decimal_constants"
 stdin = { file = "decimal_reference_input.txt" }
 expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "reference"
+mode = "run"
+source = "reference.ska"
+
+[[test.run]]
+name = "python_integer_differential_corpus"
+stdin = { file = "reference_input.txt" }
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "integration"
+mode = "run"
+source = "integration.ska"
+
+[[test.run]]
+name = "arbitrary_size_collections_aliases_temporaries_and_shared_lifetimes"
+expect = { stdout = { inline = "" } }
