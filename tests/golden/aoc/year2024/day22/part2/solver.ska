@@ -1,0 +1,50 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn next_secret(secret: i64) -> i64 {
+    var result: i64 = (secret ^ (secret * 64)) % 16777216;
+    result = (result ^ (result / 32)) % 16777216;
+    return (result ^ (result * 2048)) % 16777216;
+}
+
+public fn solve_for_steps(input: Str, steps: i64) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    // Changes range from -9 to 9, giving 19^4 possible sequences.
+    var totals: i64[] = i64[](130321u);
+    var seen: i64[] = i64[](130321u);
+    var best: i64 = 0;
+    var buyer: i64 = 0;
+    for (line in lines) {
+        buyer = buyer + 1;
+        var secret: i64 = line.to_i64()!;
+        var previous: i64 = secret % 10;
+        var sequence: i64 = 0;
+        for (step in 0 .. steps) {
+            secret = next_secret(secret);
+            var price: i64 = secret % 10;
+            // Drop the oldest change, then append this one as a base-19 digit.
+            sequence = (sequence % 6859) * 19 + price - previous + 9;
+            previous = price;
+            if (step < 3 || seen[sequence] == buyer) {
+                continue;
+            }
+            // Stamp even a zero-price sale: later matches cannot sell again.
+            seen[sequence] = buyer;
+            totals[sequence] = totals[sequence] + price;
+            if (totals[sequence] > best) {
+                best = totals[sequence];
+            }
+        }
+    }
+    return Str.from_i64(best);
+}
+
+public fn solve(input: Str) -> Str {
+    return solve_for_steps(input, 2000);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

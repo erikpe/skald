@@ -1,0 +1,50 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var locks: Vec<i64[]> = Vec<i64[]>();
+    var keys: Vec<i64[]> = Vec<i64[]>();
+    var start: i64 = 0;
+    while (start < (i64) rows.len()) {
+        var heights: i64[] = i64[](5u);
+        // Both outer rows are the schematic's base or its empty opposite edge.
+        for (row in 1 .. 6) {
+            for (column in 0 .. 5) {
+                if (rows[start + row][column] == '#') {
+                    heights[column] = heights[column] + 1;
+                }
+            }
+        }
+        if (rows[start][0] == '#') {
+            locks.push(heights);
+        }
+        else {
+            keys.push(heights);
+        }
+        start = start + 8;
+    }
+
+    var total: i64 = 0;
+    for (lock in locks) {
+        for (key in keys) {
+            var fits: bool = true;
+            for (column in 0 .. 5) {
+                if (lock[column] + key[column] > 5) {
+                    fits = false;
+                    break;
+                }
+            }
+            if (fits) {
+                total = total + 1;
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

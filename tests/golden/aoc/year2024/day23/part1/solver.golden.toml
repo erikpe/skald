@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "kh-tc\nqp-kh\nde-cg\nka-co\nyn-aq\nqp-ub\ncg-tb\nvc-aq\ntb-ka\nwh-tc\nyn-cg\nkh-ub\nta-co\nde-co\ntc-td\ntb-wq\nwh-td\nta-ka\ntd-qp\naq-cg\nwq-ub\nub-vc\nde-ta\nwq-aq\nwq-vc\nwh-yn\nka-de\nkh-ta\nco-tc\nwh-qp\ntb-vc\ntd-yn\n" }
+expect = { stdout = { inline = "7\n" } }
+
+[[test.run]]
+name = "no_t_computers"
+stdin = { inline = "aa-bb\nbb-cc\ncc-aa\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "open_chain"
+stdin = { inline = "ta-aa\naa-bb\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "reversed_connections"
+stdin = { inline = "aa-ta\nbb-aa\nta-bb\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "multiple_t_computers"
+stdin = { inline = "ta-tb\ntb-tc\ntc-ta\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "complete_four_computers"
+stdin = { inline = "ta-tb\nta-tc\nta-aa\ntb-tc\ntb-aa\ntc-aa\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "disconnected_triangles"
+stdin = { inline = "ta-aa\naa-bb\nbb-ta\ntb-cc\ncc-dd\ndd-tb\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "t_must_be_first"
+stdin = { inline = "at-bt\nbt-ct\nct-at\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "duplicate_connections"
+stdin = { inline = "ta-aa\naa-bb\nbb-ta\naa-ta\nta-aa\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1314\n" } }

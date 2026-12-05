@@ -1,0 +1,88 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::sort import Comparator, SortBy;
+from std::str import Str;
+from std::vec import Vec;
+
+class NameOrder implements Comparator<Str> {
+    init() {}
+
+    fn less(ref left: Str, ref right: Str) -> bool {
+        var index: i64 = 0;
+        while (index < (i64) left.len() && index < (i64) right.len()) {
+            if (left[index] != right[index]) {
+                return left[index] < right[index];
+            }
+            index = index + 1;
+        }
+        return left.len() < right.len();
+    }
+}
+
+fn search(ref connected: bool[][], mut ref clique: Vec<i64>,
+    mut ref candidates: Vec<i64>, mut ref best: Vec<i64>) -> unit {
+    while (!candidates.is_empty()) {
+        // Even taking every remaining candidate cannot improve the best clique.
+        if (clique.len() + candidates.len() <= best.len()) {
+            return;
+        }
+        var vertex: i64 = candidates.pop();
+        clique.push(vertex);
+        if (clique.len() > best.len()) {
+            best.clear();
+            best.extend(clique);
+        }
+        // Candidates are already adjacent to every earlier clique member.
+        var next: Vec<i64> = Vec<i64>();
+        for (candidate in candidates) {
+            if (connected[vertex][candidate]) {
+                next.push(candidate);
+            }
+        }
+        search(connected, clique, next, best);
+        var removed: i64 = clique.pop();
+    }
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var ids: Map<Str, i64> = Map<Str, i64>();
+    var names: Vec<Str> = Vec<Str>();
+    for (line in lines) {
+        var pair: Vec<Str> = line.split("-");
+        for (name in pair) {
+            if (!ids.contains(name)) {
+                ids[name] = (i64) names.len();
+                names.push(name);
+            }
+        }
+    }
+    var connected: bool[][] = bool[][](names.len(); index => bool[](names.len()));
+    for (line in lines) {
+        var pair: Vec<Str> = line.split("-");
+        var a: i64 = ids[pair[0]];
+        var b: i64 = ids[pair[1]];
+        connected[a][b] = true;
+        connected[b][a] = true;
+    }
+    var candidates: Vec<i64> = Vec<i64>();
+    for (index in 0 .. (i64) names.len()) {
+        candidates.push(index);
+    }
+    var clique: Vec<i64> = Vec<i64>();
+    var best: Vec<i64> = Vec<i64>();
+    search(connected, clique, candidates, best);
+    var password: Vec<Str> = Vec<Str>();
+    for (index in 0 .. (i64) best.len()) {
+        password.push(names[best[index]]);
+    }
+    var order: NameOrder = NameOrder();
+    SortBy<Str, NameOrder>.vector(password, order);
+    var separator: Str = ",";
+    return separator.join(password);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

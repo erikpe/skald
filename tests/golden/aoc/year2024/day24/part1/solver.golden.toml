@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "small_example"
+stdin = { inline = "x00: 1\nx01: 1\nx02: 1\ny00: 0\ny01: 1\ny02: 0\n\nx00 AND y00 -> z00\nx01 XOR y01 -> z01\nx02 OR y02 -> z02\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "truth_tables"
+stdin = { inline = "a: 0\nb: 1\n\na AND a -> z00\na AND b -> z01\nb AND a -> z02\nb AND b -> z03\na OR a -> z04\na OR b -> z05\nb OR a -> z06\nb OR b -> z07\na XOR a -> z08\na XOR b -> z09\nb XOR a -> z10\nb XOR b -> z11\n" }
+expect = { stdout = { inline = "1768\n" } }
+
+[[test.run]]
+name = "reverse_dependencies"
+stdin = { inline = "one: 1\noff: 0\n\nb XOR off -> z00\na AND one -> b\none OR off -> a\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "shared_gate_inputs"
+stdin = { inline = "one: 1\noff: 0\n\na XOR a -> z00\na AND a -> z01\na OR a -> z02\none XOR off -> a\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "sparse_and_initial_z_wires"
+stdin = { inline = "z10: 1\nz00: 1\na: 0\n\na OR a -> z05\n" }
+expect = { stdout = { inline = "1025\n" } }
+
+[[test.run]]
+name = "high_output_bit"
+stdin = { inline = "one: 1\n\none AND one -> z45\none XOR one -> z00\n" }
+expect = { stdout = { inline = "35184372088832\n" } }
+
+[[test.run]]
+name = "all_outputs_off"
+stdin = { inline = "a: 0\nb: 1\n\na AND b -> z00\na OR a -> z01\nb XOR b -> z02\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "large_example"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "2024\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "65635066541798\n" } }

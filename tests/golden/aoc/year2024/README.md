@@ -4,7 +4,7 @@ Each completed problem lives in `dayDD/partN/`, with `solver.ska`, `input.txt`,
 and `solver.golden.toml`. Solvers export `public solve(input: Str) -> Str` and
 retain a small stdin/stdout `main` for their individual golden runs.
 
-`all.ska` imports both parts of Days 1–21 directly from those
+`all.ska` imports both parts of Days 1–24 and Part 1 of Day 25 directly from those
 directories and prints a labeled result for each part. It reads each part's own `input.txt`,
 relative to this year directory. It does not use the temporary `inputs` archive.
 
@@ -21,3 +21,9 @@ aggregate golden test with:
 ```sh
 scripts/golden.sh --filter 'aoc/year2024/all::**'
 ```
+
+Day 24 Part 2 repairs the ripple-carry adder structure found in the puzzle input.
+Its tests use generated adders with known output swaps and exhaustively verify
+all input combinations for each five-bit circuit after repair. The description's
+bitwise-AND illustration is not an addition circuit, so it is not used as a
+Part 2 solver input.

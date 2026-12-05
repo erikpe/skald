@@ -1,0 +1,90 @@
+from std::io import read_stdin;
+from std::str import Str;
+from std::test import assert_eq_str, assert_eq_u64;
+from std::vec import Vec;
+import part1::solver as vm;
+from part2::solver import repair_pairs;
+
+fn check(ref names: Vec<Str>, ref circuit: Str, x: u64, y: u64) -> unit {
+    var initial: Vec<Str> = Vec<Str>();
+    for (name in names) {
+        var number: u64 = y;
+        if (name[0] == 'x') {
+            number = x;
+        }
+        var bit: u64 = name[1:].to_u64()!;
+        initial.push(name + ": " + Str.from_u64((number >> bit) & 1u));
+    }
+    var separator: Str = "\n";
+    var input: Str = separator.join(initial) + "\n\n" + circuit;
+    assert_eq_str(vm::solve(input), Str.from_u64(x + y));
+}
+
+fn main() -> i64 {
+    var small: Str = "x00: 0\ny00: 0\n\nx00 AND y00 -> z00\ny00 XOR x00 -> z01\n";
+    var small_pairs: Vec<Str> = repair_pairs(small, 1);
+    assert_eq_u64(small_pairs.len(), 2u);
+    assert_eq_str(small_pairs[0], "z00");
+    assert_eq_str(small_pairs[1], "z01");
+    var input: Str = read_stdin();
+    var pairs: Vec<Str> = repair_pairs(input, 4);
+    assert_eq_u64(pairs.len(), 8u);
+    for (a in 0 .. 8) {
+        for (b in a + 1 .. 8) {
+            // Every swapped wire must belong to only one pair.
+            assert_eq_u64((u64) (pairs[a] == pairs[b]), 0u);
+        }
+    }
+    var lines: Vec<Str> = input.splitlines();
+    var names: Vec<Str> = Vec<Str>();
+    var index: i64 = 0;
+    var bits: i64 = 0;
+    while (lines[index].len() != 0u) {
+        var fields: Vec<Str> = lines[index].split(": ");
+        names.push(fields[0]);
+        if (fields[0][0] == 'x') {
+            bits = bits + 1;
+        }
+        index = index + 1;
+    }
+    var gates: Vec<Str> = Vec<Str>();
+    for (line in index + 1 .. (i64) lines.len()) {
+        var fields: Vec<Str> = lines[line].split(" ");
+        var output: Str = fields[4];
+        for (pair in 0 .. 4) {
+            if (output == pairs[pair * 2]) {
+                output = pairs[pair * 2 + 1];
+                break;
+            }
+            elif (output == pairs[pair * 2 + 1]) {
+                output = pairs[pair * 2];
+                break;
+            }
+        }
+        gates.push(fields[0] + " " + fields[1] + " " + fields[2] + " -> " + output);
+    }
+    var separator: Str = "\n";
+    var circuit: Str = separator.join(gates) + "\n";
+    var limit: u64 = 1u << (u64) bits;
+    if (bits <= 5) {
+        // Exhaustively check every input combination on the generated adders.
+        for (x in 0u .. limit) {
+            for (y in 0u .. limit) {
+                check(names, circuit, x, y);
+            }
+        }
+    }
+    else {
+        check(names, circuit, 0u, 0u);
+        check(names, circuit, limit - 1u, limit - 1u);
+        for (bit in 0 .. bits) {
+            var value: u64 = 1u << (u64) bit;
+            check(names, circuit, value, 0u);
+            check(names, circuit, 0u, value);
+            check(names, circuit, value, value);
+            check(names, circuit, value - 1u, 1u);
+            check(names, circuit, 1u, value - 1u);
+        }
+    }
+    return 0;
+}

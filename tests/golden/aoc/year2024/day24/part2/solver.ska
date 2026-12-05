@@ -1,0 +1,245 @@
+from std::io import println_str, read_stdin;
+from std::sort import Comparator, SortBy;
+from std::str import Str;
+from std::vec import Vec;
+
+class Gate {
+    left: Str;
+    right: Str;
+    operation: Str;
+    output: Str;
+
+    init(ref fields: Vec<Str>) {
+        self.left = fields[0];
+        self.operation = fields[1];
+        self.right = fields[2];
+        self.output = fields[4];
+    }
+}
+
+class Failure {
+    operation: Str;
+    left: Str;
+    right: Str;
+
+    init(operation: Str, left: Str, right: Str) {
+        self.operation = operation;
+        self.left = left;
+        self.right = right;
+    }
+}
+
+fn wire(prefix: Str, bit: i64) -> Str {
+    if (bit < 10) {
+        return prefix + "0" + Str.from_i64(bit);
+    }
+    return prefix + Str.from_i64(bit);
+}
+
+class Circuit {
+    gates: Vec<Gate>;
+    outputs: Str[];
+    bits: i64;
+
+    init(gates: Vec<Gate>, bits: i64) {
+        self.gates = gates;
+        self.bits = bits;
+        self.outputs = Str[](self.gates.len(); gate => self.gates[gate].output);
+    }
+
+    fn find(ref operation: Str, ref left: Str, ref right: Str) -> i64 {
+        for (index in 0 .. (i64) self.gates.len()) {
+            var gate: Gate = self.gates[index];
+            if (gate.operation == operation
+                && ((gate.left == left && gate.right == right)
+                    || (gate.left == right && gate.right == left))) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    fn output_index(ref name: Str) -> i64 {
+        for (index in 0 .. (i64) self.outputs.len()) {
+            if (self.outputs[index] == name) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    fn failure() -> Failure? {
+        // Verify the input's ripple-carry structure, not just its initial values:
+        // p = x XOR y, g = x AND y, z = p XOR carry,
+        // next_carry = g OR (p AND carry). This proves addition for all inputs.
+        var first: i64 = self.find("XOR", "x00", "y00");
+        if (self.outputs[first] != "z00") {
+            return Failure("swap", self.outputs[first], "z00");
+        }
+        var carry: Str = self.outputs[self.find("AND", "x00", "y00")];
+        for (bit in 1 .. self.bits) {
+            var x: Str = wire("x", bit);
+            var y: Str = wire("y", bit);
+            var z: Str = wire("z", bit);
+            var propagate: Str = self.outputs[self.find("XOR", x, y)];
+            var generate: Str = self.outputs[self.find("AND", x, y)];
+            var sum: i64 = self.find("XOR", propagate, carry);
+            if (sum < 0) {
+                return Failure("XOR", propagate, carry);
+            }
+            if (self.outputs[sum] != z) {
+                return Failure("swap", self.outputs[sum], z);
+            }
+            var mixed: i64 = self.find("AND", propagate, carry);
+            if (mixed < 0) {
+                return Failure("AND", propagate, carry);
+            }
+            var next: i64 = self.find("OR", generate, self.outputs[mixed]);
+            if (next < 0) {
+                return Failure("OR", generate, self.outputs[mixed]);
+            }
+            carry = self.outputs[next];
+        }
+        var last: Str = wire("z", self.bits);
+        if (carry != last) {
+            return Failure("swap", carry, last);
+        }
+        return none;
+    }
+
+    mut fn swap_outputs(a: i64, b: i64) -> unit {
+        var name: Str = self.outputs[a];
+        self.outputs[a] = self.outputs[b];
+        self.outputs[b] = name;
+    }
+
+    mut fn attempt(left: Str, target_left: Str, right: Str, target_right: Str,
+        required: i64, pairs: i64, mut ref used: bool[], mut ref swaps: Vec<i64>) -> bool {
+        var sources: Str[] = Str[]{left, right};
+        var targets: Str[] = Str[]{target_left, target_right};
+        var indices: Vec<i64> = Vec<i64>();
+        for (pair in 0 .. 2) {
+            if (sources[pair] == targets[pair]) {
+                continue;
+            }
+            var a: i64 = self.output_index(sources[pair]);
+            var b: i64 = self.output_index(targets[pair]);
+            if (a < 0 || b < 0 || used[a] || used[b]) {
+                return false;
+            }
+            for (previous in indices) {
+                if (previous == a || previous == b) {
+                    return false;
+                }
+            }
+            indices.push(a);
+            indices.push(b);
+        }
+        if ((i64) indices.len() != required * 2
+            || swaps.len() + indices.len() > (u64) (pairs * 2)) {
+            return false;
+        }
+        for (index in indices) {
+            used[index] = true;
+        }
+        for (pair in 0 .. required) {
+            self.swap_outputs(indices[pair * 2], indices[pair * 2 + 1]);
+        }
+        swaps.extend(indices);
+        if (self.search(pairs, used, swaps)) {
+            return true;
+        }
+        for (pair in 0 .. required) {
+            self.swap_outputs(indices[pair * 2], indices[pair * 2 + 1]);
+        }
+        for (index in indices) {
+            used[index] = false;
+            var removed: i64 = swaps.pop();
+        }
+        return false;
+    }
+
+    mut fn search(pairs: i64, mut ref used: bool[], mut ref swaps: Vec<i64>) -> bool {
+        var mismatch: Failure? = self.failure();
+        if (mismatch is none) {
+            return swaps.len() == (u64) (pairs * 2);
+        }
+        if (swaps.len() == (u64) (pairs * 2)) {
+            return false;
+        }
+        var failure: Failure = mismatch!;
+        if (failure.operation == "swap") {
+            return self.attempt(failure.left, failure.right, "", "", 1, pairs, used, swaps);
+        }
+        // A missing gate may have one or both input names displaced. Try both
+        // operand orders, preferring repairs that need only one swap.
+        for (required in 1 .. 3) {
+            for (gate in self.gates) {
+                if (gate.operation != failure.operation) {
+                    continue;
+                }
+                if (self.attempt(failure.left, gate.left, failure.right, gate.right,
+                        required, pairs, used, swaps)
+                    || self.attempt(failure.left, gate.right, failure.right, gate.left,
+                        required, pairs, used, swaps)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+class NameOrder implements Comparator<Str> {
+    init() {}
+
+    fn less(ref left: Str, ref right: Str) -> bool {
+        var index: i64 = 0;
+        while (index < (i64) left.len() && index < (i64) right.len()) {
+            if (left[index] != right[index]) {
+                return left[index] < right[index];
+            }
+            index = index + 1;
+        }
+        return left.len() < right.len();
+    }
+}
+
+public fn repair_pairs(input: Str, pairs: i64) -> Vec<Str> {
+    var lines: Vec<Str> = input.splitlines();
+    var bits: i64 = 0;
+    var index: i64 = 0;
+    while (lines[index].len() != 0u) {
+        if (lines[index][0] == 'x') {
+            bits = bits + 1;
+        }
+        index = index + 1;
+    }
+    var gates: Vec<Gate> = Vec<Gate>();
+    for (line in index + 1 .. (i64) lines.len()) {
+        gates.push(Gate(lines[line].split(" ")));
+    }
+    var circuit: Circuit = Circuit(gates, bits);
+    var used: bool[] = bool[](circuit.outputs.len());
+    var swaps: Vec<i64> = Vec<i64>();
+    var result: Vec<Str> = Vec<Str>();
+    if (circuit.search(pairs, used, swaps)) {
+        for (index in swaps) {
+            result.push(circuit.outputs[index]);
+        }
+    }
+    return result;
+}
+
+public fn solve(input: Str) -> Str {
+    var names: Vec<Str> = repair_pairs(input, 4);
+    var order: NameOrder = NameOrder();
+    SortBy<Str, NameOrder>.vector(names, order);
+    var separator: Str = ",";
+    return separator.join(names);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

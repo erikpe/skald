@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "exact_fit"
+stdin = { inline = "#####\n#####\n#####\n#####\n#####\n#####\n.....\n\n.....\n.....\n.....\n.....\n.....\n.....\n#####\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "all_columns_overlap"
+stdin = { inline = "#####\n#####\n#####\n#####\n#####\n#####\n.....\n\n.....\n#####\n#####\n#####\n#####\n#####\n#####\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "last_column_overlap"
+stdin = { inline = "#####\n....#\n....#\n....#\n.....\n.....\n.....\n\n.....\n.....\n.....\n....#\n....#\n....#\n#####\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "key_before_lock"
+stdin = { inline = ".....\n..#..\n..#..\n#.#..\n#.#.#\n###.#\n#####\n\n#####\n##.##\n##.##\n.#.##\n.#.#.\n...#.\n.....\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "asymmetric_columns"
+stdin = { inline = "#####\n#....\n#....\n#....\n#....\n#....\n.....\n\n.....\n....#\n....#\n....#\n....#\n....#\n#####\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "keys_cannot_flip"
+stdin = { inline = "#####\n#....\n#....\n#....\n#....\n#....\n.....\n\n.....\n#....\n#....\n#....\n#....\n#....\n#####\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "only_locks"
+stdin = { inline = "#####\n.....\n.....\n.....\n.....\n.....\n.....\n\n#####\n#####\n#####\n#####\n#####\n#####\n.....\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "only_keys"
+stdin = { inline = ".....\n#####\n#####\n#####\n#####\n#####\n#####\n\n.....\n.....\n.....\n.....\n.....\n.....\n#####\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "example"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "3287\n" } }

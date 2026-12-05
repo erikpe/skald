@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "1\n2\n3\n2024\n" }
+expect = { stdout = { inline = "23\n" } }
+
+[[test.run]]
+name = "single_buyer"
+stdin = { inline = "1\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "repeated_buyers"
+stdin = { inline = "1\n1\n" }
+expect = { stdout = { inline = "18\n" } }
+
+[[test.run]]
+name = "zero_prices"
+stdin = { inline = "0\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "zero_and_nonzero_buyers"
+stdin = { inline = "0\n1\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "2058\n" } }
+
+[[test]]
+name = "short_sequences"
+mode = "run"
+source = "test_solver.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "first_window_and_final_change"
+expect = { stdout = { inline = "" } }

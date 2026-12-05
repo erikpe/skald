@@ -1,0 +1,69 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+class Gate {
+    left: Str;
+    right: Str;
+    operation: Str;
+
+    init(left: Str, right: Str, operation: Str) {
+        self.left = left;
+        self.right = right;
+        self.operation = operation;
+    }
+}
+
+fn evaluate(ref wire: Str, ref gates: Map<Str, Gate>, mut ref values: Map<Str, i64>) -> i64 {
+    if (values.contains(wire)) {
+        return values[wire];
+    }
+    var gate: Gate = gates[wire];
+    var left: i64 = evaluate(gate.left, gates, values);
+    var right: i64 = evaluate(gate.right, gates, values);
+    var result: i64 = left ^ right;
+    if (gate.operation == "AND") {
+        result = left & right;
+    }
+    elif (gate.operation == "OR") {
+        result = left | right;
+    }
+    // Cache results so a shared input gate is evaluated only once.
+    values[wire] = result;
+    return result;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var values: Map<Str, i64> = Map<Str, i64>();
+    var gates: Map<Str, Gate> = Map<Str, Gate>();
+    var outputs: Vec<Str> = Vec<Str>();
+    var index: i64 = 0;
+    while (lines[index].len() != 0u) {
+        var fields: Vec<Str> = lines[index].split(": ");
+        values[fields[0]] = fields[1].to_i64()!;
+        if (fields[0][0] == 'z') {
+            outputs.push(fields[0]);
+        }
+        index = index + 1;
+    }
+    for (line in index + 1 .. (i64) lines.len()) {
+        var fields: Vec<Str> = lines[line].split(" ");
+        gates[fields[4]] = Gate(fields[0], fields[2], fields[1]);
+        if (fields[4][0] == 'z') {
+            outputs.push(fields[4]);
+        }
+    }
+    var total: u64 = 0u;
+    for (wire in outputs) {
+        var bit: u64 = wire[1:].to_u64()!;
+        total = total | ((u64) evaluate(wire, gates, values) << bit);
+    }
+    return Str.from_u64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

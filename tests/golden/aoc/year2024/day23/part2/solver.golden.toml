@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "kh-tc\nqp-kh\nde-cg\nka-co\nyn-aq\nqp-ub\ncg-tb\nvc-aq\ntb-ka\nwh-tc\nyn-cg\nkh-ub\nta-co\nde-co\ntc-td\ntb-wq\nwh-td\nta-ka\ntd-qp\naq-cg\nwq-ub\nub-vc\nde-ta\nwq-aq\nwq-vc\nwh-yn\nka-de\nkh-ta\nco-tc\nwh-qp\ntb-vc\ntd-yn\n" }
+expect = { stdout = { inline = "co,de,ka,ta\n" } }
+
+[[test.run]]
+name = "single_connection"
+stdin = { inline = "zz-aa\n" }
+expect = { stdout = { inline = "aa,zz\n" } }
+
+[[test.run]]
+name = "no_t_required"
+stdin = { inline = "cc-bb\ncc-aa\ncc-dd\nbb-aa\nbb-dd\naa-dd\n" }
+expect = { stdout = { inline = "aa,bb,cc,dd\n" } }
+
+[[test.run]]
+name = "largest_disconnected_group"
+stdin = { inline = "ta-tb\nta-tc\ntb-tc\naa-bb\naa-cc\naa-dd\nbb-cc\nbb-dd\ncc-dd\n" }
+expect = { stdout = { inline = "aa,bb,cc,dd\n" } }
+
+[[test.run]]
+name = "high_degree_trap"
+stdin = { inline = "ta-aa\nta-bb\nta-cc\naa-bb\naa-cc\nbb-cc\nzz-ta\nzz-aa\nzz-dd\nzz-ee\nzz-ff\nzz-gg\nzz-hh\n" }
+expect = { stdout = { inline = "aa,bb,cc,ta\n" } }
+
+[[test.run]]
+name = "duplicate_reversed_connections"
+stdin = { inline = "ta-aa\naa-bb\nbb-ta\naa-ta\nta-aa\n" }
+expect = { stdout = { inline = "aa,bb,ta\n" } }
+
+[[test.run]]
+name = "lexicographic_prefixes"
+stdin = { inline = "ab-aa\nab-a\naa-a\n" }
+expect = { stdout = { inline = "a,aa,ab\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "bg,bu,ce,ga,hw,jw,nf,nt,ox,tj,uu,vk,wp\n" } }

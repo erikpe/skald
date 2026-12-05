@@ -1,0 +1,50 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var ids: Map<Str, i64> = Map<Str, i64>();
+    var names: Vec<Str> = Vec<Str>();
+    for (line in lines) {
+        var pair: Vec<Str> = line.split("-");
+        for (name in pair) {
+            if (!ids.contains(name)) {
+                ids[name] = (i64) names.len();
+                names.push(name);
+            }
+        }
+    }
+    var count: i64 = (i64) names.len();
+    var connected: bool[][] = bool[][](names.len(); index => bool[](names.len()));
+    for (line in lines) {
+        var pair: Vec<Str> = line.split("-");
+        var a: i64 = ids[pair[0]];
+        var b: i64 = ids[pair[1]];
+        connected[a][b] = true;
+        connected[b][a] = true;
+    }
+    var starts_with_t: bool[] = bool[](names.len(); index => names[index][0] == 't');
+    var total: i64 = 0;
+    // Ordered IDs ensure each set of three is counted exactly once.
+    for (a in 0 .. count) {
+        for (b in a + 1 .. count) {
+            if (!connected[a][b]) {
+                continue;
+            }
+            for (c in b + 1 .. count) {
+                if (connected[a][c] && connected[b][c]
+                    && (starts_with_t[a] || starts_with_t[b] || starts_with_t[c])) {
+                    total = total + 1;
+                }
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

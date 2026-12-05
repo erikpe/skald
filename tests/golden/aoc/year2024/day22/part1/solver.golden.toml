@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example"
+stdin = { inline = "1\n10\n100\n2024\n" }
+expect = { stdout = { inline = "37327623\n" } }
+
+[[test.run]]
+name = "buyer_1"
+stdin = { inline = "1\n" }
+expect = { stdout = { inline = "8685429\n" } }
+
+[[test.run]]
+name = "buyer_10"
+stdin = { inline = "10\n" }
+expect = { stdout = { inline = "4700978\n" } }
+
+[[test.run]]
+name = "buyer_100"
+stdin = { inline = "100\n" }
+expect = { stdout = { inline = "15273692\n" } }
+
+[[test.run]]
+name = "buyer_2024"
+stdin = { inline = "2024\n" }
+expect = { stdout = { inline = "8667524\n" } }
+
+[[test.run]]
+name = "zero_stays_zero"
+stdin = { inline = "0\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "repeated_buyers"
+stdin = { inline = "1\n1\n" }
+expect = { stdout = { inline = "17370858\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "19241711734\n" } }
+
+[[test]]
+name = "sequence"
+mode = "run"
+source = "test_solver.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "first_ten_secrets"
+expect = { stdout = { inline = "" } }

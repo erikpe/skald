@@ -1,0 +1,15 @@
+from std::test import assert_eq_str;
+from solver import solve_for_steps;
+
+fn main() -> i64 {
+    // Four changes are needed before the first sale can happen.
+    assert_eq_str(solve_for_steps("123\n", 0), "0");
+    assert_eq_str(solve_for_steps("123\n", 3), "0");
+    assert_eq_str(solve_for_steps("123\n", 4), "4");
+    // The final change can complete the best sequence.
+    assert_eq_str(solve_for_steps("123\n", 5), "4");
+    assert_eq_str(solve_for_steps("123\n", 6), "6");
+    assert_eq_str(solve_for_steps("123\n", 9), "6");
+    assert_eq_str(solve_for_steps("123\n123\n", 9), "12");
+    return 0;
+}

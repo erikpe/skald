@@ -1,0 +1,27 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn next_secret(secret: i64) -> i64 {
+    var result: i64 = (secret ^ (secret * 64)) % 16777216;
+    result = (result ^ (result / 32)) % 16777216;
+    return (result ^ (result * 2048)) % 16777216;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var total: i64 = 0;
+    for (line in lines) {
+        var secret: i64 = line.to_i64()!;
+        for (step in 0 .. 2000) {
+            secret = next_secret(secret);
+        }
+        total = total + secret;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}
