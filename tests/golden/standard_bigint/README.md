@@ -20,6 +20,9 @@ passed to the optional-returning parser.
   source destruction/replacement, heap copies, owning parameters, optional
   extraction, repeated cleanup, map growth and replacement through equivalent
   keys, and natural array/Vec sorting.
+- `hashing.ska` checks repeated hashing, copies before and after hashing,
+  cached-value assignment and optional/heap lifetimes, sign changes sharing
+  backing, arithmetic results, and map lookup through independently built keys.
 - `arithmetic.ska` checks every signed pair from -32 through 32 and a signed
   32-bit-boundary corpus against primitive results; signed/unsigned extrema;
   carry/borrow propagation through 513 bits; negation and cancellation;

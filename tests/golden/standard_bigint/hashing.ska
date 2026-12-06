@@ -1,0 +1,55 @@
+from std::bigint import BigInt;
+from std::map import Map;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+fn check_hash(ref value: BigInt, ref expected: BigInt) -> unit {
+    var hash: u64 = expected.hash_code();
+    assert_eq_u64(value.hash_code(), hash);
+    assert_eq_u64(value.hash_code(), hash);
+}
+
+fn main() -> i64 {
+    var source: BigInt = BigInt.parse("123456789012345678901234567890")!;
+    var cold_copy: BigInt = source;
+    var hash: u64 = source.hash_code();
+    var warm_copy: BigInt = BigInt(copy source);
+    var heap: shared BigInt = new BigInt(copy source);
+    var optional: BigInt? = source;
+    source = BigInt.zero();
+    assert_eq_u64(cold_copy.hash_code(), hash);
+    assert_eq_u64(warm_copy.hash_code(), hash);
+    assert_eq_u64(heap->hash_code(), hash);
+    var extracted: BigInt = optional!;
+    optional = none;
+    assert_eq_u64(extracted.hash_code(), hash);
+    warm_copy = BigInt.from_i64(-7);
+    check_hash(warm_copy, BigInt.from_i64(-7));
+    warm_copy = extracted;
+    assert_eq_u64(warm_copy.hash_code(), hash);
+
+    // Warm operands must not donate stale caches to sign changes or results.
+    var negative: BigInt = -cold_copy;
+    check_hash(negative, BigInt.parse("-123456789012345678901234567890")!);
+    check_hash(negative.abs(), cold_copy);
+    check_hash(-negative, cold_copy);
+    var one: BigInt = BigInt.from_i64(1);
+    var zero: BigInt = BigInt.zero();
+    check_hash(one, BigInt.from_u64(1u));
+    check_hash(zero, BigInt.from_i64(0));
+    check_hash(cold_copy + one, BigInt.parse("123456789012345678901234567891")!);
+    check_hash(cold_copy - one, BigInt.parse("123456789012345678901234567889")!);
+    check_hash(cold_copy * one, cold_copy);
+    check_hash(cold_copy * -one, negative);
+    check_hash(cold_copy + zero, cold_copy);
+    check_hash(cold_copy - cold_copy, zero);
+    check_hash(cold_copy * zero, zero);
+    check_hash(cold_copy / one, cold_copy);
+    check_hash(cold_copy % one, zero);
+
+    var map: Map<BigInt, i64> = Map<BigInt, i64>();
+    map[warm_copy] = 42;
+    warm_copy = zero;
+    assert_eq_i64(map[BigInt.parse("123456789012345678901234567890")!], 42);
+    assert_eq_u64(extracted.hash_code(), hash);
+    return 0;
+}

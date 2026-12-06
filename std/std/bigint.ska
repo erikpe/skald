@@ -14,11 +14,13 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
     private final _negative: bool;
     private final _limbs: shared u64[];
     private final _length: u64;
+    private cell _hash_code: u64?;
 
     private init(negative: bool, limbs: shared u64[], length: u64) {
         self._negative = negative;
         self._limbs = limbs;
         self._length = length;
+        self._hash_code = none;
     }
 
     static fn zero() -> BigInt {
@@ -671,6 +673,9 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
     }
 
     fn hash_code() -> u64 {
+        if (self._hash_code is some) {
+            return self._hash_code!;
+        }
         var hash: u64 = mix_u64(0x626967696e740001u ^ self._length);
         if (self._negative) {
             hash = mix_u64(hash ^ 1u);
@@ -678,6 +683,7 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
         for (index in 0u .. self._length) {
             hash = mix_u64(hash ^ self._limbs->[(i64) index]);
         }
+        self._hash_code = hash;
         return hash;
     }
 }

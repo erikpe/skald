@@ -1,6 +1,16 @@
 schema = 1
 
 [[test]]
+name = "hashing"
+mode = "run"
+source = "hashing.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "cached_hashes_across_copies_sign_changes_and_arithmetic"
+expect = { stdout = { inline = "" } }
+
+[[test]]
 name = "value"
 mode = "run"
 source = "value.ska"

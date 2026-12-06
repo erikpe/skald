@@ -224,6 +224,10 @@ the sign and normalized magnitude. Equal values have equal hashes regardless
 of factories, backing identity, copies, or use of `abs`. Exact hash numbers are
 not a persistent serialization contract.
 
+Like `Str`, each BigInt descriptor lazily caches its hash in a private `cell`.
+The integer value remains immutable. Copies preserve the cache; construction
+of a new value starts with an empty cache, including sign changes sharing backing.
+
 ```ska
 from std::bigint import BigInt;
 from std::map import Map;
@@ -246,6 +250,9 @@ The implementation owns these private final descriptor fields:
 - `_negative: bool`;
 - `_limbs: shared u64[]`;
 - `_length: u64`, the logical number of used limbs.
+
+A private `_hash_code: u64?` cell caches the hash without changing these fields
+or the published backing.
 
 Used limbs are little-endian base-2^32 digits stored in `u64`. Each is at most
 `0xffffffffu`. Nonzero values have a nonzero highest used limb. Zero has zero
@@ -280,7 +287,7 @@ their source.
 | Predicates | O(1) |
 | Bit length | O(1), inspecting only the highest used limb |
 | Comparison/equality | O(1) for differing signs or lengths; O(n) worst case for n limbs |
-| Hashing | O(n) in used limbs; no backing allocation |
+| Hashing | O(n) in used limbs on first use, O(1) afterward; no backing allocation |
 | Addition/subtraction | O(max(n, m)) time and result storage for n- and m-limb operands; at most one backing allocation, with allocation-free zero/cancellation fast paths |
 | Multiplication | O(n*m) worst-case time and O(n+m) result storage; one backing allocation, with allocation-free zero and unit-magnitude fast paths |
 | Single-limb division | O(n) time and quotient storage for an n-limb dividend |

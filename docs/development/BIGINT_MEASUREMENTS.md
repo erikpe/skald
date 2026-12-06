@@ -129,10 +129,12 @@ observations, not dynamic allocation totals or automatic loop proofs.
 
 Source and emitted control flow were reviewed together:
 
-- BigInt retains the same three-field shared descriptor, with synthesized
+- At capture time, BigInt used a three-field shared descriptor, with synthesized
   copying and no new custom lifecycle. The owning worker's copy/return code
   secures/releases shared owners; it never duplicates limb storage. Negation
   has no allocation-related call; its private constructor only retains backing.
+  BigInt now also has a lazily populated hash cache; this later change is not
+  included in the retained measurements.
 - Addition, subtraction, and multiplication each obtain one checked result
   buffer before their digit loops. Their loops use scalar intermediates and
   writes into that buffer. Zero/unit fast paths retain existing values.
