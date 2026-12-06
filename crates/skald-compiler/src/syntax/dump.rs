@@ -46,7 +46,10 @@ impl AstDumper {
                 self.line("ModuleImport", import.span);
                 self.indented(|dumper| {
                     dumper.line("Import", import.import_span);
-                    dumper.name_path("Module", &import.module);
+                    if let ImportPathAnchor::Relative { span } = import.module.anchor {
+                        dumper.line("RelativePrefix", span);
+                    }
+                    dumper.name_path("Module", &import.module.name);
                     if let (Some(as_span), Some(alias)) = (import.as_span, &import.alias) {
                         dumper.line("As", as_span);
                         dumper.named("Alias", &alias.text, alias.span);
@@ -58,7 +61,10 @@ impl AstDumper {
                 self.line("SelectiveImport", import.span);
                 self.indented(|dumper| {
                     dumper.line("From", import.from_span);
-                    dumper.name_path("Module", &import.module);
+                    if let ImportPathAnchor::Relative { span } = import.module.anchor {
+                        dumper.line("RelativePrefix", span);
+                    }
+                    dumper.name_path("Module", &import.module.name);
                     dumper.line("Import", import.import_span);
                     for (index, item) in import.items.iter().enumerate() {
                         dumper.line("Item", item.span);

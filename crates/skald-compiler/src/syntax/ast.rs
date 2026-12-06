@@ -26,10 +26,27 @@ impl ImportDeclaration {
     }
 }
 
+/// A source import path, before its target is normalized to a logical module path.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ImportPath {
+    pub anchor: ImportPathAnchor,
+    pub name: Name,
+    pub span: Span,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ImportPathAnchor {
+    Absolute,
+    /// Relative to the importing module's containing logical directory.
+    Relative {
+        span: Span,
+    },
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ModuleImport {
     pub import_span: Span,
-    pub module: Name,
+    pub module: ImportPath,
     pub as_span: Option<Span>,
     pub alias: Option<Name>,
     pub semicolon_span: Span,
@@ -39,7 +56,7 @@ pub struct ModuleImport {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SelectiveImport {
     pub from_span: Span,
-    pub module: Name,
+    pub module: ImportPath,
     pub import_span: Span,
     pub items: Vec<SelectiveImportItem>,
     pub comma_spans: Vec<Span>,

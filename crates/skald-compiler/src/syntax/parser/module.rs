@@ -96,17 +96,38 @@ impl Parser<'_> {
         })
     }
 
-    fn parse_import_path(&mut self, message: &'static str) -> Option<Name> {
-        if self.at_any(&[TokenKind::Dot, TokenKind::DoubleColon]) {
+    fn parse_import_path(&mut self, message: &'static str) -> Option<ImportPath> {
+        let anchor = if let Some(dot) = self.consume(TokenKind::Dot) {
+            if !self.at(TokenKind::DoubleColon) {
+                self.report(
+                    INVALID_IMPORT,
+                    "expected `::` after the relative-import `.`",
+                    dot.span,
+                    "relative imports use `.::path`",
+                );
+                return None;
+            }
+            let separator = self.advance();
+            ImportPathAnchor::Relative {
+                span: self.cover(dot.span, separator.span),
+            }
+        } else if self.at_any(&[TokenKind::DoubleColon, TokenKind::DotDot]) {
             self.report(
                 INVALID_IMPORT,
-                "module paths must be absolute logical paths",
+                "unsupported import path prefix",
                 self.peek().span,
-                "relative and empty module paths are not supported",
+                "use an absolute logical path or `.::path`; parent imports are not supported",
             );
             return None;
-        }
-        self.parse_module_name_path(message)
+        } else {
+            ImportPathAnchor::Absolute
+        };
+        let name = self.parse_module_name_path(message)?;
+        let span = match anchor {
+            ImportPathAnchor::Absolute => name.span,
+            ImportPathAnchor::Relative { span } => self.cover(span, name.span),
+        };
+        Some(ImportPath { anchor, name, span })
     }
 
     fn parse_alias(&mut self, kind: &'static str) -> Option<(Option<Span>, Option<Name>)> {

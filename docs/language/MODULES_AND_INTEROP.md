@@ -238,9 +238,10 @@ module:
 ```text
 compilation-unit     = { import-declaration } { top-level-declaration } EOF
 import-declaration   = module-import | selective-import
-module-import        = "import" module-path ["as" identifier] ";"
-selective-import     = "from" module-path "import" imported-declaration
+module-import        = "import" import-path ["as" identifier] ";"
+selective-import     = "from" import-path "import" imported-declaration
                        { "," imported-declaration } ";"
+import-path          = ["." "::"] module-path
 imported-declaration = identifier ["as" identifier]
 module-path          = identifier { "::" identifier }
 ```
@@ -248,11 +249,31 @@ module-path          = identifier { "::" identifier }
 Import lists have no trailing comma. `import`, `from`, `as`, and `public` are
 contextual words recognized only in the exact forms above and in the
 visibility form below; they remain ordinary identifiers elsewhere. `::` is
-reserved for module paths and module-qualified declaration use; `.` remains
-inline member access and `->` remains shared-owner member access.
+reserved for module paths and module-qualified declaration use; outside the
+`.::` import prefix, `.` remains inline member access and `->` remains shared-owner member access.
 
-Every import source is a canonical logical module path. An earlier local alias
-cannot be used as another import's source:
+An unprefixed import source is an absolute logical module path, unchanged by
+its location. A `.::` prefix makes the source relative to the importing
+module's containing logical directory. In module `app::main`, `.::helpers`
+selects `app::helpers`; it does not select `app::main::helpers`. In a top-level
+module `main`, `.::helpers` selects `helpers`.
+
+```ska
+from std::str import Str;                  // Absolute.
+import .::helpers as helpers;              // Relative, with a module alias.
+from .::model import Item, make as create; // Relative selective import.
+```
+
+Relative paths normalize to canonical logical paths before ordinary provider
+lookup. They do not use the process working directory, physical symlink target,
+or a preferred provider, and there is no fallback to an absolute path. Existing
+provider ambiguity, exact-case lookup, visibility, cycle, and self-import rules
+apply to the normalized target. An outside-root singleton entry does not gain
+access to physical sibling files; configure a module root for a multi-file
+program. Parent traversal (`..::`), leading `::`, and `.::` in declaration-use
+expressions or types are unsupported.
+
+An earlier local alias cannot be used as another import's source:
 
 ```ska
 import std::Str as KesoStr;
@@ -264,7 +285,16 @@ Imports are therefore independent of source order.
 
 ### Module imports
 
-A module import binds its complete canonical path:
+A module import binds its written path components, without the `.::` marker
+when present. For an absolute import these components are its complete canonical
+path; for a relative import they exclude the expanded containing directory:
+
+```ska
+import .::helpers;
+// Use helpers::value(), even when the importing module is app::main.
+```
+
+An absolute module import binds its complete canonical path:
 
 ```ska
 import math::geometry;
@@ -499,7 +529,7 @@ with an external declaration sharing its leaf name.
 The frozen initial system has no:
 
 - source-declared module or package names;
-- relative or parent imports;
+- parent-relative imports and leading `::` import paths;
 - wildcard imports, re-exports, implicit import flattening, or facade
   construction;
 - multi-segment module aliases or alias-based import sources;

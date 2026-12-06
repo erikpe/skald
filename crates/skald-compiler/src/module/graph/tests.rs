@@ -1321,3 +1321,5 @@ fn identities_and_dump_follow_canonical_module_order_not_discovery_order() {
         )
     );
 }
+
+mod relative_imports;

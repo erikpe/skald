@@ -5,6 +5,7 @@
 
 mod entry;
 mod graph;
+mod import_path;
 mod language_items;
 mod metadata;
 mod path;
@@ -20,6 +21,7 @@ pub(crate) use graph::{
     load_module_graph_measured, MeasuredModuleGraphLoad, ModuleLoadMeasurementOptions,
     ModuleLoadMeasurements, ModuleParseStage,
 };
+pub(crate) use import_path::canonical_import_path;
 pub(crate) use language_items::CanonicalModule;
 pub use metadata::{ProgramModuleTable, ProgramModuleTableError};
 pub use path::{ModulePath, ModulePathError, ModulePathErrorKind};

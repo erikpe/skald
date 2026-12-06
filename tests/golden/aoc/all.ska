@@ -1,0 +1,10 @@
+import .::year2024::all as year2024;
+import .::year2025::all as year2025;
+import .::year2026::all as year2026;
+
+fn main() -> i64 {
+    year2024::solve("year2024/");
+    year2025::solve("year2025/");
+    year2026::solve("year2026/");
+    return 0;
+}

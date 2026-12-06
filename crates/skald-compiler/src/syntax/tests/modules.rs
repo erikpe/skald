@@ -23,9 +23,9 @@ fn parses_imports_aliases_visibility_and_qualified_declaration_uses() {
     let ImportDeclaration::Module(first) = &output.ast.imports[0] else {
         panic!("expected a module import");
     };
-    assert_eq!(first.module.text, "std::Str");
-    assert_eq!(first.module.components().count(), 2);
-    assert_eq!(first.module.separator_spans().len(), 1);
+    assert_eq!(first.module.name.text, "std::Str");
+    assert_eq!(first.module.name.components().count(), 2);
+    assert_eq!(first.module.name.separator_spans().len(), 1);
     let ImportDeclaration::Selective(selective) = &output.ast.imports[2] else {
         panic!("expected a selective import");
     };
@@ -93,7 +93,7 @@ fn primitive_type_spellings_can_name_module_namespaces() {
     let ImportDeclaration::Module(import) = &output.ast.imports[0] else {
         panic!("expected a module import");
     };
-    assert_eq!(import.module.text, "std::f64");
+    assert_eq!(import.module.name.text, "std::f64");
     let dump = dump_ast(&output.ast);
     assert!(dump.contains("Component \"f64\""));
     assert!(dump.contains("Identifier \"std::f64::to_bits\""));
@@ -175,5 +175,91 @@ fn very_long_qualified_paths_are_parsed_iteratively() {
     let ImportDeclaration::Module(import) = &output.ast.imports[0] else {
         panic!("expected a module import");
     };
-    assert_eq!(import.module.components().count(), 4_096);
+    assert_eq!(import.module.name.components().count(), 4_096);
+}
+
+#[test]
+fn relative_import_paths_preserve_the_anchor_names_aliases_and_spans() {
+    let source = concat!(
+        "import .::child::model;\n",
+        "import . :: child::model as Model;\n",
+        "from .::child::model import Thing, make as construct;\n",
+        "from absolute::model import Other;\n",
+        "fn main() -> i64 { return 0; }\n",
+    );
+    let (_, output) = parse_text(source);
+    assert!(!output.has_errors(), "{:?}", output.diagnostics);
+    for (index, import) in output.ast.imports.iter().enumerate() {
+        let path = match import {
+            ImportDeclaration::Module(import) => &import.module,
+            ImportDeclaration::Selective(import) => &import.module,
+        };
+        assert_eq!(path.name.components().count(), 2);
+        if index < 3 {
+            let ImportPathAnchor::Relative { span } = path.anchor else {
+                panic!("expected a relative path");
+            };
+            assert_eq!(path.name.text, "child::model");
+            assert_eq!(span.range().start(), path.span.range().start());
+            assert!(span.range().end() <= path.name.span.range().start());
+            assert_eq!(path.span.range().end(), path.name.span.range().end());
+            assert_eq!(
+                &source[span.range().start()..span.range().end()],
+                if index == 1 { ". ::" } else { ".::" }
+            );
+        } else {
+            assert_eq!(path.anchor, ImportPathAnchor::Absolute);
+            assert_eq!(path.span, path.name.span);
+        }
+    }
+    let ImportDeclaration::Module(alias) = &output.ast.imports[1] else {
+        panic!()
+    };
+    assert_eq!(alias.alias.as_ref().unwrap().text, "Model");
+    let ImportDeclaration::Selective(selective) = &output.ast.imports[2] else {
+        panic!()
+    };
+    assert_eq!(selective.items.len(), 2);
+    assert_eq!(selective.items[1].alias.as_ref().unwrap().text, "construct");
+    assert_eq!(dump_ast(&output.ast).matches("RelativePrefix").count(), 3);
+}
+
+#[test]
+fn relative_imports_accept_primitive_module_components_and_long_paths() {
+    for path in [
+        "f64".to_owned(),
+        std::iter::repeat_n("child", 4_096)
+            .collect::<Vec<_>>()
+            .join("::"),
+    ] {
+        let (_, output) = parse_text(&format!("import .::{path} as dep;\n"));
+        assert!(!output.has_errors(), "{:?}", output.diagnostics);
+    }
+}
+
+#[test]
+fn malformed_relative_imports_recover_without_accepting_parent_or_root_prefixes() {
+    for path in [
+        ".",
+        ".foo",
+        ".::",
+        ".::::foo",
+        "..::foo",
+        "..::..::foo",
+        "::foo",
+        ".::foo::",
+    ] {
+        for source in [
+            format!("import {path}; fn later() -> unit {{}}"),
+            format!("from {path} import Value; fn later() -> unit {{}}"),
+        ] {
+            let (_, output) = parse_text(&source);
+            assert!(output.has_errors(), "unexpectedly accepted {source}");
+            assert_eq!(
+                output.ast.declarations.last().unwrap().name().text,
+                "later",
+                "{source}"
+            );
+        }
+    }
 }

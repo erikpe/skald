@@ -1,0 +1,2 @@
+public fn value() -> i64 { return 5; }
+public fn offset() -> i64 { return 0; }

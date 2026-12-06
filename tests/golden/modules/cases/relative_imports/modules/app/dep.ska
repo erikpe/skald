@@ -1,0 +1,6 @@
+public class Number {
+    value: i64;
+    init(value: i64) { self.value = value; }
+}
+public fn amount() -> i64 { return 7; }
+fn secret() -> i64 { return 99; }

@@ -1,0 +1,3 @@
+import .::dep;
+import app::dep as dep;
+fn main() -> i64 { return 0; }

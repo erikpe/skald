@@ -1,0 +1,3 @@
+import app::dep as absolute;
+import .::app::main as inner;
+fn main() -> i64 { return absolute::amount() + inner::answer(); }

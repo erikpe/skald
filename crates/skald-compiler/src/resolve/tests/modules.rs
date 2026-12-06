@@ -1044,3 +1044,114 @@ fn selective_imports_do_not_create_qualified_module_bindings() {
         .get("value")
         .is_some());
 }
+
+#[test]
+fn relative_import_bindings_keep_written_names_and_canonical_type_identities() {
+    let (_workspace, graph) = load_module_sources(
+        "app::main",
+        &[
+            (
+                "app/main.ska",
+                concat!(
+                    "import .::dep;\n",
+                    "import .::dep as model;\n",
+                    "from .::dep import Thing as LocalThing, value as read;\n",
+                    "fn main() -> i64 {\n",
+                    "  var first: dep::Thing = model::Thing();\n",
+                    "  var second: LocalThing = first;\n",
+                    "  return read();\n",
+                    "}\n",
+                ),
+            ),
+            (
+                "app/dep.ska",
+                "public class Thing { init() {} }\npublic fn value() -> i64 { return 42; }\n",
+            ),
+        ],
+    );
+    let output = resolve_module_graph(&graph);
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    let bindings = output.program.module_bindings.get(graph.entry()).unwrap();
+    assert_eq!(
+        bindings
+            .iter()
+            .map(|b| b.local_path.to_string())
+            .collect::<Vec<_>>(),
+        ["dep", "model"]
+    );
+    let targets = bindings.iter().map(|b| b.target).collect::<Vec<_>>();
+    assert_eq!(targets[0], targets[1]);
+    assert!(dump_resolved(&output.program).contains("app::dep"));
+    let checked = type_check(&output.program);
+    assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
+    let mir = lower_hir(&checked.hir.unwrap());
+    verify_mir(&mir).unwrap();
+    let assembly = emit_assembly_without_runtime_trace(Target::X86_64SysV, &mir).unwrap();
+    assert_eq!(run_native_assembly(&assembly).code(), Some(42));
+}
+
+#[test]
+fn relative_and_absolute_imports_do_not_allow_duplicate_local_bindings() {
+    for imports in [
+        "import .::dep;\nimport app::dep as dep;\n",
+        "from .::dep import value;\nfrom app::dep import value;\n",
+    ] {
+        let (_workspace, graph) = load_module_sources(
+            "app::main",
+            &[
+                (
+                    "app/main.ska",
+                    &format!("{imports}fn main() -> i64 {{ return 0; }}\n"),
+                ),
+                ("app/dep.ska", "public fn value() -> i64 { return 42; }\n"),
+            ],
+        );
+        let output = resolve_module_graph(&graph);
+        assert_eq!(output.diagnostics.len(), 1, "{:?}", output.diagnostics);
+        assert!(output
+            .diagnostics
+            .iter()
+            .next()
+            .unwrap()
+            .message
+            .contains("repeated"));
+    }
+}
+
+#[test]
+fn relative_imports_preserve_privacy_and_do_not_bind_expanded_canonical_names() {
+    for (source, message) in [
+        (
+            "from .::dep import secret; fn main() -> i64 { return 0; }",
+            "private",
+        ),
+        (
+            "import .::dep; fn main() -> i64 { return dep::secret(); }",
+            "private",
+        ),
+        (
+            "import .::dep; fn main() -> i64 { return app::dep::value(); }",
+            "unknown module binding",
+        ),
+    ] {
+        let (_workspace, graph) = load_module_sources(
+            "app::main",
+            &[
+                ("app/main.ska", source),
+                (
+                    "app/dep.ska",
+                    "fn secret() -> i64 { return 1; }\npublic fn value() -> i64 { return 42; }\n",
+                ),
+            ],
+        );
+        let output = resolve_module_graph(&graph);
+        assert!(
+            output
+                .diagnostics
+                .iter()
+                .any(|d| d.message.contains(message)),
+            "{:?}",
+            output.diagnostics
+        );
+    }
+}

@@ -1,0 +1,82 @@
+schema = 1
+
+[[test]]
+name = "nested_relative_imports"
+mode = "run"
+compiler_args = ["--entry", "app::main", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+
+[[test.run]]
+name = "default"
+expect = { exit = 42 }
+
+[[test]]
+name = "relocated_module_root"
+mode = "run"
+compiler_args = ["--entry", "main", "--module-root", "cases/relative_imports/modules/app", "--no-stdlib"]
+
+[[test.run]]
+name = "default"
+expect = { exit = 42 }
+
+[[test]]
+name = "outer_composition"
+mode = "run"
+compiler_args = ["--entry", "outer", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+
+[[test.run]]
+name = "default"
+expect = { exit = 49 }
+
+[[test]]
+name = "missing"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::missing", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "module `app::absent` was not found" } }
+
+[[test]]
+name = "self_import"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::self_import", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "cannot import itself" } }
+
+[[test]]
+name = "private_selective"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::private_selective", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "is private" } }
+
+[[test]]
+name = "private_qualified"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::private_qualified", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "is private" } }
+
+[[test]]
+name = "duplicate"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::duplicate", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "repeated module binding `dep`" } }
+
+[[test]]
+name = "alias_source"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::alias_source", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "module `app::Alias` was not found" } }
+
+[[test]]
+name = "expanded_binding"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::expanded_binding", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "unknown module binding `app::dep`" } }
+
+[[test]]
+name = "parent"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::parent", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "unsupported import path prefix" } }
+
+[[test]]
+name = "empty"
+mode = "compile-fail"
+compiler_args = ["--entry", "app::empty", "--module-root", "cases/relative_imports/modules", "--no-stdlib"]
+expect = { stderr = { match = "contains", inline = "expected `import` after the source module" } }

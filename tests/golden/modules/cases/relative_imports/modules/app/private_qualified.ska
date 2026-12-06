@@ -1,0 +1,2 @@
+import .::dep as model;
+fn main() -> i64 { return model::secret(); }

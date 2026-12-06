@@ -11,3 +11,7 @@ location. Multi-diagnostic and multi-provider observations retain exact
 external stderr files. Run the group with `scripts/golden.sh --filter
 'modules/**'` and audit diagnostic determinism with `scripts/golden.sh
 --determinism compile --filter 'modules/**'`.
+
+`relative_imports.golden.toml` covers `.::` module and selective imports,
+aliases, nested sibling resolution, compilation under different module roots,
+composition with absolute imports, and invalid or inaccessible targets.

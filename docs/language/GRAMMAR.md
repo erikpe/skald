@@ -181,9 +181,10 @@ compilation-unit              = { import-declaration }
                                 { top-level-declaration } EOF
 
 import-declaration            = module-import | selective-import
-module-import                 = "import" module-path ["as" identifier] ";"
-selective-import              = "from" module-path "import" imported-declaration
+module-import                 = "import" import-path ["as" identifier] ";"
+selective-import              = "from" import-path "import" imported-declaration
                                 {"," imported-declaration} ";"
+import-path                   = ["." "::"] module-path
 imported-declaration          = identifier ["as" identifier]
 primitive-module-name         = "i64" | "u64" | "u8" | "f64" | "bool"
 module-path-component         = identifier | primitive-module-name
@@ -252,8 +253,9 @@ identifier in any other context.
 
 Imports must precede declarations. Selective import lists, parameter lists,
 and argument lists do not accept trailing commas. Wildcard imports,
-multi-segment aliases, relative imports, and empty module components are not
-grammar forms. A `declaration-path` with more than one component is later
+multi-segment aliases, parent-relative imports, leading `::` imports, and empty
+module components are not grammar forms. `.::` is accepted only in import
+source paths. A `declaration-path` with more than one component is later
 resolved through a direct module binding; an unqualified path uses the
 module's ordinary namespace.
 

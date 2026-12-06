@@ -74,6 +74,28 @@ For one exact logical path, resolution has only these outcomes:
 Content equality, hard links, and common symlink targets never resolve an
 ambiguity. Root order never selects a winner.
 
+## Source import path normalization
+
+Source imports retain their written components, full span, and either an
+absolute anchor or the `.::` relative-prefix span. An unprefixed source path
+remains absolute. For a relative path, remove the importing module's final
+component and prepend its remaining components to the written path. Thus
+`app::main` importing `.::helpers` selects `app::helpers`; a top-level `main`
+importing the same spelling selects `helpers`.
+
+One module-layer normalization function is shared by dependency discovery,
+final graph construction, and semantic import binding. Canonical `ModulePath`
+values never contain `.::`. Both spellings reaching the same canonical target
+share one module instance and dependency edge, while retaining every import's
+source evidence. Compiler-owned dependencies remain canonical and absolute.
+
+Lookup after normalization uses the ordinary provider union, without fallback
+or provider preference. Lexical logical provenance determines the base, not the
+physical source location or process directory. Rootless singleton entries
+retain their existing discovery restrictions. CLI logical entries remain
+canonical paths; `.::` is accepted only in source import declarations. Parent
+traversal and leading `::` are unsupported.
+
 ## Root and filesystem normalization
 
 Each configured root is normalized before provider construction:
@@ -280,8 +302,9 @@ resolved program for the existing type-check, HIR, MIR, verification, and
 backend phases.
 
 At the current implementation boundary, each direct module import creates one
-exact qualified binding: the complete canonical module path by default, or one
-identifier when aliased. Multiple distinct bindings may select the same loaded
+exact qualified binding: the written module-path components (without a relative
+prefix) by default, or one identifier when aliased. The binding target is always
+the normalized canonical module. Multiple distinct bindings may select the same loaded
 `ModuleId`; repeated or conflicting local bindings are rejected. Qualified
 lookup resolves the binding and one public declaration leaf centrally across
 types, signatures, hierarchy, interface claims, calls, construction,
@@ -527,7 +550,7 @@ The frozen initial contract excludes:
 - native export of source-public declarations; and
 - module initialization or initialization order.
 
-Source-level exclusions such as relative imports, wildcards, re-exports, and
+Source-level exclusions such as parent imports, wildcards, re-exports, and
 multi-segment aliases are owned by the
 [language contract](../language/MODULES_AND_INTEROP.md#initial-module-system).
 

@@ -7,6 +7,10 @@ stdin/stdout `main` for their individual golden runs.
 `all.ska` imports both parts of Days 1–9 and Day 10 part 2, and
 prints a labeled result for each. It reads each input from its problem directory.
 
+The runner uses `.::` imports so it can also be imported by the
+[AoC-wide runner](../all.ska). Its public `solve(prefix: Str) -> unit` prepends
+the supplied prefix to input paths; standalone `main` passes an empty prefix.
+
 Compile from the repository root with:
 
 ```sh

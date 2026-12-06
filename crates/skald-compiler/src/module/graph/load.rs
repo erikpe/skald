@@ -24,7 +24,8 @@ use super::{
     },
 };
 use crate::module::{
-    EntrySelector, ModuleCandidate, ModulePath, ModuleProvenance, ModuleSourceLocation, ProviderSet,
+    canonical_import_path, EntrySelector, ModuleCandidate, ModulePath, ModuleProvenance,
+    ModuleSourceLocation, ProviderSet,
 };
 
 /// Selects an entry and loads exactly its reachable parsed module graph.
@@ -113,7 +114,13 @@ fn load_module_graph_impl(
         );
         let dependencies = discovered
             .as_ref()
-            .map(|parsed| dependency_occurrences(&parsed.ast, &parsed.compiler_dependency_ranges))
+            .map(|parsed| {
+                dependency_occurrences(
+                    &parsed.ast,
+                    &parsed.compiler_dependency_ranges,
+                    &module_path,
+                )
+            })
             .unwrap_or_default();
         staged.insert(module_path.clone(), StagedModule { candidate, text });
 
@@ -249,6 +256,7 @@ impl DependencyOccurrences {
 fn dependency_occurrences(
     ast: &CompilationUnit,
     compiler_dependency_ranges: &BTreeMap<CompilerDependencyKind, Vec<TextRange>>,
+    importing: &ModulePath,
 ) -> BTreeMap<ModulePath, DependencyOccurrences> {
     let mut dependencies = BTreeMap::<ModulePath, DependencyOccurrences>::new();
     for import in &ast.imports {
@@ -256,10 +264,7 @@ fn dependency_occurrences(
             ImportDeclaration::Module(import) => &import.module,
             ImportDeclaration::Selective(import) => &import.module,
         };
-        let path = ModulePath::from_components(
-            name.components().map(|component| component.text.to_owned()),
-        )
-        .expect("parsed import components are valid source identifiers");
+        let path = canonical_import_path(name, importing);
         dependencies
             .entry(path)
             .or_default()
@@ -392,30 +397,34 @@ fn finalized_dependencies(
     module: &FinalizedModule,
     ids: &BTreeMap<ModulePath, ModuleId>,
 ) -> Vec<ModuleImportEdge> {
-    dependency_occurrences(&module.ast, &module.compiler_dependency_ranges)
-        .into_iter()
-        .map(|(path, occurrences)| {
-            let target = ids[&path];
-            let source_id = module.ast.span.source_id();
-            let import_spans = occurrences
-                .import_ranges
-                .into_iter()
-                .map(|range| Span::new(source_id, range))
-                .collect();
-            let compiler_dependencies = occurrences
-                .compiler_dependency_ranges
-                .into_iter()
-                .map(|(kind, ranges)| {
-                    CompilerDependencyEvidence::new(
-                        kind,
-                        ranges
-                            .into_iter()
-                            .map(|range| Span::new(source_id, range))
-                            .collect(),
-                    )
-                })
-                .collect();
-            ModuleImportEdge::new(target, import_spans, compiler_dependencies)
-        })
-        .collect()
+    dependency_occurrences(
+        &module.ast,
+        &module.compiler_dependency_ranges,
+        &module.path,
+    )
+    .into_iter()
+    .map(|(path, occurrences)| {
+        let target = ids[&path];
+        let source_id = module.ast.span.source_id();
+        let import_spans = occurrences
+            .import_ranges
+            .into_iter()
+            .map(|range| Span::new(source_id, range))
+            .collect();
+        let compiler_dependencies = occurrences
+            .compiler_dependency_ranges
+            .into_iter()
+            .map(|(kind, ranges)| {
+                CompilerDependencyEvidence::new(
+                    kind,
+                    ranges
+                        .into_iter()
+                        .map(|range| Span::new(source_id, range))
+                        .collect(),
+                )
+            })
+            .collect();
+        ModuleImportEdge::new(target, import_spans, compiler_dependencies)
+    })
+    .collect()
 }

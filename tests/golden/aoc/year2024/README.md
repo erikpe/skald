@@ -8,6 +8,10 @@ retain a small stdin/stdout `main` for their individual golden runs.
 directories and prints a labeled result for each part. It reads each part's own `input.txt`,
 relative to this year directory. It does not use the temporary `inputs` archive.
 
+The runner uses `.::` imports so it can also be imported by the
+[AoC-wide runner](../all.ska). Its public `solve(prefix: Str) -> unit` prepends
+the supplied prefix to input paths; standalone `main` passes an empty prefix.
+
 Compile from the repository root with:
 
 ```sh

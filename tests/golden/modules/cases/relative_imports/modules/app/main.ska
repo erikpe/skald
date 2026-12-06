@@ -1,0 +1,12 @@
+import .::dep;
+import .::dep as model;
+from .::dep import Number as LocalNumber, amount as measure;
+import .::nested::model;
+import .::nested::model as detail;
+
+public fn answer() -> i64 {
+    var first: model::Number = dep::Number(10);
+    var second: LocalNumber = model::Number(20);
+    return first.value + second.value + measure() + nested::model::value() + detail::value() - 5;
+}
+fn main() -> i64 { return answer(); }

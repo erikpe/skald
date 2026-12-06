@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use super::*;
 use crate::{
     identity::ModuleId,
-    module::{ModulePath, ProgramModuleTable},
+    module::{canonical_import_path, ModulePath, ProgramModuleTable},
 };
 
 pub(super) fn collect_module_bindings(
@@ -21,13 +21,19 @@ pub(super) fn collect_module_bindings(
         let syntax::ImportDeclaration::Module(import) = import else {
             continue;
         };
-        let canonical_path = module_path(&import.module);
+        let canonical_path = canonical_import_path(
+            &import.module,
+            modules
+                .get(module)
+                .expect("importing module is loaded")
+                .module_path(),
+        );
         let target = modules
             .find(&canonical_path)
             .expect("a loaded graph contains every imported module")
             .module_id();
         let (local_path, name_span) = import.alias.as_ref().map_or_else(
-            || (canonical_path.clone(), import.module.span),
+            || (module_path(&import.module.name), import.module.span),
             |alias| {
                 (
                     ModulePath::from_components([alias.text.to_string()])
@@ -87,7 +93,13 @@ pub(super) fn collect_ordinary_bindings(
         let syntax::ImportDeclaration::Selective(import) = import else {
             continue;
         };
-        let canonical_path = module_path(&import.module);
+        let canonical_path = canonical_import_path(
+            &import.module,
+            modules
+                .get(module)
+                .expect("importing module is loaded")
+                .module_path(),
+        );
         let target_module = modules
             .find(&canonical_path)
             .expect("a loaded graph contains every imported module")

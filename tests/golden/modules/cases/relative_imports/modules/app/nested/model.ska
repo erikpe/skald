@@ -1,0 +1,2 @@
+from .::helper import value as read, offset;
+public fn value() -> i64 { return read() + offset(); }
