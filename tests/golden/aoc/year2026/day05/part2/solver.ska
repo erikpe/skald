@@ -27,23 +27,7 @@ fn press(value: i64, ref button: Str) -> i64 {
     var replacement: Vec<Str> = button.split("->");
     var digits: Str = Str.from_i64(value);
     if (replacement.len() == 2u) {
-        var before: Str = replacement[0];
-        var after: Str = replacement[1];
-        var result: Str = "";
-        var index: i64 = 0;
-        var length: i64 = (i64) digits.len();
-        var match_length: i64 = (i64) before.len();
-        while (index < length) {
-            if (index + match_length <= length && digits[index:index + match_length] == before) {
-                result = result + after;
-                index = index + match_length;
-            }
-            else {
-                result = result + digits[index:index + 1];
-                index = index + 1;
-            }
-        }
-        return result.to_i64()!;
+        return replacement[1].join(digits.split(replacement[0])).to_i64()!;
     }
     return (digits + button).to_i64()!;
 }
@@ -59,9 +43,8 @@ public fn solve(input: Str) -> Str {
     seen[0] = true;
     values.push(0);
     var total: i64 = 0;
-    var index: i64 = 0;
-    while (index < (i64) values.len()) {
-        var value: i64 = values[index];
+    // Vec iteration observes appended values, so this visits the growing worklist.
+    for (value in values) {
         for (button in buttons) {
             var next: i64 = press(value, button);
             // An oversized result leaves the display unchanged, so adds no state.
@@ -71,7 +54,6 @@ public fn solve(input: Str) -> Str {
                 total = total + next;
             }
         }
-        index = index + 1;
     }
     return Str.from_i64(total);
 }

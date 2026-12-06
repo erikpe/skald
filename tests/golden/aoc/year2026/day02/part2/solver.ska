@@ -14,17 +14,15 @@ fn color_index(color: u8) -> i64 {
         }
     }
     panic("invalid waypoint color");
-    return 0;
 }
 
 public fn solve(input: Str) -> Str {
     var line: Str = input.strip();
     var counts: i64[] = i64[](6u);
-    var remaining: i64 = 0;
-    for (index in 0 .. (i64) line.len()) {
-        var color: i64 = color_index(line[index]);
+    var remaining: i64 = (i64) line.len();
+    for (color_byte in line) {
+        var color: i64 = color_index(color_byte);
         counts[color] = counts[color] + 1;
-        remaining = remaining + 1;
     }
 
     var current: i64 = 0;
@@ -34,10 +32,12 @@ public fn solve(input: Str) -> Str {
         var step: i64 = 6;
         while (step > 0) {
             var next: i64 = (current + step) % 6;
-            if (counts[next] > 0) {
-                counts[next] = counts[next] - 1;
-                remaining = remaining - 1;
-                distance = distance + step;
+            var count: i64 = counts[next];
+            if (count > 0) {
+                // After reaching a color, repeating it always travels six steps.
+                distance = distance + step + 6 * (count - 1);
+                remaining = remaining - count;
+                counts[next] = 0;
                 current = next;
                 break;
             }

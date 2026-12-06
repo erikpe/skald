@@ -1,4 +1,3 @@
-from std::error import panic;
 from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
@@ -8,10 +7,12 @@ public fn solve(input: Str) -> Str {
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
 
+    var trees: bool[][] = bool[][](rows.len(); y =>
+        bool[]((u64) width; x => rows[y][x] == '#'));
     var squares: i64 = 0;
     for (y in 0 .. height) {
         for (x in 0 .. width) {
-            if (rows[y][x] != '#') {
+            if (!trees[y][x]) {
                 continue;
             }
             // Start at the topmost corner (top-left for aligned squares).
@@ -20,9 +21,9 @@ public fn solve(input: Str) -> Str {
             while (x + dx < width && y + dx < height) {
                 var dy: i64 = 0;
                 while (dy <= x && y + dx + dy < height) {
-                    if (rows[y + dy][x + dx] == '#'
-                        && rows[y + dx][x - dy] == '#'
-                        && rows[y + dx + dy][x + dx - dy] == '#') {
+                    if (trees[y + dy][x + dx]
+                        && trees[y + dx][x - dy]
+                        && trees[y + dx + dy][x + dx - dy]) {
                         squares = squares + 1;
                     }
                     dy = dy + 1;

@@ -1,6 +1,5 @@
 from std::io import println_str, read_stdin;
 from std::str import Str;
-from std::vec import Vec;
 
 fn matches_period(ref barcode: Str, period: i64) -> bool {
     var colors: u8[] = u8[]((u64) period);
@@ -31,9 +30,8 @@ fn minimum_instructions(ref barcode: Str) -> i64 {
 }
 
 public fn solve(input: Str) -> Str {
-    var barcodes: Vec<Str> = input.splitlines();
     var total: i64 = 0;
-    for (barcode in barcodes) {
+    for (barcode in input.splitlines()) {
         total = total + minimum_instructions(barcode);
     }
     return Str.from_i64(total);

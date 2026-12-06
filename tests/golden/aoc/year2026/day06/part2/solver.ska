@@ -92,39 +92,34 @@ public fn solve_for_positions(input: Str, target: i64, ref anchor_x: i64[], ref 
 
     var lights: i64[] = i64[]{indices[BoxI64(1)], indices[BoxI64(2)],
         indices[BoxI64(3)], indices[BoxI64(target)]};
-    var x: i64[] = i64[](4u);
-    var y: i64[] = i64[](4u);
+    var coordinates: i64[][] = i64[][](2u; axis => i64[](4u));
     for (index in 0 .. 4) {
         var light: i64 = lights[index];
         // From adjacent corners: d0 = x + y, d1 = side - x + y.
-        x[index] = (from_corner[light] - from_adjacent[light] + side) / 2;
-        y[index] = from_corner[light] - x[index];
+        coordinates[0][index] = (from_corner[light] - from_adjacent[light] + side) / 2;
+        coordinates[1][index] = from_corner[light] - coordinates[0][index];
     }
 
     // Swapping the axes and independently reversing them gives all eight
     // rotations/reflections. Light 1 fixes translation; lights 2 and 3 select one.
     for (orientation in 0 .. 8) {
-        var horizontal: i64[] = x;
-        var vertical: i64[] = y;
-        if (orientation >= 4) {
-            horizontal = y;
-            vertical = x;
-        }
+        var horizontal: i64 = orientation / 4;
+        var vertical: i64 = 1 - horizontal;
         var sign_x: i64 = 1 - 2 * (orientation % 2);
         var sign_y: i64 = 1 - 2 * ((orientation / 2) % 2);
-        var offset_x: i64 = anchor_x[0] - sign_x * horizontal[0];
-        var offset_y: i64 = anchor_y[0] - sign_y * vertical[0];
+        var offset_x: i64 = anchor_x[0] - sign_x * coordinates[horizontal][0];
+        var offset_y: i64 = anchor_y[0] - sign_y * coordinates[vertical][0];
         var matches: bool = true;
         for (index in 1 .. 3) {
-            if (sign_x * horizontal[index] + offset_x != anchor_x[index]
-                || sign_y * vertical[index] + offset_y != anchor_y[index]) {
+            if (sign_x * coordinates[horizontal][index] + offset_x != anchor_x[index]
+                || sign_y * coordinates[vertical][index] + offset_y != anchor_y[index]) {
                 matches = false;
                 break;
             }
         }
         if (matches) {
-            return Str.from_i64(sign_x * horizontal[3] + offset_x) + ","
-                + Str.from_i64(sign_y * vertical[3] + offset_y);
+            return Str.from_i64(sign_x * coordinates[horizontal][3] + offset_x) + ","
+                + Str.from_i64(sign_y * coordinates[vertical][3] + offset_y);
         }
     }
     panic("No grid orientation matches the three anchor lights");
