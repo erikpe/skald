@@ -6,11 +6,14 @@ public fn solve(input: Str) -> Str {
     for (bank in input.splitlines()) {
         var first: i64 = (i64) (bank[0] - '0');
         var best: i64 = 0;
-        for (index in 1 .. (i64) bank.len()) {
-            var digit: i64 = (i64) (bank[index] - '0');
+        for (byte in bank[1:]) {
+            var digit: i64 = (i64) (byte - '0');
             var candidate: i64 = first * 10 + digit;
             if (candidate > best) {
                 best = candidate;
+            }
+            if (best == 99) {
+                break;
             }
             // Update afterward so the pair always uses two distinct positions.
             if (digit > first) {

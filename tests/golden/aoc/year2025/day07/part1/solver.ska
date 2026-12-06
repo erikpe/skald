@@ -27,7 +27,7 @@ public fn solve(input: Str) -> Str {
                 next[x] = true;
             }
         }
-        beams = next;
+        beams[:] = next;
     }
     return Str.from_i64(splits);
 }

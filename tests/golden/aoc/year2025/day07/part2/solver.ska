@@ -32,7 +32,7 @@ public fn solve(input: Str) -> Str {
                 next[x] = next[x] + count;
             }
         }
-        paths = next;
+        paths[:] = next;
     }
     return Str.from_i64(timelines);
 }

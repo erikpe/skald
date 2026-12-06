@@ -1,9 +1,10 @@
 from std::error import panic;
 from std::io import println_str, read_stdin;
+from std::ops import OpSub, OpMul, OpDiv;
 from std::str import Str;
 from std::vec import Vec;
 
-class Rat {
+class Rat implements OpSub<Rat, Rat>, OpMul<Rat, Rat>, OpDiv<Rat, Rat> {
     num: i64;
     den: i64;
 
@@ -17,11 +18,11 @@ class Rat {
         self.den = den;
     }
 
-    fn sub(ref other: Rat) -> Rat {
+    fn op_sub(ref other: Rat) -> Rat {
         return make_rat(self.num * other.den - other.num * self.den, self.den * other.den);
     }
 
-    fn mul(ref other: Rat) -> Rat {
+    fn op_mul(ref other: Rat) -> Rat {
         return make_rat(self.num * other.num, self.den * other.den);
     }
 
@@ -29,7 +30,7 @@ class Rat {
         return make_rat(self.num * factor, self.den);
     }
 
-    fn div(ref other: Rat) -> Rat {
+    fn op_div(ref other: Rat) -> Rat {
         if (other.num == 0) {
             panic("division by zero rational");
         }
@@ -61,7 +62,7 @@ class Machine {
 
 fn abs_i64(value: i64) -> i64 {
     if (value < 0) {
-        return 0 - value;
+        return -value;
     }
     return value;
 }
@@ -88,8 +89,8 @@ fn make_rat(num: i64, den: i64) -> Rat {
     var reduced_num: i64 = num;
     var reduced_den: i64 = den;
     if (reduced_den < 0) {
-        reduced_num = 0 - reduced_num;
-        reduced_den = 0 - reduced_den;
+        reduced_num = -reduced_num;
+        reduced_den = -reduced_den;
     }
     if (reduced_num == 0) {
         return Rat(0, 1);
@@ -101,11 +102,7 @@ fn make_rat(num: i64, den: i64) -> Rat {
 
 fn decode_levels(ref text: Str) -> i64[] {
     var parts: Vec<Str> = text[1:-1].split(",");
-    var levels: i64[] = i64[](parts.len());
-    for (index in 0u .. parts.len()) {
-        levels[(i64) index] = parts[(i64) index].to_i64()!;
-    }
-    return levels;
+    return i64[](parts.len(); index => parts[index].to_i64()!);
 }
 
 fn decode_button(ref text: Str, width: u64) -> i64[] {
@@ -120,21 +117,19 @@ fn decode_button(ref text: Str, width: u64) -> i64[] {
 fn parse_machine(ref line: Str) -> Machine {
     var parts: Vec<Str> = line.split(" ");
     var targets: i64[] = decode_levels(parts[-1]);
-    var button_count: u64 = parts.len() - 2u;
-    var buttons: i64[][] = i64[][](button_count);
-    for (part_index in 1u .. parts.len() - 1u) {
-        buttons[(i64) part_index - 1] = decode_button(parts[(i64) part_index], targets.len());
-    }
-    return Machine(targets, buttons);
+    return Machine(
+        targets,
+        i64[][](parts.len() - 2u; index => decode_button(parts[index + 1], targets.len()))
+    );
 }
 
 fn compute_upper_bounds(ref machine: Machine) -> i64[] {
     var upper_bounds: i64[] = i64[](machine.buttons.len());
-    for (button_index in 0u .. machine.buttons.len()) {
+    for (button_index in 0 .. (i64) machine.buttons.len()) {
         var bound: i64 = -1;
-        for (target_index in 0u .. machine.targets.len()) {
-            if (machine.buttons[(i64) button_index][(i64) target_index] != 0) {
-                var candidate: i64 = machine.targets[(i64) target_index];
+        for (target_index in 0 .. (i64) machine.targets.len()) {
+            if (machine.buttons[button_index][target_index] != 0) {
+                var candidate: i64 = machine.targets[target_index];
                 if (bound < 0 || candidate < bound) {
                     bound = candidate;
                 }
@@ -143,7 +138,7 @@ fn compute_upper_bounds(ref machine: Machine) -> i64[] {
         if (bound < 0) {
             bound = 0;
         }
-        upper_bounds[(i64) button_index] = bound;
+        upper_bounds[button_index] = bound;
     }
     return upper_bounds;
 }
@@ -163,27 +158,25 @@ fn sort_buttons(mut ref machine: Machine, mut ref upper_bounds: i64[]) -> unit {
             upper_bounds[left] = upper_bounds[best];
             upper_bounds[best] = bound;
 
-            for (target in 0 .. (i64) machine.targets.len()) {
-                var bit: i64 = machine.buttons[left][target];
-                machine.buttons[left][target] = machine.buttons[best][target];
-                machine.buttons[best][target] = bit;
-            }
+            var button: i64[] = machine.buttons[left];
+            machine.buttons[left] = machine.buttons[best];
+            machine.buttons[best] = button;
         }
     }
 }
 
 fn build_matrix(ref machine: Machine) -> Rat[][] {
     var matrix: Rat[][] = Rat[][](machine.targets.len());
-    for (row_index in 0u .. machine.targets.len()) {
+    for (row_index in 0 .. (i64) machine.targets.len()) {
         var row: Rat[] = Rat[](machine.buttons.len() + 1u);
-        for (col_index in 0u .. machine.buttons.len()) {
-            row[(i64) col_index] = make_rat(
-                machine.buttons[(i64) col_index][(i64) row_index],
+        for (col_index in 0 .. (i64) machine.buttons.len()) {
+            row[col_index] = make_rat(
+                machine.buttons[col_index][row_index],
                 1
             );
         }
-        row[(i64) machine.buttons.len()] = make_rat(machine.targets[(i64) row_index], 1);
-        matrix[(i64) row_index] = row;
+        row[(i64) machine.buttons.len()] = make_rat(machine.targets[row_index], 1);
+        matrix[row_index] = row;
     }
     return matrix;
 }
@@ -205,17 +198,14 @@ fn rref(mut ref matrix: Rat[][], num_buttons: i64) -> i64[] {
         }
 
         if (found_row != pivot_row) {
-            for (swap_col in 0 .. num_buttons + 1) {
-                var value: Rat = matrix[pivot_row][swap_col];
-                matrix[pivot_row][swap_col] = matrix[found_row][swap_col];
-                matrix[found_row][swap_col] = value;
-            }
+            var row: Rat[] = matrix[pivot_row];
+            matrix[pivot_row] = matrix[found_row];
+            matrix[found_row] = row;
         }
 
         var pivot: Rat = matrix[pivot_row][col];
         for (normalize_col in col .. num_buttons + 1) {
-            var normalized: Rat = matrix[pivot_row][normalize_col].div(pivot);
-            matrix[pivot_row][normalize_col] = normalized;
+            matrix[pivot_row][normalize_col] = matrix[pivot_row][normalize_col] / pivot;
         }
 
         for (eliminate_row in 0 .. (i64) matrix.len()) {
@@ -223,10 +213,8 @@ fn rref(mut ref matrix: Rat[][], num_buttons: i64) -> i64[] {
                 var factor: Rat = matrix[eliminate_row][col];
                 if (!factor.is_zero()) {
                     for (update_col in col .. num_buttons + 1) {
-                        var updated: Rat = matrix[eliminate_row][update_col].sub(
-                            factor.mul(matrix[pivot_row][update_col])
-                        );
-                        matrix[eliminate_row][update_col] = updated;
+                        matrix[eliminate_row][update_col] = matrix[eliminate_row][update_col]
+                            - factor * matrix[pivot_row][update_col];
                     }
                 }
             }
@@ -260,8 +248,8 @@ fn validate_consistent(ref matrix: Rat[][], num_buttons: i64) -> unit {
 
 fn collect_free_columns(num_buttons: i64, ref pivot_columns: i64[]) -> i64[] {
     var is_pivot: bool[] = bool[]((u64) num_buttons);
-    for (index in 0u .. pivot_columns.len()) {
-        is_pivot[pivot_columns[(i64) index]] = true;
+    for (index in 0 .. (i64) pivot_columns.len()) {
+        is_pivot[pivot_columns[index]] = true;
     }
 
     var free_columns: i64[] = i64[]((u64) (num_buttons - (i64) pivot_columns.len()));
@@ -289,7 +277,7 @@ fn evaluate_cost(
         for (free_index in 0 .. (i64) free_columns.len()) {
             var coefficient: Rat = matrix[pivot_index][free_columns[free_index]];
             if (!coefficient.is_zero()) {
-                value = value.sub(coefficient.scale(free_values[free_index]));
+                value = value - coefficient.scale(free_values[free_index]);
             }
         }
 
@@ -331,20 +319,22 @@ fn search_best_cost(
     var upper_bound: i64 = upper_bounds[free_columns[depth]];
     for (current in 0 .. upper_bound + 1) {
         var next_cost: i64 = free_cost + current;
-        if (best < 0 || next_cost < best) {
-            free_values[depth] = current;
-            best = search_best_cost(
-                matrix,
-                num_buttons,
-                pivot_columns,
-                free_columns,
-                upper_bounds,
-                free_values,
-                depth + 1,
-                next_cost,
-                best
-            );
+        // Later choices only increase the cost, so none can improve this best.
+        if (best >= 0 && next_cost >= best) {
+            break;
         }
+        free_values[depth] = current;
+        best = search_best_cost(
+            matrix,
+            num_buttons,
+            pivot_columns,
+            free_columns,
+            upper_bounds,
+            free_values,
+            depth + 1,
+            next_cost,
+            best
+        );
     }
     return best;
 }
