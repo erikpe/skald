@@ -6,6 +6,62 @@ use super::{
 };
 
 impl Parser<'_> {
+    /// Balanced angles alone cannot distinguish type arguments from comparisons:
+    /// `left < limit && right > (value)` has the same delimiters as a call head.
+    /// Probe the authoritative type grammar without changing the real cursor,
+    /// pending closers, nesting state, or diagnostics. Keep focused generic-list
+    /// diagnostics (including empty lists) and resource-limit diagnostics on the
+    /// real parse rather than falling back to comparison parsing for those cases.
+    pub(super) fn generic_argument_list_end(&self, start: usize) -> Option<usize> {
+        let end = self.balanced_generic_argument_list_end(start)?;
+        let mut probe = Parser::new(self.source, self.tokens);
+        probe.current = self.current + start;
+        probe.nesting_depth = self.nesting_depth;
+        let parsed = probe.parse_generic_argument_list();
+        let consumed = probe.current == self.current + end;
+        let focused_error = !probe.diagnostics.is_empty()
+            && probe
+                .diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.code == INVALID_GENERIC_SYNTAX);
+        let depth_error = probe
+            .diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == EXCESSIVE_NESTING);
+        (consumed && (parsed.is_some() || focused_error) || depth_error).then_some(end)
+    }
+
+    fn balanced_generic_argument_list_end(&self, start: usize) -> Option<usize> {
+        if self.peek_ahead(start).kind != TokenKind::Less {
+            return None;
+        }
+        let mut depth = 0usize;
+        let mut distance = start;
+        loop {
+            match self.peek_ahead(distance).kind {
+                TokenKind::Less => depth += 1,
+                TokenKind::Greater => {
+                    depth = depth.checked_sub(1)?;
+                    if depth == 0 {
+                        return Some(distance + 1);
+                    }
+                }
+                TokenKind::ShiftRight => {
+                    depth = depth.checked_sub(2)?;
+                    if depth == 0 {
+                        return Some(distance + 1);
+                    }
+                }
+                TokenKind::Eof
+                | TokenKind::Semicolon
+                | TokenKind::LeftBrace
+                | TokenKind::RightBrace => return None,
+                _ => {}
+            }
+            distance += 1;
+        }
+    }
+
     pub(super) fn parse_named_type(&mut self, message: &'static str) -> Option<NamedTypeSyntax> {
         let name = self.parse_name_path(message)?;
         let arguments = if self.at(TokenKind::Less) {

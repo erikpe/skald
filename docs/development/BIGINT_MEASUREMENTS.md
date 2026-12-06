@@ -37,6 +37,10 @@ That capture predates the optional-return verifier correction: the measured
 parser used named locals before returning produced BigInt values as optionals.
 The current parser returns those values directly. Retain the report as a
 historical baseline and capture fresh source identities when comparing changes.
+The current division correction loop also uses its short-circuit comparison
+condition directly following the generic-lookahead correction; the measured
+version expressed the same guarded comparison with named intermediates and a
+loop-body break.
 
 ## Protocol and limits
 

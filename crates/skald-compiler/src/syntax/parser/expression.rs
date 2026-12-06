@@ -991,37 +991,6 @@ impl Parser<'_> {
         self.generic_argument_list_end(name_end)
     }
 
-    pub(super) fn generic_argument_list_end(&self, start: usize) -> Option<usize> {
-        if self.peek_ahead(start).kind != TokenKind::Less {
-            return None;
-        }
-        let mut depth = 0usize;
-        let mut distance = start;
-        loop {
-            match self.peek_ahead(distance).kind {
-                TokenKind::Less => depth += 1,
-                TokenKind::Greater => {
-                    depth = depth.checked_sub(1)?;
-                    if depth == 0 {
-                        return Some(distance + 1);
-                    }
-                }
-                TokenKind::ShiftRight => {
-                    depth = depth.checked_sub(2)?;
-                    if depth == 0 {
-                        return Some(distance + 1);
-                    }
-                }
-                TokenKind::Eof
-                | TokenKind::Semicolon
-                | TokenKind::LeftBrace
-                | TokenKind::RightBrace => return None,
-                _ => {}
-            }
-            distance += 1;
-        }
-    }
-
     fn starts_generic_type_expression(&self) -> bool {
         let Some(name_end) = self.name_path_end(0) else {
             return false;

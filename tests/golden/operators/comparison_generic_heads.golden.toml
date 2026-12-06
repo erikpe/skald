@@ -1,0 +1,11 @@
+schema = 2
+
+[[test]]
+name = "comparison_generic_heads"
+mode = "run"
+source = "comparison_generic_heads.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "conditions_short_circuit_generic_calls_and_casts"
+expect = { stdout = { inline = "" } }

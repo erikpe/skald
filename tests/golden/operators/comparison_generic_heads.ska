@@ -1,0 +1,61 @@
+from std::test import assert_eq_i64, assert_eq_u64, assert_true, assert_false;
+
+class State {
+    static calls: i64;
+    init() {}
+}
+
+class Box<T> {
+    value: T;
+    init(value: T) { self.value = value; }
+    static fn number() -> i64 { return 7; }
+}
+
+fn next(left: i64, right: i64) -> i64 {
+    State.calls = State.calls + 1;
+    return left + right;
+}
+
+fn read(ref value: Obj) -> i64 {
+    var exact: Box<i64> = (Box<i64>) value;
+    return exact.value;
+}
+
+fn main() -> i64 {
+    var left: i64 = 1;
+    var right: i64 = 4;
+    assert_true(left < 2 && right > (left + 1));
+    assert_true((left < right && right > (left << 1u)));
+    assert_true(left < right || next(1, 2) > (right));
+    assert_false(left < 0 && next(1, 2) > (right));
+    assert_eq_i64(State.calls, 0);
+    assert_true(left < next(1, 2) && right > (left));
+    assert_eq_i64(State.calls, 1);
+    if (left < 2 && right > (left + 1)) {
+        left = left + 1;
+    }
+    assert_eq_i64(left, 2);
+
+    var residual: u64 = 0u;
+    var estimate: u64 = 3u;
+    var data: shared u64[] = new u64[]{1u, 0u};
+    while (residual < 0x100000000u && estimate * data->[0] > (residual << 32u) + data->[1]) {
+        estimate = estimate - 1u;
+        residual = residual + 0x100000000u;
+    }
+    assert_eq_u64(estimate, 2u);
+    assert_eq_u64(residual, 0x100000000u);
+
+    var value: Box<i64> = Box<i64>(42);
+    var nested: Box<Box<i64>> = Box<Box<i64>>(value);
+    var values: Box<i64>[] = Box<i64>[]{Box<i64>(3), value};
+    assert_eq_i64(read(nested.value), 42);
+    assert_eq_i64(values[0].value, 3);
+    assert_eq_i64(Box<Box<i64>>.number(), 7);
+    var optional_values: Box<Box<i64>>?[] = Box<Box<i64>>?[]{none, nested};
+    assert_true(optional_values[0] is none);
+    assert_eq_i64(optional_values[1]!.value.value, 42);
+    var predicate: Box<bool> = Box<bool>(left < 3 && right > (left));
+    assert_true(predicate.value);
+    return 0;
+}

@@ -741,6 +741,14 @@ types, and every declaration position that consumes `storage-type`.
 member after the complete closed generic application. The former
 `generic-application "::" identifier` spelling is invalid.
 
+In expression lookahead, candidate angle-bracketed arguments must follow the
+type-argument grammar; balancing `<` and `>` across arbitrary value expressions
+does not select a generic head. For example, `a < limit && b > (value)` remains
+two comparisons. A type-shaped `Name<Type>(argument)` retains generic-head
+precedence over a comparison interpretation, independent of whitespace.
+Nested `>>` closers finish their argument lists before following `?` or `[]`
+suffixes are attached to the enclosing type.
+
 The `storage-type` in `optional-box-allocation-expression` must have an
 optional outer semantic constructor after grouping is removed. This admits
 targets such as `T?`, `T??`, `(T?)`, `T[]?`, and `(shared T)?`, while keeping

@@ -41,6 +41,7 @@ mod final_fields;
 mod for_in;
 mod function_types;
 mod generic_classes;
+mod generic_lookahead;
 mod integer_division;
 mod interfaces;
 mod intrinsics;

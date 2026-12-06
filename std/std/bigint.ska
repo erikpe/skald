@@ -415,12 +415,8 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
             }
             // Only form residual*B while residual < B, keeping the comparison
             // within u64. Normalization bounds this correction to two decrements.
-            while (residual < 0x100000000u) {
-                var product: u64 = estimate * divisor->[length - 2];
-                var bound: u64 = (residual << 32u) | dividend->[start + length - 2];
-                if (product <= bound) {
-                    break;
-                }
+            while (residual < 0x100000000u &&
+                estimate * divisor->[length - 2] > (residual << 32u) + dividend->[start + length - 2]) {
                 estimate = estimate - 1u;
                 residual = residual + top;
             }

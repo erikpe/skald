@@ -2716,6 +2716,15 @@ recoverable token stream. Token kinds and accepted lexical forms follow the
 
 ## Syntax
 
+Expression generic-head lookahead checks balanced angle candidates with an
+isolated parser using the ordinary generic/type grammar. The probe shares the
+source and tokens and inherits the syntax nesting budget; it does not change
+the active cursor, split-closer state, or diagnostics. Focused generic-list
+errors and excessive nesting remain diagnosed by the real parse. This keeps
+comparison operands from being consumed as type arguments without maintaining
+a second type grammar. Pending closers split from `>>` also stop inner type
+suffix parsing until the enclosing argument list consumes its closer.
+
 The recovering parser produces an unresolved, source-oriented AST. Nodes keep
 spans and spellings needed by later diagnostics, including exact private field
 and method modifier spans, but contain no selected declaration identities,

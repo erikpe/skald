@@ -32,37 +32,6 @@ Exit criterion: operator-produced exact-class values can serve as read-only
 method receivers with the same lifetime guarantees as other supported produced
 receivers, or an explicit design decision keeps and documents the restriction.
 
-## Comparison conditions mistaken for generic applications
-
-Found during BI04; priority: medium, frontend parsing. A valid scalar comparison
-condition can be mistaken for an explicit generic application when a later `>`
-is immediately followed by a parenthesized expression. Minimal reproducer:
-
-```ska
-fn main() -> i64 {
-    var residual: u64 = 0u;
-    var estimate: u64 = 1u;
-    var data: shared u64[] = new u64[](2u);
-    while (residual < 0x100000000u && estimate * data->[0] > (residual << 32u) + data->[1]) {
-        break;
-    }
-    return 0;
-}
-```
-
-This produces `PAR002: expected a generic type argument` at the first literal.
-The division implementation instead gives the guarded intermediate a name and
-uses an early break inside the residual-bounded loop, making overflow reasoning
-clearer as well. No parser change or public adapter is required for division.
-
-After the bigint roadmap, review expression-parser generic-application lookahead
-in `crates/skald-compiler/src/parse/` and its handling of nested grouping and
-boolean/comparison operators. Preserve accepted explicit generic applications
-and cast syntax. Add positive comparison-condition and generic-call regression
-cases before changing disambiguation; evaluate diagnostic behavior on malformed
-inputs as well. Exit criterion: this valid condition parses as comparisons
-without requiring statement restructuring, with existing generic syntax intact.
-
 ## Profile large arithmetic before selecting an advanced algorithm
 
 Found during BI06; priority: low, performance follow-up. The retained
@@ -125,3 +94,24 @@ check the parser loop, explicit/indexed/shared arrays, copies, destruction and
 live defaults with default, unoptimized and reachability-disabled MIR.
 `tests/golden/standard_bigint/decimal.ska` now loops over malformed strings;
 the explicit-assertion workaround is removed without reducing grammar coverage.
+
+## Resolved: comparison conditions mistaken for generic applications
+
+Found during BI04; resolved in `syntax::parser::generic` lookahead. Balanced
+angle brackets alone incorrectly selected a generic head across value
+expressions, including the division condition's literal and logical operators.
+Lookahead now probes the existing type-argument grammar in isolated parser
+state, preserving focused list diagnostics, nesting limits, and generic-head
+precedence for genuinely type-shaped ambiguous forms. A pending closer split
+from `>>` also stops inner suffix parsing, keeping following `?`/`[]` on the
+correct enclosing type.
+
+[Syntax regressions](../../crates/skald-compiler/src/syntax/tests/generic_lookahead.rs)
+cover comparison operands, grouping, calls, shifts, the original condition,
+complex generic arguments, casts, arrays, diagnostic recovery and syntax-depth
+limits. [Native regressions](../../tests/golden/operators/comparison_generic_heads.golden.toml)
+exercise comparisons in conditions and generic arguments, short-circuit side
+effects, nested applications, arrays and casts under default and unoptimized
+MIR. `BigInt._divide_normalized` now uses the guarded comparison directly in
+its `while` condition; the named-intermediate/early-break workaround is removed.
+The residual bound still short-circuits formation of the two-digit numerator.

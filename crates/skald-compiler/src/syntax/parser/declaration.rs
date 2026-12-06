@@ -463,7 +463,11 @@ impl Parser<'_> {
         };
 
         let mut postfix_depth = 0usize;
-        while self.at_any(&[TokenKind::Question, TokenKind::LeftBracket]) {
+        // A closer split from `>>` still separates this argument from the
+        // enclosing type. Suffixes after that closer belong to the outer type.
+        while self.pending_generic_closer.is_none()
+            && self.at_any(&[TokenKind::Question, TokenKind::LeftBracket])
+        {
             if self.nesting_depth + postfix_depth + 1 >= MAX_SYNTAX_NESTING {
                 self.report_excessive_nesting(self.peek().span);
                 self.recover_from_excessive_nesting();
