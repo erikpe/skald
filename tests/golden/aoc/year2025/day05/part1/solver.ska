@@ -1,0 +1,46 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class FreshRange {
+    final first: i64;
+    final last: i64;
+
+    init(first: i64, last: i64) {
+        self.first = first;
+        self.last = last;
+    }
+
+    fn contains(id: i64) -> bool {
+        return id >= self.first && id <= self.last;
+    }
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var ranges: Vec<FreshRange> = Vec<FreshRange>();
+    var index: i64 = 0;
+    while (lines[index].len() != 0u) {
+        var bounds: Vec<Str> = lines[index].split("-");
+        ranges.push(FreshRange(bounds[0].to_i64()!, bounds[1].to_i64()!));
+        index = index + 1;
+    }
+
+    var fresh: i64 = 0;
+    for (ingredient in index + 1 .. (i64) lines.len()) {
+        var id: i64 = lines[ingredient].to_i64()!;
+        for (range in ranges) {
+            if (range.contains(id)) {
+                fresh = fresh + 1;
+                // Overlapping ranges still count this ingredient only once.
+                break;
+            }
+        }
+    }
+    return Str.from_i64(fresh);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

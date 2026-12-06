@@ -1,0 +1,68 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn evaluate(ref numbers: Vec<i64>, operation: u8) -> i64 {
+    var answer: i64 = 0;
+    if (operation == '*') {
+        answer = 1;
+    }
+    for (number in numbers) {
+        if (operation == '+') {
+            answer = answer + number;
+        }
+        else {
+            answer = answer * number;
+        }
+    }
+    return answer;
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var operations: Str = rows[-1];
+    var width: i64 = 0;
+    for (row in rows) {
+        if ((i64) row.len() > width) {
+            width = (i64) row.len();
+        }
+    }
+
+    var numbers: Vec<i64> = Vec<i64>();
+    var operation: u8 = '+';
+    var total: i64 = 0;
+    var column: i64 = width - 1;
+    // The extra column at -1 acts as a separator after the leftmost problem.
+    while (column >= -1) {
+        var number: i64 = 0;
+        var has_digits: bool = false;
+        var has_operator: bool = false;
+        if (column >= 0) {
+            for (row in 0 .. (i64) rows.len() - 1) {
+                // Omitted trailing spaces are equivalent to empty cells.
+                if (column < (i64) rows[row].len() && rows[row][column] != ' ') {
+                    number = number * 10 + (i64) (rows[row][column] - '0');
+                    has_digits = true;
+                }
+            }
+            if (column < (i64) operations.len() && operations[column] != ' ') {
+                operation = operations[column];
+                has_operator = true;
+            }
+        }
+        if (has_digits) {
+            numbers.push(number);
+        }
+        if (!has_digits && !has_operator && !numbers.is_empty()) {
+            total = total + evaluate(numbers, operation);
+            numbers.clear();
+        }
+        column = column - 1;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

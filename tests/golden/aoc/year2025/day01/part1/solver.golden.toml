@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_turns_ending_at_zero"
+stdin = { inline = "R50\nR100\nL200\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "passing_zero_without_landing"
+stdin = { inline = "R51\nL2\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "left_wraparound"
+stdin = { inline = "L51\nR1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "large_rotations"
+stdin = { inline = "L1050\nR250\nL350\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "zero_distance_rotations"
+stdin = { inline = "R0\nL50\nL0\nR0\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1172\n" } }

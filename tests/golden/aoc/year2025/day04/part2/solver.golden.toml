@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "43\n" } }
+
+[[test.run]]
+name = "single_roll"
+stdin = { inline = "@\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "no_rolls"
+stdin = { inline = "...\n...\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "single_row"
+stdin = { inline = "@@@@@@\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "single_column"
+stdin = { inline = "@\n@\n@\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "solid_grid_cascades_without_duplicate_removals"
+stdin = { inline = "@@@\n@@@\n@@@\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "diagonal_neighbors_cascade"
+stdin = { inline = "@.@\n.@.\n@.@\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "stable_core"
+stdin = { inline = ".@@.\n@@@@\n@@@@\n.@@.\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "stable_core_with_removable_corner"
+stdin = { inline = "@@@.\n@@@@\n@@@@\n.@@.\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "8112\n" } }

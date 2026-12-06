@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "987654321111111\n811111111111119\n234234234234278\n818181911112111\n" }
+expect = { stdout = { inline = "3121910778619\n" } }
+
+[[test.run]]
+name = "exactly_twelve_batteries"
+stdin = { inline = "123456789123\n" }
+expect = { stdout = { inline = "123456789123\n" } }
+
+[[test.run]]
+name = "equal_digits"
+stdin = { inline = "1111111111111\n9999999999999\n" }
+expect = { stdout = { inline = "1111111111110\n" } }
+
+[[test.run]]
+name = "largest_digit_only_at_end"
+stdin = { inline = "1111111111119\n" }
+expect = { stdout = { inline = "111111111119\n" } }
+
+[[test.run]]
+name = "rising_and_falling_sequences"
+stdin = { inline = "123456789123456789\n987654321987654321\n" }
+expect = { stdout = { inline = "1777111111110\n" } }
+
+[[test.run]]
+name = "skip_alternating_low_digits"
+stdin = { inline = "919191919191919191919191\n" }
+expect = { stdout = { inline = "999999999999\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "172167155440541\n" } }

@@ -1,0 +1,36 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "987654321111111\n811111111111119\n234234234234278\n818181911112111\n" }
+expect = { stdout = { inline = "357\n" } }
+
+[[test.run]]
+name = "two_batteries_preserve_order"
+stdin = { inline = "19\n91\n" }
+expect = { stdout = { inline = "110\n" } }
+
+[[test.run]]
+name = "increasing_and_decreasing"
+stdin = { inline = "123456789\n987654321\n" }
+expect = { stdout = { inline = "187\n" } }
+
+[[test.run]]
+name = "equal_digits"
+stdin = { inline = "11111\n99999\n" }
+expect = { stdout = { inline = "110\n" } }
+
+[[test.run]]
+name = "largest_digit_only_at_end"
+stdin = { inline = "111119\n" }
+expect = { stdout = { inline = "19\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "17443\n" } }

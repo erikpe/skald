@@ -1,0 +1,61 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    // An empty border lets every roll use the same eight neighbor offsets.
+    var stride: i64 = width + 2;
+    var occupied: bool[] = bool[]((u64) (stride * (height + 2)));
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            occupied[(y + 1) * stride + x + 1] = rows[y][x] == '@';
+        }
+    }
+    var offsets: i64[] = i64[]{-stride - 1, -stride, -stride + 1, -1, 1,
+        stride - 1, stride, stride + 1};
+    var neighbors: i64[] = i64[](occupied.len());
+    var queue: i64[] = i64[](occupied.len());
+    var head: i64 = 0;
+    var tail: i64 = 0;
+    for (position in 0 .. (i64) occupied.len()) {
+        if (occupied[position]) {
+            for (direction in 0 .. 8) {
+                var offset: i64 = offsets[direction];
+                if (occupied[position + offset]) {
+                    neighbors[position] = neighbors[position] + 1;
+                }
+            }
+            if (neighbors[position] < 4) {
+                queue[tail] = position;
+                tail = tail + 1;
+            }
+        }
+    }
+
+    while (head < tail) {
+        var position: i64 = queue[head];
+        head = head + 1;
+        occupied[position] = false;
+        for (direction in 0 .. 8) {
+            var next: i64 = position + offsets[direction];
+            if (occupied[next]) {
+                neighbors[next] = neighbors[next] - 1;
+                // Counts only decrease: crossing from four to three queues a
+                // newly accessible roll exactly once, even before its removal.
+                if (neighbors[next] == 3) {
+                    queue[tail] = next;
+                    tail = tail + 1;
+                }
+            }
+        }
+    }
+    return Str.from_i64(tail);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

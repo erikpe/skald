@@ -1,0 +1,31 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+
+public fn solve(input: Str) -> Str {
+    var total: i64 = 0;
+    for (bank in input.splitlines()) {
+        var length: i64 = (i64) bank.len();
+        var start: i64 = 0;
+        var joltage: i64 = 0;
+        for (chosen in 0 .. 12) {
+            // Leave room for the remaining digits. On ties, keep the earliest
+            // battery so later choices have the largest possible suffix.
+            var end: i64 = length - 11 + chosen;
+            var best: i64 = start;
+            for (index in start + 1 .. end) {
+                if (bank[index] > bank[best]) {
+                    best = index;
+                }
+            }
+            joltage = joltage * 10 + (i64) (bank[best] - '0');
+            start = best + 1;
+        }
+        total = total + joltage;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

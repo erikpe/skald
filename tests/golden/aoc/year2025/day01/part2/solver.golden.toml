@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "thousand_clicks_in_each_direction"
+stdin = { inline = "R1000\nL1000\n" }
+expect = { stdout = { inline = "20\n" } }
+
+[[test.run]]
+name = "leaving_and_returning_to_zero"
+stdin = { inline = "L50\nL1\nR1\nR1\nL1\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "zero_distance_and_full_turns_from_zero"
+stdin = { inline = "R50\nR0\nL0\nL100\nR200\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "left_crossings_and_exact_landings"
+stdin = { inline = "L51\nL99\nL100\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "right_crossings_and_exact_landings"
+stdin = { inline = "R51\nR99\nR100\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "no_zero_clicks"
+stdin = { inline = "L49\nR98\nL98\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "very_large_rotation"
+stdin = { inline = "R1000000000000\n" }
+expect = { stdout = { inline = "10000000000\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "6932\n" } }

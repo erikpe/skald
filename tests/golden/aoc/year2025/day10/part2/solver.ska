@@ -1,5 +1,5 @@
 from std::error import panic;
-from std::io import println_i64, read_stdin, write_stdout;
+from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
@@ -381,14 +381,15 @@ fn solve_machine(ref line: Str) -> i64 {
     return best;
 }
 
-fn main() -> i64 {
-    var lines: Vec<Str> = read_stdin().splitlines();
+public fn solve(input: Str) -> Str {
     var total: i64 = 0;
-    for (line in lines) {
+    for (line in input.splitlines()) {
         total = total + solve_machine(line);
     }
+    return Str.from_i64(total);
+}
 
-    write_stdout("RESULT:");
-    println_i64(total);
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
     return 0;
 }

@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "3-5\n10-14\n16-20\n12-18\n\n1\n5\n8\n11\n17\n32\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "inclusive_endpoints"
+stdin = { inline = "3-5\n\n2\n3\n4\n5\n6\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "overlapping_nested_and_duplicate_ranges"
+stdin = { inline = "10-20\n12-18\n10-20\n\n9\n10\n15\n20\n21\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "unsorted_disjoint_ranges"
+stdin = { inline = "20-22\n3-5\n10-12\n\n4\n11\n21\n6\n19\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "single_id_range"
+stdin = { inline = "7-7\n\n6\n7\n8\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "all_spoiled"
+stdin = { inline = "3-5\n\n1\n2\n6\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "large_integer_ids"
+stdin = { inline = "9007199254740993-9007199254740995\n\n9007199254740992\n9007199254740993\n9007199254740994\n9007199254740995\n9007199254740996\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "698\n" } }

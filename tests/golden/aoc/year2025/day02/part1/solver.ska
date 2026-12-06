@@ -1,0 +1,42 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn sum_invalid(first: i64, last: i64) -> i64 {
+    var total: i64 = 0;
+    var minimum_half: i64 = 1;
+    var scale: i64 = 10;
+    while (minimum_half <= last / (scale + 1)) {
+        // A k-digit half h repeated twice is h * (10^k + 1).
+        var factor: i64 = scale + 1;
+        var low: i64 = (first - 1) / factor + 1;
+        if (low < minimum_half) {
+            low = minimum_half;
+        }
+        var high: i64 = last / factor;
+        if (high >= scale) {
+            high = scale - 1;
+        }
+        if (low <= high) {
+            var count: i64 = high - low + 1;
+            total = total + ((low + high) * count / 2) * factor;
+        }
+        minimum_half = scale;
+        scale = scale * 10;
+    }
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var total: i64 = 0;
+    for (range in input.strip().split(",")) {
+        var bounds: Vec<Str> = range.split("-");
+        total = total + sum_invalid(bounds[0].to_i64()!, bounds[1].to_i64()!);
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

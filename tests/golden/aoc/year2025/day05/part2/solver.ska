@@ -1,0 +1,59 @@
+from std::io import println_str, read_stdin;
+from std::sort import Comparator, SortBy;
+from std::str import Str;
+from std::vec import Vec;
+
+class FreshRange {
+    final first: i64;
+    final last: i64;
+
+    init(first: i64, last: i64) {
+        self.first = first;
+        self.last = last;
+    }
+}
+
+class ByStart implements Comparator<FreshRange> {
+    init() {}
+
+    fn less(ref left: FreshRange, ref right: FreshRange) -> bool {
+        return left.first < right.first;
+    }
+}
+
+public fn solve(input: Str) -> Str {
+    var ranges: Vec<FreshRange> = Vec<FreshRange>();
+    for (line in input.splitlines()) {
+        if (line.len() == 0u) {
+            break;
+        }
+        var bounds: Vec<Str> = line.split("-");
+        ranges.push(FreshRange(bounds[0].to_i64()!, bounds[1].to_i64()!));
+    }
+    var order: ByStart = ByStart();
+    SortBy<FreshRange, ByStart>.vector(ranges, order);
+
+    var first: i64 = ranges[0].first;
+    var last: i64 = ranges[0].last;
+    var total: i64 = 0;
+    for (index in 1 .. (i64) ranges.len()) {
+        var range: FreshRange = ranges[index];
+        if (range.first > last) {
+            total = total + last - first + 1;
+            first = range.first;
+            last = range.last;
+        }
+        else {
+            // Nested and duplicate ranges must never shrink the current union.
+            if (range.last > last) {
+                last = range.last;
+            }
+        }
+    }
+    return Str.from_i64(total + last - first + 1);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

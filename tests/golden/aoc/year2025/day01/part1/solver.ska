@@ -1,0 +1,24 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+
+public fn solve(input: Str) -> Str {
+    var position: i64 = 50;
+    var password: i64 = 0;
+    for (rotation in input.splitlines()) {
+        var distance: i64 = rotation[1:].to_i64()! % 100;
+        if (rotation[0] == 'L') {
+            distance = -distance;
+        }
+        // Full turns do not affect the endpoint; keep the remainder nonnegative.
+        position = (position + distance + 100) % 100;
+        if (position == 0) {
+            password = password + 1;
+        }
+    }
+    return Str.from_i64(password);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

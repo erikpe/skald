@@ -1,0 +1,40 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var accessible: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            if (rows[y][x] != '@') {
+                continue;
+            }
+            var neighbors: i64 = 0;
+            for (dy in -1 .. 2) {
+                for (dx in -1 .. 2) {
+                    if (dx == 0 && dy == 0) {
+                        continue;
+                    }
+                    var nx: i64 = x + dx;
+                    var ny: i64 = y + dy;
+                    if (nx >= 0 && nx < width && ny >= 0 && ny < height
+                        && rows[ny][nx] == '@') {
+                        neighbors = neighbors + 1;
+                    }
+                }
+            }
+            if (neighbors < 4) {
+                accessible = accessible + 1;
+            }
+        }
+    }
+    return Str.from_i64(accessible);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

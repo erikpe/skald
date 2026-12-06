@@ -1,0 +1,48 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var operations: Vec<u8> = Vec<u8>();
+    for (operation in rows[-1]) {
+        if (operation != ' ') {
+            operations.push(operation);
+        }
+    }
+    var answers: i64[] = i64[](operations.len());
+    for (column in 0 .. (i64) operations.len()) {
+        if (operations[column] == '*') {
+            answers[column] = 1;
+        }
+    }
+
+    for (row in 0 .. (i64) rows.len() - 1) {
+        var column: i64 = 0;
+        for (number in rows[row].split(" ")) {
+            if (number.len() == 0u) {
+                continue;
+            }
+            // Alignment and runs of spaces do not affect the problem order.
+            var value: i64 = number.to_i64()!;
+            if (operations[column] == '+') {
+                answers[column] = answers[column] + value;
+            }
+            else {
+                answers[column] = answers[column] * value;
+            }
+            column = column + 1;
+        }
+    }
+
+    var total: i64 = 0;
+    for (column in 0 .. (i64) answers.len()) {
+        total = total + answers[column];
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

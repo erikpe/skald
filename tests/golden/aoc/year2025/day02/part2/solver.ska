@@ -1,0 +1,57 @@
+from std::i64 import BoxI64;
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn sum_invalid(first: i64, last: i64, mut ref seen: Map<BoxI64, bool>) -> i64 {
+    var total: i64 = 0;
+    var minimum_block: i64 = 1;
+    var scale: i64 = 10;
+    while (minimum_block <= last / (scale + 1)) {
+        // A k-digit block repeated r times is block * (1 + 10^k + ...).
+        var factor: i64 = scale + 1;
+        var limit: i64 = last / minimum_block;
+        while (factor <= limit) {
+            var low: i64 = (first - 1) / factor + 1;
+            if (low < minimum_block) {
+                low = minimum_block;
+            }
+            var high: i64 = last / factor;
+            if (high >= scale) {
+                high = scale - 1;
+            }
+            for (block in low .. high + 1) {
+                var id: BoxI64 = BoxI64(block * factor);
+                // For example, 111111 matches blocks 1, 11, and 111.
+                if (!seen.contains(id)) {
+                    seen[id] = true;
+                    total = total + id.value;
+                }
+            }
+            // Stop before appending another block would exceed the range.
+            if (factor > (limit - 1) / scale) {
+                break;
+            }
+            factor = factor * scale + 1;
+        }
+        minimum_block = scale;
+        scale = scale * 10;
+    }
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var seen: Map<BoxI64, bool> = Map<BoxI64, bool>();
+    var total: i64 = 0;
+    for (range in input.strip().split(",")) {
+        var bounds: Vec<Str> = range.split("-");
+        total = total + sum_invalid(bounds[0].to_i64()!, bounds[1].to_i64()!, seen);
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

@@ -1,0 +1,56 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "13\n" } }
+
+[[test.run]]
+name = "single_roll_excludes_itself"
+stdin = { inline = "@\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "no_rolls"
+stdin = { inline = "...\n...\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "three_neighbors_are_accessible"
+stdin = { inline = ".@.\n@@@\n...\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "four_neighbors_are_blocked"
+stdin = { inline = ".@.\n@@@\n.@.\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "diagonal_neighbors_count"
+stdin = { inline = "@.@\n.@.\n@.@\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "solid_grid_only_corners_accessible"
+stdin = { inline = "@@@\n@@@\n@@@\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "single_row"
+stdin = { inline = "@@@@@@\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "single_column"
+stdin = { inline = "@\n@\n@\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1344\n" } }

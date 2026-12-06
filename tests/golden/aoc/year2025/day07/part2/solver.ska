@@ -1,0 +1,43 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var width: i64 = (i64) rows[0].len();
+    var paths: i64[] = i64[]((u64) width);
+    var timelines: i64 = 1;
+    for (row in rows) {
+        var next: i64[] = i64[]((u64) width);
+        for (x in 0 .. width) {
+            var count: i64 = paths[x];
+            if (row[x] == 'S') {
+                count = 1;
+            }
+            if (count == 0) {
+                continue;
+            }
+            if (row[x] == '^') {
+                // Each incoming history becomes two, adding one timeline.
+                // Timelines that exit the grid remain included in this total.
+                timelines = timelines + count;
+                if (x > 0) {
+                    next[x - 1] = next[x - 1] + count;
+                }
+                if (x + 1 < width) {
+                    next[x + 1] = next[x + 1] + count;
+                }
+            }
+            else {
+                next[x] = next[x] + count;
+            }
+        }
+        paths = next;
+    }
+    return Str.from_i64(timelines);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

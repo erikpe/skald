@@ -1,0 +1,28 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+
+public fn solve(input: Str) -> Str {
+    var total: i64 = 0;
+    for (bank in input.splitlines()) {
+        var first: i64 = (i64) (bank[0] - '0');
+        var best: i64 = 0;
+        for (index in 1 .. (i64) bank.len()) {
+            var digit: i64 = (i64) (bank[index] - '0');
+            var candidate: i64 = first * 10 + digit;
+            if (candidate > best) {
+                best = candidate;
+            }
+            // Update afterward so the pair always uses two distinct positions.
+            if (digit > first) {
+                first = digit;
+            }
+        }
+        total = total + best;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

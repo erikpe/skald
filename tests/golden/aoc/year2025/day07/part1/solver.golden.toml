@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "21\n" } }
+
+[[test.run]]
+name = "no_splitters"
+stdin = { inline = ".S.\n...\n...\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "unreachable_splitters"
+stdin = { inline = ".S.\n^.^\n...\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "beams_exit_both_edges"
+stdin = { inline = "S..\n^..\n.^.\n..^\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "single_column"
+stdin = { inline = "S\n^\n^\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "merged_beams_split_only_once"
+stdin = { inline = "...S...\n...^...\n..^.^..\n...^...\n.......\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "split_stops_original_beam"
+stdin = { inline = ".S.\n.^.\n.^.\n...\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "splitter_on_last_row"
+stdin = { inline = ".S.\n.^.\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1535\n" } }

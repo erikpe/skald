@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "4174379265\n" } }
+
+[[test.run]]
+name = "several_repeat_counts"
+stdin = { inline = "12341234-12341234,123123123-123123123,1212121212-1212121212,1111111-1111111\n" }
+expect = { stdout = { inline = "1348696680\n" } }
+
+[[test.run]]
+name = "multiple_representations_count_once"
+stdin = { inline = "111111-111111,12121212-12121212,222222-222222\n" }
+expect = { stdout = { inline = "12454545\n" } }
+
+[[test.run]]
+name = "crossing_digit_boundaries"
+stdin = { inline = "95-115,998-1012\n" }
+expect = { stdout = { inline = "2219\n" } }
+
+[[test.run]]
+name = "no_leading_zeroes"
+stdin = { inline = "100-109,1000-1009,10000-10099\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "non_repeating_ids"
+stdin = { inline = "123124-123124,12121-12121\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "multiple_lengths"
+stdin = { inline = "1-999999\n" }
+expect = { stdout = { inline = "540590850\n" } }
+
+[[test.run]]
+name = "large_id"
+stdin = { inline = "123123123123123123-123123123123123123\n" }
+expect = { stdout = { inline = "123123123123123123\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "31578210022\n" } }

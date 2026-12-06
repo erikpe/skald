@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "3-5\n10-14\n16-20\n12-18\n\n1\n5\n8\n11\n17\n32\n" }
+expect = { stdout = { inline = "14\n" } }
+
+[[test.run]]
+name = "single_id_and_irrelevant_inventory"
+stdin = { inline = "7-7\n\n1\n999\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "nested_and_duplicate_ranges"
+stdin = { inline = "10-20\n12-18\n10-20\n\n0\n" }
+expect = { stdout = { inline = "11\n" } }
+
+[[test.run]]
+name = "unsorted_ranges_bridge_gaps"
+stdin = { inline = "20-22\n3-5\n12-20\n5-12\n\n0\n" }
+expect = { stdout = { inline = "20\n" } }
+
+[[test.run]]
+name = "shared_endpoints_adjacent_ranges_and_gaps"
+stdin = { inline = "3-5\n5-7\n8-10\n12-12\n\n0\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "disjoint_ranges"
+stdin = { inline = "1-2\n10-12\n20-20\n\n0\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "equal_start_points"
+stdin = { inline = "5-6\n5-10\n5-8\n\n0\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "large_ranges"
+stdin = { inline = "1-1000000000000\n999999999999-2000000000000\n\n3\n" }
+expect = { stdout = { inline = "2000000000000\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "352807801032167\n" } }

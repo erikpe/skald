@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "1227775554\n" } }
+
+[[test.run]]
+name = "inclusive_single_id_ranges"
+stdin = { inline = "11-11,12-12,1010-1010,123123-123123\n" }
+expect = { stdout = { inline = "124144\n" } }
+
+[[test.run]]
+name = "crossing_digit_boundaries"
+stdin = { inline = "95-115,998-1012\n" }
+expect = { stdout = { inline = "1109\n" } }
+
+[[test.run]]
+name = "no_leading_zeroes"
+stdin = { inline = "100-109,1000-1009,10000-10099\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "odd_length_patterns_are_valid"
+stdin = { inline = "111-111,12121-12121\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "multiple_half_lengths"
+stdin = { inline = "1-999999\n" }
+expect = { stdout = { inline = "495540450\n" } }
+
+[[test.run]]
+name = "large_id"
+stdin = { inline = "123456789123456789-123456789123456789\n" }
+expect = { stdout = { inline = "123456789123456789\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "28846518423\n" } }
