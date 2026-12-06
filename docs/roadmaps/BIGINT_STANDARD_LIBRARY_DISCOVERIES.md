@@ -63,36 +63,6 @@ cases before changing disambiguation; evaluate diagnostic behavior on malformed
 inputs as well. Exit criterion: this valid condition parses as comparisons
 without requiring statement restructuring, with existing generic syntax intact.
 
-## Produced object returned directly into an optional
-
-Found during BI05; priority: high, compiler correctness. A direct object-returning
-call in a function returning that object's optional type panics during preliminary
-MIR verification, rather than producing a diagnostic or valid optional lifting:
-
-```ska
-class Value {
-    number: i64;
-    init(number: i64) { self.number = number; }
-    static fn make() -> Value { return Value(1); }
-    static fn maybe() -> Value? { return Value.make(); }
-}
-fn main() -> i64 {
-    var result: Value = Value.maybe()!;
-    return result.number;
-}
-```
-
-The verifier reports that the object-returning call needs complete destination
-storage. Binding the produced value to an exact local and returning that local
-works. `BigInt.parse` uses explicit `zero` and `result` locals for this reason;
-keep them during this roadmap. They are ordinary named publication values, not
-new public adapters. After the roadmap, review optional return destination
-selection in `crates/skald-compiler/src/mir/lower/` and its verifier contract.
-Test fresh constructors, static/instance calls, grouping, owning lifetimes,
-cleanup, and optional absence before changing lowering. Exit criterion: the
-reproducer executes without a compiler panic and retains/destroys owners
-correctly.
-
 ## Optional parser result consumed in a string-array loop
 
 Found during BI05; priority: high, compiler backend/reachability correctness.
@@ -139,3 +109,23 @@ stable crossover is demonstrated. Owners are `std/std/bigint.ska` and, only if
 profiling supports it, the compiler's ordinary indexed-access lowering. Exit
 criterion: a separately scoped measured proposal with a demonstrated benefit
 and an explicit complexity/maintenance tradeoff; no algorithm is preselected.
+
+## Resolved: produced object returned directly into an optional
+
+Found during BI05; resolved by accepting an exact-class `OptionalPayload`
+projection on caller-owned `Return` storage in MIR call verification. Lowering
+already initializes the wrapper as absent, constructs the object in that
+payload, and publishes presence after the producer completes. Whole optional
+wrappers remain invalid destinations for exact-class calls; no lowering or ABI
+change was necessary.
+
+The regression tests in
+[`optional_object_results.rs`](../../crates/skald-compiler/src/mir/tests/optional_object_results.rs)
+verify the destination/publication sequence and reject a malformed destination.
+The [native goldens](../../tests/golden/optionals/object_results.golden.toml)
+cover static, instance, free and indirect producers, constructors, grouping,
+local/owning-argument cleanup, optional forwarding, absence and producer failure
+under default and unoptimized MIR. Observable lifecycle counts and shared-owner
+release check ownership. `BigInt.parse` now directly returns `BigInt.zero()`
+and `BigInt._from_parts(...)`; its named `zero`/`result` workaround is removed.
+The separate string-array-loop backend finding remains open.

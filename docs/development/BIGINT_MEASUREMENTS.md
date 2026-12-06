@@ -33,6 +33,10 @@ all workload counts/checksums/input hashes, CPU/platform/toolchain details,
 compiler/runtime/source/artifact identities, flags, and allocation-call findings.
 Its repository dirty flag is true because the new measurement/test files had
 not yet been committed; source hashes pin the measured content.
+That capture predates the optional-return verifier correction: the measured
+parser used named locals before returning produced BigInt values as optionals.
+The current parser returns those values directly. Retain the report as a
+historical baseline and capture fresh source identities when comparing changes.
 
 ## Protocol and limits
 

@@ -551,6 +551,15 @@ Fresh ungrouped exact construction into newly initialized `T?` uses the
 optional payload as the final construction destination. Other object sources
 retain the ordinary copy/materialization semantics selected by HIR.
 
+When a `T?` return injects an object-producing call, lowering initializes the
+caller-owned return wrapper as absent, uses its `OptionalPayload(T)` projection
+as the call's exact-class destination, then publishes presence after the call
+completes. Verification accepts that projection on `Return` storage, as on
+local or temporary optional storage; the wrapper itself is not a valid
+exact-class call destination. The callee does not register its return payload
+for local cleanup: ownership passes to the caller under the ordinary optional
+result ABI.
+
 An inline-optional explicit or indexed array slot is another newly initialized
 optional destination. Primitive and class absence, injection, conditional
 copying, direct payload placement, and optional call-result copying use these

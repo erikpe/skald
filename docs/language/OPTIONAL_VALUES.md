@@ -483,6 +483,19 @@ temporary `Item`, invoke copy construction, or extend the existing optional
 copy-elision permission. Other source shapes retain their ordinary materialize,
 copy, assignment, and cleanup behavior.
 
+An object-returning call can also supply a one-layer optional return:
+
+```ska
+fn maybe_item() -> Item? {
+    return make_item(); // make_item() returns Item
+}
+```
+
+The call constructs its result in the optional return payload. Presence is
+published after the call completes, without an intermediate object or an
+additional copy. Ordinary return-expression cleanup runs before control returns
+to the caller, which owns the completed optional result.
+
 The same initialization rules apply to explicit and indexed inline-optional
 array elements. For example, `Item?[]{none, Item(), existing}` initializes an
 absent slot, directly constructs one present payload, and conditionally copies

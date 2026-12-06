@@ -66,8 +66,7 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
             }
         }
         if (first == length) {
-            var zero: BigInt = BigInt.zero();
-            return zero;
+            return BigInt.zero();
         }
         var limbs: shared u64[] = BigInt._allocate_limbs(1u);
         var used: u64 = 0u;
@@ -100,8 +99,7 @@ public class BigInt implements Equatable, Hashable, OpEq<BigInt>,
                 used = used + 1u;
             }
         }
-        var result: BigInt = BigInt._from_parts(negative, limbs, used);
-        return result;
+        return BigInt._from_parts(negative, limbs, used);
     }
 
     private static fn _grow_parse_buffer(ref current: u64[], used: u64) -> shared u64[] {

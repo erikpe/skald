@@ -1,0 +1,131 @@
+from std::error import panic;
+from std::io import println_str;
+from std::process import args;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_true;
+
+class Counts {
+    static created: i64;
+    static copied: i64;
+    static destroyed: i64;
+    static released: i64;
+    init() {}
+    static fn construction(number: i64) -> i64 {
+        Counts.created = Counts.created + 1;
+        return number;
+    }
+    static fn copying(number: i64) -> i64 {
+        Counts.copied = Counts.copied + 1;
+        return number;
+    }
+}
+
+class Resource {
+    number: i64;
+    init(number: i64) { self.number = number; }
+    destroy { Counts.released = Counts.released + 1; }
+}
+
+class Value {
+    number: i64;
+    resource: shared Resource;
+
+    init(number: i64) {
+        self.number = Counts.construction(number);
+        self.resource = new Resource(number);
+    }
+
+    copy(ref source: Value) {
+        self.number = Counts.copying(source.number);
+        self.resource = source.resource;
+    }
+
+    destroy { Counts.destroyed = Counts.destroyed + 1; }
+
+    static fn make(number: i64) -> Value { return Value(number); }
+    static fn maybe(number: i64) -> Value? { return Value.make(number); }
+    fn duplicate() -> Value { return Value(self.number + 1); }
+    fn optional_duplicate() -> Value? { return (self.duplicate()); }
+}
+
+fn produce(number: i64) -> Value { return Value(number); }
+fn maybe(present: bool) -> Value? {
+    if (present) { return (produce(20)); }
+    return none;
+}
+fn indirect(factory: fn(i64) -> Value) -> Value? { return factory(30); }
+fn constructor() -> Value? { return Value(40); }
+fn grouped_constructor() -> Value? { return (Value(50)); }
+fn with_local() -> Value? {
+    var local: Value = Value(60);
+    return local.duplicate();
+}
+fn from_owned(value: Value) -> Value? { return value.duplicate(); }
+fn forward() -> Value? { return maybe(true); }
+fn failed_producer() -> Value {
+    println_str("producer");
+    panic("producer failed");
+    return Value(0);
+}
+fn failed_optional() -> Value? { return failed_producer(); }
+
+fn check(ref value: Value, expected: i64) -> unit {
+    assert_eq_i64(value.number, expected);
+    assert_eq_i64(value.resource->number, expected);
+}
+
+fn main() -> i64 {
+    var arguments: Str[] = args();
+    if (arguments.len() > 1u) {
+        if (arguments[1] == "producer") {
+            var failed: Value? = failed_optional();
+        }
+        else {
+            var absent: Value = maybe(false)!;
+        }
+        return 1;
+    }
+    {
+        var result: Value? = Value.maybe(10);
+        // The producer initializes the optional payload exactly once, with
+        // no intermediate Value or copy-construction step.
+        assert_eq_i64(Counts.created, 1);
+        assert_eq_i64(Counts.copied, 0);
+        assert_eq_i64(Counts.destroyed, 0);
+        check(result!, 10);
+    }
+    assert_eq_i64(Counts.destroyed, 1);
+    assert_eq_i64(Counts.released, 1);
+    {
+        var source: Value = Value(11);
+        var result: Value? = source.optional_duplicate();
+        check(result!, 12);
+    }
+    {
+        var free_result: Value? = maybe(true);
+        var indirect_result: Value? = indirect(produce);
+        var constructed: Value? = constructor();
+        var grouped: Value? = grouped_constructor();
+        var local_result: Value? = with_local();
+        var owned_result: Value? = from_owned(Value(70));
+        var forwarded: Value? = forward();
+        check(free_result!, 20);
+        check(indirect_result!, 30);
+        check(constructed!, 40);
+        check(grouped!, 50);
+        check(local_result!, 61);
+        check(owned_result!, 71);
+        check(forwarded!, 20);
+    }
+    var before: i64 = Counts.created;
+    {
+        var absent: Value? = maybe(false);
+        assert_true(absent is none);
+    }
+    assert_eq_i64(Counts.created, before);
+    // Every constructed/copied descriptor is destroyed once, and its shared
+    // resource survives copies until the final owner is destroyed.
+    assert_eq_i64(Counts.destroyed, Counts.created + Counts.copied);
+    assert_eq_i64(Counts.released, Counts.created);
+    return 0;
+}

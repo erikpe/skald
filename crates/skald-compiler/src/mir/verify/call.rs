@@ -706,7 +706,11 @@ impl<'mir> Verifier<'mir> {
                                 ),
                                 [crate::mir::MirPlaceProjection::OptionalPayload(_)] => matches!(
                                     storage.kind,
-                                    MirStorageKind::Local | MirStorageKind::Temporary
+                                    // A produced T returned as T? is constructed
+                                    // directly in the caller-owned return payload.
+                                    MirStorageKind::Local
+                                        | MirStorageKind::Temporary
+                                        | MirStorageKind::Return
                                 ),
                                 [crate::mir::MirPlaceProjection::ArrayElement { .. }] => {
                                     storage.kind == MirStorageKind::ArrayBacking

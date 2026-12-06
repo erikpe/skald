@@ -52,6 +52,7 @@ mod object_results;
 mod object_temporaries;
 mod objects;
 mod operator_realization;
+mod optional_object_results;
 mod optional_shared_owners;
 mod optional_values;
 mod path_conditions;

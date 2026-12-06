@@ -1,0 +1,21 @@
+schema = 2
+
+[[test]]
+name = "produced_object_returns"
+mode = "run"
+source = "optional_object_results.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "direct_payloads_and_ownership"
+expect = { stdout = { inline = "" } }
+
+[[test.run]]
+name = "absent_result"
+args = ["absent"]
+expect = { exit = "failure", stdout = { inline = "" }, stderr = { match = "starts-with", inline = "panic: optional value is absent\n" } }
+
+[[test.run]]
+name = "producer_failure"
+args = ["producer"]
+expect = { exit = "failure", stdout = { inline = "producer\n" }, stderr = { match = "starts-with", inline = "panic: producer failed\n" } }
