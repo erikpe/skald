@@ -3,6 +3,9 @@
 `values.golden.toml` owns shared default-empty construction, byte-preserving
 values, slices, copies, conversions, concatenation, equality, joining,
 delimiter splitting, and line splitting across LF, CRLF, and CR separators.
+`string_strip.ska` tests all 256 byte values against the ASCII whitespace set,
+empty and whitespace-only inputs, interior preservation, sliced/temporary
+receivers, hash-cache independence, and retained views under both MIR profiles.
 Iteration coverage includes empty and singleton strings, ordered binary bytes,
 slice bounds and retained backing, exhausted iterator state, interface and
 generic-bound dispatch, nested loops, loop exits, and produced string sources.

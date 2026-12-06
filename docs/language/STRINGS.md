@@ -233,6 +233,7 @@ The installed representative public surface is:
 | `fn index_get(index: i64) -> u8` | Return one checked byte; structural entry point for `value[index]`. |
 | `fn equals(ref other: Obj) -> bool` | Return whether `other` is a `Str` with an identical byte sequence. |
 | `fn slice_get(start: i64?, end: i64?) -> Str` | Return an `O(1)` shared-backing half-open slice; structural entry point for `value[start:end]`, with omitted bounds selecting the logical beginning or end. |
+| `fn strip() -> Str` | Remove leading and trailing ASCII whitespace, returning a shared-backing view. |
 | `fn splitlines() -> Vec<Str>` | Split at LF, CRLF, or CR line endings without retaining separators or adding a trailing empty result. |
 | `fn split(ref delimiter: Str) -> Vec<Str>` | Split at non-overlapping occurrences of a non-empty string delimiter, preserving every empty result. |
 | `fn join(ref values: Vec<Str>) -> Str` | Join strings with the receiver between adjacent elements, producing one fresh backing allocation for a non-empty vector. |
@@ -286,6 +287,14 @@ Both slice results are independent descriptors that retain the same immutable
 backing allocation. Reassigning or destroying `text` cannot invalidate them.
 `Str` declares neither `index_set` nor `slice_set`, so both bracket assignment
 forms are rejected by ordinary structural protocol selection.
+
+`strip` removes ASCII space (`0x20`), horizontal tab, LF, vertical tab, form
+feed, and CR (`0x09` through `0x0d`) from both ends of the logical string.
+It preserves interior bytes, NUL, and all non-ASCII bytes. Empty and entirely
+whitespace inputs yield an empty string. The result is a shared-backing view,
+including when the receiver is already a slice, and remains valid after the
+source descriptor is replaced or destroyed. No byte buffer is allocated or
+copied. Scanning costs O(n) in the worst case and uses O(1) auxiliary storage.
 
 `splitlines` recognizes Linux LF, Windows CRLF, and lone CR separators in any
 mixture. It preserves leading and interior empty lines, but a separator at the

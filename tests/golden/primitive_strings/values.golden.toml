@@ -69,3 +69,13 @@ source = "string_join.ska"
 [[test.run]]
 name = "empty_singleton_sparse_slices_and_split_round_trip"
 expect = { exit = 0 }
+
+[[test]]
+name = "strip"
+mode = "run"
+source = "string_strip.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "ascii_whitespace_bytes_slices_hashing_and_retained_views"
+expect = { stdout = { inline = "" } }

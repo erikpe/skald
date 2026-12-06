@@ -2,7 +2,7 @@ from std::io import println_str, read_stdin;
 from std::str import Str;
 
 public fn solve(input: Str) -> Str {
-    var disk_map: Str = input.splitlines()[0];
+    var disk_map: Str = input.strip();
     var file_count: i64 = (i64) ((disk_map.len() + 1u) / 2u);
     var starts: i64[] = i64[]((u64) file_count);
     var sizes: i64[] = i64[]((u64) file_count);

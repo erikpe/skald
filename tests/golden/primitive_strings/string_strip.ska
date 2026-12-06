@@ -1,0 +1,67 @@
+from std::str import Str;
+from std::test import assert_eq_str, assert_eq_u64;
+
+fn boundaries() -> unit {
+    assert_eq_str("".strip(), "");
+    assert_eq_str(Str().strip(), "");
+    assert_eq_str(" ".strip(), "");
+    assert_eq_str(" \t\r\n ".strip(), "");
+    assert_eq_str("value".strip(), "value");
+    assert_eq_str("  value".strip(), "value");
+    assert_eq_str("value  ".strip(), "value");
+    assert_eq_str(" \tvalue\r\n".strip(), "value");
+    assert_eq_str(" \ta b\tc\nd\re \n".strip(), "a b\tc\nd\re");
+}
+
+fn byte_classification() -> unit {
+    var whitespace: u8[] = u8[]{9u8, 10u8, 11u8, 12u8, 13u8, 32u8};
+    assert_eq_str(Str.from_bytes(whitespace).strip(), "");
+    for (number in 0 .. 256) {
+        var byte: u8 = (u8) number;
+        var bytes: u8[] = u8[]{byte, 'X', byte};
+        var text: Str = Str.from_bytes(bytes);
+        var expected: Str = text;
+        for (index in 0 .. (i64) whitespace.len()) {
+            if (whitespace[index] == byte) { expected = "X"; }
+        }
+        assert_eq_str(text.strip(), expected);
+        var interior: u8[] = u8[]{'X', byte, 'X'};
+        var unchanged: Str = Str.from_bytes(interior);
+        assert_eq_str(unchanged.strip(), unchanged);
+    }
+}
+
+fn returned_view() -> Str {
+    var bytes: u8[] = u8[]{' ', 'v', 'a', 'l', 'u', 'e', ' '};
+    var source: Str = Str.from_bytes(bytes);
+    var view: Str = source.strip();
+    bytes[1] = 'X';
+    source = "replacement";
+    return view;
+}
+
+fn slices_and_ownership() -> unit {
+    var source: Str = "xx  value  yy";
+    var slice: Str = source[2:-2];
+    var original_hash: u64 = slice.hash_code();
+    var stripped: Str = slice.strip();
+    assert_eq_str(stripped, "value");
+    assert_eq_str(slice[1:-1].strip(), "value");
+    assert_eq_str(source[2:2].strip(), "");
+    assert_eq_str(stripped.strip(), stripped);
+    assert_eq_str(slice, "  value  ");
+    assert_eq_u64(slice.hash_code(), original_hash);
+    assert_eq_u64(stripped.hash_code(), "value".hash_code());
+    source = "other";
+    slice = "other";
+    assert_eq_str(stripped, "value");
+    assert_eq_str(returned_view(), "value");
+    assert_eq_str((" " + "temporary" + " ").strip(), "temporary");
+}
+
+fn main() -> i64 {
+    boundaries();
+    byte_classification();
+    slices_and_ownership();
+    return 0;
+}

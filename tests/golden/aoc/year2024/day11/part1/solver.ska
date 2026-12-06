@@ -40,8 +40,7 @@ fn count_stones(value: i64, remaining: i64, mut ref cache: Map<BoxI64, i64>[]) -
 }
 
 public fn solve(input: Str) -> Str {
-    var line: Str = input.splitlines()[0];
-    var stones: Vec<Str> = line.split(" ");
+    var stones: Vec<Str> = input.strip().split(" ");
     // Each blink depth has its own cache, keyed by the stone's numeric value.
     var cache: Map<BoxI64, i64>[] = Map<BoxI64, i64>[](26u; depth => Map<BoxI64, i64>());
     var total: i64 = 0;

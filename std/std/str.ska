@@ -81,6 +81,23 @@ public class Str implements Equatable, Hashable, OpAdd<Str, Str>, OpEq<Str>, Ite
         return Str(self._storage, self._start + normalized_start, (u64) (normalized_end - normalized_start));
     }
 
+    fn strip() -> Str {
+        var start: i64 = self._start;
+        var end: i64 = start + (i64) self._length;
+        while (start < end && Str._is_whitespace(self._storage->[start])) {
+            start = start + 1;
+        }
+        while (start < end && Str._is_whitespace(self._storage->[end - 1])) {
+            end = end - 1;
+        }
+        return Str(self._storage, start, (u64) (end - start));
+    }
+
+    private static fn _is_whitespace(byte: u8) -> bool {
+        // ASCII space, horizontal tab, LF, vertical tab, form feed, and CR.
+        return byte == ' ' || (byte >= 9u8 && byte <= 13u8);
+    }
+
     fn splitlines() -> Vec<Str> {
         var lines: Vec<Str> = Vec<Str>();
         var length: i64 = (i64) self._length;

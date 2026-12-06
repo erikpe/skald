@@ -83,6 +83,7 @@ fn canonical_standard_library_surface_resolves_and_type_checks_as_ordinary_membe
                 "  var value: Str = Str.from_bytes(bytes);\n",
                 "  var observed: u8 = value.index_get(0);\n",
                 "  var part: Str = value.slice_get(0, 2);\n",
+                "  var stripped: Str = value.strip();\n",
                 "  var copy: u8[] = part.to_bytes();\n",
                 "  var combined: Str = value.concat(part);\n",
                 "  var flag: Str = Str.from_bool(true);\n",
@@ -155,6 +156,14 @@ fn canonical_standard_library_surface_resolves_and_type_checks_as_ordinary_membe
         ResolvedTypeKind::I64
     );
     assert!(!class.methods.iter().any(|method| method.name == "byte"));
+    let strip = class
+        .methods
+        .iter()
+        .find(|method| method.name == "strip")
+        .expect("canonical library must expose whitespace stripping");
+    assert!(strip.parameters.is_empty());
+    assert_eq!(strip.return_type.kind, ResolvedTypeKind::Class(class.id));
+    assert_eq!(strip.visibility, ResolvedMemberVisibility::Public);
     let equals = class
         .methods
         .iter()
@@ -271,10 +280,10 @@ fn canonical_standard_library_surface_resolves_and_type_checks_as_ordinary_membe
             class.id
         ))
         .count(),
-        // from_bytes, slice_get, join, the three integer facades, from_f64,
+        // from_bytes, slice_get, strip, join, the three integer facades, from_f64,
         // and concat each install a trusted descriptor through the private
         // initializer.
-        8,
+        9,
         "{dump}"
     );
 }

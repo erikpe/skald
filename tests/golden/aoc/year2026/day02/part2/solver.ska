@@ -1,7 +1,6 @@
 from std::error import panic;
 from std::io import println_str, read_stdin;
 from std::str import Str;
-from std::vec import Vec;
 
 class Waypoints {
     final static colors: Str = "roygbv";
@@ -19,7 +18,7 @@ fn color_index(color: u8) -> i64 {
 }
 
 public fn solve(input: Str) -> Str {
-    var line: Str = input.splitlines()[0];
+    var line: Str = input.strip();
     var counts: i64[] = i64[](6u);
     var remaining: i64 = 0;
     for (index in 0 .. (i64) line.len()) {
