@@ -39,9 +39,10 @@ public fn solve(input: Str) -> Str {
 
     var checksum: i64 = 0;
     for (index in 0 .. (i64) length) {
-        if (disk[index] != -1) {
-            checksum = checksum + index * disk[index];
+        if (disk[index] == -1) {
+            break;
         }
+        checksum = checksum + index * disk[index];
     }
     return Str.from_i64(checksum);
 }

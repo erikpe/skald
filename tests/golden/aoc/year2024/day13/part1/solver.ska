@@ -3,14 +3,17 @@ from std::str import Str;
 from std::vec import Vec;
 
 fn coordinates(ref line: Str) -> i64[] {
-    var parts: Vec<Str> = line.split(": ");
-    var axes: Vec<Str> = parts[1].split(", ");
+    var axes: Vec<Str> = line.split(": ")[1].split(", ");
     return i64[]{axes[0][2:].to_i64()!, axes[1][2:].to_i64()!};
 }
 
 fn minimum_tokens(ref a: i64[], ref b: i64[], ref prize: i64[]) -> i64 {
     var best: i64 = -1;
     for (a_presses in 0 .. 101) {
+        // B presses cannot lower the cost already spent on A.
+        if (best >= 0 && 3 * a_presses >= best) {
+            break;
+        }
         for (b_presses in 0 .. 101) {
             if (a_presses * a[0] + b_presses * b[0] == prize[0]
                 && a_presses * a[1] + b_presses * b[1] == prize[1]) {
@@ -18,6 +21,7 @@ fn minimum_tokens(ref a: i64[], ref b: i64[], ref prize: i64[]) -> i64 {
                 if (best < 0 || cost < best) {
                     best = cost;
                 }
+                break;
             }
         }
     }

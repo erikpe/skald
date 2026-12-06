@@ -4,10 +4,9 @@ from std::str import Str;
 from std::vec import Vec;
 
 public fn solve(input: Str) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     var left: Vec<i64> = Vec<i64>();
     var right: Vec<i64> = Vec<i64>();
-    for (line in lines) {
+    for (line in input.splitlines()) {
         var pair: Vec<Str> = line.split("   ");
         left.push(pair[0].to_i64()!);
         right.push(pair[1].to_i64()!);

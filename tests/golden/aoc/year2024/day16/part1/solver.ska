@@ -50,7 +50,8 @@ fn pop(mut ref heap: Vec<Entry>) -> Entry {
 }
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
     var start: i64 = 0;

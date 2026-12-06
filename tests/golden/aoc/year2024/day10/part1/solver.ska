@@ -2,7 +2,7 @@ from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
-fn score(ref rows: Vec<Str>, mut ref seen: i64[][], x: i64, y: i64, trailhead: i64) -> i64 {
+fn score(ref rows: u8[][], mut ref seen: i64[][], x: i64, y: i64, trailhead: i64) -> i64 {
     if (seen[y][x] == trailhead) {
         return 0;
     }
@@ -29,7 +29,8 @@ fn score(ref rows: Vec<Str>, mut ref seen: i64[][], x: i64, y: i64, trailhead: i
 }
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
     var seen: i64[][] = i64[][](rows.len(); row => i64[]((u64) width));

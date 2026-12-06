@@ -2,7 +2,6 @@ from std::i64 import BoxI64;
 from std::io import println_str, read_stdin;
 from std::map import Map;
 from std::str import Str;
-from std::vec import Vec;
 
 fn count_stones(value: i64, remaining: i64, mut ref cache: Map<BoxI64, i64>[]) -> i64 {
     if (remaining == 0) {
@@ -40,11 +39,10 @@ fn count_stones(value: i64, remaining: i64, mut ref cache: Map<BoxI64, i64>[]) -
 }
 
 public fn solve(input: Str) -> Str {
-    var stones: Vec<Str> = input.strip().split(" ");
     // Each blink depth has its own cache, keyed by the stone's numeric value.
     var cache: Map<BoxI64, i64>[] = Map<BoxI64, i64>[](26u; depth => Map<BoxI64, i64>());
     var total: i64 = 0;
-    for (stone in stones) {
+    for (stone in input.strip().split(" ")) {
         total = total + count_stones(stone.to_i64()!, 25, cache);
     }
     return Str.from_i64(total);

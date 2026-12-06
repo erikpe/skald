@@ -4,8 +4,7 @@ from std::vec import Vec;
 
 fn parse_report(ref line: Str) -> Vec<i64> {
     var levels: Vec<i64> = Vec<i64>();
-    var parts: Vec<Str> = line.split(" ");
-    for (part in parts) {
+    for (part in line.split(" ")) {
         levels.push(part.to_i64()!);
     }
     return levels;
@@ -15,8 +14,7 @@ fn is_safe(ref levels: Vec<i64>) -> bool {
     var previous: i64? = none;
     var increasing: bool = true;
     var decreasing: bool = true;
-    for (index in 0 .. (i64) levels.len()) {
-        var level: i64 = levels[index];
+    for (level in levels) {
         if (previous is some) {
             var difference: i64 = level - previous!;
             increasing = increasing && difference >= 1 && difference <= 3;
@@ -31,11 +29,9 @@ fn is_safe(ref levels: Vec<i64>) -> bool {
 }
 
 public fn solve(input: Str) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     var total: i64 = 0;
-    for (line in lines) {
-        var levels: Vec<i64> = parse_report(line);
-        if (is_safe(levels)) {
+    for (line in input.splitlines()) {
+        if (is_safe(parse_report(line))) {
             total = total + 1;
         }
     }

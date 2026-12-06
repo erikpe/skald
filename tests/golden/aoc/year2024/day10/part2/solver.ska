@@ -2,7 +2,7 @@ from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
-fn rating(ref rows: Vec<Str>, mut ref cache: i64?[][], x: i64, y: i64) -> i64 {
+fn rating(ref rows: u8[][], mut ref cache: i64?[][], x: i64, y: i64) -> i64 {
     if (cache[y][x] is some) {
         return cache[y][x]!;
     }
@@ -30,7 +30,8 @@ fn rating(ref rows: Vec<Str>, mut ref cache: i64?[][], x: i64, y: i64) -> i64 {
 }
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
     var cache: i64?[][] = i64?[][](rows.len(); row => i64?[]((u64) width));

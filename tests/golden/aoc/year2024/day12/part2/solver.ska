@@ -2,13 +2,14 @@ from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
-fn same_plant(ref rows: Vec<Str>, x: i64, y: i64, plant: u8) -> bool {
+fn same_plant(ref rows: u8[][], x: i64, y: i64, plant: u8) -> bool {
     return x >= 0 && x < (i64) rows[0].len() && y >= 0 && y < (i64) rows.len()
         && rows[y][x] == plant;
 }
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
     var visited: bool[][] = bool[][](rows.len(); row => bool[]((u64) width));
@@ -43,11 +44,9 @@ public fn solve(input: Str) -> Str {
                     var beside: bool = same_plant(rows,
                         current_x + dx[clockwise], current_y + dy[clockwise], plant);
                     // Each convex or concave corner starts one straight side.
-                    if (!along && !beside) {
-                        sides = sides + 1;
-                    }
-                    elif (along && beside && !same_plant(rows,
-                        next_x + dx[clockwise], next_y + dy[clockwise], plant)) {
+                    if ((!along && !beside)
+                        || (along && beside && !same_plant(rows,
+                            next_x + dx[clockwise], next_y + dy[clockwise], plant))) {
                         sides = sides + 1;
                     }
                 }

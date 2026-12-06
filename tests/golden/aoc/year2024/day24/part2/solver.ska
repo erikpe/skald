@@ -22,7 +22,7 @@ class Failure {
     left: Str;
     right: Str;
 
-    init(operation: Str, left: Str, right: Str) {
+    init(ref operation: Str, ref left: Str, ref right: Str) {
         self.operation = operation;
         self.left = left;
         self.right = right;
@@ -41,7 +41,7 @@ class Circuit {
     outputs: Str[];
     bits: i64;
 
-    init(gates: Vec<Gate>, bits: i64) {
+    init(ref gates: Vec<Gate>, bits: i64) {
         self.gates = gates;
         self.bits = bits;
         self.outputs = Str[](self.gates.len(); gate => self.gates[gate].output);
@@ -233,10 +233,8 @@ public fn repair_pairs(input: Str, pairs: i64) -> Vec<Str> {
 
 public fn solve(input: Str) -> Str {
     var names: Vec<Str> = repair_pairs(input, 4);
-    var order: NameOrder = NameOrder();
-    SortBy<Str, NameOrder>.vector(names, order);
-    var separator: Str = ",";
-    return separator.join(names);
+    SortBy<Str, NameOrder>.vector(names, NameOrder());
+    return ",".join(names);
 }
 
 fn main() -> i64 {

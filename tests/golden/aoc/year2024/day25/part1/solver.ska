@@ -4,24 +4,25 @@ from std::vec import Vec;
 
 public fn solve(input: Str) -> Str {
     var rows: Vec<Str> = input.splitlines();
-    var locks: Vec<i64[]> = Vec<i64[]>();
-    var keys: Vec<i64[]> = Vec<i64[]>();
+    var locks: Vec<u64> = Vec<u64>();
+    var keys: Vec<u64> = Vec<u64>();
     var start: i64 = 0;
     while (start < (i64) rows.len()) {
-        var heights: i64[] = i64[](5u);
-        // Both outer rows are the schematic's base or its empty opposite edge.
+        var mask: u64 = 0u;
+        // Only the middle five rows can overlap. A shared bit means the
+        // lock and key occupy the same cell.
         for (row in 1 .. 6) {
             for (column in 0 .. 5) {
                 if (rows[start + row][column] == '#') {
-                    heights[column] = heights[column] + 1;
+                    mask = mask | (1u << (u64) ((row - 1) * 5 + column));
                 }
             }
         }
         if (rows[start][0] == '#') {
-            locks.push(heights);
+            locks.push(mask);
         }
         else {
-            keys.push(heights);
+            keys.push(mask);
         }
         start = start + 8;
     }
@@ -29,14 +30,7 @@ public fn solve(input: Str) -> Str {
     var total: i64 = 0;
     for (lock in locks) {
         for (key in keys) {
-            var fits: bool = true;
-            for (column in 0 .. 5) {
-                if (lock[column] + key[column] > 5) {
-                    fits = false;
-                    break;
-                }
-            }
-            if (fits) {
+            if ((lock & key) == 0u) {
                 total = total + 1;
             }
         }

@@ -49,11 +49,10 @@ public fn solve(input: Str) -> Str {
             boxes.clear();
             stamp = stamp + 1;
             pending.push(robot + step);
-            var index: i64 = 0;
             var blocked: bool = false;
-            while (index < (i64) pending.len()) {
-                var position: i64 = pending[index];
-                index = index + 1;
+            // Vec iteration observes targets appended by newly discovered boxes.
+            for (target in pending) {
+                var position: i64 = target;
                 var tile: u8 = grid[position];
                 if (tile == '#') {
                     blocked = true;

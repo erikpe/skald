@@ -10,14 +10,10 @@ fn combo(operand: i64, ref registers: i64[]) -> i64 {
 }
 
 fn divide(value: i64, exponent: i64) -> i64 {
-    // Avoid constructing a power of two that exceeds the register width.
-    var result: i64 = value;
-    var remaining: i64 = exponent;
-    while (remaining > 0 && result != 0) {
-        result = result / 2;
-        remaining = remaining - 1;
-    }
-    return result;
+    if (exponent <= 0) { return value; }
+    // Arithmetic right shift matches floor division, even beyond the word width.
+    if (exponent >= 63) { return value >> 63u; }
+    return value >> (u64) exponent;
 }
 
 fn matches_output(a: i64, b: i64, c: i64, ref program: i64[], start: i64) -> bool {

@@ -3,8 +3,7 @@ from std::str import Str;
 from std::vec import Vec;
 
 fn coordinates(ref line: Str) -> i64[] {
-    var parts: Vec<Str> = line.split(": ");
-    var axes: Vec<Str> = parts[1].split(", ");
+    var axes: Vec<Str> = line.split(": ")[1].split(", ");
     return i64[]{axes[0][2:].to_i64()!, axes[1][2:].to_i64()!};
 }
 

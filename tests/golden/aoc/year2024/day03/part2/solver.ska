@@ -43,19 +43,18 @@ fn multiplication(ref memory: Str, mut ref index: i64) -> i64? {
 }
 
 public fn solve(input: Str) -> Str {
-    var memory: Str = input;
     var total: i64 = 0;
     var enabled: bool = true;
     var index: i64 = 0;
-    while (index < (i64) memory.len()) {
-        if (matches_at(memory, index, "do()")) {
+    while (index < (i64) input.len()) {
+        if (matches_at(input, index, "do()")) {
             enabled = true;
         }
-        elif (matches_at(memory, index, "don't()")) {
+        elif (matches_at(input, index, "don't()")) {
             enabled = false;
         }
         elif (enabled) {
-            var product: i64? = multiplication(memory, index);
+            var product: i64? = multiplication(input, index);
             if (product is some) {
                 total = total + product!;
             }

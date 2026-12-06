@@ -4,8 +4,7 @@ from std::vec import Vec;
 
 fn parse_report(ref line: Str) -> Vec<i64> {
     var levels: Vec<i64> = Vec<i64>();
-    var parts: Vec<Str> = line.split(" ");
-    for (part in parts) {
+    for (part in line.split(" ")) {
         levels.push(part.to_i64()!);
     }
     return levels;
@@ -47,11 +46,9 @@ fn is_safe_with_dampener(ref levels: Vec<i64>) -> bool {
 }
 
 public fn solve(input: Str) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     var total: i64 = 0;
-    for (line in lines) {
-        var levels: Vec<i64> = parse_report(line);
-        if (is_safe_with_dampener(levels)) {
+    for (line in input.splitlines()) {
+        if (is_safe_with_dampener(parse_report(line))) {
             total = total + 1;
         }
     }

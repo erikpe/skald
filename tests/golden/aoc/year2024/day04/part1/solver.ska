@@ -3,10 +3,10 @@ from std::str import Str;
 from std::vec import Vec;
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
-    var word: Str = "XMAS";
     var total: i64 = 0;
     for (y in 0 .. height) {
         for (x in 0 .. width) {
@@ -23,14 +23,9 @@ public fn solve(input: Str) -> Str {
                     if (end_x < 0 || end_x >= width || end_y < 0 || end_y >= height) {
                         continue;
                     }
-                    var matched: bool = true;
-                    for (step in 1 .. 4) {
-                        if (rows[y + step * dy][x + step * dx] != word[step]) {
-                            matched = false;
-                            break;
-                        }
-                    }
-                    if (matched) {
+                    if (rows[y + dy][x + dx] == 'M'
+                        && rows[y + 2 * dy][x + 2 * dx] == 'A'
+                        && rows[end_y][end_x] == 'S') {
                         total = total + 1;
                     }
                 }

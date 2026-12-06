@@ -1,21 +1,19 @@
 from std::io import println_str, read_stdin;
 from std::str import Str;
-from std::vec import Vec;
 
 fn next_secret(secret: i64) -> i64 {
-    var result: i64 = (secret ^ (secret * 64)) % 16777216;
-    result = (result ^ (result / 32)) % 16777216;
-    return (result ^ (result * 2048)) % 16777216;
+    var result: i64 = (secret ^ (secret << 6u)) & 16777215;
+    result = result ^ (result >> 5u);
+    return (result ^ (result << 11u)) & 16777215;
 }
 
 public fn solve_for_steps(input: Str, steps: i64) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     // Changes range from -9 to 9, giving 19^4 possible sequences.
     var totals: i64[] = i64[](130321u);
     var seen: i64[] = i64[](130321u);
     var best: i64 = 0;
     var buyer: i64 = 0;
-    for (line in lines) {
+    for (line in input.splitlines()) {
         buyer = buyer + 1;
         var secret: i64 = line.to_i64()!;
         var previous: i64 = secret % 10;

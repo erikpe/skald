@@ -5,10 +5,9 @@ from std::str import Str;
 from std::vec import Vec;
 
 public fn solve(input: Str) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     var left: Vec<i64> = Vec<i64>();
     var counts: Map<BoxI64, i64> = Map<BoxI64, i64>();
-    for (line in lines) {
+    for (line in input.splitlines()) {
         var pair: Vec<Str> = line.split("   ");
         left.push(pair[0].to_i64()!);
         var id: BoxI64 = BoxI64(pair[1].to_i64()!);

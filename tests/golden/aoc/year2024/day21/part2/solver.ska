@@ -1,6 +1,5 @@
 from std::io import println_str, read_stdin;
 from std::str import Str;
-from std::vec import Vec;
 
 fn transition_costs(ref keypad: Str, ref controller: i64[]) -> i64[] {
     var count: i64 = (i64) keypad.len();
@@ -75,29 +74,26 @@ fn transition_costs(ref keypad: Str, ref controller: i64[]) -> i64[] {
 public fn solve(input: Str) -> Str {
     var directional: Str = " ^A<v>";
     var numeric: Str = "789456123 0A";
+    var digit_positions: i64[] = i64[]{10, 6, 7, 8, 3, 4, 5, 0, 1, 2};
     // A human directly presses any directional key at a cost of one.
     var costs: i64[] = i64[](36u; index => 1);
     for (layer in 0 .. 25) {
         costs = transition_costs(directional, costs);
     }
     costs = transition_costs(numeric, costs);
-    var codes: Vec<Str> = input.splitlines();
     var total: i64 = 0;
-    for (code in codes) {
+    for (code in input.splitlines()) {
         var previous: i64 = 11;
         var length: i64 = 0;
         for (key in code) {
             var next: i64 = 11;
-            for (index in 0 .. (i64) numeric.len()) {
-                if (numeric[index] == key) {
-                    next = index;
-                    break;
-                }
+            if (key != 'A') {
+                next = digit_positions[(i64) (key - '0')];
             }
             length = length + costs[previous * 12 + next];
             previous = next;
         }
-        total = total + length * code[:(i64) code.len() - 1].to_i64()!;
+        total = total + length * code[:-1].to_i64()!;
     }
     return Str.from_i64(total);
 }

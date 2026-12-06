@@ -8,7 +8,7 @@ class Gate {
     right: Str;
     operation: Str;
 
-    init(left: Str, right: Str, operation: Str) {
+    init(ref left: Str, ref right: Str, ref operation: Str) {
         self.left = left;
         self.right = right;
         self.operation = operation;

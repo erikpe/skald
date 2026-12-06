@@ -73,13 +73,11 @@ public fn solve(input: Str) -> Str {
     var best: Vec<i64> = Vec<i64>();
     search(connected, clique, candidates, best);
     var password: Vec<Str> = Vec<Str>();
-    for (index in 0 .. (i64) best.len()) {
-        password.push(names[best[index]]);
+    for (vertex in best) {
+        password.push(names[vertex]);
     }
-    var order: NameOrder = NameOrder();
-    SortBy<Str, NameOrder>.vector(password, order);
-    var separator: Str = ",";
-    return separator.join(password);
+    SortBy<Str, NameOrder>.vector(password, NameOrder());
+    return ",".join(password);
 }
 
 fn main() -> i64 {

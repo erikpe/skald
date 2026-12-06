@@ -10,17 +10,13 @@ public fn solve(input: Str) -> Str {
     }
     var width: i64 = (i64) lines[0].len();
     var grid: u8[][] = u8[][]((u64) height; row => lines[row].to_bytes());
-    var x: i64 = 0;
-    var y: i64 = 0;
-    for (row in 0 .. height) {
-        for (column in 0 .. width) {
-            if (grid[row][column] == '@') {
-                x = column;
-                y = row;
-                grid[y][x] = '.';
-            }
-        }
+    var robot: i64 = 0;
+    while (grid[robot / width][robot % width] != '@') {
+        robot = robot + 1;
     }
+    var x: i64 = robot % width;
+    var y: i64 = robot / width;
+    grid[y][x] = '.';
 
     for (line in height + 1 .. (i64) lines.len()) {
         for (move in lines[line]) {

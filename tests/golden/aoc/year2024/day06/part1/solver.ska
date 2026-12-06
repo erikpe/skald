@@ -3,19 +3,16 @@ from std::str import Str;
 from std::vec import Vec;
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
-    var x: i64 = 0;
-    var y: i64 = 0;
-    for (row in 0 .. height) {
-        for (column in 0 .. width) {
-            if (rows[row][column] == '^') {
-                x = column;
-                y = row;
-            }
-        }
+    var start: i64 = 0;
+    while (rows[start / width][start % width] != '^') {
+        start = start + 1;
     }
+    var x: i64 = start % width;
+    var y: i64 = start / width;
 
     var visited: bool[][] = bool[][](rows.len(); row => bool[]((u64) width));
     var dx: i64[] = i64[]{0, 1, 0, -1};

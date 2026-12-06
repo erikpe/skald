@@ -44,14 +44,15 @@ fn score_update(ref line: Str, ref rules: Vec<Rule>) -> i64 {
     }
 
     var printed: bool[] = bool[](pages.len());
-    var ordered: Vec<BoxI64> = Vec<BoxI64>.with_capacity(pages.len());
-    for (rank in 0 .. length) {
+    var middle: i64 = 0;
+    // Only the prefix through the middle page contributes to the answer.
+    for (rank in 0 .. length / 2 + 1) {
         // Choose a page with no remaining prerequisites. Ties follow input order.
         var next: i64 = 0;
         while (printed[next] || incoming[next] != 0) {
             next = next + 1;
         }
-        ordered.push(pages[next]);
+        middle = pages[next].value;
         printed[next] = true;
         for (after in 0 .. length) {
             if (successors[next][after]) {
@@ -59,15 +60,14 @@ fn score_update(ref line: Str, ref rules: Vec<Rule>) -> i64 {
             }
         }
     }
-    return ordered[length / 2].value;
+    return middle;
 }
 
 public fn solve(input: Str) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     var rules: Vec<Rule> = Vec<Rule>();
     var reading_rules: bool = true;
     var total: i64 = 0;
-    for (line in lines) {
+    for (line in input.splitlines()) {
         if (line.len() == 0u) {
             reading_rules = false;
         }

@@ -2,7 +2,7 @@ from std::io import println_str, read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 
-fn distances(ref rows: Vec<Str>, start: i64) -> i64[] {
+fn distances(ref rows: u8[][], start: i64) -> i64[] {
     var width: i64 = (i64) rows[0].len();
     var height: i64 = (i64) rows.len();
     var distance: i64[] = i64[]((u64) (width * height); index => -1);
@@ -35,7 +35,8 @@ fn distances(ref rows: Vec<Str>, start: i64) -> i64[] {
 }
 
 public fn solve_with_saving(input: Str, minimum_saving: i64) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var width: i64 = (i64) rows[0].len();
     var height: i64 = (i64) rows.len();
     var start: i64 = 0;

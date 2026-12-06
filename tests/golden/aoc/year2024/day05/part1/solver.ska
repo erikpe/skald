@@ -30,11 +30,10 @@ fn score_update(ref line: Str, ref rules: Vec<Rule>) -> i64 {
 }
 
 public fn solve(input: Str) -> Str {
-    var lines: Vec<Str> = input.splitlines();
     var rules: Vec<Rule> = Vec<Rule>();
     var reading_rules: bool = true;
     var total: i64 = 0;
-    for (line in lines) {
+    for (line in input.splitlines()) {
         if (line.len() == 0u) {
             reading_rules = false;
         }

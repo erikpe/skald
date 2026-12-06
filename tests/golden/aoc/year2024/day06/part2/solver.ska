@@ -15,7 +15,7 @@ class Patrol {
         self.seen = i64[](states);
     }
 
-    static fn create(ref rows: Vec<Str>) -> Patrol {
+    static fn create(ref rows: u8[][]) -> Patrol {
         var height: i64 = (i64) rows.len();
         var width: i64 = (i64) rows[0].len();
         var states: u64 = (u64) (height * width * 4);
@@ -68,22 +68,13 @@ class Patrol {
 }
 
 public fn solve(input: Str) -> Str {
-    var rows: Vec<Str> = input.splitlines();
+    var lines: Vec<Str> = input.splitlines();
+    var rows: u8[][] = u8[][](lines.len(); row => lines[row].to_bytes());
     var height: i64 = (i64) rows.len();
     var width: i64 = (i64) rows[0].len();
     var start: i64 = 0;
-    var found: bool = false;
-    for (y in 0 .. height) {
-        for (x in 0 .. width) {
-            if (rows[y][x] == '^') {
-                start = y * width + x;
-                found = true;
-                break;
-            }
-        }
-        if (found) {
-            break;
-        }
+    while (rows[start / width][start % width] != '^') {
+        start = start + 1;
     }
 
     var patrol: Patrol = Patrol.create(rows);
