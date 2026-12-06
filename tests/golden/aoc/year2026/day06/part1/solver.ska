@@ -1,0 +1,85 @@
+from std::i64 import BoxI64;
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn light_index(id: i64, mut ref indices: Map<BoxI64, i64>, mut ref ids: Vec<i64>) -> i64 {
+    var key: BoxI64 = BoxI64(id);
+    if (!indices.contains(key)) {
+        indices[key] = (i64) ids.len();
+        ids.push(id);
+    }
+    return indices[key];
+}
+
+fn connect(a: i64, b: i64, mut ref neighbors: i64[][], mut ref degree: i64[]) -> unit {
+    // A wire may be described from either end, or from both ends.
+    for (slot in 0 .. degree[a]) {
+        if (neighbors[a][slot] == b) {
+            return;
+        }
+    }
+    neighbors[a][degree[a]] = b;
+    degree[a] = degree[a] + 1;
+    neighbors[b][degree[b]] = a;
+    degree[b] = degree[b] + 1;
+}
+
+public fn solve(input: Str) -> Str {
+    var indices: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    var ids: Vec<i64> = Vec<i64>();
+    var edges: Vec<i64> = Vec<i64>();
+    for (line in input.splitlines()) {
+        var parts: Vec<Str> = line.split("-");
+        var a: i64 = light_index(parts[0].to_i64()!, indices, ids);
+        for (neighbor in parts[1].split(",")) {
+            var b: i64 = light_index(neighbor.to_i64()!, indices, ids);
+            edges.push(a);
+            edges.push(b);
+        }
+    }
+
+    // Grid lights have at most four neighbors, regardless of their IDs.
+    var neighbors: i64[][] = i64[][](ids.len(); index => i64[](4u));
+    var degree: i64[] = i64[](ids.len());
+    var edge: i64 = 0;
+    while (edge < (i64) edges.len()) {
+        connect(edges[edge], edges[edge + 1], neighbors, degree);
+        edge = edge + 2;
+    }
+
+    var seen: bool[] = bool[](ids.len());
+    var queue: i64[] = i64[](ids.len());
+    var head: i64 = 0;
+    var tail: i64 = 0;
+    for (light in 0 .. (i64) ids.len()) {
+        if (degree[light] == 2) {
+            seen[light] = true;
+            queue[tail] = light;
+            tail = tail + 1;
+        }
+    }
+
+    // BFS from all corners visits lights by distance from their nearest corner.
+    // In an odd square, only the center attains the greatest such distance.
+    var center: i64 = 0;
+    while (head < tail) {
+        center = queue[head];
+        head = head + 1;
+        for (slot in 0 .. degree[center]) {
+            var next: i64 = neighbors[center][slot];
+            if (!seen[next]) {
+                seen[next] = true;
+                queue[tail] = next;
+                tail = tail + 1;
+            }
+        }
+    }
+    return Str.from_i64(ids[center]);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

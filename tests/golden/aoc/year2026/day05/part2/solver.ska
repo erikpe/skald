@@ -1,0 +1,82 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn press(value: i64, ref button: Str) -> i64 {
+    if (button == "bksp") {
+        return value / 10;
+    }
+    if (button == "oct") {
+        var remaining: i64 = value;
+        var result: i64 = 0;
+        var place: i64 = 1;
+        while (remaining > 0) {
+            result = result + (remaining % 8) * place;
+            remaining = remaining / 8;
+            place = place * 10;
+        }
+        return result;
+    }
+    if (button[0] == '*') {
+        return value * button[1:].to_i64()!;
+    }
+    if (button[0] == '/') {
+        return value / button[1:].to_i64()!;
+    }
+
+    var replacement: Vec<Str> = button.split("->");
+    var digits: Str = Str.from_i64(value);
+    if (replacement.len() == 2u) {
+        var before: Str = replacement[0];
+        var after: Str = replacement[1];
+        var result: Str = "";
+        var index: i64 = 0;
+        var length: i64 = (i64) digits.len();
+        var match_length: i64 = (i64) before.len();
+        while (index < length) {
+            if (index + match_length <= length && digits[index:index + match_length] == before) {
+                result = result + after;
+                index = index + match_length;
+            }
+            else {
+                result = result + digits[index:index + 1];
+                index = index + 1;
+            }
+        }
+        return result.to_i64()!;
+    }
+    return (digits + button).to_i64()!;
+}
+
+public fn solve(input: Str) -> Str {
+    var buttons: Vec<Str> = Vec<Str>();
+    for (label in input.strip().split(" ")) {
+        buttons.push(label[1:-1]);
+    }
+
+    var seen: bool[] = bool[](10000u);
+    var values: Vec<i64> = Vec<i64>();
+    seen[0] = true;
+    values.push(0);
+    var total: i64 = 0;
+    var index: i64 = 0;
+    while (index < (i64) values.len()) {
+        var value: i64 = values[index];
+        for (button in buttons) {
+            var next: i64 = press(value, button);
+            // An oversized result leaves the display unchanged, so adds no state.
+            if (next < 10000 && !seen[next]) {
+                seen[next] = true;
+                values.push(next);
+                total = total + next;
+            }
+        }
+        index = index + 1;
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

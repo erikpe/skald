@@ -1,0 +1,9 @@
+from std::io import println_str, read_stdin;
+from solver import solve_for_positions;
+
+fn main() -> i64 {
+    var anchor_x: i64[] = i64[]{11, 10, 12};
+    var anchor_y: i64[] = i64[]{20, 22, 20};
+    println_str(solve_for_positions(read_stdin(), 7, anchor_x, anchor_y));
+    return 0;
+}

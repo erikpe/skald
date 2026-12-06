@@ -1,0 +1,21 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3\n" }
+expect = { stdout = { inline = "6\n" } }
+
+[[test.run]]
+name = "larger_grid_with_sparse_ids_and_repeated_wires"
+stdin = { file = "larger_input.txt" }
+expect = { stdout = { inline = "42000\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "1555\n" } }

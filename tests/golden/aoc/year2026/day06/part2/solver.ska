@@ -1,0 +1,142 @@
+from std::error import panic;
+from std::i64 import BoxI64;
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn light_index(id: i64, mut ref indices: Map<BoxI64, i64>, mut ref ids: Vec<i64>) -> i64 {
+    var key: BoxI64 = BoxI64(id);
+    if (!indices.contains(key)) {
+        indices[key] = (i64) ids.len();
+        ids.push(id);
+    }
+    return indices[key];
+}
+
+fn connect(a: i64, b: i64, mut ref neighbors: i64[][], mut ref degree: i64[]) -> unit {
+    // A wire may be described from either end, or from both ends.
+    for (slot in 0 .. degree[a]) {
+        if (neighbors[a][slot] == b) {
+            return;
+        }
+    }
+    neighbors[a][degree[a]] = b;
+    degree[a] = degree[a] + 1;
+    neighbors[b][degree[b]] = a;
+    degree[b] = degree[b] + 1;
+}
+
+fn distances(start: i64, ref neighbors: i64[][], ref degree: i64[]) -> i64[] {
+    var result: i64[] = i64[](degree.len(); index => -1);
+    var queue: i64[] = i64[](degree.len());
+    var head: i64 = 0;
+    var tail: i64 = 1;
+    result[start] = 0;
+    queue[0] = start;
+    while (head < tail) {
+        var light: i64 = queue[head];
+        head = head + 1;
+        for (slot in 0 .. degree[light]) {
+            var next: i64 = neighbors[light][slot];
+            if (result[next] < 0) {
+                result[next] = result[light] + 1;
+                queue[tail] = next;
+                tail = tail + 1;
+            }
+        }
+    }
+    return result;
+}
+
+public fn solve_for_positions(input: Str, target: i64, ref anchor_x: i64[], ref anchor_y: i64[]) -> Str {
+    var indices: Map<BoxI64, i64> = Map<BoxI64, i64>();
+    var ids: Vec<i64> = Vec<i64>();
+    var edges: Vec<i64> = Vec<i64>();
+    for (line in input.splitlines()) {
+        var parts: Vec<Str> = line.split("-");
+        var a: i64 = light_index(parts[0].to_i64()!, indices, ids);
+        for (neighbor in parts[1].split(",")) {
+            var b: i64 = light_index(neighbor.to_i64()!, indices, ids);
+            edges.push(a);
+            edges.push(b);
+        }
+    }
+
+    // Grid lights have at most four neighbors, regardless of their IDs.
+    var neighbors: i64[][] = i64[][](ids.len(); index => i64[](4u));
+    var degree: i64[] = i64[](ids.len());
+    var edge: i64 = 0;
+    while (edge < (i64) edges.len()) {
+        connect(edges[edge], edges[edge + 1], neighbors, degree);
+        edge = edge + 2;
+    }
+
+    var corner: i64 = 0;
+    for (light in 0 .. (i64) ids.len()) {
+        if (degree[light] == 2) {
+            corner = light;
+            break;
+        }
+    }
+    var from_corner: i64[] = distances(corner, neighbors, degree);
+    var adjacent_corner: i64 = 0;
+    var side: i64 = (i64) ids.len();
+    for (light in 0 .. (i64) ids.len()) {
+        if (degree[light] == 2 && light != corner && from_corner[light] < side) {
+            adjacent_corner = light;
+            side = from_corner[light];
+        }
+    }
+    var from_adjacent: i64[] = distances(adjacent_corner, neighbors, degree);
+
+    var lights: i64[] = i64[]{indices[BoxI64(1)], indices[BoxI64(2)],
+        indices[BoxI64(3)], indices[BoxI64(target)]};
+    var x: i64[] = i64[](4u);
+    var y: i64[] = i64[](4u);
+    for (index in 0 .. 4) {
+        var light: i64 = lights[index];
+        // From adjacent corners: d0 = x + y, d1 = side - x + y.
+        x[index] = (from_corner[light] - from_adjacent[light] + side) / 2;
+        y[index] = from_corner[light] - x[index];
+    }
+
+    // Swapping the axes and independently reversing them gives all eight
+    // rotations/reflections. Light 1 fixes translation; lights 2 and 3 select one.
+    for (orientation in 0 .. 8) {
+        var horizontal: i64[] = x;
+        var vertical: i64[] = y;
+        if (orientation >= 4) {
+            horizontal = y;
+            vertical = x;
+        }
+        var sign_x: i64 = 1 - 2 * (orientation % 2);
+        var sign_y: i64 = 1 - 2 * ((orientation / 2) % 2);
+        var offset_x: i64 = anchor_x[0] - sign_x * horizontal[0];
+        var offset_y: i64 = anchor_y[0] - sign_y * vertical[0];
+        var matches: bool = true;
+        for (index in 1 .. 3) {
+            if (sign_x * horizontal[index] + offset_x != anchor_x[index]
+                || sign_y * vertical[index] + offset_y != anchor_y[index]) {
+                matches = false;
+                break;
+            }
+        }
+        if (matches) {
+            return Str.from_i64(sign_x * horizontal[3] + offset_x) + ","
+                + Str.from_i64(sign_y * vertical[3] + offset_y);
+        }
+    }
+    panic("No grid orientation matches the three anchor lights");
+}
+
+public fn solve(input: Str) -> Str {
+    var anchor_x: i64[] = i64[]{47, 29, 56};
+    var anchor_y: i64[] = i64[]{30, 59, 35};
+    return solve_for_positions(input, 2026, anchor_x, anchor_y);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

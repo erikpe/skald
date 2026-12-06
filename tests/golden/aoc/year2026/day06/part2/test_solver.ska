@@ -1,0 +1,37 @@
+from std::str import Str;
+from std::test import assert_eq_str;
+from solver import solve_for_positions;
+
+fn main() -> i64 {
+    var input: Str = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3\n";
+    // Positions of lights 1, 2, 3 in the diagram's untransformed grid.
+    var x: i64[] = i64[]{0, 2, 0};
+    var y: i64[] = i64[]{1, 0, 2};
+    for (orientation in 0 .. 8) {
+        var anchor_x: i64[] = i64[](3u);
+        var anchor_y: i64[] = i64[](3u);
+        var sign_x: i64 = 1 - 2 * (orientation % 2);
+        var sign_y: i64 = 1 - 2 * ((orientation / 2) % 2);
+        for (index in 0 .. 3) {
+            var horizontal: i64 = x[index];
+            var vertical: i64 = y[index];
+            if (orientation >= 4) {
+                horizontal = y[index];
+                vertical = x[index];
+            }
+            anchor_x[index] = -7 + sign_x * horizontal;
+            anchor_y[index] = 13 + sign_y * vertical;
+        }
+        // Light 7 is at (2,2); the center light 6 is at (1,1).
+        var expected: Str = Str.from_i64(-7 + 2 * sign_x) + ","
+            + Str.from_i64(13 + 2 * sign_y);
+        assert_eq_str(solve_for_positions(input, 7, anchor_x, anchor_y), expected);
+        expected = Str.from_i64(-7 + sign_x) + "," + Str.from_i64(13 + sign_y);
+        assert_eq_str(solve_for_positions(input, 6, anchor_x, anchor_y), expected);
+        for (index in 0 .. 3) {
+            expected = Str.from_i64(anchor_x[index]) + "," + Str.from_i64(anchor_y[index]);
+            assert_eq_str(solve_for_positions(input, index + 1, anchor_x, anchor_y), expected);
+        }
+    }
+    return 0;
+}

@@ -8,6 +8,9 @@ import day03::part2::solver as day03_part2;
 import day04::part1::solver as day04_part1;
 import day04::part2::solver as day04_part2;
 import day05::part1::solver as day05_part1;
+import day05::part2::solver as day05_part2;
+import day06::part1::solver as day06_part1;
+import day06::part2::solver as day06_part2;
 
 fn main() -> i64 {
     println_str("2026/01/part1: " + day01_part1::solve(read_file("day01/part1/input.txt")));
@@ -19,5 +22,8 @@ fn main() -> i64 {
     println_str("2026/04/part1: " + day04_part1::solve(read_file("day04/part1/input.txt")));
     println_str("2026/04/part2: " + day04_part2::solve(read_file("day04/part2/input.txt")));
     println_str("2026/05/part1: " + day05_part1::solve(read_file("day05/part1/input.txt")));
+    println_str("2026/05/part2: " + day05_part2::solve(read_file("day05/part2/input.txt")));
+    println_str("2026/06/part1: " + day06_part1::solve(read_file("day06/part1/input.txt")));
+    println_str("2026/06/part2: " + day06_part2::solve(read_file("day06/part2/input.txt")));
     return 0;
 }
