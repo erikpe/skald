@@ -1,0 +1,127 @@
+from std::io import println_str, read_stdin;
+from std::sort import Sort;
+from std::str import Str;
+from std::vec import Vec;
+
+fn coordinates(ref tiles: Vec<i64[]>, axis: i64) -> i64[] {
+    var values: Vec<i64> = Vec<i64>();
+    for (tile in tiles) {
+        values.push(tile[axis]);
+        // Separate each red tile's coordinate from the interval after it.
+        values.push(tile[axis] + 1);
+    }
+    Sort<i64>.vector(values);
+    var unique: Vec<i64> = Vec<i64>();
+    for (value in values) {
+        if (unique.len() == 0u || unique[-1] != value) {
+            unique.push(value);
+        }
+    }
+    return unique.to_array();
+}
+
+fn coordinate_index(ref values: i64[], value: i64) -> i64 {
+    var low: i64 = 0;
+    var high: i64 = (i64) values.len();
+    while (low < high) {
+        var middle: i64 = low + (high - low) / 2;
+        if (values[middle] < value) {
+            low = middle + 1;
+        }
+        else {
+            high = middle;
+        }
+    }
+    return low;
+}
+
+public fn solve(input: Str) -> Str {
+    var tiles: Vec<i64[]> = Vec<i64[]>();
+    for (line in input.splitlines()) {
+        var pair: Vec<Str> = line.split(",");
+        tiles.push(i64[]{pair[0].to_i64()!, pair[1].to_i64()!});
+    }
+    var xs: i64[] = coordinates(tiles, 0);
+    var ys: i64[] = coordinates(tiles, 1);
+    var count: i64 = (i64) tiles.len();
+    var x: i64[] = i64[]((u64) count; index => coordinate_index(xs, tiles[index][0]));
+    var y: i64[] = i64[]((u64) count; index => coordinate_index(ys, tiles[index][1]));
+    var width: i64 = (i64) xs.len() - 1;
+    var height: i64 = (i64) ys.len() - 1;
+    var green: bool[] = bool[]((u64) (width * height));
+
+    // Mark every boundary tile, including the upper endpoint of vertical edges.
+    for (index in 0 .. count) {
+        var next: i64 = (index + 1) % count;
+        var left: i64 = x[index];
+        var right: i64 = x[next];
+        var top: i64 = y[index];
+        var bottom: i64 = y[next];
+        if (left > right) { var temporary: i64 = left; left = right; right = temporary; }
+        if (top > bottom) { var temporary: i64 = top; top = bottom; bottom = temporary; }
+        for (row in top .. bottom + 1) {
+            for (column in left .. right + 1) {
+                green[row * width + column] = true;
+            }
+        }
+    }
+
+    var crossings: Vec<i64> = Vec<i64>();
+    for (row in 0 .. height) {
+        crossings.clear();
+        for (index in 0 .. count) {
+            var next: i64 = (index + 1) % count;
+            // Half-open vertical edges count each vertex once in the parity test.
+            if (x[index] == x[next]
+                && ((y[index] <= row && row < y[next])
+                    || (y[next] <= row && row < y[index]))) {
+                crossings.push(x[index]);
+            }
+        }
+        Sort<i64>.vector(crossings);
+        var index: i64 = 0;
+        while (index < (i64) crossings.len()) {
+            for (column in crossings[index] .. crossings[index + 1] + 1) {
+                green[row * width + column] = true;
+            }
+            index = index + 2;
+        }
+    }
+
+    // Count forbidden compressed cells; their physical size is irrelevant to containment.
+    var stride: i64 = width + 1;
+    var forbidden: i64[] = i64[]((u64) (stride * (height + 1)));
+    for (row in 0 .. height) {
+        var total: i64 = 0;
+        for (column in 0 .. width) {
+            if (!green[row * width + column]) { total = total + 1; }
+            forbidden[(row + 1) * stride + column + 1] = forbidden[row * stride + column + 1] + total;
+        }
+    }
+
+    var largest: i64 = 0;
+    for (left in 0 .. count) {
+        for (right in left + 1 .. count) {
+            var x1: i64 = x[left];
+            var x2: i64 = x[right];
+            var y1: i64 = y[left];
+            var y2: i64 = y[right];
+            if (x1 > x2) { var temporary: i64 = x1; x1 = x2; x2 = temporary; }
+            if (y1 > y2) { var temporary: i64 = y1; y1 = y2; y2 = temporary; }
+            var area: i64 = (xs[x2] - xs[x1] + 1) * (ys[y2] - ys[y1] + 1);
+            if (area <= largest) { continue; }
+            // Each red coordinate has its successor as the next compression boundary.
+            var outside: i64 = forbidden[(y2 + 1) * stride + x2 + 1]
+                - forbidden[y1 * stride + x2 + 1]
+                - forbidden[(y2 + 1) * stride + x1]
+                + forbidden[y1 * stride + x1];
+            if (outside == 0) { largest = area; }
+        }
+    }
+    return Str.from_i64(largest);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

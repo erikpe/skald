@@ -1,0 +1,7 @@
+from std::io import println_str, read_stdin;
+from solver import solve_with_connections;
+
+fn main() -> i64 {
+    println_str(solve_with_connections(read_stdin(), 10));
+    return 0;
+}

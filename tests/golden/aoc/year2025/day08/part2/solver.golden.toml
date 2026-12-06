@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "25272\n" } }
+
+[[test.run]]
+name = "two_boxes"
+stdin = { inline = "10,0,0\n20,0,0\n" }
+expect = { stdout = { inline = "200\n" } }
+
+[[test.run]]
+name = "connection_endpoints_not_circuit_roots"
+stdin = { inline = "2,0,0\n3,0,0\n6,0,0\n10,0,0\n" }
+expect = { stdout = { inline = "60\n" } }
+
+[[test.run]]
+name = "cycle_before_final_merge"
+stdin = { inline = "1,0,0\n2,0,0\n4,0,0\n8,0,0\n100,0,0\n" }
+expect = { stdout = { inline = "800\n" } }
+
+[[test.run]]
+name = "distance_uses_z_axis"
+stdin = { inline = "2,0,0\n11,0,100\n3,0,1\n" }
+expect = { stdout = { inline = "33\n" } }
+
+[[test.run]]
+name = "negative_coordinates"
+stdin = { inline = "-10,0,0\n-9,0,0\n20,0,0\n" }
+expect = { stdout = { inline = "-180\n" } }
+
+[[test.run]]
+name = "wide_distances_and_product"
+stdin = { inline = "100000,0,0\n200000,0,0\n" }
+expect = { stdout = { inline = "20000000000\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "9259958565\n" } }

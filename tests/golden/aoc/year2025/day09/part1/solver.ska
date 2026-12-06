@@ -1,0 +1,32 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var tiles: Vec<i64[]> = Vec<i64[]>();
+    for (line in input.splitlines()) {
+        var coordinates: Vec<Str> = line.split(",");
+        tiles.push(i64[]{coordinates[0].to_i64()!, coordinates[1].to_i64()!});
+    }
+
+    var largest: i64 = 0;
+    for (left in 0 .. (i64) tiles.len()) {
+        for (right in left + 1 .. (i64) tiles.len()) {
+            var width: i64 = tiles[left][0] - tiles[right][0];
+            var height: i64 = tiles[left][1] - tiles[right][1];
+            if (width < 0) { width = -width; }
+            if (height < 0) { height = -height; }
+            // Both corner tiles are included, even for a single row or column.
+            var area: i64 = (width + 1) * (height + 1);
+            if (area > largest) {
+                largest = area;
+            }
+        }
+    }
+    return Str.from_i64(largest);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

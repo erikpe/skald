@@ -1,0 +1,84 @@
+from std::io import println_str, read_stdin;
+from std::sort import Comparator, Sort, SortBy;
+from std::str import Str;
+from std::vec import Vec;
+
+class Connection {
+    left: i64;
+    right: i64;
+    distance: i64;
+
+    init(left: i64, right: i64, distance: i64) {
+        self.left = left;
+        self.right = right;
+        self.distance = distance;
+    }
+}
+
+class DistanceOrder implements Comparator<Connection> {
+    init() {}
+
+    fn less(ref left: Connection, ref right: Connection) -> bool {
+        return left.distance < right.distance;
+    }
+}
+
+fn root(mut ref parents: i64[], box: i64) -> i64 {
+    var current: i64 = box;
+    while (parents[current] != current) {
+        parents[current] = parents[parents[current]];
+        current = parents[current];
+    }
+    return current;
+}
+
+public fn solve_with_connections(input: Str, count: i64) -> Str {
+    var points: Vec<i64[]> = Vec<i64[]>();
+    for (line in input.splitlines()) {
+        var coordinates: Vec<Str> = line.split(",");
+        points.push(i64[]{coordinates[0].to_i64()!, coordinates[1].to_i64()!, coordinates[2].to_i64()!});
+    }
+    var length: i64 = (i64) points.len();
+    var connections: Vec<Connection> = Vec<Connection>();
+    for (left in 0 .. length) {
+        for (right in left + 1 .. length) {
+            var dx: i64 = points[left][0] - points[right][0];
+            var dy: i64 = points[left][1] - points[right][1];
+            var dz: i64 = points[left][2] - points[right][2];
+            // Squared distances have the same ordering, without rounding.
+            connections.push(Connection(left, right, dx * dx + dy * dy + dz * dz));
+        }
+    }
+    SortBy<Connection, DistanceOrder>.vector(connections, DistanceOrder());
+
+    var parents: i64[] = i64[]((u64) length; index => (i64) index);
+    var sizes: i64[] = i64[]((u64) length; index => 1);
+    // Count pairs, including those whose endpoints already share a circuit.
+    for (index in 0 .. count) {
+        var connection: Connection = connections[index];
+        var left: i64 = root(parents, connection.left);
+        var right: i64 = root(parents, connection.right);
+        if (left == right) {
+            continue;
+        }
+        if (sizes[left] < sizes[right]) {
+            var temporary: i64 = left;
+            left = right;
+            right = temporary;
+        }
+        parents[right] = left;
+        sizes[left] = sizes[left] + sizes[right];
+        sizes[right] = 0;
+    }
+    Sort<i64>.array(sizes);
+    return Str.from_i64(sizes[-1] * sizes[-2] * sizes[-3]);
+}
+
+public fn solve(input: Str) -> Str {
+    return solve_with_connections(input, 1000);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

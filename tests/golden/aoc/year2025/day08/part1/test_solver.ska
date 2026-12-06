@@ -1,0 +1,18 @@
+from std::test import assert_eq_str;
+from std::str import Str;
+from solver import solve_with_connections;
+
+fn main() -> i64 {
+    var cycle: Str = "0,0,0\n1,0,0\n3,0,0\n7,0,0\n100,0,0\n300,0,0\n1000,0,0\n";
+    assert_eq_str(solve_with_connections(cycle, 0), "1");
+    assert_eq_str(solve_with_connections(cycle, 1), "2");
+    // The third closest pair closes a triangle rather than extending it.
+    assert_eq_str(solve_with_connections(cycle, 3), "3");
+    assert_eq_str(solve_with_connections(cycle, 6), "4");
+
+    var vertical: Str = "0,0,-10\n0,0,-9\n0,0,20\n0,0,22\n1000,0,0\n2000,0,0\n";
+    assert_eq_str(solve_with_connections(vertical, 2), "4");
+    var triangle: Str = "0,0,0\n1,0,0\n0,2,0\n";
+    assert_eq_str(solve_with_connections(triangle, 3), "0");
+    return 0;
+}
