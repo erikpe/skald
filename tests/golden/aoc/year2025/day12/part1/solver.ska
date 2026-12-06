@@ -1,0 +1,224 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::sort import Sort;
+from std::str import Str;
+from std::vec import Vec;
+
+class Orientation {
+    cells: i64[];
+    width: i64;
+    height: i64;
+
+    init(cells: i64[], width: i64, height: i64) {
+        self.cells = cells;
+        self.width = width;
+        self.height = height;
+    }
+}
+
+class Shape {
+    variants: Vec<Orientation>;
+    area: i64;
+    stride: i64;
+
+    init() {
+        self.variants = Vec<Orientation>();
+        self.area = 0;
+        self.stride = 0;
+    }
+
+    init(ref variants: Vec<Orientation>, area: i64, stride: i64) {
+        self.variants = variants;
+        self.area = area;
+        self.stride = stride;
+    }
+}
+
+fn same_cells(ref left: i64[], ref right: i64[]) -> bool {
+    if (left.len() != right.len()) { return false; }
+    for (index in 0 .. (i64) left.len()) {
+        if (left[index] != right[index]) { return false; }
+    }
+    return true;
+}
+
+fn parse_shape(ref block: Str) -> Shape {
+    var rows: Vec<Str> = block.splitlines();
+    var points: Vec<i64[]> = Vec<i64[]>();
+    var stride: i64 = (i64) rows.len() - 1;
+    for (row in 1 .. (i64) rows.len()) {
+        if ((i64) rows[row].len() > stride) { stride = (i64) rows[row].len(); }
+        for (column in 0 .. (i64) rows[row].len()) {
+            if (rows[row][column] == '#') { points.push(i64[]{column, row - 1}); }
+        }
+    }
+    var variants: Vec<Orientation> = Vec<Orientation>();
+    for (flip in 0 .. 2) {
+        for (rotation in 0 .. 4) {
+            var xs: i64[] = i64[](points.len());
+            var ys: i64[] = i64[](points.len());
+            var min_x: i64 = stride;
+            var min_y: i64 = stride;
+            var max_x: i64 = -stride;
+            var max_y: i64 = -stride;
+            for (index in 0 .. (i64) points.len()) {
+                var x: i64 = points[index][0];
+                var y: i64 = points[index][1];
+                if (flip == 1) { x = -x; }
+                for (turn in 0 .. rotation) {
+                    var previous_x: i64 = x;
+                    x = -y;
+                    y = previous_x;
+                }
+                xs[index] = x;
+                ys[index] = y;
+                if (x < min_x) { min_x = x; }
+                if (y < min_y) { min_y = y; }
+                if (x > max_x) { max_x = x; }
+                if (y > max_y) { max_y = y; }
+            }
+            var cells: i64[] = i64[](points.len(); index => (ys[index] - min_y) * stride + xs[index] - min_x);
+            Sort<i64>.array(cells);
+            var duplicate: bool = false;
+            for (index in 0 .. (i64) variants.len()) {
+                if (same_cells(cells, variants[index].cells)) { duplicate = true; break; }
+            }
+            if (!duplicate) {
+                variants.push(Orientation(cells, max_x - min_x + 1, max_y - min_y + 1));
+            }
+        }
+    }
+    return Shape(variants, (i64) points.len(), stride);
+}
+
+fn state_key(ref blocked: u8[], ref quantities: i64[]) -> Str {
+    var bytes: u8[] = u8[](blocked.len() + quantities.len() * 8u);
+    bytes[:(i64) blocked.len()] = blocked;
+    for (index in 0 .. (i64) quantities.len()) {
+        for (byte in 0 .. 8) {
+            bytes[(i64) blocked.len() + index * 8 + byte] = (u8) ((quantities[index] >> (u64) (byte * 8)) & 255);
+        }
+    }
+    return Str.from_bytes(bytes);
+}
+
+fn available(placement: i64, ref cells: i64[][], ref blocked: u8[]) -> bool {
+    for (index in 0 .. (i64) cells[placement].len()) {
+        if (blocked[cells[placement][index]] != 0u8) { return false; }
+    }
+    return true;
+}
+
+fn search(
+    ref cells: i64[][], ref kinds: i64[], ref covering: Vec<i64>[],
+    mut ref blocked: u8[], mut ref quantities: i64[], remaining: i64,
+    spare: i64, mut ref failed: Map<Str, bool>
+) -> bool {
+    if (remaining == 0) { return true; }
+    var key: Str = state_key(blocked, quantities);
+    if (failed.contains(key)) { return false; }
+
+    // Choose the uncovered tile with the fewest currently legal placements.
+    var chosen: i64 = -1;
+    var fewest: i64 = (i64) cells.len() + 1;
+    for (tile in 0 .. (i64) blocked.len()) {
+        if (blocked[tile] != 0u8) { continue; }
+        var options: i64 = 0;
+        for (slot in 0 .. (i64) covering[tile].len()) {
+            var placement: i64 = covering[tile][slot];
+            if (quantities[kinds[placement]] > 0 && available(placement, cells, blocked)) {
+                options = options + 1;
+            }
+        }
+        if (options < fewest) {
+            chosen = tile;
+            fewest = options;
+            if (options == 0) { break; }
+        }
+    }
+    if (chosen < 0) { return false; }
+    for (slot in 0 .. (i64) covering[chosen].len()) {
+        var placement: i64 = covering[chosen][slot];
+        var kind: i64 = kinds[placement];
+        if (quantities[kind] == 0 || !available(placement, cells, blocked)) { continue; }
+        quantities[kind] = quantities[kind] - 1;
+        for (index in 0 .. (i64) cells[placement].len()) { blocked[cells[placement][index]] = 1u8; }
+        var fits: bool = search(cells, kinds, covering, blocked, quantities, remaining - 1, spare, failed);
+        for (index in 0 .. (i64) cells[placement].len()) { blocked[cells[placement][index]] = 0u8; }
+        quantities[kind] = quantities[kind] + 1;
+        if (fits) { return true; }
+    }
+    // The chosen tile may remain empty; unused region area is not an obstacle.
+    if (spare > 0) {
+        blocked[chosen] = 1u8;
+        var fits: bool = search(cells, kinds, covering, blocked, quantities, remaining, spare - 1, failed);
+        blocked[chosen] = 0u8;
+        if (fits) { return true; }
+    }
+    failed[key] = true;
+    return false;
+}
+
+fn can_fit(width: i64, height: i64, ref shapes: Shape[], mut ref quantities: i64[]) -> bool {
+    var area: i64 = 0;
+    var presents: i64 = 0;
+    var slot_size: i64 = 0;
+    for (kind in 0 .. (i64) quantities.len()) {
+        area = area + quantities[kind] * shapes[kind].area;
+        presents = presents + quantities[kind];
+        if (quantities[kind] > 0 && shapes[kind].stride > slot_size) { slot_size = shapes[kind].stride; }
+    }
+    if (presents == 0) { return true; }
+    if (area > width * height) { return false; }
+    // A constructive sufficient condition: one bounding square per present.
+    if (presents <= (width / slot_size) * (height / slot_size)) { return true; }
+
+    var placements: Vec<i64[]> = Vec<i64[]>();
+    var types: Vec<i64> = Vec<i64>();
+    var covering: Vec<i64>[] = Vec<i64>[]((u64) (width * height); tile => Vec<i64>());
+    for (kind in 0 .. (i64) shapes.len()) {
+        if (quantities[kind] == 0) { continue; }
+        var shape: Shape = shapes[kind];
+        for (variant in shape.variants) {
+            for (y in 0 .. height - variant.height + 1) {
+                for (x in 0 .. width - variant.width + 1) {
+                    var cells: i64[] = i64[](variant.cells.len(); index =>
+                        (y + variant.cells[index] / shape.stride) * width
+                        + x + variant.cells[index] % shape.stride);
+                    var placement: i64 = (i64) placements.len();
+                    for (index in 0 .. (i64) cells.len()) { covering[cells[index]].push(placement); }
+                    placements.push(cells);
+                    types.push(kind);
+                }
+            }
+        }
+    }
+    var cells: i64[][] = placements.to_array();
+    var kinds: i64[] = types.to_array();
+    var blocked: u8[] = u8[]((u64) (width * height));
+    var failed: Map<Str, bool> = Map<Str, bool>();
+    return search(cells, kinds, covering, blocked, quantities, presents, width * height - area, failed);
+}
+
+public fn solve(input: Str) -> Str {
+    var sections: Vec<Str> = input.strip().split("\n\n");
+    var shapes: Shape[] = Shape[](sections.len() - 1u);
+    for (index in 0 .. (i64) sections.len() - 1) {
+        var rows: Vec<Str> = sections[index].splitlines();
+        shapes[rows[0][:-1].to_i64()!] = parse_shape(sections[index]);
+    }
+    var total: i64 = 0;
+    for (line in sections[-1].splitlines()) {
+        var parts: Vec<Str> = line.split(": ");
+        var size: Vec<Str> = parts[0].split("x");
+        var amounts: Vec<Str> = parts[1].split(" ");
+        var quantities: i64[] = i64[](amounts.len(); index => amounts[index].to_i64()!);
+        if (can_fit(size[0].to_i64()!, size[1].to_i64()!, shapes, quantities)) { total = total + 1; }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

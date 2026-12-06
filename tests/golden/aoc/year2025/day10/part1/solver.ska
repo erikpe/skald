@@ -1,0 +1,57 @@
+from std::error import panic;
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+fn minimum_presses(ref parts: Vec<Str>) -> i64 {
+    var diagram: Str = parts[0][1:-1];
+    var target: i64 = 0;
+    for (index in 0 .. (i64) diagram.len()) {
+        if (diagram[index] == '#') {
+            target = target | (1 << (u64) index);
+        }
+    }
+    var buttons: Vec<i64> = Vec<i64>();
+    // The final token contains joltage requirements, which Part 1 ignores.
+    for (index in 1 .. (i64) parts.len() - 1) {
+        var mask: i64 = 0;
+        for (light in parts[index][1:-1].split(",")) {
+            mask = mask | (1 << light.to_u64()!);
+        }
+        buttons.push(mask);
+    }
+
+    var distance: i64[] = i64[](1u << diagram.len(); state => -1);
+    distance[0] = 0;
+    var pending: Vec<i64> = Vec<i64>();
+    pending.push(0);
+    // Every edge is one press, so BFS first reaches each configuration optimally.
+    for (state in pending) {
+        if (state == target) {
+            return distance[state];
+        }
+        for (button in buttons) {
+            var next: i64 = state ^ button;
+            if (distance[next] < 0) {
+                distance[next] = distance[state] + 1;
+                pending.push(next);
+            }
+        }
+    }
+    panic("machine indicator configuration is unreachable");
+    return 0;
+}
+
+public fn solve(input: Str) -> Str {
+    var total: i64 = 0;
+    for (line in input.splitlines()) {
+        var parts: Vec<Str> = line.split(" ");
+        total = total + minimum_presses(parts);
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

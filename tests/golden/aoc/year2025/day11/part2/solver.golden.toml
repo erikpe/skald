@@ -1,0 +1,66 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "dac_before_fft"
+stdin = { inline = "svr: dac\ndac: fft\nfft: out\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "fft_before_dac"
+stdin = { inline = "svr: fft\nfft: dac\ndac: out\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "each_branch_visits_only_one"
+stdin = { inline = "svr: dac fft\ndac: out\nfft: out\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "required_devices_unreachable"
+stdin = { inline = "svr: out\ndac: fft\nfft: out\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "merged_suffix_keeps_visit_state"
+stdin = { inline = "svr: dac aaa\ndac: hub\naaa: hub\nhub: fft out\nfft: out\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "cached_zero_does_not_hide_valid_history"
+stdin = { inline = "svr: aaa dac\ndac: hub\naaa: hub\nhub: fft out\nfft: out\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "branching_after_both_devices"
+stdin = { inline = "svr: fft\nfft: dac\ndac: aaa bbb\naaa: ccc\nbbb: ccc\nccc: out\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "connections_are_directed"
+stdin = { inline = "svr: fft\nfft: out\ndac: svr\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "visits_after_out_do_not_count"
+stdin = { inline = "svr: out\nout: dac\ndac: fft\nfft: end\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "more_than_32_bits_of_paths"
+stdin = { file = "wide_paths_input.txt" }
+expect = { stdout = { inline = "34359738368\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "287039700129600\n" } }

@@ -29,8 +29,16 @@ pub(super) fn validate(plan: &TestPlan) -> Result<(), PlanError> {
         // roots cover supporting files but can also contain independently
         // owned tests imported or read by an aggregate program.
         if owners.is_empty() {
+            // Nested aggregates inherit only otherwise unowned files from
+            // their nearest enclosing directory. Equally specific roots still
+            // require a unique owner, regardless of declaration order.
+            let nearest = roots
+                .iter()
+                .filter(|(root, _)| candidate.starts_with(root))
+                .map(|(root, _)| root.components().count())
+                .max();
             for (root, owner) in &roots {
-                if candidate.starts_with(root) {
+                if candidate.starts_with(root) && Some(root.components().count()) == nearest {
                     owners.insert(owner.clone());
                 }
             }

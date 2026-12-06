@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "7\n" } }
+
+[[test.run]]
+name = "already_off"
+stdin = { inline = "[....] (0,1) (2,3) {9,9,9,9}\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "single_light_ignores_joltage"
+stdin = { inline = "[#] (0) {0}\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "overlapping_toggles_cancel"
+stdin = { inline = "[.##] (0,1) (0,2) {5,2,3}\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "three_buttons_required"
+stdin = { inline = "[###] (0,1) (1,2) (1) {1,3,1}\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "direct_button_beats_combination"
+stdin = { inline = "[##] (0) (1) (0,1) {2,2}\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "duplicate_buttons"
+stdin = { inline = "[##] (0) (0) (1) {2,3}\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "multi_digit_light_index"
+stdin = { inline = "[#.........#] (0) (10) {1,0,0,0,0,0,0,0,0,0,1}\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "530\n" } }

@@ -1,0 +1,51 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn register_device(ref name: Str, mut ref ids: Map<Str, i64>) -> unit {
+    if (!ids.contains(name)) {
+        ids[name] = (i64) ids.len();
+    }
+}
+
+fn count_paths(device: i64, ref outputs: i64[][], mut ref counts: i64[]) -> i64 {
+    if (counts[device] >= 0) {
+        return counts[device];
+    }
+    var total: i64 = 0;
+    for (index in 0 .. (i64) outputs[device].len()) {
+        total = total + count_paths(outputs[device][index], outputs, counts);
+    }
+    counts[device] = total;
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var ids: Map<Str, i64> = Map<Str, i64>();
+    for (line in lines) {
+        var parts: Vec<Str> = line.split(": ");
+        register_device(parts[0], ids);
+        for (name in parts[1].split(" ")) {
+            register_device(name, ids);
+        }
+    }
+    var outputs: i64[][] = i64[][](ids.len());
+    for (line in lines) {
+        var parts: Vec<Str> = line.split(": ");
+        var names: Vec<Str> = parts[1].split(" ");
+        outputs[ids[parts[0]]] = i64[](names.len(); index => ids[names[index]]);
+    }
+    var counts: i64[] = i64[](ids.len(); index => -1);
+    // Reaching out completes one path, regardless of any outgoing connections.
+    var out: Str = "out";
+    counts[ids[out]] = 1;
+    var you: Str = "you";
+    return Str.from_i64(count_paths(ids[you], outputs, counts));
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

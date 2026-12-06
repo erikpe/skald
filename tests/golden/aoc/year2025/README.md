@@ -4,7 +4,7 @@ Each problem lives in `dayDD/partN/`, with its input and golden tests.
 Solvers export `public solve(input: Str) -> Str` and retain a small
 stdin/stdout `main` for their individual golden runs.
 
-`all.ska` imports both parts of Days 1–9 and Day 10 part 2, and
+`all.ska` imports both parts of Days 1–11 and Day 12 part 1, and
 prints a labeled result for each. It reads each input from its problem directory.
 
 The runner uses `.::` imports so it can also be imported by the

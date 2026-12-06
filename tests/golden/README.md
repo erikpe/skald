@@ -19,8 +19,10 @@ file must have exactly one spec owner. Explicit source and data references
 determine ownership first. Compiler module and standard-library roots own
 otherwise unowned provider files, and read-only fixture working directories
 own otherwise unowned contained data. This lets aggregate tests import and
-read fixtures owned by individual specs; competing explicit owners or competing
-directory owners for an otherwise unowned file are still errors.
+read fixtures owned by individual specs. For otherwise unowned files, the
+nearest enclosing directory root determines ownership, allowing nested
+aggregates to contain supporting files and pending inputs. Competing explicit
+owners or equally specific directory owners are still errors.
 `oracles/` is the sole non-discovered
 area; it contains independent generators for checked-in corpora, and each
 generator names the spec and external files it updates.

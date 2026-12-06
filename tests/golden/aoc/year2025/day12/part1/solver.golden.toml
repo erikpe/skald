@@ -1,0 +1,86 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "no_presents"
+stdin = { inline = "0:\n##\n##\n\n1x1: 0\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "occupied_area_reject"
+stdin = { inline = "0:\n##\n##\n\n3x3: 3\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "separate_bounding_slots"
+stdin = { inline = "0:\n###\n#..\n###\n\n6x3: 2\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "area_is_not_sufficient"
+stdin = { inline = "0:\n##\n##\n\n3x3: 2\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "rotation_required"
+stdin = { inline = "0:\n###\n\n1x3: 1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "shape_cannot_fit_either_orientation"
+stdin = { inline = "0:\n###\n\n2x2: 1\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "reflection_required"
+stdin = { inline = "0:\n.##\n##.\n\n4x4: 3\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "interlocking_disconnected_cells"
+stdin = { inline = "0:\n#.#\n\n4x2: 4\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "unused_region_tiles"
+stdin = { inline = "0:\n##\n\n3x1: 1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "mixed_shapes"
+stdin = { inline = "0:\n##\n\n1:\n#\n#\n\n2x2: 1 1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "shape_indices_not_section_order"
+stdin = { inline = "1:\n##\n\n0:\n#\n\n1x1: 1 0\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "empty_padding_is_not_part_of_shape"
+stdin = { inline = "0:\n...\n.#.\n...\n\n1x1: 1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "exact_search_beyond_64_cells"
+stdin = { inline = "0:\n#####\n\n3x25: 1\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "wide_area_bounds"
+stdin = { inline = "0:\n#\n\n100000x100000: 10000000000\n100000x100000: 10000000001\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "492\n" } }

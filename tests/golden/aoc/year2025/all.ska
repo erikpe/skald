@@ -18,7 +18,11 @@ import .::day08::part1::solver as day08_part1;
 import .::day08::part2::solver as day08_part2;
 import .::day09::part1::solver as day09_part1;
 import .::day09::part2::solver as day09_part2;
+import .::day10::part1::solver as day10_part1;
 import .::day10::part2::solver as day10_part2;
+import .::day11::part1::solver as day11_part1;
+import .::day11::part2::solver as day11_part2;
+import .::day12::part1::solver as day12_part1;
 
 public fn solve(prefix: Str) -> unit {
     println_str("2025/01/part1: " + day01_part1::solve(read_file(prefix + "day01/part1/input.txt")));
@@ -39,7 +43,11 @@ public fn solve(prefix: Str) -> unit {
     println_str("2025/08/part2: " + day08_part2::solve(read_file(prefix + "day08/part2/input.txt")));
     println_str("2025/09/part1: " + day09_part1::solve(read_file(prefix + "day09/part1/input.txt")));
     println_str("2025/09/part2: " + day09_part2::solve(read_file(prefix + "day09/part2/input.txt")));
+    println_str("2025/10/part1: " + day10_part1::solve(read_file(prefix + "day10/part1/input.txt")));
     println_str("2025/10/part2: " + day10_part2::solve(read_file(prefix + "day10/part2/input.txt")));
+    println_str("2025/11/part1: " + day11_part1::solve(read_file(prefix + "day11/part1/input.txt")));
+    println_str("2025/11/part2: " + day11_part2::solve(read_file(prefix + "day11/part2/input.txt")));
+    println_str("2025/12/part1: " + day12_part1::solve(read_file(prefix + "day12/part1/input.txt")));
 }
 
 fn main() -> i64 {

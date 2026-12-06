@@ -1,0 +1,65 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn register_device(ref name: Str, mut ref ids: Map<Str, i64>) -> unit {
+    if (!ids.contains(name)) {
+        ids[name] = (i64) ids.len();
+    }
+}
+
+fn count_paths(
+    device: i64, visited: i64, ref outputs: i64[][],
+    ref flags: i64[], mut ref counts: i64[]
+) -> i64 {
+    var seen: i64 = visited | flags[device];
+    // Shared suffixes can have different answers depending on earlier visits.
+    var state: i64 = device * 4 + seen;
+    if (counts[state] >= 0) {
+        return counts[state];
+    }
+    var total: i64 = 0;
+    for (index in 0 .. (i64) outputs[device].len()) {
+        total = total + count_paths(outputs[device][index], seen, outputs, flags, counts);
+    }
+    counts[state] = total;
+    return total;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var ids: Map<Str, i64> = Map<Str, i64>();
+    for (line in lines) {
+        var parts: Vec<Str> = line.split(": ");
+        register_device(parts[0], ids);
+        for (name in parts[1].split(" ")) {
+            register_device(name, ids);
+        }
+    }
+    var outputs: i64[][] = i64[][](ids.len());
+    for (line in lines) {
+        var parts: Vec<Str> = line.split(": ");
+        var names: Vec<Str> = parts[1].split(" ");
+        outputs[ids[parts[0]]] = i64[](names.len(); index => ids[names[index]]);
+    }
+    var flags: i64[] = i64[](ids.len());
+    var dac: Str = "dac";
+    var fft: Str = "fft";
+    flags[ids[dac]] = 1;
+    flags[ids[fft]] = 2;
+    var counts: i64[] = i64[](ids.len() * 4u; index => -1);
+    // At out, only paths that have visited both required devices count.
+    var out: Str = "out";
+    for (seen in 0 .. 4) {
+        counts[ids[out] * 4 + seen] = 0;
+    }
+    counts[ids[out] * 4 + 3] = 1;
+    var svr: Str = "svr";
+    return Str.from_i64(count_paths(ids[svr], 0, outputs, flags, counts));
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

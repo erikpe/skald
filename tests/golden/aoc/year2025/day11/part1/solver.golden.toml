@@ -1,0 +1,61 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "direct_connection"
+stdin = { inline = "you: out\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "shared_suffix"
+stdin = { inline = "you: aaa bbb\naaa: ccc\nbbb: ccc\nccc: out\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "direct_and_indirect"
+stdin = { inline = "you: out aaa\naaa: out\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "connections_are_directed"
+stdin = { inline = "aaa: you out\nyou: bbb\nbbb: end\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "shared_dead_end"
+stdin = { inline = "you: aaa bbb\naaa: end\nbbb: end\nzzz: out\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "multiple_merges_out_of_order"
+stdin = { inline = "ddd: out\nbbb: ccc ddd\nccc: out\naaa: ccc ddd\nyou: aaa bbb\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "unrelated_paths_do_not_count"
+stdin = { inline = "zzz: aaa bbb\naaa: out\nbbb: out\nyou: out\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "paths_end_at_out"
+stdin = { inline = "you: out\nout: end\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "more_than_32_bits_of_paths"
+stdin = { file = "wide_paths_input.txt" }
+expect = { stdout = { inline = "34359738368\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "500\n" } }

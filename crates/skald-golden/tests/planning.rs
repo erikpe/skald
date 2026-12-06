@@ -1005,3 +1005,99 @@ fn escaped_os(value: &OsStr) -> String {
     }
     output
 }
+
+#[test]
+fn nested_aggregates_assign_supporting_files_to_the_nearest_directory() {
+    let fixture = Fixture::new();
+    for directory in ["aoc", "aoc/year2025"] {
+        fixture.write(
+            &format!("{directory}/all.ska"),
+            "fn main() -> i64 { return 0; }\n",
+        );
+        fixture.write(
+            &format!("{directory}/all.golden.toml"),
+            r#"
+schema = 1
+[[test]]
+name = "all"
+mode = "run"
+source = "all.ska"
+compiler_args = ["--module-root", "."]
+[[test.run]]
+name = "run"
+cwd = { fixture = "." }
+"#,
+        );
+    }
+    fixture.write("aoc/year2025/day11/part2/input.txt", "pending input\n");
+    fixture.write("aoc/support.txt", "outer support\n");
+    let plan = fixture.plan();
+    assert_eq!(plan.tests().len(), 2);
+}
+
+#[test]
+fn equally_specific_roots_remain_ambiguous_inside_a_broader_aggregate() {
+    let fixture = Fixture::new();
+    fixture.write("all.ska", "fn main() -> i64 { return 0; }\n");
+    fixture.write("shared/support.txt", "support\n");
+    fixture.write(
+        "all.golden.toml",
+        &simple_run("all", "all.ska", "run").replace(
+            "mode = \"run\"",
+            "mode = \"run\"\ncompiler_args = [\"--module-root\", \".\"]",
+        ),
+    );
+    for name in ["first", "second"] {
+        fixture.write(
+            &format!("{name}.golden.toml"),
+            r#"
+schema = 1
+[[test]]
+name = "app"
+mode = "run"
+compiler_args = ["--entry", "app", "--module-root", "shared"]
+[[test.run]]
+name = "run"
+"#,
+        );
+    }
+    let error = build_plan(&fixture.root, &fixture.artifacts, &[]).unwrap_err();
+    assert!(error
+        .message_text()
+        .contains("shared/support.txt: first, second"));
+    assert!(!error.message_text().contains("shared/support.txt: all"));
+}
+
+#[test]
+fn explicit_file_ownership_overrides_a_more_specific_directory_root() {
+    let fixture = Fixture::new();
+    fixture.write("all.ska", "fn main() -> i64 { return 0; }\n");
+    fixture.write("nested/input.txt", "explicitly owned\n");
+    fixture.write(
+        "all.golden.toml",
+        r#"
+schema = 1
+[[test]]
+name = "all"
+mode = "run"
+source = "all.ska"
+compiler_args = ["--module-root", "."]
+[[test.run]]
+name = "run"
+stdin = { file = "nested/input.txt" }
+"#,
+    );
+    fixture.write(
+        "nested/other.golden.toml",
+        r#"
+schema = 1
+[[test]]
+name = "other"
+mode = "run"
+compiler_args = ["--entry", "app", "--module-root", "."]
+[[test.run]]
+name = "run"
+"#,
+    );
+    assert_eq!(fixture.plan().tests().len(), 2);
+}
