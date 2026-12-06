@@ -50,7 +50,18 @@ impl Verifier<'_> {
                         .base
                         .local_storage()
                         .and_then(|storage| function.storage(storage))
-                        .is_some_and(|storage| storage.kind == MirStorageKind::Temporary)
+                        .is_some_and(|storage| {
+                            // Loop-duration acquisition promotes supporting
+                            // temporaries to unnamed lexical storage. Views
+                            // already emitted while evaluating the receiver
+                            // still describe the same produced object: origin
+                            // is independent of its extended cleanup duration.
+                            storage.source.is_none()
+                                && matches!(
+                                    storage.kind,
+                                    MirStorageKind::Temporary | MirStorageKind::Local
+                                )
+                        })
             }
             MirObjectOrigin::Forwarded { .. } | MirObjectOrigin::Shared { .. } => false,
         };
@@ -58,7 +69,7 @@ impl Verifier<'_> {
             self.block_error(
                 function.callable(),
                 block.id,
-                format!("produced {kind} requires an exact complete temporary origin"),
+                format!("produced {kind} requires an exact complete unnamed owning origin"),
             );
         }
     }

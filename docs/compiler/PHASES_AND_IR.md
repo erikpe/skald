@@ -2105,6 +2105,10 @@ full-expression lifetime pipeline:
   read-only. A `MirViewProvenance` marker distinguishes that direct produced
   view from ordinary place, cast, and anchored views. Interface receivers
   retain the same access and provenance distinction in `MirObjectView`;
+- when an enclosing iteration acquires the produced chain for loop duration,
+  its supporting storage becomes unnamed lexical `Local` storage. Existing
+  produced views keep their exact origins and read-only access; provenance
+  does not imply full-expression cleanup duration;
 - result securing or transfer completes before full-expression cleanup, and
   checked or bounded carriers end before the owning receiver temporary; and
 - MIR verification proves initialization, read-only access, receiver and

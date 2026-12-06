@@ -302,6 +302,8 @@ pub struct MirObjectView {
 
 /// Whether a non-owning MIR view comes directly from an unnamed object
 /// producer or from an ordinary place, cast, or anchored view boundary.
+/// Produced provenance survives promotion of its supporting storage from
+/// full-expression duration to an unnamed lexical owner.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MirViewProvenance {
     Ordinary,

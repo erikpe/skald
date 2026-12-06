@@ -155,6 +155,14 @@ targets the iteration latch; `break` targets cleanup that destroys the state
 and receiver resources exactly once. Return composes loop cleanup with existing
 function-scope cleanup. Panic retains the existing non-unwinding boundary.
 
+Receiver acquisition promotes supporting `Temporary` storage to unnamed
+`Local` storage for lexical cleanup. Earlier method receivers and object views
+created while evaluating a chain retain their `Produced` provenance: that
+provenance describes the object's origin, not its cleanup duration. Verification
+accepts exact complete origins in either temporary or unnamed lexical owning
+storage; source-bound locals do not qualify. Read-only access, origin relations,
+initialization, liveness, and cleanup remain independently checked.
+
 ## Verification and deterministic evidence
 
 Resolved and HIR dumps expose the source loop identity, binding, exact selected

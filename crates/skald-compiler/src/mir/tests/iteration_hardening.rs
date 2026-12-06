@@ -414,3 +414,66 @@ fn deep_mixed_iteration_has_bounded_deterministic_verified_cfg_growth() {
         "structured loop lowering must retain linear CFG growth"
     );
 }
+
+#[test]
+fn chained_iteration_receivers_keep_produced_origins_in_unnamed_lexical_storage() {
+    let valid = lowered(concat!(
+        "class Factory {\n",
+        "  init() {}\n",
+        "  fn next() -> Factory { return Factory(); }\n",
+        "  fn counter() -> Counter { return Counter(); }\n",
+        "}\n",
+        "fn scan() -> unit {\n",
+        "  var named: Factory = Factory();\n",
+        "  for (item in Factory().next().counter()) {\n",
+        "    if (item == 0) { continue; }\n",
+        "    if (item == 1) { break; }\n",
+        "    return;\n",
+        "  }\n",
+        "}\n",
+    ));
+    verify_mir(&valid).expect("promoted produced receivers must verify");
+    let scan = scan_id(&valid);
+    let function = valid.definitions.get(scan).unwrap();
+    let produced_owners: Vec<_> = function
+        .body
+        .blocks
+        .iter()
+        .flat_map(|block| &block.instructions)
+        .filter_map(|instruction| match instruction {
+            MirInstruction::Call(call) => call.receiver.as_ref()?.as_method(),
+            _ => None,
+        })
+        .filter(|receiver| receiver.provenance == MirViewProvenance::Produced)
+        .map(|receiver| {
+            let MirObjectOrigin::Exact { complete, .. } = receiver.origin.as_ref() else {
+                panic!("produced receiver must retain an exact origin");
+            };
+            let storage = complete.base.expect_local_storage();
+            let metadata = function.storage(storage).unwrap();
+            assert_eq!(metadata.kind, MirStorageKind::Local);
+            assert!(metadata.source.is_none());
+            assert_eq!(receiver.access, MirAliasAccess::ReadOnly);
+            storage
+        })
+        .collect();
+    assert_eq!(produced_owners.len(), 2);
+
+    // Lexical lifetime alone must not qualify a source-bound local as a
+    // produced origin. It must remain unnamed compiler-owned storage.
+    let mut named_origin = valid.clone();
+    let function = named_origin.definitions.get_mut_for_test(scan).unwrap();
+    let source = function
+        .storage
+        .iter()
+        .find(|storage| storage.name == "named")
+        .unwrap()
+        .source;
+    assert!(source.is_some());
+    function.storage[produced_owners[0].index()].source = source;
+    let errors = verify_mir(&named_origin)
+        .expect_err("a named local cannot carry produced provenance")
+        .to_string();
+    assert!(errors
+        .contains("produced method receiver requires an exact complete unnamed owning origin"));
+}

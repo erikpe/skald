@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "[9] [*9] [/2] [1->9] [oct] [bksp]\n" }
+expect = { stdout = { inline = "4268\n" } }
+
+[[test.run]]
+name = "zero_stays_zero"
+stdin = { inline = "[0] [*11] [/7] [oct] [bksp]\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "replacement_from_zero"
+stdin = { inline = "[0->8]\n" }
+expect = { stdout = { inline = "8\n" } }
+
+[[test.run]]
+name = "deduplicate_and_include_shorter_sequences"
+stdin = { inline = "[1] [1]\n" }
+expect = { stdout = { inline = "123\n" } }
+
+[[test.run]]
+name = "multi_digit_append"
+stdin = { inline = "[12]\n" }
+expect = { stdout = { inline = "122436\n" } }
+
+[[test.run]]
+name = "replace_all_and_normalize_zeroes"
+stdin = { inline = "[10] [1->0]\n" }
+expect = { stdout = { inline = "102030\n" } }
+
+[[test.run]]
+name = "multi_digit_replacement"
+stdin = { inline = "[12] [12->3]\n" }
+expect = { stdout = { inline = "122784\n" } }
+
+[[test.run]]
+name = "replacement_expands_digits"
+stdin = { inline = "[1] [1->22]\n" }
+expect = { stdout = { inline = "2588\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "28566\n" } }

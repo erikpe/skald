@@ -1,0 +1,86 @@
+from std::io import println_u64;
+from std::iter import Iterable;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_eq_u64;
+from std::vec import Vec;
+
+class Chain implements Iterable<u64, u64> {
+    marker: u64;
+
+    init(marker: u64) {
+        self.marker = marker;
+    }
+
+    fn next() -> Chain {
+        return Chain(self.marker + 1u);
+    }
+
+    fn iter_state() -> u64 {
+        return 0u;
+    }
+
+    fn iter_next(mut ref state: u64) -> u64? {
+        if (state == 3u) {
+            return none;
+        }
+        var item: u64 = state;
+        state = state + 1u;
+        return item;
+    }
+
+    destroy {
+        println_u64(self.marker);
+    }
+}
+
+fn consume(mode: u64) -> u64 {
+    var sum: u64 = 0u;
+    for (item in Chain(10u + mode * 10u).next().next()) {
+        if (item == 0u) {
+            continue;
+        }
+        sum = sum + item;
+        if (mode == 1u) {
+            break;
+        }
+        if (mode == 2u) {
+            return sum;
+        }
+    }
+    return sum;
+}
+
+fn main() -> i64 {
+    var input: Str = "12 34";
+    var total: i64 = 0;
+    for (part in input.split(" ")) {
+        total = total + part.to_i64()!;
+    }
+    assert_eq_i64(total, 46);
+
+    input = " 12 34 \n";
+    for (part in input.strip().split(" ")) {
+        total = total + part.to_i64()!;
+        // The acquired chain must survive replacement of its source owner.
+        input = "";
+    }
+    assert_eq_i64(total, 92);
+
+    var bytes: u64 = 0u;
+    for (byte in Str.from_i64(12).strip().strip()) {
+        bytes = bytes + (u64) byte;
+    }
+    assert_eq_u64(bytes, 99u);
+
+    var sum: i64 = 0;
+    var values: i64[] = i64[]{2, 3, 5};
+    for (item in Vec<i64>.from_array(values)) {
+        sum = sum + item;
+    }
+    assert_eq_i64(sum, 10);
+
+    assert_eq_u64(consume(0u), 3u);
+    assert_eq_u64(consume(1u), 1u);
+    assert_eq_u64(consume(2u), 1u);
+    return 0;
+}
