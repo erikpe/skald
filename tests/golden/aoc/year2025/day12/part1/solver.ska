@@ -9,7 +9,7 @@ class Orientation {
     width: i64;
     height: i64;
 
-    init(cells: i64[], width: i64, height: i64) {
+    init(ref cells: i64[], width: i64, height: i64) {
         self.cells = cells;
         self.width = width;
         self.height = height;

@@ -1,0 +1,112 @@
+schema = 1
+
+[[test]]
+name = "forms"
+mode = "run"
+source = "initializer_alias_forms.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "forms_unoptimized"
+mode = "run"
+source = "initializer_alias_forms.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "anchors"
+mode = "run"
+source = "initializer_alias_anchors.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "anchors_unoptimized"
+mode = "run"
+source = "initializer_alias_anchors.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "lifecycle"
+mode = "run"
+source = "initializer_alias_lifecycle.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "7\n207\n" } }
+
+[[test]]
+name = "lifecycle_unoptimized"
+mode = "run"
+source = "initializer_alias_lifecycle.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "7\n207\n" } }
+
+[[test]]
+name = "reject_array_value"
+mode = "compile-fail"
+source = "initializer_alias_reject_array_value.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_slice"
+mode = "compile-fail"
+source = "initializer_alias_reject_slice.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_result"
+mode = "compile-fail"
+source = "initializer_alias_reject_result.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_optional_result"
+mode = "compile-fail"
+source = "initializer_alias_reject_optional_result.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_wrong_element"
+mode = "compile-fail"
+source = "initializer_alias_reject_wrong_element.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_implicit_shared"
+mode = "compile-fail"
+source = "initializer_alias_reject_implicit_shared.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_readonly"
+mode = "compile-fail"
+source = "initializer_alias_reject_readonly.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_readonly_row"
+mode = "compile-fail"
+source = "initializer_alias_reject_readonly_row.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_readonly_optional"
+mode = "compile-fail"
+source = "initializer_alias_reject_readonly_optional.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }
+
+[[test]]
+name = "reject_readonly_box"
+mode = "compile-fail"
+source = "initializer_alias_reject_readonly_box.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP030]: no initializer of class `Item` matches these arguments" } }

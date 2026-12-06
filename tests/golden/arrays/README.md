@@ -19,6 +19,11 @@ fails before the first observable element effect.
 `views.golden.toml` owns array aliases and slices plus
 their rejected rebinding and whole-pointee operations, and the core
 optional-array function-value boundary.
+`initializers.golden.toml` covers read-only and mutable array aliases in
+construction, shared allocation, base calls, and generic specialization. It
+checks nested/shared/optional storage, descriptor replacement versus detached
+backing anchors, one-time index evaluation, absence of argument copies, cleanup,
+and rejected value/slice/access/type mismatches, including unoptimized MIR.
 Lifecycle and value traces remain exact external byte expectations.
 
 Run this group with `scripts/golden.sh --filter 'arrays/**'` and audit compiler

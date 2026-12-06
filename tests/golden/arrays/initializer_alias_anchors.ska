@@ -1,0 +1,59 @@
+from std::test import assert_eq_i64;
+fn increment(mut ref values: i64[]) -> i64 {
+    values[0] = values[0] + 1;
+    return values[0];
+}
+class Holder {
+    values: i64[];
+    init() { self.values = i64[]{7}; }
+    mut fn replace() -> i64 { self.values = i64[]{20}; return 0; }
+}
+class RowsHolder {
+    values: i64[][];
+    init() { self.values = i64[][]{i64[]{7}}; }
+    mut fn replace() -> i64 { self.values = i64[][]{i64[]{20}}; return 0; }
+}
+class Reader {
+    value: i64;
+    init(ref values: i64[], ignored: i64) { self.value = values[0]; }
+}
+class Writer {
+    value: i64;
+    init(mut ref values: i64[], ignored: i64) {
+        self.value = increment(values);
+    }
+}
+class Counter { value: i64; init() { self.value = 0; } }
+fn next(mut ref counter: Counter) -> i64 { counter.value = counter.value + 1; return 0; }
+fn make() -> shared i64[] { return new i64[]{30}; }
+fn make_rows() -> i64[][] { return i64[][]{i64[]{40}}; }
+fn main() -> i64 {
+    var first: Holder = Holder();
+    var read: Reader = Reader(first.values, first.replace());
+    // A whole-array alias designates its descriptor and observes replacement.
+    assert_eq_i64(read.value, 20);
+    assert_eq_i64(first.values[0], 20);
+    var second: Holder = Holder();
+    var write: Writer = Writer(second.values, second.replace());
+    assert_eq_i64(write.value, 21);
+    assert_eq_i64(second.values[0], 21);
+    // An indexed row instead retains the old outer backing through the call.
+    var old_rows: RowsHolder = RowsHolder();
+    var old_read: Reader = Reader(old_rows.values[0], old_rows.replace());
+    assert_eq_i64(old_read.value, 7);
+    assert_eq_i64(old_rows.values[0][0], 20);
+    var mutable_rows: RowsHolder = RowsHolder();
+    var old_write: Writer = Writer(mutable_rows.values[0], mutable_rows.replace());
+    assert_eq_i64(old_write.value, 8);
+    assert_eq_i64(mutable_rows.values[0][0], 20);
+    var counter: Counter = Counter();
+    var rows: i64[][] = i64[][]{i64[]{10}};
+    var indexed: Reader = Reader(rows[next(counter)], 0);
+    assert_eq_i64(indexed.value, 10);
+    assert_eq_i64(counter.value, 1);
+    var anchored: Writer = Writer(*make(), 0);
+    assert_eq_i64(anchored.value, 31);
+    var produced_row: Writer = Writer(make_rows()[0], 0);
+    assert_eq_i64(produced_row.value, 41);
+    return 0;
+}

@@ -1,0 +1,84 @@
+from std::test import assert_eq_i64;
+fn increment(mut ref values: i64[]) -> i64 {
+    values[0] = values[0] + 1;
+    return values[0];
+}
+
+class Read {
+    value: i64;
+    init(ref values: i64[]) { self.value = values[0]; }
+}
+class Write {
+    value: i64;
+    init(mut ref values: i64[]) {
+        self.value = increment(values);
+    }
+}
+class Derived extends Write {
+    init(mut ref values: i64[]) { super(values); }
+}
+class Storage {
+    values: i64[];
+    static data: i64[] = i64[]{10};
+    init() { self.values = i64[]{20}; }
+}
+class Snapshot<T> {
+    values: T[];
+    init(ref values: T[]) { self.values = values; }
+}
+fn read_forward(ref values: i64[]) -> i64 {
+    var item: Read = Read((values));
+    return item.value;
+}
+fn write_forward(mut ref values: i64[]) -> unit {
+    var item: Write = Write(values);
+}
+fn read_optional(ref values: i64[]?) -> i64 {
+    var item: Read = Read(values!);
+    return item.value;
+}
+fn mutate_shared_elements(ref owners: (shared i64[])[]) -> unit {
+    var item: Write = Write(*owners[0]);
+}
+fn mutate_copied_rows(ref rows: i64[][]) -> unit {
+    var item: Write = Write(rows[:][0]);
+}
+fn main() -> i64 {
+    var values: i64[] = i64[]{5};
+    var direct: Write = Write(values);
+    var owner: shared Write = new Write(values);
+    var child: Derived = Derived(values);
+    assert_eq_i64(direct.value, 6);
+    assert_eq_i64(owner->value, 7);
+    assert_eq_i64(child.value, 8);
+    assert_eq_i64(read_forward(values), 8);
+    write_forward(values);
+    var snapshot: Snapshot<i64> = Snapshot<i64>(values);
+    values[0] = 100;
+    assert_eq_i64(snapshot.values[0], 9);
+    var storage: Storage = Storage();
+    var field: Write = Write(storage.values);
+    var static_field: Write = Write(Storage.data);
+    assert_eq_i64(storage.values[0], 21);
+    assert_eq_i64(Storage.data[0], 11);
+    var holders: Storage[] = Storage[](1u);
+    var projected: Write = Write(holders[0].values);
+    assert_eq_i64(holders[0].values[0], 21);
+    var rows: i64[][] = i64[][]{i64[]{30}};
+    var row: Write = Write(rows[0]);
+    mutate_copied_rows(rows);
+    assert_eq_i64(rows[0][0], 31);
+    var shared_rows: shared i64[][] = new i64[][]{i64[]{40}};
+    var shared_row: Write = Write(shared_rows->[0]);
+    assert_eq_i64(shared_rows->[0][0], 41);
+    var handles: (shared i64[])[] = (shared i64[])[]{new i64[]{50}};
+    mutate_shared_elements(handles);
+    assert_eq_i64(handles[0]->[0], 51);
+    var optional: i64[]? = some(i64[]{60});
+    var optional_item: Write = Write(optional!);
+    assert_eq_i64(read_optional(optional), 61);
+    var boxed: shared i64[]? = new i64[]?(i64[]{70});
+    var boxed_item: Read = Read((*boxed)!);
+    assert_eq_i64(boxed_item.value, 70);
+    return 0;
+}

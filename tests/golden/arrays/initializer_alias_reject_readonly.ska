@@ -1,0 +1,3 @@
+class Item { init(mut ref values: i64[]) {} }
+fn reject(ref values: i64[]) -> unit { var item: Item = Item(values); }
+fn main() -> i64 { return 0; }

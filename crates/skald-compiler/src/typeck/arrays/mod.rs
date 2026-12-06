@@ -7,6 +7,7 @@ mod construction;
 mod place;
 mod validation;
 
+pub(super) use alias::{array_alias_place_form, ArrayAliasPlaceForm};
 pub(super) use capabilities::lower_array_types;
 pub use construction::{ARRAY_CAPABILITY_UNAVAILABLE, ARRAY_LENGTH_OUT_OF_RANGE};
 pub use place::ARRAY_PROJECTION_REQUIRES_ARRAY;

@@ -17,6 +17,37 @@ use crate::{
 
 use super::place::ArrayReceiverSyntax;
 
+/// Source forms which can designate call-scoped array storage. Access and exact
+/// types are checked separately; constructed arrays and copied slices are values.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::typeck) enum ArrayAliasPlaceForm {
+    Whole,
+    Element,
+    OptionalPayload,
+}
+
+pub(in crate::typeck) fn array_alias_place_form(
+    expression: &ResolvedExpression,
+) -> Option<ArrayAliasPlaceForm> {
+    match expression {
+        ResolvedExpression::Binding(_)
+        | ResolvedExpression::FieldAccess(_)
+        | ResolvedExpression::StaticFieldAccess(_)
+        | ResolvedExpression::Dereference(_) => Some(ArrayAliasPlaceForm::Whole),
+        ResolvedExpression::ArrayProjection(projection)
+            if matches!(
+                projection.bounds,
+                crate::resolve::ResolvedArrayProjectionBounds::Index(_)
+            ) =>
+        {
+            Some(ArrayAliasPlaceForm::Element)
+        }
+        ResolvedExpression::Unwrap(_) => Some(ArrayAliasPlaceForm::OptionalPayload),
+        ResolvedExpression::Grouped(grouped) => array_alias_place_form(&grouped.expression),
+        _ => None,
+    }
+}
+
 impl CallableChecker<'_, '_> {
     pub(in crate::typeck) fn check_array_alias_argument(
         &mut self,
@@ -54,7 +85,9 @@ impl CallableChecker<'_, '_> {
                 access,
                 unwrap.span,
             )
-        } else if matches!(expected, Type::Array(_)) && is_whole_array_alias_syntax(expression) {
+        } else if matches!(expected, Type::Array(_))
+            && array_alias_place_form(expression) == Some(ArrayAliasPlaceForm::Whole)
+        {
             let mut receiver =
                 self.check_array_receiver(expression, ArrayReceiverSyntax::Ordinary)?;
             if !is_aliasable_receiver(&receiver.source) {
@@ -163,18 +196,6 @@ fn array_element_through_groups(
         HirExpressionKind::ArrayElement(place) => Some(place),
         HirExpressionKind::Grouped(inner) => array_element_through_groups(inner.kind),
         _ => None,
-    }
-}
-
-fn is_whole_array_alias_syntax(expression: &ResolvedExpression) -> bool {
-    match expression {
-        ResolvedExpression::Binding(_)
-        | ResolvedExpression::FieldAccess(_)
-        | ResolvedExpression::StaticFieldAccess(_)
-        | ResolvedExpression::Dereference(_) => true,
-        ResolvedExpression::Grouped(grouped) => is_whole_array_alias_syntax(&grouped.expression),
-        ResolvedExpression::ArrayProjection(_) => false,
-        _ => false,
     }
 }
 

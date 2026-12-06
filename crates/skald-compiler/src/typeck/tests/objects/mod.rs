@@ -15,6 +15,7 @@ use crate::{
     typeck::function::{CallableChecker, MemberCheckContext, ReceiverContext},
 };
 
+mod array_initializers;
 mod construction;
 mod dumps;
 mod explicit_copy;

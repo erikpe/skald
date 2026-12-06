@@ -19,6 +19,8 @@ use crate::{
     },
 };
 
+mod array_alias;
+
 #[derive(Clone, Copy)]
 struct ArgumentAnalysis {
     ty: Type,
@@ -27,6 +29,7 @@ struct ArgumentAnalysis {
     object: Option<ObjectArgument>,
     optional_place_access: Option<HirAccess>,
     primitive_place_access: Option<HirAccess>,
+    array_place_access: Option<HirAccess>,
 }
 
 #[derive(Clone, Copy)]
@@ -216,6 +219,7 @@ impl CallableChecker<'_, '_> {
                 object: None,
                 optional_place_access: None,
                 primitive_place_access: None,
+                array_place_access: None,
             };
         }
         if let Some(contextual_optional) = self.contextual_optional_argument(expression) {
@@ -226,6 +230,7 @@ impl CallableChecker<'_, '_> {
                 object: None,
                 optional_place_access: None,
                 primitive_place_access: None,
+                array_place_access: None,
             };
         }
         let ty = self.static_expression_type(expression);
@@ -242,6 +247,9 @@ impl CallableChecker<'_, '_> {
                     self.static_place_access(expression)
                         .map(|access| self.rebinding_storage_alias_access(expression, access))
                 })
+                .flatten(),
+            array_place_access: matches!(ty, Type::Array(_))
+                .then(|| self.array_alias_place_access(expression))
                 .flatten(),
             primitive_place_access: ty
                 .is_primitive()
@@ -691,6 +699,12 @@ impl CallableChecker<'_, '_> {
                     return argument.ty == expected
                         && argument
                             .optional_place_access
+                            .is_some_and(|access| access.permits(required));
+                }
+                if matches!(expected, Type::Array(_)) {
+                    return argument.ty == expected
+                        && argument
+                            .array_place_access
                             .is_some_and(|access| access.permits(required));
                 }
                 if expected.is_primitive() {

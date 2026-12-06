@@ -18,8 +18,8 @@ small cases, rather than a polynomial general packing algorithm.
 
 ## Compiler findings
 
-Two compiler limitations were encountered. They are worked around in this
-solver; no compiler changes are included.
+The remaining compiler limitation below is worked around by copying a shape
+into inline storage before accessing its orientation vector.
 
 Copying a class-valued field directly from an array element panics in
 `check_object_source_place` at `crates/skald-compiler/src/typeck/expression/place.rs`
@@ -45,20 +45,24 @@ uses that form when accessing a shape's orientation vector. Direct iteration
 over `shapes[kind].variants` also produced a `TYP046` cast-relative-field
 restriction, despite there being no source cast.
 
-An ordinary initializer with a read-only array parameter rejects a named array
-with `TYP030`, even though the displayed argument and parameter element types
-match:
+### Borrowed shared-array owner forwarding
+
+Initializer-alias regression testing also exposed a pre-existing, independent
+MIR failure in ordinary calls that forward a shared-array owner through a
+read-only owner-handle alias:
 
 ```ska
-class Item {
-    values: i64[];
-    init(ref values: i64[]) { self.values = values; }
-}
+fn read(ref values: i64[]) -> i64 { return values[0]; }
+fn forward(ref owner: shared i64[]) -> i64 { return read(*owner); }
 fn main() -> i64 {
-    var values: i64[] = i64[]{1};
-    var item: Item = Item(values);
-    return 0;
+    var owner: shared i64[] = new i64[]{7};
+    return forward(owner);
 }
 ```
 
-The orientation initializer therefore takes its small cell array by value.
+Compiling this fails preliminary MIR verification with `shared copy requires
+compatible source and destination owner storage`. `lower_shared_source` in
+`crates/skald-compiler/src/mir/lower/shared.rs` uses the alias parameter's storage
+as a shared-owner copy source instead of loading the owner through its alias
+place. This also reproduces without any constructor or initializer alias.
+It is outside the initializer-selection fix and is not used by this solver.

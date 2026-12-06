@@ -1,0 +1,18 @@
+from std::io import println_i64;
+fn copied(value: i64) -> i64 { println_i64(100 + value); return value; }
+class Trace {
+    value: i64;
+    init(value: i64) { self.value = value; }
+    copy(ref other: Trace) { self.value = copied(other.value); }
+    destroy { println_i64(200 + self.value); }
+}
+class Reader {
+    value: i64;
+    init(ref values: Trace[]) { self.value = values[0].value; }
+}
+fn main() -> i64 {
+    var values: Trace[] = Trace[]{Trace(7)};
+    var read: Reader = Reader(values);
+    println_i64(read.value);
+    return 0;
+}

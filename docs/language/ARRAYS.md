@@ -742,6 +742,26 @@ fn inspect(ref values: T[]) -> unit
 fn modify(mut ref values: T[]) -> unit
 ```
 
+These same array-place rules apply to ordinary initializer parameters, including
+inline construction, `new` allocation, and `super(...)` base initialization.
+Initializer selection admits exact whole-array places, nested-array element
+places, and checked optional-array payload places with sufficient access.
+Constructed arrays, whole slice results, and whole array-returning calls remain
+owning values rather than alias sources. Explicit shared-pointee access follows
+the existing anchor rules; a raw shared owner is not implicitly dereferenced.
+
+```ska
+class Snapshot {
+    values: i64[];
+    init(ref source: i64[]) { self.values = source; }
+}
+```
+
+The parameter borrows for the call; storing its array value in a field still
+performs the ordinary deep copy. Array aliases do not escape through fields.
+Binding modes do not distinguish initializer overload signatures, and array
+aliases use exact array types rather than element-type covariance.
+
 A read-only alias may read length and elements. A mutable alias may assign
 elements and slices but cannot rebind its array root through whole-array
 assignment. Passing `*shared_array` as an array alias source uses the existing
