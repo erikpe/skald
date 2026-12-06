@@ -1,0 +1,65 @@
+from std::bigint import BigInt;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_true;
+
+class Counts {
+    static live: i64;
+    static defaults: i64;
+    init() {}
+    static fn construct(value: i64) -> i64 {
+        Counts.live = Counts.live + 1;
+        return value;
+    }
+    static fn unexpected_default() -> i64 {
+        Counts.defaults = Counts.defaults + 1;
+        return Counts.construct(0);
+    }
+}
+
+class Element {
+    value: i64;
+    init() { self.value = Counts.unexpected_default(); }
+    init(value: i64) { self.value = Counts.construct(value); }
+    copy(ref source: Element) { self.value = Counts.construct(source.value); }
+    destroy { Counts.live = Counts.live - 1; }
+}
+
+class Defaulted {
+    value: i64;
+    init() { self.value = 42; }
+}
+
+fn arrays() -> unit {
+    var literal: Element[] = Element[]{Element(1), Element(2)};
+    var indexed: Element[] = Element[](2u; index => Element(index + 3));
+    var owners: (shared Element)[] = (shared Element)[]{new Element(5)};
+    var shared: shared Element[] = new Element[]{Element(6)};
+    var copied: Element[] = literal;
+    var defaulted: Defaulted[] = Defaulted[](2u);
+    var defaulted_owners: (shared Defaulted)[] = (shared Defaulted)[](1u);
+    assert_eq_i64(copied[0].value, 1);
+    assert_eq_i64(copied[1].value, 2);
+    assert_eq_i64(indexed[1].value, 4);
+    assert_eq_i64(owners[0]->value, 5);
+    assert_eq_i64(shared->[0].value, 6);
+    assert_eq_i64(defaulted[1].value, 42);
+    assert_eq_i64(defaulted_owners[0]->value, 42);
+}
+
+fn main() -> i64 {
+    arrays();
+    assert_eq_i64(Counts.live, 0);
+    assert_eq_i64(Counts.defaults, 0);
+    // Original missing-body reproducer, plus nonempty and successful parses.
+    var inputs: Str[] = Str[]{"", "-", "+1", "12x", "0", "123456789012345678901234567890"};
+    for (index in 0 .. (i64) inputs.len()) {
+        if (index < 4) {
+            assert_true(BigInt.parse(inputs[index]) is none);
+        }
+        else {
+            var value: BigInt = BigInt.parse(inputs[index])!;
+            assert_true(value.to_string() == inputs[index]);
+        }
+    }
+    return 0;
+}

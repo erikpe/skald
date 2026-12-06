@@ -1141,6 +1141,21 @@ walker. The x86-64 boundary validates those required identities before
 planning and conservatively retains extra metadata where pruning is
 unnecessary for sparse-body correctness.
 
+Array descriptor retention does not require every element lifecycle operation.
+For class and shared-class elements, complete plans remove a default helper's
+constructor reference when its source body is absent. Reachable plans also
+remove that reference when the constructor is semantically unreachable, even
+if its body remains physically present under unoptimized MIR. Copying or
+destroying an explicitly initialized array must not resurrect its unused
+default constructor through descriptor/helper dependencies. Reachable default
+constructors remain available to default-filled arrays.
+
+The retained-domain projection includes class lifecycle dependencies from
+physically present callable bodies as well as runtime-entity references. Such
+bodies can be selected through retained metadata; their copy/cleanup operations
+still require class helpers even when the callable is not an entry-reachable
+root. Metadata-only lifecycle nodes do not independently retain every class.
+
 This changes no ABI, layout identity, symbol spelling contract, export rule,
 or target failure classification. Complete-emission diagnostics continue to
 emit every body physically present in their verified input; they cannot

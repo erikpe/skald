@@ -88,6 +88,19 @@ impl<'input> BackendInput<'input> {
                 MirDependencyTarget::RuntimeEntity(entity) => {
                     Some(BackendRequiredRuntimeEntity::from(entity))
                 }
+                MirDependencyTarget::Execution(crate::mir::MirExecutionNode::ClassLifecycle {
+                    class,
+                    ..
+                }) if matches!(
+                    dependency.edge().source(),
+                    crate::mir::MirExecutionNode::Callable(_)
+                ) =>
+                {
+                    // Physically retained bodies may be emitted through metadata
+                    // even when not entry-reachable. Their cleanup/copy work
+                    // still needs class helpers, including trivial finalizers.
+                    Some(BackendRequiredRuntimeEntity::ClassDispatch(class))
+                }
                 _ => None,
             })
             .collect::<Vec<_>>();

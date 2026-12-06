@@ -11,41 +11,7 @@ fn fixture(source: &str) -> crate::test_support::FinalMirWithSources {
     lower_source_to_complete_final_mir_with_sources("planning.ska", source)
 }
 
-#[test]
-fn complete_plan_retires_defaults_whose_constructor_body_was_removed() {
-    let fixture = lower_source_to_final_mir_with_sources(
-        "inactive-array-default.ska",
-        "class Element { init() {} } fn dead() -> unit { var values: shared Element[] = new Element[](1u); } fn main() -> i64 { return 0; }",
-    );
-    let plan = plan_program(BackendInput::without_runtime_trace(&fixture.mir)).unwrap();
-    let array = plan
-        .plan()
-        .view()
-        .semantic()
-        .arrays
-        .iter()
-        .find(|array| matches!(array.element, SemanticType::Class(_)))
-        .expect("the complete plan retains the inactive array declaration");
-    assert!(array.default.is_none());
-
-    let active = lower_source_to_final_mir_with_sources(
-        "active-array-default.ska",
-        "class Element { init() {} } fn main() -> i64 { var values: shared Element[] = new Element[](1u); return 0; }",
-    );
-    let active = plan_program(BackendInput::without_runtime_trace(&active.mir)).unwrap();
-    let array = active
-        .plan()
-        .view()
-        .semantic()
-        .arrays
-        .iter()
-        .find(|array| matches!(array.element, SemanticType::Class(_)))
-        .expect("the active array declaration must be planned");
-    assert!(matches!(
-        array.default,
-        Some(ArrayDefaultElementFact::Class { .. })
-    ));
-}
+mod array_defaults;
 
 #[test]
 fn complete_plan_retires_calls_to_removed_class_lifecycle_bodies() {

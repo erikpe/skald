@@ -2,6 +2,10 @@
 
 `bigint.golden.toml` owns the current immutable `std::bigint::BigInt` surface.
 
+Malformed decimal strings are checked through an indexed `Str[]` loop;
+this also exercises backend lifecycle-resource retention for array elements
+passed to the optional-returning parser.
+
 - `value.ska` checks zero, sign, primitive round trips and narrowing failures,
   signed/unsigned extrema, bit lengths across 32-bit limb boundaries, absolute
   value, all comparison operators over an ordered unsigned boundary corpus,

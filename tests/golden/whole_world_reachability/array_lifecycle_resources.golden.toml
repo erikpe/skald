@@ -1,0 +1,11 @@
+schema = 2
+
+[[test]]
+name = "array_lifecycle_resources"
+mode = "run"
+source = "array_lifecycle_resources.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "explicit_defaults_cleanup_and_optional_parser_loop"
+expect = { stdout = { inline = "" } }

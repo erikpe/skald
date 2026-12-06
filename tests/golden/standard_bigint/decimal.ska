@@ -24,26 +24,16 @@ fn grammar_and_boundaries() -> unit {
     var negative_zero: BigInt = BigInt.parse("-000")!;
     assert_false(negative_zero.is_negative());
     assert_eq_u64(negative_zero.hash_code(), BigInt.zero().hash_code());
-    assert_true(BigInt.parse("") is none);
-    assert_true(BigInt.parse("-") is none);
-    assert_true(BigInt.parse("+") is none);
-    assert_true(BigInt.parse("+1") is none);
-    assert_true(BigInt.parse("--1") is none);
-    assert_true(BigInt.parse("-+1") is none);
-    assert_true(BigInt.parse("1-") is none);
-    assert_true(BigInt.parse("1+") is none);
-    assert_true(BigInt.parse(" 1") is none);
-    assert_true(BigInt.parse("1 ") is none);
-    assert_true(BigInt.parse("\t1") is none);
-    assert_true(BigInt.parse("1\n") is none);
-    assert_true(BigInt.parse("1\r") is none);
-    assert_true(BigInt.parse("1_000") is none);
-    assert_true(BigInt.parse("0x10") is none);
-    assert_true(BigInt.parse("1.0") is none);
-    assert_true(BigInt.parse("1e3") is none);
-    assert_true(BigInt.parse("NaN") is none);
-    assert_true(BigInt.parse("123456789012345678901234567890x") is none);
-    assert_true(BigInt.parse("000000000000000000000000x") is none);
+    var malformed: Str[] = Str[]{
+        "", "-", "+", "+1",
+        "--1", "-+1", "1-", "1+",
+        " 1", "1 ", "\t1", "1\n",
+        "1\r", "1_000", "0x10", "1.0",
+        "1e3", "NaN", "123456789012345678901234567890x", "000000000000000000000000x"
+    };
+    for (index in 0 .. (i64) malformed.len()) {
+        assert_true(BigInt.parse(malformed[index]) is none);
+    }
     var raw: u8[] = u8[]{'1', 0u8, '2'};
     var non_ascii: u8[] = u8[]{'1', 255u8};
     assert_true(BigInt.parse(Str.from_bytes(raw)) is none);

@@ -63,34 +63,6 @@ cases before changing disambiguation; evaluate diagnostic behavior on malformed
 inputs as well. Exit criterion: this valid condition parses as comparisons
 without requiring statement restructuring, with existing generic syntax intact.
 
-## Optional parser result consumed in a string-array loop
-
-Found during BI05; priority: high, compiler backend/reachability correctness.
-This valid source fails with `native pipeline planning failed: low-level
-planning invariant: AbsentBody` under the default optimization profile:
-
-```ska
-from std::bigint import BigInt;
-from std::str import Str;
-from std::test import assert_true;
-fn main() -> i64 {
-    var inputs: Str[] = Str[]{""};
-    for (index in 0 .. (i64) inputs.len()) {
-        assert_true(BigInt.parse(inputs[index]) is none);
-    }
-    return 0;
-}
-```
-
-Direct malformed-input assertions compile and preserve the intended conversion
-coverage; `decimal.ska` uses those assertions. After the roadmap, isolate the
-missing body and its reachability/native-planning provenance in
-`crates/skald-compiler/src/passes/` and `crates/skald-compiler/src/backend/`.
-Compare default and unoptimized MIR before selecting a fix; do not assume the
-array, optional, or parser itself is the root cause. Exit criterion: this valid
-program compiles and executes with both optimization profiles, with regression
-tests for any affected metadata/body retention boundary.
-
 ## Profile large arithmetic before selecting an advanced algorithm
 
 Found during BI06; priority: low, performance follow-up. The retained
@@ -128,4 +100,28 @@ local/owning-argument cleanup, optional forwarding, absence and producer failure
 under default and unoptimized MIR. Observable lifecycle counts and shared-owner
 release check ownership. `BigInt.parse` now directly returns `BigInt.zero()`
 and `BigInt._from_parts(...)`; its named `zero`/`result` workaround is removed.
-The separate string-array-loop backend finding remains open.
+
+## Resolved: optional parser result consumed in a string-array loop
+
+Found during BI05; resolved in backend lifecycle-resource projection. Array
+metadata retained for explicit elements required a default constructor solely
+because some array lifecycle work was needed. Under optimized MIR the unused
+constructor body was absent; under unoptimized MIR generated work could revive
+unused bodies whose class cleanup helpers had not been planned.
+
+Default helper references now follow the constructor's semantic reachability
+for reachable artifact plans, and body availability for complete plans. A live
+default constructor remains available; explicit elements do not require one.
+Retained resource projection also includes class lifecycle dependencies from
+physically present callable bodies, without promoting metadata-only lifecycle
+nodes into independent resource roots. MIR reachability and array semantics
+are unchanged.
+
+[Planning tests](../../crates/skald-compiler/src/backend/planning/tests/array_defaults.rs)
+cover inline/shared class elements, complete and reachable artifact policies,
+retained-but-unused defaults, and cleanup-only class helper requirements.
+[Native regressions](../../tests/golden/whole_world_reachability/array_lifecycle_resources.golden.toml)
+check the parser loop, explicit/indexed/shared arrays, copies, destruction and
+live defaults with default, unoptimized and reachability-disabled MIR.
+`tests/golden/standard_bigint/decimal.ska` now loops over malformed strings;
+the explicit-assertion workaround is removed without reducing grammar coverage.

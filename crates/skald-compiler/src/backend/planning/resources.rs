@@ -57,38 +57,37 @@ pub(super) fn project(
     Ok(())
 }
 
-/// A complete plan retains metadata for arrays whose source constructors were
-/// removed by MIR reachability. Their default-element helper is never used by
-/// executable MIR, so it must not resurrect a call to an absent body.
+/// Array descriptors retain element helpers even for explicit element lists.
+/// A live array's copy/destruction work does not require its default constructor.
+/// Reachable plans must not let a dormant default helper resurrect source bodies;
+/// complete plans may retain it only while its constructor body is available.
 fn retire_inactive_array_defaults(
     input: BackendInput<'_>,
     facts: &mut PlanFacts,
 ) -> Result<(), PlanError> {
-    let executable = input
-        .program()
-        .executable_definitions()
-        .map(|definition| definition.callable())
-        .collect::<BTreeSet<_>>();
-    let required = input
-        .required_runtime_entities()
-        .filter_map(|entity| match entity {
-            BackendRequiredRuntimeEntity::ArrayLifecycle(array) => Some(array),
-            _ => None,
-        })
-        .collect::<BTreeSet<_>>();
     for array in &mut facts.semantic.arrays {
         let initializer = match array.default {
             Some(ArrayDefaultElementFact::Class { initializer, .. })
             | Some(ArrayDefaultElementFact::SharedClass { initializer, .. }) => initializer,
             _ => continue,
         };
-        if executable.contains(&initializer.into()) {
+        let required = input
+            .reachable_callables()
+            .binary_search(&initializer.into())
+            .is_ok();
+        if input.reachable_artifacts_only() && !required {
+            array.default = None;
             continue;
         }
-        if required.contains(&array.array) {
-            return Err(PlanError::AbsentBody);
+        if !input
+            .program()
+            .has_executable_definition(initializer.into())
+        {
+            if required {
+                return Err(PlanError::AbsentBody);
+            }
+            array.default = None;
         }
-        array.default = None;
     }
     Ok(())
 }
