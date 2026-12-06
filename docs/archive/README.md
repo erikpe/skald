@@ -26,6 +26,7 @@ For current information, use:
 Archived plans:
 
 - [Arbitrary-precision integer standard library](BIGINT_STANDARD_LIBRARY_ROADMAP.md)
+- [BigInt standard library resolved discoveries](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
 - [x86 integer compare-to-branch fusion eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md)
 - [x86 integer compare-to-branch fusion frozen design](X86_INTEGER_COMPARE_BRANCH_FUSION_DESIGN_PROPOSAL.md)
 - [x86 integer compare-to-branch fusion measured delivery](X86_INTEGER_COMPARE_BRANCH_FUSION_ROADMAP.md)

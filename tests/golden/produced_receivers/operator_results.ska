@@ -1,0 +1,103 @@
+from std::ops import OpAdd, OpNeg, OpBitNot;
+from std::error import panic;
+from std::io import println_str;
+from std::process import args;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_true, assert_false;
+
+class Counts {
+    static events: i64;
+    static copies: i64;
+    static live: i64;
+    static fail: bool;
+    init() {}
+    static fn construct(value: i64) -> i64 {
+        Counts.live = Counts.live + 1;
+        return value;
+    }
+    static fn copy(value: i64) -> i64 {
+        Counts.copies = Counts.copies + 1;
+        return value;
+    }
+}
+fn event(value: i64) -> unit { Counts.events = Counts.events * 10 + value; }
+class Resource {
+    value: i64;
+    init(value: i64) { self.value = Counts.construct(value); }
+    destroy { Counts.live = Counts.live - 1; }
+}
+class Number implements OpAdd<Number, Number>, OpNeg<Number>, OpBitNot<Number> {
+    value: i64;
+    resource: shared Resource;
+    init(value: i64) { self.value = value; self.resource = new Resource(value); }
+    copy(ref source: Number) { self.value = Counts.copy(source.value); self.resource = source.resource; }
+    destroy { event(4); }
+    fn op_add(ref rhs: Number) -> Number {
+        event(1);
+        if (Counts.fail) { println_str("operator"); panic("operator failed"); }
+        return Number(self.value + rhs.value);
+    }
+    fn op_neg() -> Number { event(6); return Number(-self.value); }
+    fn op_bit_not() -> Number { return Number(~self.value); }
+    fn read(extra: i64) -> i64 {
+        event(3);
+        assert_eq_i64(self.resource->value, self.value);
+        return self.value + extra;
+    }
+    fn next() -> Number { event(5); return Number(self.value + 1); }
+    fn retained() -> Number { return self; }
+    fn positive() -> bool { event(7); return self.value > 0; }
+    mut fn edit() -> unit {}
+}
+class Cell<T> implements OpNeg<Cell<T>> {
+    value: T;
+    init(value: T) { self.value = value; }
+    fn op_neg() -> Cell<T> { return Cell<T>(self.value); }
+    fn read() -> T { return self.value; }
+}
+fn argument() -> i64 { event(2); return 0; }
+fn failing_argument() -> i64 { println_str("argument"); panic("argument failed"); return 0; }
+fn make(value: i64) -> Number { event(8); return Number(value); }
+
+fn exercise() -> unit {
+    var left: Number = Number(10);
+    var right: Number = Number(3);
+    Counts.events = 0;
+    assert_eq_i64((left + right).read(argument()), 13);
+    assert_eq_i64(Counts.events, 1234);
+    assert_eq_i64(Counts.copies, 0);
+    Counts.events = 0;
+    assert_eq_i64(((left + right)).next().read(argument()), 14);
+    assert_eq_i64(Counts.events, 152344);
+    Counts.events = 0;
+    assert_eq_i64((-left).read(0), -10);
+    assert_eq_i64(Counts.events, 634);
+    Counts.events = 0;
+    assert_eq_i64((make(10) + make(3)).read(argument()), 13);
+    assert_eq_i64(Counts.events, 88123444);
+    assert_eq_i64(Counts.copies, 0);
+    Counts.events = 0;
+    assert_false(false && (-left).positive());
+    assert_true(true || (left + right).positive());
+    assert_eq_i64(Counts.events, 0);
+    assert_eq_i64((~left).value, ~10);
+    assert_eq_i64((-Cell<i64>(42)).read(), 42);
+    {
+        var saved: Number = (left + right).retained();
+        assert_eq_i64(Counts.copies, 1);
+        assert_eq_i64(saved.resource->value, 13);
+        assert_eq_i64(Counts.live, 3);
+    }
+    assert_eq_i64(Counts.live, 2);
+}
+fn main() -> i64 {
+    var arguments: Str[] = args();
+    if (arguments.len() > 1u) {
+        var left: Number = Number(1);
+        if (arguments[1] == "producer") { Counts.fail = true; }
+        return (left + left).read(failing_argument());
+    }
+    exercise();
+    assert_eq_i64(Counts.live, 0);
+    return 0;
+}

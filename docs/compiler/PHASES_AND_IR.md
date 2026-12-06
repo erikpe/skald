@@ -2078,6 +2078,14 @@ is implemented through verified MIR. The resolver and
 type checker admit eligible exact-class producers for read-only dot-method
 receivers while retaining the existing-place requirement for mutable methods.
 
+Selected unary and binary operator results participate in this pipeline when
+their resolved output is an exact inline class. Resolution records the operator
+expression as the producer; type checking erases its selected protocol to the
+ordinary object-producing call before constructing the read-only view. No
+operator-specific temporary, lifecycle instruction, or receiver ABI is added.
+Unselected or context-dependent outputs do not acquire a provisional receiver
+class, and non-class outputs retain their ordinary carrier restrictions.
+
 Implementation reuses the ordinary exact-class producer, object-view, and
 full-expression lifetime pipeline:
 

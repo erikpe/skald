@@ -2,6 +2,10 @@
 
 `bigint.golden.toml` owns the current immutable `std::bigint::BigInt` surface.
 
+`operator_receivers.ska` calls methods directly on arithmetic results under
+default and unoptimized MIR, including unary negation, all binary arithmetic,
+chaining through `DivRem`, zero normalization, and returned-owner lifetimes.
+
 Malformed decimal strings are checked through an indexed `Str[]` loop;
 this also exercises backend lifecycle-resource retention for array elements
 passed to the optional-returning parser.

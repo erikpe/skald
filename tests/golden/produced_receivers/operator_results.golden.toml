@@ -1,0 +1,32 @@
+schema = 2
+
+[[test]]
+name = "operator_results"
+mode = "run"
+source = "operator_results.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "evaluation_order_no_receiver_copy_and_reverse_cleanup"
+expect = { stdout = { inline = "" } }
+
+[[test.run]]
+name = "producer_failure_skips_argument"
+args = ["producer"]
+expect = { exit = "failure", stdout = { inline = "operator\n" }, stderr = { match = "starts-with", inline = "panic: operator failed\n" } }
+
+[[test.run]]
+name = "argument_failure"
+args = ["argument"]
+expect = { exit = "failure", stdout = { inline = "argument\n" }, stderr = { match = "starts-with", inline = "panic: argument failed\n" } }
+
+[[test]]
+name = "operator_result_mutation"
+mode = "compile-fail"
+source = "operator_result_mutation.ska"
+
+[test.expect.stderr]
+matches = [
+  { name = "binary result", match = "contains", inline = "error[TYP018]: mutable method `binary_edit` requires mutable receiver access" },
+  { name = "unary result", match = "contains", inline = "error[TYP018]: mutable method `unary_edit` requires mutable receiver access" },
+]

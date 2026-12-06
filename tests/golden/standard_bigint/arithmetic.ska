@@ -33,8 +33,7 @@ fn small_and_boundary_cases() -> unit {
     var minimum: BigInt = BigInt.from_i64(-9223372036854775808);
     var maximum: BigInt = BigInt.from_i64(9223372036854775807);
     var one: BigInt = BigInt.from_u64(1u);
-    var extrema_sum: BigInt = minimum + maximum;
-    assert_eq_i64(extrema_sum.to_i64()!, -1);
+    assert_eq_i64((minimum + maximum).to_i64()!, -1);
     assert_true(-minimum == maximum + one);
     var positive_minimum: BigInt = -minimum;
     assert_true(positive_minimum.to_i64() is none);
@@ -79,15 +78,13 @@ fn carry_borrow_and_normalization() -> unit {
     assert_eq_u64(recovered.bit_length(), 6u);
     assert_eq_i64(recovered.to_i64()!, 42);
     assert_eq_u64(recovered.hash_code(), forty_two.hash_code());
-    var recovered_negative: BigInt = power - (power + forty_two);
-    assert_eq_i64(recovered_negative.to_i64()!, -42);
+    assert_eq_i64((power - (power + forty_two)).to_i64()!, -42);
     var cancelled: BigInt = power + (-power);
     assert_true(cancelled.is_zero());
     assert_false(cancelled.is_negative());
     assert_true(cancelled == BigInt.zero());
     assert_eq_u64(cancelled.hash_code(), BigInt.zero().hash_code());
-    var self_difference: BigInt = power - power;
-    assert_true(self_difference.is_zero());
+    assert_true((power - power).is_zero());
     assert_true(power - BigInt.zero() == power);
     assert_true(BigInt.zero() - power == -power);
     assert_true(BigInt.zero() + (-power) == -power);

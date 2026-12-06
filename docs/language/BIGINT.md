@@ -152,9 +152,10 @@ Publication normalizes logical length without copying the destination.
 
 Operands may be the same value or share backing. `value = value * value`
 computes into fresh storage before replacing the descriptor, leaving retained
-copies and map keys unchanged. As with other operators, bind a result to a
-local before calling its methods; operator-result method receivers are not
-currently supported by the frontend.
+copies and map keys unchanged. Results can receive read-only methods directly,
+as in `(a * b).to_string()` or `(-a).abs()`. The compiler keeps the result alive
+through the method call and secures its return value before full-expression
+cleanup; no copy is introduced merely to obtain a receiver.
 
 ## Floor division and remainder
 

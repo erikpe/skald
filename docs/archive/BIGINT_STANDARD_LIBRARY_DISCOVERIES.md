@@ -1,55 +1,9 @@
 # BigInt Standard Library Discoveries
 
-Actionable follow-ups found during the
-[bigint roadmap](../archive/BIGINT_STANDARD_LIBRARY_ROADMAP.md). These are separate from
-the implemented [library contract](../language/BIGINT.md).
-
-## Operator-result method receivers
-
-Found during BI02; priority: medium, language ergonomics. This is an existing
-frontend restriction, not a BigInt arithmetic regression.
-
-With `a` and `b` of type `BigInt`, `(a + b).to_i64()` and
-`(-a).to_i64()` fail with `RES009: member receiver must be an object place`.
-Binding the operation to `var result: BigInt = a + b;` and calling
-`result.to_i64()` works. Direct factory-produced method receivers already work.
-The arithmetic goldens use ordinary named results rather than requiring a
-compiler change. No temporary public adapter was introduced.
-
-The existing [operator-overloading tests](../../crates/skald-compiler/src/typeck/tests/operator_overloading.rs)
-also cover this receiver rejection. Relevant owners are expression/place
-resolution in `crates/skald-compiler/src/resolve/resolver/body/place.rs`,
-produced-receiver type checking, and expression-temporary lifecycle lowering.
-
-After the bigint roadmap, assess support for read-only receivers on selected
-unary/binary operator results. Define the allowed receiver expressions and
-full-expression ownership behavior before changing resolution; retain rejection
-of mutable receivers on produced values. Cover grouping, chaining, nested
-arguments, cleanup, and failure paths in focused compiler and native golden
-tests, and update the class/lifecycle and alias documentation if adopted.
-
-Exit criterion: operator-produced exact-class values can serve as read-only
-method receivers with the same lifetime guarantees as other supported produced
-receivers, or an explicit design decision keeps and documents the restriction.
-
-## Profile large arithmetic before selecting an advanced algorithm
-
-Found during BI06; priority: low, performance follow-up. The retained
-[measurement report](../development/BIGINT_MEASUREMENTS.md) shows balanced
-512-limb multiplication around eight milliseconds on the measured host, with
-quadratic scaling consistent with the accepted schoolbook design. Copying and
-negation remain flat across the measured sizes, and digit loops allocate no
-partial-product objects. This is not a failure of the current roadmap contract.
-
-If representative applications need substantially larger operands, profile
-arithmetic digit loops and emitted bounds/alias/call overhead before selecting
-Karatsuba, specialized squaring, or backend improvements. Compare candidates
-against the retained balanced/unbalanced workload shapes with fresh paired
-measurements and independent integer fixtures. Keep thresholds local until a
-stable crossover is demonstrated. Owners are `std/std/bigint.ska` and, only if
-profiling supports it, the compiler's ordinary indexed-access lowering. Exit
-criterion: a separately scoped measured proposal with a demonstrated benefit
-and an explicit complexity/maintenance tradeoff; no algorithm is preselected.
+Resolved compiler findings from the
+[bigint roadmap](BIGINT_STANDARD_LIBRARY_ROADMAP.md), retained as a historical
+record. The implemented behavior belongs to the
+[library contract](../language/BIGINT.md) and linked language/compiler guides.
 
 ## Resolved: produced object returned directly into an optional
 
@@ -115,3 +69,25 @@ effects, nested applications, arrays and casts under default and unoptimized
 MIR. `BigInt._divide_normalized` now uses the guarded comparison directly in
 its `while` condition; the named-intermediate/early-break workaround is removed.
 The residual bound still short-circuits formation of the two-digit numerator.
+
+## Resolved: operator-result method receivers
+
+Found during BI02; resolved by admitting unary/binary expressions to the
+existing produced-receiver resolver path when their selected output is an
+exact inline class. Existing type checking erases the selected operator to an
+ordinary producer call and grants read-only access. Existing MIR temporary
+ownership, result securing, reverse cleanup and native ABI apply unchanged.
+Mutable methods remain rejected; primitive, optional and array outputs do not
+become inline receivers, and shared owners still require explicit dereference.
+Failed or context-dependent operator selections retain resolution diagnostics.
+
+[Compiler regressions](../../crates/skald-compiler/src/typeck/tests/operator_overloading/produced_results.rs)
+cover output selection, inheritance/virtual projection, grouping, chaining and
+carrier rejection. [Native receiver regressions](../../tests/golden/produced_receivers/operator_results.golden.toml)
+check evaluation order, absence of receiver copies, shared-resource ownership,
+reverse cleanup, skipped paths, returned values and producer/argument failure.
+[Bigint regressions](../../tests/golden/standard_bigint/operator_receivers.ska)
+exercise direct arithmetic methods and chained results under both optimization
+profiles. Single-use named bindings in arithmetic tests have been simplified;
+locals still used for multiple assertions or ownership checks remain intentional.
+The living bigint guide no longer requires named operator results.

@@ -1,0 +1,14 @@
+from std::ops import OpAdd, OpNeg;
+class Value implements OpAdd<Value, Value>, OpNeg<Value> {
+    init() {}
+    fn op_add(ref rhs: Value) -> Value { return Value(); }
+    fn op_neg() -> Value { return Value(); }
+    mut fn binary_edit() -> unit {}
+    mut fn unary_edit() -> unit {}
+}
+fn main() -> i64 {
+    var value: Value = Value();
+    (value + value).binary_edit();
+    (-value).unary_edit();
+    return 0;
+}

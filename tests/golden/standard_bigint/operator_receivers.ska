@@ -1,0 +1,32 @@
+from std::bigint import BigInt;
+from std::str import Str;
+from std::test import assert_eq_i64, assert_eq_u64, assert_eq_str, assert_true, assert_false;
+
+fn format_sum(ref left: BigInt, ref right: BigInt) -> Str {
+    return (left + right).to_string();
+}
+
+fn main() -> i64 {
+    var a: BigInt = BigInt.from_i64(-7);
+    var b: BigInt = BigInt.from_i64(3);
+    assert_eq_i64((a + b).to_i64()!, -4);
+    assert_eq_i64((a - b).to_i64()!, -10);
+    assert_eq_i64((a * b).to_i64()!, -21);
+    assert_eq_i64((a / b).to_i64()!, -3);
+    assert_eq_i64((a % b).to_i64()!, 2);
+    assert_eq_u64((-a).to_u64()!, 7u);
+    assert_eq_str(((a + b) * (a - b)).to_string(), "40");
+    assert_eq_u64((a * b).abs().bit_length(), 5u);
+    assert_eq_i64((-a).div_rem(b).quotient.to_i64()!, 2);
+    assert_eq_i64((-a).div_rem(b).remainder.to_i64()!, 1);
+    assert_false((a - a).is_negative());
+    assert_true((a - a).is_zero());
+    assert_eq_u64((a - a).hash_code(), BigInt.zero().hash_code());
+    var text: Str = format_sum(a, b);
+    var retained: BigInt = (a * b).abs();
+    a = BigInt.zero();
+    b = BigInt.zero();
+    assert_eq_str(text, "-4");
+    assert_eq_str(retained.to_string(), "21");
+    return 0;
+}

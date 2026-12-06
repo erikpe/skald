@@ -148,9 +148,8 @@ Source and emitted control flow were reviewed together:
   documented final immutable copy. No per-chunk strings are constructed.
 
 The measurements did not identify a failure of the library's allocation or
-complexity requirements. The [discoveries record](../roadmaps/BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
-retains compiler ergonomics/correctness findings and a scoped arithmetic
-profiling follow-up, separate from the current library contract.
+complexity requirements. The [archived discoveries record](../archive/BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
+documents the compiler fixes found while delivering the library.
 
 ## Correctness evidence
 

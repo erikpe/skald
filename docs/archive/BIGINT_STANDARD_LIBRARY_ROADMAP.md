@@ -181,7 +181,7 @@ adds no per-limb allocation, compiler change, or runtime dependency.
 The checked allocator is a permanent private owner of capacity validation,
 shared by primitive construction and additive result construction. No temporary
 adapter or export was introduced. The existing operator-result receiver gate
-is recorded in [the discoveries file](../roadmaps/BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
+is recorded in [the discoveries file](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
 for work after this roadmap; named result locals keep arithmetic tests within
 the implemented language contract. BI01 and BI02 were subsequently committed together in
 `804901853080b0a41bda454e76a9b2b38fa9e12e`.
@@ -375,8 +375,7 @@ Native/source inspection confirms shared-copy ownership, pre-loop arithmetic
 allocation, geometric parse growth, and allocation-free formatter chunk loops.
 
 No production bigint implementation or compiler/runtime change was needed.
-The large-arithmetic profiling candidate is recorded in discoveries rather
-than selecting a speculative advanced algorithm. Generator, oracle fixtures,
+No advanced arithmetic algorithm was selected. Generator, oracle fixtures,
 integration tests, benchmark worker/collector/unit tests, retained report, and
 measurement guide are permanent validation assets. BI06 was subsequently
 committed as `d1bce9da`; BI07 includes those assets in its cumulative review.
@@ -432,8 +431,8 @@ required. Final archive/index/link edits also passed `make docs-check`.
 
 The uncommitted closing change consists of this archive move and review record,
 ledger dispositions, documentation wording cleanup, and repaired indexes/links.
-Compiler findings and arithmetic profiling remain in the active discoveries
-record; its index now prioritizes the correctness findings. The user's untracked
+Compiler findings remained in the active discoveries record at closure;
+subsequent fixes are recorded in the archived discoveries. The user's untracked
 `all` binary is preserved. No commits were created.
 
 ## Ordering and dependencies

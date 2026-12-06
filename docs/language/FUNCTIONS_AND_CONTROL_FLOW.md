@@ -119,8 +119,15 @@ The accepted producer families are:
 - a canonical literal whose language-item type is an exact class, including a
   `Str` literal;
 - an exact-class result from a direct function, static method, instance
-  method, or interface call; and
+  method, or interface call;
+- an exact-class result from a selected unary or binary operator; and
 - any of those forms surrounded by grouping.
+
+Operator results use the same read-only temporary receiver rule as calls.
+Write `(left + right).read()` or `(-value).read()` to select a method on the
+result; ordinary operator/postfix precedence is unchanged. The selected
+operator's output type must be an exact inline class. Primitive, optional,
+array, and raw shared-owner outputs do not become inline object receivers.
 
 Closed generic specialization composes mechanically with this rule. After
 specialization, an exact result such as `Vec<Str>.last()` is the same ordinary

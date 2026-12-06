@@ -155,19 +155,31 @@ impl CallableResolver<'_, '_> {
                 );
                 None
             }
-            syntax::Expression::Call(_) => {
+            syntax::Expression::Call(_)
+            | syntax::Expression::Unary(_)
+            | syntax::Expression::Binary(_) => {
                 let producer = self.resolve_expression(expression)?;
-                if let Some(target) = self.resolved_shared_target(&producer) {
+                // Primitive/invalid operators can inherit an operand's
+                // provisional type. Only a selected operator output may
+                // supply a produced receiver class.
+                let result_type = match &producer {
+                    ResolvedExpression::Unary(unary) if unary.selection.is_none() => None,
+                    ResolvedExpression::Binary(binary) if binary.selection.is_none() => None,
+                    _ => self.known_provisional_expression_type(&producer),
+                };
+                if let Some(ResolvedTypeKind::Shared(target)) = result_type {
                     self.report_implicit_shared_member_access(expression.span(), target);
                     return None;
                 }
-                let Some(ResolvedTypeKind::Class(class)) =
-                    self.known_provisional_expression_type(&producer)
-                else {
+                let Some(ResolvedTypeKind::Class(class)) = result_type else {
                     self.diagnostics.push(
                         Diagnostic::error(
                             INVALID_MEMBER_SELECTION,
-                            "call result is not an exact inline class",
+                            if matches!(expression, syntax::Expression::Call(_)) {
+                                "call result is not an exact inline class"
+                            } else {
+                                "operator result is not an exact inline class"
+                            },
                         )
                         .with_primary_label(
                             expression.span(),

@@ -8,6 +8,8 @@ use crate::{
     test_support::{load_module_sources, CANONICAL_OPS_SOURCE},
 };
 
+mod produced_results;
+
 fn resolve_operator_source(source: &str) -> crate::resolve::ResolveOutput {
     let (_workspace, graph) = load_module_sources(
         "app",
@@ -142,28 +144,6 @@ fn failed_operator_selection_used_as_a_receiver_keeps_resolution_diagnostics() {
     assert_eq!(
         resolved.diagnostics.iter().next().unwrap().code,
         crate::resolve::INVALID_MEMBER_SELECTION
-    );
-}
-
-#[test]
-fn selected_operator_output_does_not_bypass_receiver_carrier_rules() {
-    let resolved = resolve_operator_source(
-        "from std::ops import OpAdd;\n\
-         class Output { init() {} fn read() -> i64 { return 42; } }\n\
-         class Right { init() {} }\n\
-         class Left implements OpAdd<Right, Output> {\n\
-           init() {}\n\
-           fn op_add(ref rhs: Right) -> Output { return Output(); }\n\
-         }\n\
-         fn read(ref left: Left, ref right: Right) -> i64 { return (left + right).read(); }\n\
-         fn main() -> i64 { return 0; }\n",
-    );
-    assert_eq!(resolved.diagnostics.len(), 1, "{:?}", resolved.diagnostics);
-    let diagnostic = resolved.diagnostics.iter().next().unwrap();
-    assert_eq!(diagnostic.code, crate::resolve::INVALID_MEMBER_SELECTION);
-    assert_eq!(
-        diagnostic.message,
-        "member receiver must be an object place"
     );
 }
 

@@ -126,3 +126,13 @@ source = "integration.ska"
 [[test.run]]
 name = "arbitrary_size_collections_aliases_temporaries_and_shared_lifetimes"
 expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "operator_receivers"
+mode = "run"
+source = "operator_receivers.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "direct_arithmetic_methods_chains_and_returned_ownership"
+expect = { stdout = { inline = "" } }
