@@ -235,7 +235,7 @@ fn checked_target_projections(
 ) -> Vec<ObjectProjection> {
     let (
         ObjectViewRelation::StaticSuccess,
-        ObjectViewSource::Produced { dynamic_class, .. },
+        ObjectViewSource::Produced { class, .. } | ObjectViewSource::ArrayElement { class, .. },
         HirViewTarget::Class(target),
     ) = (relation, source, target)
     else {
@@ -243,7 +243,7 @@ fn checked_target_projections(
     };
     static_class_up_projections(
         program,
-        HirViewTarget::Class(*dynamic_class),
+        HirViewTarget::Class(*class),
         HirViewTarget::Class(target),
     )
 }

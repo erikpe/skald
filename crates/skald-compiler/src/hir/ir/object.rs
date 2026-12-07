@@ -540,9 +540,13 @@ pub enum HirViewSource {
         place: super::HirStaticPlace,
         projections: Vec<crate::object_path::ObjectProjection>,
     },
-    /// An exact object selected from checked array storage. The element
-    /// carrier preserves its owner anchor and bounds-checking semantics.
-    ArrayElement(Box<super::HirArrayElementPlace>),
+    /// An exact object selected from checked array storage, optionally through
+    /// inline field/base projections. The element retains the backing anchor
+    /// and one-time bounds/index evaluation for the complete selected source.
+    ArrayElement {
+        element: Box<super::HirArrayElementPlace>,
+        projections: Vec<crate::object_path::ObjectProjection>,
+    },
     Produced {
         producer: Box<HirObjectProducer>,
         /// Static base projections from the complete produced class to the

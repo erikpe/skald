@@ -125,6 +125,13 @@ pub(super) fn resolve(
                 candidates = identities_starting_at(output, identities, point, to);
             }
             if candidates.is_empty() {
+                // A source can remain live in the same register after a
+                // copy. Use that post-edit hint only after the destination's
+                // newly starting range, which identifies an overwritten
+                // source register correctly in a move chain.
+                candidates = identities_starting_at(output, identities, point, from);
+            }
+            if candidates.is_empty() {
                 // regalloc2 debug locations describe the value's post-edit
                 // allocation at an instruction boundary. A value evicted from
                 // a fixed register can therefore be identifiable only by the
@@ -182,7 +189,10 @@ fn state_before(
         if to == point {
             ending.entry(allocation).or_default().insert(identity);
         }
-        if from <= point && point < to {
+        // A range starting here describes the post-edit residence. It must
+        // not masquerade as the old contents of a source register that is
+        // being overwritten by another move at this same boundary.
+        if from < point && point < to {
             covering.entry(allocation).or_default().insert(identity);
         }
     }
@@ -419,3 +429,6 @@ pub(super) fn allocation_after(
         })
         .map(|entry| entry.3)
 }
+
+#[cfg(test)]
+mod tests;

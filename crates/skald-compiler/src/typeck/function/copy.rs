@@ -327,6 +327,7 @@ impl CallableChecker<'_, '_> {
                 if matches!(
                     access.receiver,
                     crate::resolve::ResolvedObjectReceiver::OptionalPayload { .. }
+                        | crate::resolve::ResolvedObjectReceiver::ArrayElement { .. }
                 ) =>
             {
                 let checked = self.check_copy_construction_view(
@@ -795,6 +796,7 @@ pub(in crate::typeck) fn is_checked_object_source_expression(
                     access.receiver,
                     crate::resolve::ResolvedObjectReceiver::OptionalPayload { .. }
                         | crate::resolve::ResolvedObjectReceiver::Produced { .. }
+                        | crate::resolve::ResolvedObjectReceiver::ArrayElement { .. }
                 )
         }
         _ => false,

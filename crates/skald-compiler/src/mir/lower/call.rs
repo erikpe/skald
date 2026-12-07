@@ -552,7 +552,7 @@ impl BodyLowerer<'_> {
         retain_replaceable_owner: bool,
     ) -> MirObjectView {
         let produced_class = match &view.source {
-            HirViewSource::Produced { .. } => {
+            HirViewSource::Produced { .. } | HirViewSource::ArrayElement { .. } => {
                 let crate::hir::HirObjectOrigin::Produced { dynamic_class, .. } =
                     view.origin.as_ref()
                 else {
@@ -560,33 +560,36 @@ impl BodyLowerer<'_> {
                 };
                 Some(*dynamic_class)
             }
-            HirViewSource::ArrayElement(element) => {
-                let Type::Class(class) = element.element else {
-                    unreachable!("object view array source must have exact class type")
-                };
-                Some(class)
-            }
             HirViewSource::OptionalPayload { view, .. } => Some(optional_types::class_payload(
                 self.input.optional_types,
                 &view.source,
             )),
             _ => None,
         };
+        let mut produced_complete = None;
         let source = match &view.source {
             HirViewSource::Place(place) => self.lower_object_place(place),
             HirViewSource::Static { place, projections } => projections
                 .iter()
                 .fold(MirPlace::static_field(place.field), lower_projection),
-            HirViewSource::ArrayElement(element) => {
-                self.lower_array_alias_element_place(element, element.receiver.access)
+            HirViewSource::ArrayElement {
+                element,
+                projections,
+            } => {
+                let root = self.lower_array_alias_element_place(element, element.receiver.access);
+                let (source, complete) = project_exact_source(root, projections);
+                produced_complete = Some(complete);
+                source
             }
             HirViewSource::Produced {
                 producer,
                 projections,
-            } => projections.iter().fold(
-                self.lower_object_producer_temporary(producer),
-                lower_projection,
-            ),
+            } => {
+                let root = self.lower_object_producer_temporary(producer);
+                let (source, complete) = project_exact_source(root, projections);
+                produced_complete = Some(complete);
+                source
+            }
             HirViewSource::Forwarded { binding, .. } => {
                 let storage = self.storage_for_binding(*binding);
                 match self.storage[storage.index()].kind {
@@ -634,22 +637,6 @@ impl BodyLowerer<'_> {
                     lower_projection,
                 )
             }
-        };
-        let produced_complete = match &view.source {
-            HirViewSource::Produced { projections, .. } => {
-                let complete_projection_count = projections
-                    .iter()
-                    .rposition(|projection| {
-                        matches!(projection, crate::object_path::ObjectProjection::Field(_))
-                    })
-                    .map_or(0, |index| index + 1);
-                Some(projections[..complete_projection_count].iter().fold(
-                    MirPlace::base(source.base.expect_local_storage()),
-                    lower_projection,
-                ))
-            }
-            HirViewSource::ArrayElement(_) => Some(source.clone()),
-            _ => None,
         };
         let origin = produced_class.map_or_else(
             || match &view.source {
@@ -723,16 +710,26 @@ impl BodyLowerer<'_> {
                     provenance: view.provenance,
                 }
             }
-            HirObjectReceiver::ArrayElement { element, .. } => {
-                let place = self.lower_array_alias_element_place(element, element.receiver.access);
-                let Type::Class(dynamic_class) = element.element else {
-                    unreachable!("object method array receiver must have exact class type")
+            HirObjectReceiver::ArrayElement {
+                element,
+                place: projected,
+                origin,
+            } => {
+                let root = self.lower_array_alias_element_place(element, element.receiver.access);
+                let (place, complete) = project_exact_source(root, projected.projections());
+                let crate::hir::HirObjectOrigin::Exact { dynamic_class, .. } = origin.as_ref()
+                else {
+                    unreachable!("array-backed method receiver retains exact origin");
                 };
-                MirMethodReceiver::exact(
+                MirMethodReceiver {
                     place,
-                    dynamic_class,
-                    type_operations::lower_access(element.receiver.access),
-                )
+                    origin: Box::new(MirObjectOrigin::Exact {
+                        complete,
+                        dynamic_class: *dynamic_class,
+                    }),
+                    access: type_operations::lower_access(element.receiver.access),
+                    provenance: MirViewProvenance::Ordinary,
+                }
             }
         }
     }
@@ -761,7 +758,7 @@ impl BodyLowerer<'_> {
             checked.view.source,
             HirViewSource::Place(_)
                 | HirViewSource::Static { .. }
-                | HirViewSource::ArrayElement(_)
+                | HirViewSource::ArrayElement { .. }
                 | HirViewSource::Produced { .. }
         );
         if checked.kind == crate::hir::HirCheckedObjectViewKind::Static && direct_static_source {
@@ -912,6 +909,20 @@ pub(super) const fn lower_method_target(target: HirMethodCallTarget) -> MirMetho
             selected,
         },
     }
+}
+
+/// Field selection starts a new complete inline object; trailing base
+/// projections select a view of that object without changing its RTTI origin.
+fn project_exact_source(
+    root: MirPlace,
+    projections: &[crate::object_path::ObjectProjection],
+) -> (MirPlace, MirPlace) {
+    let boundary = crate::object_path::complete_object_projections(projections).len();
+    let complete = projections[..boundary].iter().fold(root, lower_projection);
+    let source = projections[boundary..]
+        .iter()
+        .fold(complete.clone(), lower_projection);
+    (source, complete)
 }
 
 fn lower_projection(

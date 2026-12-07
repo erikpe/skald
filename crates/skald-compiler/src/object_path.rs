@@ -14,6 +14,17 @@ pub enum ObjectProjection {
     Field(FieldId),
 }
 
+/// Prefix selecting the complete inline object behind a projected class view.
+/// Each field starts a new complete object; trailing base projections retain
+/// that object's identity. An empty prefix selects the original root object.
+pub(crate) fn complete_object_projections(projections: &[ObjectProjection]) -> &[ObjectProjection] {
+    let boundary = projections
+        .iter()
+        .rposition(|projection| matches!(projection, ObjectProjection::Field(_)))
+        .map_or(0, |index| index + 1);
+    &projections[..boundary]
+}
+
 /// A root binding followed by zero or more semantic object projections.
 ///
 /// The terminal class is cached so consumers can select a member without
@@ -86,5 +97,26 @@ impl ObjectPath {
             }
         }
         rendered
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn complete_object_prefix_stops_after_the_last_field() {
+        let base = ObjectProjection::Base(ClassId::new(1));
+        let field = ObjectProjection::Field(FieldId::new(ClassId::new(1), 0));
+        let nested = ObjectProjection::Field(FieldId::new(ClassId::new(2), 0));
+        for (path, boundary) in [
+            (vec![], 0),
+            (vec![base], 0),
+            (vec![field], 1),
+            (vec![base, field, base], 2),
+            (vec![field, base, nested, base], 3),
+        ] {
+            assert_eq!(complete_object_projections(&path), &path[..boundary]);
+        }
     }
 }

@@ -151,7 +151,7 @@ fn bound_calls_on_array_elements_preserve_checked_storage_and_interface_dispatch
     assert!(matches!(
         receiver,
         HirInterfaceReceiver::View(view)
-            if matches!(view.source, HirViewSource::ArrayElement(_))
+            if matches!(view.source, HirViewSource::ArrayElement { .. })
     ));
     let dump = dump_hir(&hir);
     assert!(dump.contains("ArrayElementPlace"), "{dump}");

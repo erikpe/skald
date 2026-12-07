@@ -677,6 +677,15 @@ aliases use a hidden inline-layout-compatible descriptor pointing into the
 already-secured shared allocation; the strong owner anchor remains responsible
 for lifetime.
 
+Class-valued fields selected from an indexed element retain that element's
+backing anchor and the complete field/base projection path. Copies consume the
+selected field, without copying its containing element. Each inline class
+field begins a new complete object for dynamic identity; trailing base
+projections select subobjects of that field. Ordinary method calls, object
+views, and direct `for` iteration use this same selection. Iteration retains
+the backing for the entire loop, including replacement of the visible array
+owner, and releases it on normal completion, `break`, or `return`.
+
 Inline-backing anchor retain reports `ownership count overflow` when the
 account is already `u64::MAX`. A zero count on a nonempty backing contradicts
 verified lifetime state and remains a hard trap. Shared-owner array elements

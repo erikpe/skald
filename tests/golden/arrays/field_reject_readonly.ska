@@ -1,0 +1,4 @@
+class Child { init() {} mut fn write() -> unit {} }
+class Holder { child: Child; init() { self.child = Child(); } }
+fn write(ref holders: Holder[]) -> unit { holders[0].child.write(); }
+fn main() -> i64 { return 0; }

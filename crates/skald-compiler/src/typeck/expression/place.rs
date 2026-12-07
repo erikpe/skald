@@ -358,17 +358,36 @@ impl CallableChecker<'_, '_> {
                 },
                 access,
             };
+            let complete_projections = crate::object_path::complete_object_projections(projections);
+            let dynamic_class = match complete_projections.last() {
+                Some(ObjectProjection::Field(field)) => {
+                    let ResolvedTypeKind::Class(class) = self
+                        .program
+                        .field(*field)
+                        .expect("object projection field exists")
+                        .type_syntax
+                        .kind
+                    else {
+                        unreachable!("object field projections retain class types");
+                    };
+                    class
+                }
+                None => element_class,
+                Some(ObjectProjection::Base(_)) => {
+                    unreachable!("complete object prefix ends at a field")
+                }
+            };
             let origin = HirObjectOrigin::Exact {
                 complete: HirObjectPlace {
                     path: ObjectPath {
                         root: BindingId::Receiver(self.callable),
-                        projections: Vec::new(),
-                        class: element_class,
+                        projections: complete_projections.to_vec(),
+                        class: dynamic_class,
                         span: element.span,
                     },
                     access,
                 },
-                dynamic_class: element_class,
+                dynamic_class,
             };
             return Some(CheckedObjectReceiver {
                 origin,
@@ -613,12 +632,20 @@ impl CallableChecker<'_, '_> {
                     );
                     return None;
                 }
-                let place = access
-                    .receiver
-                    .binding_path()
-                    .expect("cast receiver was rejected above")
-                    .clone()
-                    .project_field(access.field, class, access.span);
+                let Some(path) = access.receiver.binding_path() else {
+                    self.diagnostics.push(
+                        Diagnostic::error(
+                            INVALID_OBJECT_CONTEXT,
+                            "copy source requires a supported object receiver",
+                        )
+                        .with_primary_label(
+                            access.span,
+                            "this receiver has no binding-rooted object path",
+                        ),
+                    );
+                    return None;
+                };
+                let place = path.clone().project_field(access.field, class, access.span);
                 self.check_object_place(&place, ObjectPlaceUse::CopySource)
             }
             _ => {

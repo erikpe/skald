@@ -261,7 +261,22 @@ impl<'types> HirDumper<'types> {
                         }
                     });
                 }
-                HirViewSource::ArrayElement(element) => dumper.array_element(element),
+                HirViewSource::ArrayElement {
+                    element,
+                    projections,
+                } => {
+                    dumper.array_element(element);
+                    for projection in projections {
+                        match projection {
+                            crate::object_path::ObjectProjection::Base(base) => {
+                                dumper.heading(&format!("BaseProjection {base}"))
+                            }
+                            crate::object_path::ObjectProjection::Field(field) => {
+                                dumper.heading(&format!("FieldProjection {field}"))
+                            }
+                        }
+                    }
+                }
                 HirViewSource::Produced {
                     producer,
                     projections,
@@ -654,7 +669,7 @@ fn receiver_view_label(view: &HirObjectView, suffix: &str) -> String {
             "Optional"
         }
         HirViewSource::Produced { .. } => "Produced",
-        HirViewSource::ArrayElement(_) => "ArrayElement",
+        HirViewSource::ArrayElement { .. } => "ArrayElement",
         HirViewSource::Static { .. } => "Static",
         HirViewSource::Place(_) | HirViewSource::Forwarded { .. } => "Object",
     };

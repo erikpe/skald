@@ -1,0 +1,7 @@
+class Child { init() {} }
+class Holder { private child: Child; init() { self.child = Child(); } }
+fn main() -> i64 {
+    var holders: Holder[] = Holder[](1u);
+    var child: Child = holders[0].child;
+    return 0;
+}

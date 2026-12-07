@@ -178,13 +178,12 @@ fn can_fit(width: i64, height: i64, ref shapes: Shape[], mut ref quantities: i64
     var covering: Vec<i64>[] = Vec<i64>[]((u64) (width * height); tile => Vec<i64>());
     for (kind in 0 .. (i64) shapes.len()) {
         if (quantities[kind] == 0) { continue; }
-        var shape: Shape = shapes[kind];
-        for (variant in shape.variants) {
+        for (variant in shapes[kind].variants) {
             for (y in 0 .. height - variant.height + 1) {
                 for (x in 0 .. width - variant.width + 1) {
                     var cells: i64[] = i64[](variant.cells.len(); index =>
-                        (y + variant.cells[index] / shape.stride) * width
-                        + x + variant.cells[index] % shape.stride);
+                        (y + variant.cells[index] / shapes[kind].stride) * width
+                        + x + variant.cells[index] % shapes[kind].stride);
                     var placement: i64 = (i64) placements.len();
                     for (index in 0 .. (i64) cells.len()) { covering[cells[index]].push(placement); }
                     placements.push(cells);

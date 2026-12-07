@@ -836,9 +836,9 @@ fn loop_duration_receivers_cover_produced_shared_optional_and_array_sources() {
         sources[4],
         HirViewSource::OptionalBoxPayload { .. }
     ));
-    assert!(matches!(sources[5], HirViewSource::ArrayElement(_)));
-    assert!(matches!(sources[6], HirViewSource::ArrayElement(_)));
-    assert!(matches!(sources[7], HirViewSource::ArrayElement(_)));
+    assert!(matches!(sources[5], HirViewSource::ArrayElement { .. }));
+    assert!(matches!(sources[6], HirViewSource::ArrayElement { .. }));
+    assert!(matches!(sources[7], HirViewSource::ArrayElement { .. }));
 
     let mir = crate::mir::lower_hir(&hir);
     crate::mir::verify_mir(&mir).expect("all retained receiver families must verify");
@@ -1098,4 +1098,42 @@ fn produced_receiver_cleanup_follows_state_on_every_outer_exit() {
         receiver_cleanups, 3,
         "exhaustion, break, and return each need cleanup"
     );
+}
+
+#[test]
+fn array_field_iteration_retains_field_identity_access_and_loop_lifetime() {
+    for (mode, expected_access) in [
+        ("ref", HirAccess::ReadOnly),
+        ("mut ref", HirAccess::Mutable),
+    ] {
+        let hir = check_iteration(&format!(
+            "{COUNTER}class Holder {{ prefix: i64; values: Counter; init() {{ self.prefix = 99; self.values = Counter(); }} }}\nfn scan({mode} holders: Holder[]) -> unit {{ for (item in holders[0].values) {{}} }}\nfn main() -> i64 {{ return 0; }}"
+        ));
+        let loop_ = first_for_in(&hir);
+        let receiver = &loop_.protocol_plan().unwrap().receiver;
+        let view = receiver_view(loop_);
+        let HirViewSource::ArrayElement {
+            element,
+            projections,
+        } = &view.source
+        else {
+            panic!("expected indexed field view");
+        };
+        assert_eq!(element.receiver.access, expected_access);
+        assert_eq!(projections.len(), 1);
+        assert!(matches!(
+            projections[0],
+            crate::object_path::ObjectProjection::Field(_)
+        ));
+        assert_eq!(view.access, HirAccess::ReadOnly);
+        assert!(
+            matches!(view.origin.as_ref(), crate::hir::HirObjectOrigin::Produced { dynamic_class, .. } if *dynamic_class != match element.element { Type::Class(c) => c, _ => unreachable!() })
+        );
+        assert_eq!(
+            receiver.lifetime,
+            HirIterationReceiverLifetime::LoopDuration
+        );
+        let mir = lower_hir_to_final_mir(&hir);
+        assert!(crate::mir::verify_mir(&mir).is_ok());
+    }
 }

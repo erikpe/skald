@@ -1,0 +1,71 @@
+from std::test import assert_eq_i64;
+class Counts {
+    init() {}
+    static children: i64 = 0;
+    static parents: i64 = 0;
+    static assignments: i64 = 0;
+    static indices: i64 = 0;
+}
+fn copied(value: i64) -> i64 { Counts.children = Counts.children + 1; return value; }
+fn parent_copy(value: i64) -> i64 { Counts.parents = Counts.parents + 1; return value; }
+fn assigned(value: i64) -> i64 { Counts.assignments = Counts.assignments + 1; return value; }
+fn index() -> i64 { Counts.indices = Counts.indices + 1; return 0; }
+class Child {
+    value: i64;
+    init(value: i64) { self.value = value; }
+    copy(ref other: Child) { self.value = copied(other.value); }
+    assign(ref other: Child) { self.value = assigned(other.value); }
+    fn read() -> i64 { return self.value; }
+    mut fn increment() -> unit { self.value = self.value + 1; }
+}
+class Holder {
+    prefix: i64;
+    child: Child;
+    suffix: i64;
+    init() { self.prefix = 99; self.child = Child(7); self.suffix = 101; }
+    copy(ref other: Holder) {
+        self.prefix = parent_copy(other.prefix);
+        self.child = other.child;
+        self.suffix = other.suffix;
+    }
+}
+fn owned(child: Child) -> i64 { return child.read(); }
+fn returned(ref holders: Holder[]) -> Child { return holders[index()].child; }
+fn make() -> Holder[] { return Holder[](1u); }
+class HolderArray {
+    holders: Holder[];
+    init() { self.holders = make(); }
+    mut fn replace() -> i64 { self.holders = Holder[](0u); return 0; }
+}
+fn observe(ref child: Child, ignored: i64) -> i64 { return child.read(); }
+fn main() -> i64 {
+    var holders: Holder[] = Holder[](1u);
+    var first: Child = holders[index()].child;
+    assert_eq_i64(Counts.children, 1);
+    assert_eq_i64(Counts.indices, 1);
+    first = (holders[index()].child);
+    assert_eq_i64(Counts.assignments, 1);
+    assert_eq_i64(Counts.indices, 2);
+    var grouped: Child = ((holders[index()].child));
+    assert_eq_i64(Counts.children, 2);
+    assert_eq_i64(owned(holders[index()].child), 7);
+    assert_eq_i64(Counts.children, 3);
+    var result: Child = returned(holders);
+    assert_eq_i64(Counts.children, 4);
+    assert_eq_i64(Counts.indices, 5);
+    assert_eq_i64(result.read(), 7);
+    assert_eq_i64(grouped.read(), 7);
+    holders[index()].child.increment();
+    assert_eq_i64(holders[index()].child.read(), 8);
+    assert_eq_i64(Counts.indices, 7);
+    assert_eq_i64(first.read(), 7);
+    assert_eq_i64(holders[0].prefix, 99);
+    assert_eq_i64(holders[0].suffix, 101);
+    assert_eq_i64(Counts.parents, 0);
+    var produced: Child = make()[index()].child;
+    assert_eq_i64(produced.read(), 7);
+    var replaced: HolderArray = HolderArray();
+    assert_eq_i64(observe(replaced.holders[index()].child, replaced.replace()), 7);
+    assert_eq_i64((i64) replaced.holders.len(), 0);
+    return 0;
+}

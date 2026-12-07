@@ -18,33 +18,6 @@ small cases, rather than a polynomial general packing algorithm.
 
 ## Compiler findings
 
-The remaining compiler limitation below is worked around by copying a shape
-into inline storage before accessing its orientation vector.
-
-Copying a class-valued field directly from an array element panics in
-`check_object_source_place` at `crates/skald-compiler/src/typeck/expression/place.rs`
-with `cast receiver was rejected above`:
-
-```ska
-from std::vec import Vec;
-class Holder {
-    values: Vec<i64>;
-    init() { self.values = Vec<i64>(); }
-}
-fn main() -> i64 {
-    var holders: Holder[] = Holder[](1u);
-    var values: Vec<i64> = holders[0].values;
-    return 0;
-}
-```
-
-Save this as `/tmp/array_field_repro.ska` and compile with
-`target/golden/skac /tmp/array_field_repro.ska -o /tmp/array_field_repro`.
-Copying `holders[0]` into a named `Holder` first avoids the panic. The solver
-uses that form when accessing a shape's orientation vector. Direct iteration
-over `shapes[kind].variants` also produced a `TYP046` cast-relative-field
-restriction, despite there being no source cast.
-
 ### Borrowed shared-array owner forwarding
 
 Initializer-alias regression testing also exposed a pre-existing, independent

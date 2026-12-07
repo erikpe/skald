@@ -1,0 +1,67 @@
+from std::test import assert_eq_i64;
+from std::vec import Vec;
+class Counts {
+    init() {} static destroyed: i64 = 0; static indices: i64 = 0; }
+fn index() -> i64 { Counts.indices = Counts.indices + 1; return 0; }
+fn values() -> Vec<i64> {
+    var result: Vec<i64> = Vec<i64>();
+    result.push(1); result.push(2); result.push(3);
+    return result;
+}
+class Holder {
+    prefix: i64;
+    values: Vec<i64>;
+    init() { self.prefix = 99; self.values = values(); }
+    destroy { Counts.destroyed = Counts.destroyed + 1; }
+}
+fn make() -> Holder[] { return Holder[](1u); }
+fn early_return() -> i64 {
+    for (v in make()[index()].values) { return v; }
+    return -1;
+}
+fn main() -> i64 {
+    var holders: Holder[] = make();
+    var copied: Vec<i64> = holders[index()].values;
+    copied.push(4);
+    assert_eq_i64((i64) holders[0].values.len(), 3);
+    var sum: i64 = 0;
+    // Iterate the field itself, rather than a copy of the containing object.
+    for (v in holders[index()].values) {
+        if (v == 1) { holders[0].values.push(4); }
+        sum = sum + v;
+    }
+    assert_eq_i64(sum, 10);
+    assert_eq_i64(Counts.indices, 2);
+    assert_eq_i64(holders[0].prefix, 99);
+    sum = 0;
+    for (v in holders[index()].values) {
+        holders = Holder[](0u);
+        assert_eq_i64(Counts.destroyed, 0);
+        if (v == 2) { continue; }
+        sum = sum + v;
+    }
+    assert_eq_i64(sum, 8);
+    assert_eq_i64(Counts.destroyed, 1);
+    var owner: shared Holder[] = new Holder[](1u);
+    sum = 0;
+    for (v in owner->[index()].values) {
+        owner = new Holder[](0u);
+        assert_eq_i64(Counts.destroyed, 1);
+        sum = sum + v;
+    }
+    assert_eq_i64(sum, 6);
+    assert_eq_i64(Counts.destroyed, 2);
+    sum = 0;
+    for (v in make()[index()].values) {
+        assert_eq_i64(Counts.destroyed, 2);
+        sum = sum + v;
+    }
+    assert_eq_i64(sum, 6);
+    assert_eq_i64(Counts.destroyed, 3);
+    for (v in make()[index()].values) { break; }
+    assert_eq_i64(Counts.destroyed, 4);
+    assert_eq_i64(early_return(), 1);
+    assert_eq_i64(Counts.destroyed, 5);
+    assert_eq_i64(Counts.indices, 7);
+    return 0;
+}

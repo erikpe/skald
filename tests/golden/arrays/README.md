@@ -24,6 +24,13 @@ construction, shared allocation, base calls, and generic specialization. It
 checks nested/shared/optional storage, descriptor replacement versus detached
 backing anchors, one-time index evaluation, absence of argument copies, cleanup,
 and rejected value/slice/access/type mismatches, including unoptimized MIR.
+`fields.golden.toml` covers class-valued fields selected from array elements:
+copy construction, assignment, arguments/results, grouping, nested and inherited
+projections, base slicing, dynamic dispatch and exact field identity. It checks
+direct iteration of generic fields without copying the containing element,
+one-time index evaluation, retained inline/shared/produced backing, loop exits,
+and ordinary access/privacy diagnostics. Native cases run with optimized and
+unoptimized MIR.
 Lifecycle and value traces remain exact external byte expectations.
 
 Run this group with `scripts/golden.sh --filter 'arrays/**'` and audit compiler

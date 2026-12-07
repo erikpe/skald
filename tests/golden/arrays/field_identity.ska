@@ -1,0 +1,49 @@
+from std::test import assert_eq_i64;
+interface Reader { fn read() -> i64; }
+class Base implements Reader {
+    value: i64;
+    init() { self.value = 7; }
+    virtual fn read() -> i64 { return self.value; }
+    fn inherited() -> i64 { return self.read(); }
+}
+class Derived extends Base {
+    extra: i64;
+    init() { super(); self.extra = 11; }
+    override fn read() -> i64 { return self.extra; }
+}
+class Nested {
+    prefix: i64;
+    leaf: Derived;
+    init() { self.prefix = 99; self.leaf = Derived(); }
+}
+class HolderBase {
+    prefix: i64;
+    nested: Nested;
+    init() { self.prefix = 100; self.nested = Nested(); }
+}
+class Holder extends HolderBase {
+    suffix: i64;
+    init() { super(); self.suffix = 101; }
+}
+fn dispatched(ref base: Base) -> i64 { return base.read(); }
+fn interfaced(ref value: Reader) -> i64 { return value.read(); }
+fn identity(ref value: Obj) -> i64 {
+    if (value is Derived) { return ((Derived) value).extra; }
+    return -1;
+}
+fn main() -> i64 {
+    var holders: Holder[] = Holder[](1u);
+    assert_eq_i64(holders[0].nested.leaf.read(), 11);
+    assert_eq_i64(holders[0].nested.leaf.inherited(), 11);
+    assert_eq_i64(dispatched(holders[0].nested.leaf), 11);
+    assert_eq_i64(identity(holders[0].nested.leaf), 11);
+    assert_eq_i64(interfaced(holders[0].nested.leaf), 11);
+    var sliced: Base = holders[0].nested.leaf;
+    assert_eq_i64(sliced.read(), 7);
+    var whole: Derived = (holders[0].nested.leaf);
+    assert_eq_i64(whole.read(), 11);
+    assert_eq_i64(holders[0].prefix, 100);
+    assert_eq_i64(holders[0].nested.prefix, 99);
+    assert_eq_i64(holders[0].suffix, 101);
+    return 0;
+}

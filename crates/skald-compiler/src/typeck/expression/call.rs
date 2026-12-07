@@ -166,10 +166,12 @@ impl CallableChecker<'_, '_> {
                                         "array-element receiver must retain exact provenance"
                                     )
                                 };
+                                let class = place.class();
                                 super::object_view::ObjectViewSource::ArrayElement {
                                     element,
+                                    projections: place.path.projections,
                                     dynamic_class,
-                                    class: place.class(),
+                                    class,
                                     span: call.receiver_span,
                                 }
                             }

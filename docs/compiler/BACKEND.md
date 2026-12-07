@@ -936,6 +936,14 @@ calls, branches and frame actions. Independent verifiers check selected,
 placement and physical products. No phase infers language operations from
 assembly text or relies on undeclared scratch state.
 
+Register-move identity translation distinguishes ranges ending or continuing
+through a move boundary from ranges beginning there. Beginning ranges describe
+post-edit residences: a move chain can overwrite a source register with another
+value at the same boundary. When prior contents are unavailable, translation
+uses a newly starting destination range before a newly starting source hint.
+The independent placement checker still verifies every translated move against
+actual register contents.
+
 Copy, construction, object-result, full-expression, and cleanup ordering are
 not rediscovered here. Verified MIR names the selected operation, target
 place, and order. Copy construction and assignment lower the selected base

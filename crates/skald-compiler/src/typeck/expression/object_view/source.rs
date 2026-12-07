@@ -115,6 +115,7 @@ pub(in crate::typeck) enum ObjectViewSource {
     },
     ArrayElement {
         element: Box<crate::hir::HirArrayElementPlace>,
+        projections: Vec<crate::object_path::ObjectProjection>,
         dynamic_class: crate::identity::ClassId,
         class: crate::identity::ClassId,
         span: Span,
@@ -307,19 +308,26 @@ impl ObjectViewSource {
             }
             Self::ArrayElement {
                 element,
+                mut projections,
                 dynamic_class,
                 class: _,
                 span,
-            } => HirObjectView {
-                source: HirViewSource::ArrayElement(element),
-                origin: Box::new(HirObjectOrigin::Produced {
-                    dynamic_class,
+            } => {
+                projections.extend(target_projections);
+                HirObjectView {
+                    source: HirViewSource::ArrayElement {
+                        element,
+                        projections,
+                    },
+                    origin: Box::new(HirObjectOrigin::Produced {
+                        dynamic_class,
+                        span,
+                    }),
+                    target,
+                    access,
                     span,
-                }),
-                target,
-                access,
-                span,
-            },
+                }
+            }
         }
     }
 }
@@ -428,6 +436,7 @@ impl CallableChecker<'_, '_> {
                 }
                 Some(ObjectViewSource::ArrayElement {
                     element,
+                    projections: Vec::new(),
                     dynamic_class: class,
                     class,
                     span: checked.span,
@@ -494,6 +503,29 @@ impl CallableChecker<'_, '_> {
                     );
                     return None;
                 };
+                if matches!(
+                    access.receiver,
+                    crate::resolve::ResolvedObjectReceiver::ArrayElement { .. }
+                ) {
+                    let receiver =
+                        access
+                            .receiver
+                            .clone()
+                            .project_field(access.field, class, access.span);
+                    let checked = self.check_object_receiver(&receiver, ObjectPlaceUse::Alias)?;
+                    let super::super::CheckedReceiverCarrier::ArrayElement { element, place } =
+                        checked.carrier
+                    else {
+                        unreachable!("array-backed field must retain its element carrier");
+                    };
+                    return Some(ObjectViewSource::ArrayElement {
+                        element,
+                        projections: place.path.projections,
+                        dynamic_class: class,
+                        class,
+                        span: access.span,
+                    });
+                }
                 if matches!(
                     access.receiver,
                     crate::resolve::ResolvedObjectReceiver::Produced { .. }

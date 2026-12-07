@@ -1,0 +1,64 @@
+schema = 1
+
+[[test]]
+name = "copies"
+mode = "run"
+source = "field_copies.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "copies_unoptimized"
+mode = "run"
+source = "field_copies.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "identity"
+mode = "run"
+source = "field_identity.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "identity_unoptimized"
+mode = "run"
+source = "field_identity.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "iteration"
+mode = "run"
+source = "field_iteration.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "iteration_unoptimized"
+mode = "run"
+source = "field_iteration.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "reject_readonly"
+mode = "compile-fail"
+source = "field_reject_readonly.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP018]" } }
+
+[[test]]
+name = "reject_private"
+mode = "compile-fail"
+source = "field_reject_private.ska"
+expect = { stderr = { match = "contains", inline = "error[RES031]" } }

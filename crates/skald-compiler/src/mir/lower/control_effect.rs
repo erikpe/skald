@@ -295,7 +295,7 @@ fn view_source_contains_control_effect(source: &HirViewSource) -> bool {
         | HirViewSource::Static { .. }
         | HirViewSource::Forwarded { .. }
         | HirViewSource::Shared { .. } => false,
-        HirViewSource::ArrayElement(_) => true,
+        HirViewSource::ArrayElement { .. } => true,
         HirViewSource::AnchoredShared { source, .. } => {
             shared_source_contains_control_effect(source)
         }
