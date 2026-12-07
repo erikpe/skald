@@ -153,8 +153,8 @@ but importing a C image library or GUI directly is not a one-line extern change.
 
 ## Math library: the highest-value addition
 
-The [standard math design proposal](STANDARD_MATH_DESIGN_PROPOSAL.md) owns the
-proposed general-purpose library direction. The inventory below records Traci's
+The [frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md) owns the
+accepted general-purpose library direction. The inventory below records Traci's
 requirements; it does not define or limit that library's API or semantics.
 
 The complete `Math.*` symbol inventory in the Java sources is `PI`, `abs`,

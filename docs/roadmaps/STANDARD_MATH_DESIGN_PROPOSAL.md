@@ -1,9 +1,17 @@
 # Standard Math Library Design Proposal
 
-Status: proposed; not an implemented or frozen language contract.
+Status: accepted and frozen on 2026-12-07; implementation has not started.
 Assessment baseline: Skald `27383e9c`, inspected on 2026-12-07.
-Next step: review the API and numerical contracts, then create an implementation
-roadmap. Record its implementation baseline before changing compiler/runtime code.
+Accepted design revision: `0dfb3978`, with the freeze recorded in this change.
+Delivery: [standard math implementation roadmap](STANDARD_MATH_ROADMAP.md).
+Next step: implement the conformance fixtures and API coverage manifest.
+
+The public surface, numerical policies, accuracy classes and implementation
+boundaries below are settled for implementation. Changes to these decisions
+require an explicit design revision; implementation convenience or host-library
+defaults do not supersede them. Frozen design does not imply compiler support.
+The [status matrix](../language/STATUS.md) owns current availability, and the
+roadmap owns task ordering and progress.
 
 ## Purpose and scope
 
@@ -13,7 +21,7 @@ common primitives. Application compatibility, including the
 [Traci port](TRACI_PORT_FEASIBILITY.md), must be implemented on top of this
 contract rather than determining it.
 
-The proposed first complete scope includes binary64 elementary and hyperbolic
+The frozen initial complete scope includes binary64 elementary and hyperbolic
 functions, accurate small-argument exponential/logarithmic functions, rounding,
 roots and powers, fused multiply-add, remainders, exponent decomposition,
 error functions, classification, adjacent representable values, total
@@ -60,7 +68,7 @@ recoverable floating exceptions. It does not change the rounding mode or flush
 subnormal values to zero. Trusted foreign code must restore the supported
 floating environment before returning to Skald, as required for existing
 primitive arithmetic too. No per-call save/restore of that environment is
-proposed.
+included.
 
 ## Public organization
 
@@ -96,7 +104,7 @@ fn main() -> i64 {
 }
 ```
 
-## Proposed numerical API
+## Frozen numerical API
 
 Each name in a grouped row denotes a separate ordinary public function with
 the stated signature. All parameters are by value. These APIs produce no
@@ -529,7 +537,7 @@ traces. Decline expansion for changed wrapper bodies and use ordinary checked
 calls; never bypass unexpected source behavior. Do not widen the existing
 public intrinsic/function-value contract merely to avoid wrapper calls.
 
-Proposed layers and owners:
+Frozen layers and owners:
 
 | Layer | Responsibility |
 | --- | --- |
@@ -724,7 +732,7 @@ gate is `make check`, with `make msrv-check` when Rust support/manifests are
 affected. The roadmap should give precise focused commands as their targets
 and test paths land. Do not add a separate CI system for math.
 
-## Relationship to Niflheim and implementation sequencing
+## Relationship to Niflheim and delivery
 
 Niflheim's `std/math.nif` and `runtime/src/math.c` are useful references for
 scalar runtime wiring and explicit NaN/zero-aware min/max. Its API is a smaller
@@ -735,26 +743,14 @@ relevant cases, not its public contract wholesale. The existing
 already establish scalar libm ABI feasibility; they do not qualify this design's
 accuracy, breadth, intrinsic lowering or normal linker integration.
 
-Suggested dependency order for a later implementation roadmap:
+The [implementation roadmap](STANDARD_MATH_ROADMAP.md) divides delivery into
+PR-sized tasks, owns the baseline and artifact ledger, and defines qualification,
+performance and cumulative closure gates. No Traci work is a prerequisite.
 
-1. Freeze module/API names, special-case/accuracy tables, constant bits, result
-   classes and the runtime/link policy. Prepare independent numeric fixtures.
-2. Establish representation helpers/constants and the validated intrinsic/
-   forwarder path through checked compiler phases, including function values.
-3. Deliver efficient exact operations, rounding, selection, square root,
-   decomposition/scaling and correctly rounded FMA with baseline fallback.
-4. Deliver the complete qualified elementary, hyperbolic and error-function
-   surface plus `powi` and composed angle conversions, using the shared link path.
-5. Complete numerical qualification, emitted-code/performance review, negative
-   verification coverage and living documentation; close the cumulative roadmap.
-
-These are ordering boundaries, not claims that each item fits a single PR.
-The roadmap must split work by phase/library ownership and preserve a working,
-reviewable implementation at each boundary. No Traci work is a prerequisite.
-
-Review should explicitly accept the propagating `min`/`max` policy, the two
+The accepted review decisions are the propagating `min`/`max` policy, two
 named rounding policies, zero-preserving signum, invalid-bound clamp panic,
 representation ordering, specified `powi` sequence, qualified-libm accuracy
-model, namespace-class constants and the narrow intrinsic-forwarder mechanism.
-These are concrete proposed choices; none should be silently replaced by the
-host library's defaults during implementation.
+model, namespace-class constants and narrow intrinsic-forwarder mechanism.
+They were approved together with the general-purpose scope and preservation of
+existing Skald floating-point decisions. This freeze changes documentation
+status and delivery planning; it introduces no library or compiler behavior.

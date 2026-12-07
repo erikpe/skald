@@ -1,0 +1,662 @@
+# Standard Math Library Implementation Roadmap
+
+Status: planned; M00 is next. No implementation task is complete.
+Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
+Planning and provisional implementation baseline:
+`0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
+No standard-math implementation exists at this boundary. Before M00's first code
+change, record the actual last preceding commit as the confirmed implementation
+baseline and retain this planning boundary for cumulative review. Record any
+intervening documentation or unrelated changes separately. The freeze/roadmap
+change itself is documentation.
+
+Deliver the complete frozen scalar API with predictable binary64 behavior,
+ordinary addressable functions, efficient direct lowering, normal executable
+linkage and independent numerical qualification. The roadmap sequences delivery;
+the design owns semantics, names, signatures, result layouts and accuracy classes.
+
+## Scope and invariants
+
+- Deliver every frozen `std::math` function, mathematical constant, inline result
+  class and `std::f64` addition. A small subset sufficient for Traci is not closure.
+- Preserve existing exact typing, nearest/ties-even arithmetic, subnormals,
+  checked casts, source evaluation order, optional/ownership behavior and
+  non-unwinding panic policy. Do not expose `errno` or floating exception flags.
+- Keep public functions ordinary and usable through existing function values.
+  Direct forwarder expansion is certified structural lowering, independent of
+  MIR optimization profile; changed bodies use ordinary calls.
+- Preserve source spans, callable identity where required, static-effect
+  discovery, reachable definitions, runtime traces and deterministic products.
+- Keep mathematical constants independently rounded, representation operations
+  bit-exact and numerical NaN payload freedom unchanged. Do not fold using host
+  libm, contract ordinary multiply/add, change `powi` order or enable fast-math.
+- Carry closed operation identities and verified signatures/effects through
+  HIR, preliminary/final MIR, shared LIR, selection and physical verification.
+  Neither arbitrary externs nor same-spelled user functions acquire math purity.
+- Land working vertical slices. Register new executable leaves only when their
+  complete path works; do not admit unsupported operations behind phase gates.
+- No new syntax, primitive method lookup, broad inliner, generic function system,
+  unsafe pointer/buffer interop, integer number theory, vector math or Traci port.
+
+## Baseline and ownership findings
+
+At the baseline, `std/std/f64.ska` contains ordinary bit-conversion wrappers,
+two canonical private intrinsics and `BoxF64`. There is no `std::math` module.
+The closed intrinsic enum/registry, canonical module identities, HIR/MIR numeric
+models and all checked lower-phase consumers need deliberate extensions.
+The driver links the runtime archive without `-lm`; the runtime exports an
+exact symbol inventory under ABI version 9. There is no math runtime owner.
+
+The inspected Niflheim `std/math.nif`, `runtime/src/math.c` and math tests are
+useful plumbing references. Their smaller API, C-round policy and same-libm
+comparisons do not replace the frozen contract or independent reference data.
+
+| Existing owner | Math responsibility |
+| --- | --- |
+| `std/std/` | Public functions/constants, private leaves, ordinary composition and inline results |
+| Compiler `module`, `intrinsic`, `resolve`, `typeck` | Canonical identities, declarations, signature checking and wrapper certification |
+| Compiler `hir`, `mir`, `passes/static_lifecycle` | Typed math vocabulary, lowering, independent verification, retention and observable effects |
+| Compiler `backend/lir`, planning/lowering, `backend/x86_64_sysv/native` | Shared operation publication, instruction/runtime recipes, constraints, clobbers and physical checks |
+| Compiler `driver/toolchain`, `runtime/` | Ordered math linkage, stable primitive C adapters, strict build configuration and compatibility |
+| `crates/skald-binary64` | Existing target-independent evaluation authority; extend only when exact folding is separately proved |
+| `tests/golden/`, `tests/runtime/`, `scripts/`, owner-local Rust tests | Source observations, C ABI behavior, independent corpora, replay and measurements |
+
+Maintain concise Rust facades, cohesive private modules and owner-local tests
+under the repository's Rust module-structure skill. Do not grow a central enum,
+registry or emitter into a second math implementation. Reuse shared signature
+facts while keeping validators independent of their producers.
+
+## Settled delivery mechanics
+
+### Runtime compatibility
+
+Retain ABI version 9 and its existing marker for additive primitive math
+exports. They do not change existing layouts, signatures, trace state or
+ownership assumptions. Newly compiled math programs reference their required
+prefixed symbols; an older version-9 archive missing them must fail linking
+without replacing an existing output artifact. Existing version-8/version-9
+incompatibility checks remain intact.
+
+Extend the exact runtime symbol inventory as each real adapter lands; do not
+pre-export stubs for future functions. An actual incompatible runtime change
+would require an explicit design/roadmap revision and the coordinated marker,
+header, backend and test transition specified by the runtime ABI contract.
+M08 introduces target-owned `-lm` after the archive, through the shared
+toolchain used by the CLI and golden runner. No user linker wrapper is required.
+
+### Data and test placement
+
+Use the existing golden ownership rules: generator/schema/provenance inputs
+belong under the non-discovered `tests/golden/oracles/standard_math/`; actual
+programs/specs under `tests/golden/standard_math/`, with imported providers under
+`cases/` and spec-owned external data. Do not leave future programs orphaned in
+the discovered tree. Every added family owns executable tests when it lands.
+
+M00 fixes the reference record format, generator interface and exact-bit corpus
+checks. MPFR is a regeneration-only dependency. Ordinary validation checks the
+retained data and executes native consumers without installing/running MPFR.
+Track coverage by exact public identity, signature, semantic category, owning
+task and fixture provenance, including all constants and result fields. This
+manifest is validation evidence, not a second language authority or codegen registry.
+
+## Progress
+
+- [ ] M00 — Independent reference fixtures and coverage manifest
+- [ ] M01 — Constants and inline result classes
+- [ ] M02 — Typed absolute-value vertical slice
+- [ ] M03 — Certified intrinsic-forwarder expansion
+- [ ] M04 — Binary64 classification, navigation and total comparison
+- [ ] M05 — Sign, selection and clamp policies
+- [ ] M06 — Integral rounding and fractional parts
+- [ ] M07 — Native correctly rounded square root
+- [ ] M08 — Strict math runtime/linkage and fused multiply-add
+- [ ] M09 — Exact floating remainders
+- [ ] M10 — Binary decomposition and scaling
+- [ ] M11 — Exponentials and logarithms
+- [ ] M12 — Real roots, magnitude and floating powers
+- [ ] M13 — Trigonometry, paired results and angle conversion
+- [ ] M14 — Inverse trigonometry and branch cuts
+- [ ] M15 — Hyperbolic and inverse hyperbolic functions
+- [ ] M16 — Error functions and complementary tails
+- [ ] M17 — Specified integer exponentiation
+- [ ] M18 — Complete numerical qualification and composition audit
+- [ ] M19 — Emitted-code and performance acceptance
+- [ ] M20 — Cumulative review, cleanup and closure
+
+## PR-sized implementation sequence
+
+All tasks include their corresponding living documentation and availability
+updates. Detail checkboxes and summary boxes are checked only after the actual
+results, focused tests and exit criteria pass. A listed task is one primary
+responsibility; if implementation uncovers a substantially larger boundary,
+split it explicitly before expanding the active change.
+
+### M00 — Independent reference fixtures and coverage manifest
+
+**Purpose:** establish reproducible numerical expectations before runtime
+results can influence the oracle or acceptance thresholds.
+
+- [ ] Add the complete public-identity/signature/constant/result inventory and
+  category-to-task coverage manifest from the frozen design.
+- [ ] Add a small reference generator with recorded MPFR/tool versions, exact
+  input bits, convergence procedure, exponent/subnormal handling and deterministic
+  case selection. Include independent validation of raw-bit and NaN fixture data.
+- [ ] Retain independently rounded constant bits, exact boundary cases and an
+  initial qualified-function corpus. Generate additional hard cases with each
+  owning family, without replacing the initial acceptance set.
+- [ ] Add finite/classification/sign-aware comparison support. Unexpected NaN,
+  infinity and wrong zero signs must fail deliberately. Separate exact results,
+  the four/eight-step qualification thresholds and specified compositions.
+- [ ] Add `make math-reference-test` for dependency-free retained-data/tooling
+  checks and include it in ordinary validation. Document optional regeneration;
+  do not make MPFR a normal build/test dependency.
+- [ ] Establish focused `docs/language/MATH.md` as the frozen source contract,
+  retaining explicit availability boundaries and links to the design/roadmap.
+
+**Tests:** `make math-reference-test`, `make docs-check`; generator/schema tests
+must reject corrupted bits/categories, unresolved convergence, stale manifest
+entries and NaN-tolerant comparisons. Regenerate a sample twice and compare bytes.
+
+**Exit criteria:** all frozen public entries are inventoried, constant/reference
+provenance is retained, normal checks need no MPFR, and no library behavior is
+claimed implemented. Record the confirmed first-code baseline here.
+
+### M01 — Constants and inline result classes
+
+**Purpose:** land the ordinary-source storage/layout boundary without compiler
+math operations or speculative native APIs.
+
+- [ ] Add `std::math::Constants`, `std::f64::Limits`, `SinCos` and
+  `ExponentParts` with the exact fields, private namespace-class initializers
+  and independently rounded bits required by the design.
+- [ ] Use existing final static fields, inline classes, bit construction and
+  synthesized lifecycle. Add no top-level constant syntax or eager heap caches.
+- [ ] Add `standard_math` specs/providers with unambiguous ownership and update
+  standard-library/module documentation for the implemented subset.
+
+**Tests:** math goldens for every constant bit pattern, public field/type/privacy
+rules, static reachability, ordinary result construction/copy/assignment and
+parameter/result transport; `make docs-check`.
+
+**Exit criteria:** constants and result types compile and execute through the
+existing pipeline, with no Skald heap allocation or custom native result ABI.
+
+### M02 — Typed absolute-value vertical slice
+
+**Purpose:** prove the complete pure-math operation path with one exact,
+small operation before generalizing its consumers.
+
+- [ ] Add the canonical math module identity and private abs leaf, plus an
+  ordinary public `abs` wrapper. Reject spoofed paths, signatures and visibility.
+- [ ] Carry abs through typed HIR, preliminary/final MIR, effect extraction,
+  retention, dumps, shared LIR publication, selected and physical verification.
+- [ ] Lower to sign-bit clearing using existing integer/bit machinery. Preserve
+  every non-sign bit, including signaling NaN payload bits; use no C call.
+- [ ] Keep operation/signature/effect facts cohesive and typed; register no future
+  leaf whose executable path is not yet implemented.
+- [ ] Update intrinsic/compiler documentation and current availability.
+
+**Tests:** owner-local declaration, malformed-IR, static-effect and backend checks;
+exact-bit native abs cases; qualified/selective calls and ordinary function-value
+calls in both MIR profiles. Inspect the wrapper body's code and allocation absence.
+
+**Exit criteria:** abs is executable end to end; arbitrary externs gain no new
+purity. The wrapper remains an ordinary callable. Direct wrapper-call removal
+is explicitly due in M03, not asserted by this task.
+
+### M03 — Certified intrinsic-forwarder expansion
+
+**Purpose:** make cheap direct math calls efficient without changing public
+callability or depending on a broad inliner.
+
+- [ ] Certify exact canonical ordinary wrapper bodies containing only a return
+  of the designated validated intrinsic with unchanged primitive arguments.
+- [ ] Lower eligible direct calls structurally in both optimization profiles,
+  evaluating every argument once in source order. Apply the mechanism to abs
+  and eligible existing `to_bits`/`from_bits` wrappers.
+- [ ] Keep ordinary bodies for function values and indirect calls. Preserve
+  signature-based effects, reachability, source spans and required trace identity.
+- [ ] Changed wrappers, reordered/duplicated arguments, extra effects and
+  lookalikes must fall back to ordinary checked calls without losing behavior.
+- [ ] Document the certification boundary and replace any provisional M02
+  direct-call expectations. Do not retain duplicate expanded-call machinery.
+
+**Tests:** malformed certificate rejection; direct versus indirect calls;
+side-effecting/nested argument order; changed-body/static-effect cases; compile
+and assembly determinism. Direct abs/bit conversion must have no wrapper or
+runtime call in either MIR profile.
+
+**Exit criteria:** one certified mechanism provides direct lowering while all
+ordinary function-reference behavior and fallback effects remain observable.
+
+### M04 — Binary64 classification, navigation and total comparison
+
+**Purpose:** deliver exact representation queries using the established pure
+leaf and direct-call path.
+
+- [ ] Implement all eight classification/sign predicates, `next_up`,
+  `next_down` and `total_cmp` in `std::f64`, with private leaves where required
+  for the frozen direct-lowering expectations.
+- [ ] Use checked bit/integer lowering for classification and adjacency. Preserve
+  NaN bits for navigation, zero signs at subnormal endpoints and the exact
+  unsigned total-order-key definition.
+- [ ] Cover bool/i64 result signatures and verification without conflating
+  numerical equality, representation equality or existing operator evidence.
+- [ ] Document the additions and explicit sorting-comparator use.
+
+**Tests:** exact-bit signed/signaling NaNs; every representation class and
+endpoint; comparator antisymmetry/transitivity samples; direct/function-value
+calls; malformed result signatures. Inspect direct code for no runtime calls.
+
+**Exit criteria:** every frozen representation helper is implemented and its
+raw-bit semantics agree across source execution and independent fixture checks.
+
+### M05 — Sign, selection and clamp policies
+
+**Purpose:** make the frozen NaN, zero and interval policies explicit in source
+and verified lowering.
+
+- [ ] Implement `copysign`, zero-preserving `signum`, propagating `min`/`max`,
+  and `min_number`/`max_number`, using the direct math path as appropriate.
+- [ ] Implement ordinary `clamp` with bound validation, the fixed panic message,
+  NaN-value propagation and in-range zero preservation.
+- [ ] Preserve panic/static effects for clamp; do not certify its body as a
+  pure primitive forwarder or substitute incompatible target min/max behavior.
+- [ ] Update selection/sign contracts and availability in living documentation.
+
+**Tests:** both argument orders for NaNs, signed zeros and infinities; exact
+bit preservation for copysign; clamp invalid and equal-zero bounds, NaN value
+with invalid bounds, argument effects, panic traces and static initializers.
+
+**Exit criteria:** all seven functions have their specified selection behavior;
+the only library precondition panic remains the documented clamp failure.
+
+### M06 — Integral rounding and fractional parts
+
+**Purpose:** implement every rounding policy without checked integer casts or
+an accidental dependency on the host's default `round` function.
+
+- [ ] Implement `floor`, `ceil`, `trunc`, `round_ties_even`,
+  `round_ties_away` and `fract` through exact bit/primitive lowering.
+- [ ] Preserve zero signs and already-integral large inputs, and handle NaNs,
+  infinities and subnormals under each operation's exact contract.
+- [ ] Stay within baseline target capabilities; add no unconditional SSE4.1
+  instruction or floating-environment mutation.
+- [ ] Document integer conversion as a separate explicit checked operation.
+
+**Tests:** ties and neighboring representable inputs, +/-0.5, large integral
+values, negative integral fractions, infinities/NaNs; successful/failing casts
+after rounding; both profiles and direct/function-value execution.
+
+**Exit criteria:** rounding and fract match exact fixtures, preserve specified
+signs and introduce no hidden range panic or higher-ISA requirement.
+
+### M07 — Native correctly rounded square root
+
+**Purpose:** add a real native floating math instruction under the full checked
+target pipeline before introducing runtime-backed math.
+
+- [ ] Add the private sqrt leaf and ordinary public wrapper with typed verified
+  semantics, native instruction recipes and independent physical checks.
+- [ ] Specify scalar register operands/clobbers, result production and the
+  existing default binary64 environment; retain -0 and subnormal behavior.
+- [ ] Keep NaN-domain results executable. Do not add host-based constant folding
+  or reciprocal-square-root approximations.
+- [ ] Update native/compiler/language documentation together.
+
+**Tests:** independent rounded results including tiny/subnormal/boundary inputs,
+negative-domain NaNs and -0; malformed recipes, direct/indirect calls, and
+assembly checks requiring no runtime/wrapper call for direct sqrt.
+
+**Exit criteria:** direct sqrt uses baseline native binary64 square root and
+passes exact reference cases through the checked pipeline.
+
+### M08 — Strict math runtime/linkage and fused multiply-add
+
+**Purpose:** establish the shared native math boundary with one operation that
+requires correct fallback on the baseline CPU.
+
+- [ ] Add a cohesive C math header/source owner with a prefixed primitive FMA
+  adapter; retain ABI version 9 under the additive policy above.
+- [ ] Add target-owned `-lm` after the archive through the shared toolchain;
+  update driver/golden links, exact symbol checks and runtime build records.
+- [ ] Reject incompatible fast-math/finite-only math builds and integrate a
+  focused C math harness into `make runtime-test`.
+- [ ] Add typed ternary FMA leaf/lowering and the ordinary public function.
+  Use the qualified libm fallback on the baseline; no unconditional FMA3/AVX.
+- [ ] Preserve single rounding and call clobbers; do not contract ordinary
+  multiply/add. Document linkage, symbols and compatibility tests.
+
+**Tests:** C and source independent exact FMA cases, overflow cancellation and
+fused/unfused differences; call/signature/clobber checks; normal CLI/golden
+links; math code against pre-math version-9 archive; existing incompatible-marker
+and artifact-preservation tests; rejected strictness-breaking builds.
+
+**Exit criteria:** baseline FMA and normal executable math linkage work without
+user flags, and missing symbols fail safely. Optional hardware FMA selection
+may remain deferred unless an existing explicit target capability supports it.
+
+### M09 — Exact floating remainders
+
+**Purpose:** implement quotient-policy-specific remainders without unsafe
+floating quotient/subtraction compositions.
+
+- [ ] Add `rem_trunc` and `remainder_nearest` leaves, runtime adapters and
+  ordinary public wrappers, extending the exact export/dependency inventories.
+- [ ] Preserve zero signs, quotient ties, huge ratios and all nonfinite rules.
+  Leave integer `%` and floating operator syntax unchanged.
+- [ ] Document the distinction from floor integer remainder and native mapping.
+
+**Tests:** exact raw-bit remainder fixtures, ties, extreme exponent ratios,
+signed zeros/infinities/NaNs, both profiles, and normal executable linkage.
+
+**Exit criteria:** both remainder policies return exact specified results and
+do not derive the quotient by first rounding `x/y` to a float.
+
+### M10 — Binary decomposition and scaling
+
+**Purpose:** deliver exact binary exponent manipulation with an unrestricted
+Skald `i64` exponent and an ordinary inline result.
+
+- [ ] Implement `split_exponent` using exact bit logic and `ExponentParts`;
+  fix exponent zero for nonfinite/zero cases as designed.
+- [ ] Implement `scale_pow2` with final-only rounding, correct gradual underflow
+  and guards before any native exponent narrowing. Extend adapters only if used.
+- [ ] Use ordinary result construction; expose no C pointer-output or aggregate ABI.
+- [ ] Document exponent conventions, subnormal endpoints and recomposition.
+
+**Tests:** all exponent transitions, minimum subnormal, zero/nonfinite outputs,
+recomposition, halfway underflow cases and both `i64` exponent extremes; inline
+return/copy/static composition and symbol/type checks.
+
+**Exit criteria:** decomposition/scaling satisfy their exact/rounded contracts
+for boundary fixtures without exponent truncation or spurious intermediate overflow.
+
+### M11 — Exponentials and logarithms
+
+**Purpose:** deliver the complete exponential/logarithmic family with the
+accurate small-argument operations included from the start.
+
+- [ ] Add `exp`, `exp2`, `exp_m1`, `ln`, `log2`, `log10` and `ln_1p` through
+  qualified scalar adapters and the established pure leaf/wrapper path.
+- [ ] Add independent family fixtures, domain/pole/zero cases and retained
+  accuracy observations using the frozen four-step corpus threshold.
+- [ ] Extend exact symbol inventories, public coverage and source documentation;
+  do not add natural-log aliases or naive helper substitutions.
+
+**Tests:** tiny inputs lost by `1+x` or `exp(x)-1`, endpoints, final overflow/
+underflow, domain NaNs, both profiles, direct/function-value calls and C linkage.
+
+**Exit criteria:** every family entry is usable and qualified against independent
+data, with no undocumented domain panic or changed helper accuracy contract.
+
+### M12 — Real roots, magnitude and floating powers
+
+**Purpose:** implement real-power/magnitude semantics including their nontrivial
+special-case ordering and scaling requirements.
+
+- [ ] Add `cbrt`, `hypot` and `pow` through qualified adapters and ordinary wrappers.
+- [ ] Cover negative real cube roots, hypot's infinity-over-NaN rule, and every
+  ordered pow special case, including odd/integral classification without casts.
+- [ ] Retain independent accuracy evidence: four steps for cbrt/hypot and eight
+  for real pow on the agreed corpus, with classification/sign checks separate.
+- [ ] Update exports and public documentation without replacing sqrt or adding
+  a power operator.
+
+**Tests:** premature-square overflow/underflow cases, NaN/infinity combinations,
+negative bases and nonintegral exponents, parity near `2^53`, signed underflow
+and zero results; direct/indirect calls and exact/qualified fixture replay.
+
+**Exit criteria:** roots/magnitude/power conform to the frozen real-valued API;
+no integer exponent cast or textbook hypot replacement hides exceptional cases.
+
+### M13 — Trigonometry, paired results and angle conversion
+
+**Purpose:** deliver forward angular functions and ordinary multi-result use
+without requiring a nonstandard native paired-output ABI.
+
+- [ ] Add `sin`, `cos`, `tan` and `sin_cos`, constructing `SinCos` inline from
+  scalar leaves initially. Do not require C `sincos` or exact paired-call identity.
+- [ ] Add `to_radians`/`to_degrees` as the specified one-multiply compositions
+  with independently rounded conversion factors.
+- [ ] Qualify large-argument range reduction and component results; extend
+  export/coverage inventories and angular documentation.
+
+**Tests:** huge finite angles, signed zeros/nonfinite inputs, near-pole cases,
+paired result transport/copy/static use, single evaluation of effectful input,
+and exact conversion-factor/composition fixtures.
+
+**Exit criteria:** all six entry points work with no paired-result heap box,
+new foreign aggregate signature or incorrect exact-zero assumption at rounded pi.
+
+### M14 — Inverse trigonometry and branch cuts
+
+**Purpose:** make principal ranges and signed branch-cut behavior explicit.
+
+- [ ] Add `asin`, `acos`, `atan` and `atan2(y,x)` through qualified adapters.
+- [ ] Normalize only where required for frozen special angular constants and
+  zero signs; preserve argument order and principal ranges.
+- [ ] Add complete sign/quadrant/domain fixtures and family qualification;
+  update exports and inverse-angle documentation.
+
+**Tests:** every signed-zero/infinity atan2 quadrant, endpoints and adjacent
+domain inputs, NaNs, independently rounded angular special results, ordinary
+range cases and direct/function-value argument order.
+
+**Exit criteria:** no branch-cut result or argument-order choice is delegated
+implicitly to an unchecked native convention.
+
+### M15 — Hyperbolic and inverse hyperbolic functions
+
+**Purpose:** round out general elementary math with stable real-domain
+hyperbolic operations.
+
+- [ ] Add `sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` through qualified
+  adapters with explicit zeros, poles, infinities and domain handling.
+- [ ] Include large finite inverse inputs that reject unsafe intermediate
+  squaring, plus tiny arguments and near-domain-boundary cases.
+- [ ] Extend exports, four-step family qualification and living documentation.
+
+**Tests:** independent finite fixtures, odd/even behavior samples, signed zeros,
+atanh +/-1 and adjacent inputs, acosh at/below 1, huge asinh/acosh, and normal links.
+
+**Exit criteria:** all six functions meet the frozen domains and corpus threshold
+without replacing stable libm algorithms with unsafe compositions.
+
+### M16 — Error functions and complementary tails
+
+**Purpose:** supply useful probability-library foundations without cancellation
+in complementary tails.
+
+- [ ] Add `erf` and `erfc` through qualified native leaves and ordinary wrappers.
+- [ ] Retain independent tail, underflow, zero/nonfinite and finite-accuracy cases;
+  do not implement erfc by subtracting erf from 1.0.
+- [ ] Extend exact exports, four-step family qualification and documentation.
+
+**Tests:** positive/negative tails, tiny erfc outputs, signed erf zeros, erfc
+zero/infinity endpoints, NaNs and representative function-value calls.
+
+**Exit criteria:** both error functions meet their distinct result contracts and
+qualification criteria, including complementary tails.
+
+### M17 — Specified integer exponentiation
+
+**Purpose:** deliver full-width integer powers with the accepted portable
+binary64 composition rather than lossy exponent conversion.
+
+- [ ] Implement ordinary `powi` using the frozen accumulator/factor order,
+  reciprocal-before-squaring rule and safe unsigned exponent magnitude.
+- [ ] Handle `i64::MIN`, exponent zero and all base classes without adding
+  checked-cast panics or runtime symbols.
+- [ ] Retain an independent sequence oracle and separate real-power error
+  observations; update documentation without implying a single-rounding guarantee.
+
+**Tests:** both integer extremes, parity beyond exact f64 integer range,
+negative/signed-zero/infinite/NaN bases, underflow/overflow and examples sensitive
+to multiplication order; both profiles and direct/function-value calls.
+
+**Exit criteria:** every result follows the specified binary64 sequence; no
+optimization substitutes real pow or reorders multiplications.
+
+### M18 — Complete numerical qualification and composition audit
+
+**Purpose:** demonstrate the whole public library's numerical and integration
+coverage before performance acceptance and closure.
+
+- [ ] Reconcile the complete M00 inventory with implemented source, constants,
+  leaves, runtime exports, specs and ordinary function-value signatures.
+- [ ] Publish per-function target/libc/compiler/flags/corpus provenance, observed
+  worst error, classification/sign failures and exact-result checks.
+- [ ] Replay the full independent corpus and add cross-family/native compositions,
+  static initializers, explicit casts, nested arguments and both MIR profiles.
+- [ ] Resolve failures within the frozen contracts. Record an explicit design
+  revision before any threshold exception; do not weaken the corpus silently.
+- [ ] Audit verification/effect/retention/dump coverage and document the completed
+  numerical surface with any remaining measured performance obligations.
+
+**Tests:** full math reference/native suite, malformed compiler products,
+strict-runtime C harnesses, direct/indirect/static/panic compositions and normal
+CLI/golden linkage. No live MPFR dependency in the ordinary gate.
+
+**Exit criteria:** every public entry has its required semantic and independent
+numeric evidence; there are no unqualified families, skipped failures or
+unknown coverage entries. Performance and cumulative closure remain pending.
+
+### M19 — Emitted-code and performance acceptance
+
+**Purpose:** verify the frozen efficiency expectations using final interfaces.
+
+- [ ] Add opt-in `make math-benchmark` over dynamic-input loops, dependent chains
+  and mixed kernels with consumed results; compare against an equivalently strict
+  C reference on the same host and retained input set.
+- [ ] Record assembly, call counts, Skald allocations, code size and repeated
+  timing observations under `tests/measurements/standard_math/`; index the record.
+- [ ] Require call-free direct abs/sign/classification/sqrt paths, no scalar or
+  paired-result Skald heap allocation, and one runtime path per direct scalar
+  libm call. Separate expected indirect-call overhead from direct lowering.
+- [ ] Fix bounded violations in their owning code; split substantial compiler
+  optimization work into an explicit task or separate discoveries record.
+- [ ] Document observed costs and numerical equivalence before timing conclusions.
+  Add no fast-math flags, broad inliner dependency or unsupported ISA requirement.
+
+**Tests:** replay math correctness, inspect native code in both profiles, run the
+opt-in benchmark repeatedly and verify consumed dynamic data prevents dead work.
+
+**Exit criteria:** the structural efficiency expectations pass and timings/code
+costs are reviewable. The frozen design sets no universal C/Skald timing ratio;
+unexplained material overhead must be attributed and resolved or explicitly
+recorded for review rather than hidden by an invented pass threshold.
+
+### M20 — Cumulative review, cleanup and closure
+
+**Purpose:** review the delivered library/compiler/runtime change as one whole
+and remove transitions before marking the roadmap complete.
+
+- [ ] Review baseline-to-HEAD `--stat`, `--name-status` and complete diffs,
+  including staged, unstaged and untracked work and any recorded baseline updates.
+- [ ] Reconcile all frozen API/semantics/accuracy/efficiency requirements and
+  task exits, independently reviewed certificates/verifiers and native recipes.
+- [ ] Audit the artifact ledger plus symbol/history searches for stubs, duplicate
+  math implementations, temporary admission gates, exported helper leaks,
+  allowances, stale names and abandoned instrumentation. Remove due transitions.
+- [ ] Confirm retained generators/corpora/benchmarks have documented ownership,
+  reproducibility and continuing purpose. Remove task codes from living code,
+  test names and documentation; retain them only in roadmap/archive history.
+- [ ] Reconcile living language/compiler/ABI/toolchain/testing/stdlib documentation
+  and the status matrix with the delivered library; retain findings needing
+  independent work in a separately indexed discoveries record.
+- [ ] After final fixes, run `make check` and applicable `make msrv-check` from
+  an artifact-free snapshot or clean checkout, then replay numerical qualification
+  and the final efficiency evidence. Record exact commands/results and endpoint.
+- [ ] Mark complete only after those checks pass. Archive this roadmap and the
+  completed design decision record, update both indexes and repair relative links.
+  Leave committing to the user unless explicitly requested.
+
+**Tests:** cumulative repository gates plus full math reference/golden/runtime
+and qualification replay; final documentation links and diff/format checks.
+
+**Exit criteria:** no required task, exit criterion or temporary artifact remains
+unresolved; reviewed baseline/endpoint, uncommitted changes and artifact
+dispositions are recorded, and current documentation describes actual behavior.
+
+## Ordering and dependencies
+
+The sequence above is the default review order, not a requirement to make
+unrelated families depend on one another.
+
+| Task | Required predecessors |
+| --- | --- |
+| M00 | Frozen design and confirmed baseline |
+| M01, M02 | M00 |
+| M03 | M02 |
+| M04, M05, M06, M07 | M01, M03 |
+| M08 | M01, M03, M07 |
+| M09 | M06, M08 |
+| M10 | M01, M04, M06, M08 |
+| M11, M12 | M08 |
+| M13 | M01, M08 |
+| M14, M15, M16 | M08 |
+| M17 | M01, M05, M06 |
+| M18 | M00–M17 |
+| M19 | M18 |
+| M20 | M19 and every earlier exit criterion |
+
+Shared compiler/runtime owners should land serially through coherent changes.
+After the native call path exists, numerical family datasets and reviews can
+advance independently. This dependency structure does not require delegation
+or simultaneous edits. No task depends on Traci, Doom, new native buffer interop
+or unrelated backend optimization work.
+
+## Validation interface and documentation ownership
+
+Each implementation task runs proportionate owner tests and the common focused
+math checks. Once present, use:
+
+```sh
+make math-reference-test
+make golden-filter GOLDEN_FILTER='standard_math/**'
+make compiler-test
+make runtime-test
+make docs-check
+```
+
+`make math-reference-test` is introduced by M00; `make math-benchmark` by M19.
+Neither target is claimed available in this planning change. Pure source/data
+tasks need only affected gates; compiler/runtime changes require their owner
+tests and applicable supported-toolchain checks. Before marking a PR-sized
+implementation task complete, run the documented full `make check` gate;
+also run `make msrv-check` when Rust targets/manifests/supported syntax are
+affected. Do not rerun extended unrelated benchmarks without new evidence.
+
+Current language rules belong in `docs/language/MATH.md`, the focused `f64`
+sections and `STATUS.md`; implementation facts belong in compiler math/phase,
+native, ABI and toolchain documentation. Maintain documentation indexes when
+adding files. Standard-library use belongs in `std/README.md` and the math
+golden README. Reusable tooling/measurement commands belong in their owning
+README/Makefile interfaces. No separate CI system is introduced.
+
+Exact math constant folding beyond existing primitive evaluation is not required
+for closure. Keep unsupported/approximate operations executable and do not
+introduce a duplicate host-dependent oracle in the optimizer. Optional later
+folding or ISA acceleration needs separately measured, contract-preserving work.
+
+## Artifact ledger and follow-up discipline
+
+No temporary implementation artifacts exist at roadmap creation. Record new
+transitions before their introducing task completes; use this ledger for bridges,
+duplicate paths, provisional checks, instrumentation, stubs and lint allowances.
+
+| Artifact / symbol | Introducing task / commit | Removal or review task | Final disposition |
+| --- | --- | --- | --- |
+| None at planning baseline | Freeze/roadmap change | M20 verifies absence | No implementation artifacts introduced |
+
+M02's ordinary public wrapper is permanent, not disposable scaffolding; M03
+removes direct-call overhead while preserving its function-value body. Reference
+generators, exact-bit data and opt-in measurements are permanent validation
+assets if replayable and owner-scoped. Do not populate the ledger with fictitious
+temporary code merely to fill the table.
+
+Record independent discoveries outside this roadmap when they arise, with
+evidence, priority, likely owner and a useful boundary. Create/index a discoveries
+record when there is an actual finding; do not expand an active math task into
+an unrelated compiler cleanup or optimization project.
