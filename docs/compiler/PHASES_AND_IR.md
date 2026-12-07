@@ -4169,8 +4169,33 @@ recipes and physical verification reuse the existing pure primitive operations.
 Ordinary malformed cast/bitwise verification applies to this normalized tree.
 Numerical comparison/arithmetic never touches the NaN payload.
 
-The public `abs` wrapper remains an ordinary addressable function. It currently
-has ordinary direct/indirect call costs; certified direct forwarder expansion
-remains frozen for later implementation. Native execution performs only bit
+The public `abs` wrapper remains an ordinary addressable function. Certified
+direct forwarders normalize at call checking; indirect calls keep ordinary
+callable bodies and costs. Native execution performs only bit
 operations, introduces no runtime symbol or allocation, and preserves every bit
 except sign. Arbitrary external functions retain their existing effect contract.
+
+## Certified intrinsic forwarders
+
+Direct calls to the canonical ordinary `std::math::abs`, `std::f64::to_bits`
+and `std::f64::from_bits` functions can use their validated intrinsic operation
+without an intervening wrapper call. This is structural type-checking/lowering,
+independent of MIR optimization settings. It adds no new intrinsic or runtime ABI.
+
+Certification queries the current resolved program by exact `FunctionId`,
+checks the canonical module/declaration identity, public/internal linkage, no
+locals and exactly one return of the designated same-module intrinsic leaf.
+Primitive value signatures/results must match and every argument must be its
+corresponding original parameter binding, once and in order. Other expression
+shapes, signature changes, extra statements/effects, recursion and lookalikes
+conservatively retain ordinary calls. There is no persistent certificate/cache,
+arbitrary-body inliner or source-spelling recognition in lower phases.
+
+Expanded calls use ordinary caller argument checking and source spans, feeding
+the same typed primitive construction used by direct private-leaf calls. Public
+declarations are never reclassified as intrinsics: their bodies are checked
+normally and retained for ordinary function references/indirect calls under the
+existing effects/reachability rules. Only certified pure primitive forwarding is
+removed. Changed bodies keep their calls, static effects, failures and trace
+frames. Argument effects and managed temporary cleanup retain ordinary full-
+expression order. No failing wrapper operation is bypassed by certification.

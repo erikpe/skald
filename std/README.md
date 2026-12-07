@@ -210,5 +210,6 @@ representation helpers remain frozen for later implementation. See the
 `std::math::abs(x: f64) -> f64` clears only the sign bit, preserving all other
 bits including signaling NaN payloads. Its private validated intrinsic normalizes
 to the existing checked primitive vocabulary. The public function supports normal
-function values and currently retains ordinary wrapper-call overhead. It requires
+function values. Certified direct calls avoid wrapper-call overhead; indirect
+calls retain the ordinary body and calling convention. It requires
 no libm/runtime change; other numerical functions remain pending.

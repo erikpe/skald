@@ -1,0 +1,9 @@
+intrinsic fn _abs(value: f64) -> f64;
+public class Effects {
+    static calls: i64 = 0;
+    init() {}
+}
+public fn abs(x: f64) -> f64 {
+    Effects.calls = Effects.calls + 1;
+    return _abs(x);
+}

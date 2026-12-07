@@ -22,6 +22,8 @@ fn abs(value: f64) -> f64 {
 
 fn main() -> i64 {
     var operation: fn(f64) -> f64 = math::abs;
+    var encode: fn(f64) -> u64 = to_bits;
+    var decode: fn(u64) -> f64 = from_bits;
     var samples: u64[] = u64[]{0u, 1u, 0x000fffffffffffffu, 0x0010000000000000u,
         0x3ff0000000000000u, 0x7fefffffffffffffu, 0x7ff0000000000000u,
         0x7ff0000000000001u, 0x7ff8000000000000u, 0x7fffffffffffffffu};
@@ -32,6 +34,7 @@ fn main() -> i64 {
         var negative: f64 = from_bits(expected | 0x8000000000000000u);
         assert_eq_u64(to_bits(magnitude(negative)), expected);
         assert_eq_u64(to_bits(operation(negative)), expected);
+        assert_eq_u64(encode(operation(decode(expected | 0x8000000000000000u))), expected);
         i = i + 1;
     }
     assert_eq_u64(to_bits(State.zero), 0u);

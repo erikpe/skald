@@ -30,7 +30,11 @@ impl CallableChecker<'_, '_> {
             .declarations
             .get(call.function)
             .expect("resolved direct-call target must exist");
-        if let crate::resolve::ResolvedFunctionLinkage::Intrinsic { intrinsic } = target.linkage {
+        let intrinsic = match target.linkage {
+            crate::resolve::ResolvedFunctionLinkage::Intrinsic { intrinsic } => Some(intrinsic),
+            _ => super::intrinsic_forwarder::certified_intrinsic(self.program, call.function),
+        };
+        if let Some(intrinsic) = intrinsic {
             match intrinsic {
                 crate::intrinsic::Intrinsic::Panic => {
                     self.diagnostics.push(

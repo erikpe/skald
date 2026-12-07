@@ -41,4 +41,15 @@ The abs cases check exact non-sign bits for both signs of finite/subnormal value
 zeros, infinities and quiet/signaling NaNs; ordinary function-value calls;
 qualified/selective imports; one-time argument effects; pure static initialization;
 and effectful lookalikes. Compile-fail cases reject foreign intrinsic identities,
-private leaf imports and non-f64 arguments. Direct wrapper removal is not asserted.
+private leaf imports and non-f64 arguments. Certified direct-call expansion is implemented; indirect calls retain ordinary bodies.
+
+Forwarder-order cases check nested argument effects and managed temporary cleanup.
+The custom standard-library provider under `cases/changed_forwarders/` deliberately
+adds counter writes to the canonical wrappers. Its direct calls, function values
+and static initializer must preserve those writes instead of expanding a changed
+body. The provider belongs to its spec's replacement standard-library root.
+
+For direct-call inspection, emit `forwarder_order.ska` with each MIR profile.
+It must have no calls to the abs/to_bits/from_bits wrappers. Emit `abs.ska` to
+check the same absence of direct calls while retaining callable wrapper bodies
+for its three function values. Ordinary calls to effectful test helpers remain.

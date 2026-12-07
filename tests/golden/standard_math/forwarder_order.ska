@@ -1,0 +1,28 @@
+from std::math import abs;
+from std::f64 import to_bits, from_bits;
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 3; }
+}
+fn value(digit: i64, bits: u64) -> f64 {
+    State.order = State.order * 10 + digit;
+    return from_bits(bits);
+}
+fn combine(left: u64, right: u64) -> bool {
+    return left == 0x7ff0000000000001u && right == 0u;
+}
+fn main() -> i64 {
+    if (!combine(to_bits(abs(value(1, 0xfff0000000000001u))),
+                 to_bits(abs(value(2, 0x8000000000000000u))))) { return 1; }
+    if (State.order != 12) { return 2; }
+    State.order = 0;
+    if (!combine(to_bits(abs(Scalar(from_bits(0xfff0000000000001u)).value)),
+                 to_bits(abs(value(4, 0x8000000000000000u))))) { return 3; }
+    if (State.order != 43) { return 4; }
+    return 0;
+}

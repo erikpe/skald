@@ -23,6 +23,7 @@ mod call;
 mod comparison;
 mod division;
 mod indirect_call;
+mod intrinsic_forwarder;
 mod io;
 mod logical;
 mod math;

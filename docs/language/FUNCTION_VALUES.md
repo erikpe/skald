@@ -214,3 +214,9 @@ The target-independent and x86-64 realization is frozen in the
 [compiler contract](../compiler/FUNCTION_VALUES.md). The complete decision
 record is preserved in the
 [archived design proposal](../archive/FUNCTION_VALUES_DESIGN_PROPOSAL.md).
+
+Canonical ordinary math/bit wrappers (`std::math::abs`, `std::f64::to_bits`,
+`std::f64::from_bits`) remain valid function-value targets. Their certified direct
+calls may normalize to primitive operations, while function references retain the
+ordinary callable identity/body and indirect ABI. Intrinsic declarations themselves
+remain excluded, and changing a wrapper body does not bypass its effects.

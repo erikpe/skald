@@ -1,0 +1,18 @@
+import std::math as math;
+import std::f64 as floating;
+class Startup {
+    final static value: f64 = math::abs(-0.0);
+    init() {}
+}
+fn main() -> i64 {
+    if (Startup.value != 0.0) { return 1; }
+    var value: f64 = math::abs(floating::from_bits(0xfff0000000000001u));
+    if (floating::to_bits(value) != 0x7ff0000000000001u) { return 2; }
+    var absolute: fn(f64) -> f64 = math::abs;
+    var to_bits: fn(f64) -> u64 = floating::to_bits;
+    var from_bits: fn(u64) -> f64 = floating::from_bits;
+    if (to_bits(absolute(from_bits(0x8000000000000000u))) != 0u) { return 3; }
+    if (math::Effects.calls != 3) { return 4; }
+    if (floating::Effects.calls != 4) { return 5; }
+    return 0;
+}

@@ -1,0 +1,127 @@
+use super::*;
+use crate::{
+    resolve::resolve_module_graph,
+    test_support::load_module_sources_with_standard_library_overrides,
+};
+
+fn certification(source: &str) -> Option<Intrinsic> {
+    let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+        "app",
+        &[(
+            "app.ska",
+            "import std::math; fn main() -> i64 { return 0; }",
+        )],
+        &[("std/math.ska", source)],
+    );
+    let resolved = resolve_module_graph(&graph);
+    assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+    let wrapper = resolved
+        .program
+        .declarations
+        .iter()
+        .find(|f| f.name == "abs")
+        .unwrap();
+    certified_intrinsic(&resolved.program, wrapper.id)
+}
+
+#[test]
+fn accepts_only_the_exact_forwarding_body() {
+    let prefix = "intrinsic fn _abs(value: f64) -> f64; ";
+    assert_eq!(
+        certification(&format!(
+            "{prefix}public fn abs(x: f64) -> f64 {{ return _abs(x); }}"
+        )),
+        Some(Intrinsic::MathAbs)
+    );
+    for wrapper in [
+        "public fn abs(x: f64) -> f64 { return x; }",
+        "public fn abs(x: f64) -> u64 { return _abs(x); }",
+        "public fn abs(x: u64) -> f64 { return _abs(x); }",
+        "public fn abs(x: f64) -> f64 { return _abs(x, x); }",
+        "public fn abs(x: f64) -> f64 { return _abs(-x); }",
+        "public fn abs(x: f64) -> f64 { return _abs(1.0); }",
+        "public fn abs(x: f64) -> f64 { var y: f64 = x; return _abs(y); }",
+        "public fn abs(x: f64) -> f64 { x = 1.0; return _abs(x); }",
+        "public fn abs(x: f64, y: f64) -> f64 { return _abs(y); }",
+        "public fn abs(ref x: f64) -> f64 { return _abs(x); }",
+        "fn abs(x: f64) -> f64 { return _abs(x); }",
+        "public fn abs(x: f64) -> f64 { return abs(x); }",
+    ] {
+        assert_eq!(
+            certification(&format!("{prefix}{wrapper}")),
+            None,
+            "{wrapper}"
+        );
+    }
+}
+
+#[test]
+fn direct_forwarders_lower_to_primitives_while_bodies_remain_addressable() {
+    use crate::{
+        hir::{HirExpressionKind, HirReturnValue, HirStatement},
+        test_support::load_module_sources_with_standard_library,
+        typeck::type_check,
+    };
+    let (_workspace, graph) = load_module_sources_with_standard_library(
+        "app",
+        &[(
+            "app.ska",
+            concat!(
+                "from std::math import abs; from std::f64 import to_bits, from_bits; ",
+                "fn apply(x: f64) -> u64 { return to_bits(abs(x)); } ",
+                "fn main() -> i64 { var f: fn(f64) -> f64 = abs; ",
+                "var g: fn(f64) -> u64 = to_bits; var h: fn(u64) -> f64 = from_bits; ",
+                "var x: u64 = g(f(h(0u))); return 0; }"
+            ),
+        )],
+    );
+    let resolved = resolve_module_graph(&graph);
+    assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+    let checked = type_check(&resolved.program);
+    assert!(!checked.has_errors(), "{:?}", checked.diagnostics);
+    let hir = checked.hir.unwrap();
+    for (name, intrinsic) in [
+        ("abs", Intrinsic::MathAbs),
+        ("to_bits", Intrinsic::F64ToBits),
+        ("from_bits", Intrinsic::F64FromBits),
+    ] {
+        let declaration = resolved
+            .program
+            .declarations
+            .iter()
+            .find(|f| f.name == name)
+            .unwrap();
+        assert_eq!(
+            certified_intrinsic(&resolved.program, declaration.id),
+            Some(intrinsic)
+        );
+        assert!(hir.definitions.get(declaration.id).is_some());
+    }
+    let apply = resolved
+        .program
+        .declarations
+        .iter()
+        .find(|f| f.name == "apply")
+        .unwrap();
+    let body = &hir.definitions.get(apply.id).unwrap().body;
+    let [HirStatement::Return(result)] = body.statements.as_slice() else {
+        panic!("expected one return")
+    };
+    let Some(HirReturnValue::Scalar(expression)) = &result.value else {
+        panic!("expected scalar return")
+    };
+    fn contains_call(expression: &crate::hir::HirExpression) -> bool {
+        match &expression.kind {
+            HirExpressionKind::PrimitiveCast { operand, .. } => contains_call(operand),
+            HirExpressionKind::Binary { left, right, .. } => {
+                contains_call(left) || contains_call(right)
+            }
+            HirExpressionKind::Binding(_) | HirExpressionKind::U64(_) => false,
+            _ => true,
+        }
+    }
+    assert!(
+        !contains_call(expression),
+        "direct forwarding must contain only bit primitives"
+    );
+}

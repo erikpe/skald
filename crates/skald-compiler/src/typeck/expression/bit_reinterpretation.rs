@@ -18,7 +18,14 @@ impl CallableChecker<'_, '_> {
             &call.arguments,
             &target.parameters,
             call.callee_span,
-            "f64 bit intrinsic",
+            if matches!(
+                target.linkage,
+                crate::resolve::ResolvedFunctionLinkage::Intrinsic { .. }
+            ) {
+                "f64 bit intrinsic"
+            } else {
+                "function"
+            },
             Some(&target.name),
             Some(target.name_span),
         )?;

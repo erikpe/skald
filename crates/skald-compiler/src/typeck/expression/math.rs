@@ -19,7 +19,14 @@ impl CallableChecker<'_, '_> {
             &call.arguments,
             &target.parameters,
             call.callee_span,
-            "math intrinsic",
+            if matches!(
+                target.linkage,
+                crate::resolve::ResolvedFunctionLinkage::Intrinsic { .. }
+            ) {
+                "math intrinsic"
+            } else {
+                "function"
+            },
             Some(&target.name),
             Some(target.name_span),
         )?;

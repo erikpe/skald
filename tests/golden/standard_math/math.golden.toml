@@ -116,3 +116,22 @@ source = "wrong_abs_type.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "f64"
+
+[[test]]
+name = "changed_forwarders"
+mode = "run"
+source = "changed_forwarders.ska"
+compiler_args = ["--stdlib-root", "cases/changed_forwarders"]
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "preserve_direct_indirect_and_static_effects"
+
+[[test]]
+name = "forwarder_order"
+mode = "run"
+source = "forwarder_order.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "nested_forwarders_evaluate_arguments_once_in_source_order"

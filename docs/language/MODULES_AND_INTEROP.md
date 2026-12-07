@@ -189,6 +189,12 @@ registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not
 widen the restricted external-function ABI or create prelude bindings.
 
+The ordinary public abs/bit-conversion wrappers remain addressable functions.
+Direct calls with the canonical single-return forwarding bodies lower to their
+validated private operation without a wrapper call, in either MIR profile.
+Changed bodies retain ordinary calls and effects; this does not authorize
+function values for intrinsic declarations or arbitrary extern purity.
+
 ## Initial module system
 
 The initial module system is implemented for whole-program compilation. This

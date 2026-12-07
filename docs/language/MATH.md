@@ -6,6 +6,9 @@ source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs` is implemented through a private sign-bit-clearing intrinsic.
 All other numerical functions and new representation helpers remain unavailable.
+Canonical direct calls to abs/to_bits/from_bits expand only when their bodies
+are certified primitive forwarders. Ordinary function values and changed-body
+calls retain their existing semantics and costs.
 
 The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
 boundaries and rationale; the [roadmap](../roadmaps/STANDARD_MATH_ROADMAP.md) owns

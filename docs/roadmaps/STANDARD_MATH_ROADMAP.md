@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M02 complete; M03 is next.
+Status: in progress; M00–M03 complete; M04 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -102,7 +102,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M00 — Independent reference fixtures and coverage manifest
 - [x] M01 — Constants and inline result classes
 - [x] M02 — Typed absolute-value vertical slice
-- [ ] M03 — Certified intrinsic-forwarder expansion
+- [x] M03 — Certified intrinsic-forwarder expansion
 - [ ] M04 — Binary64 classification, navigation and total comparison
 - [ ] M05 — Sign, selection and clamp policies
 - [ ] M06 — Integral rounding and fractional parts
@@ -251,16 +251,16 @@ the public wrapper remains permanent for ordinary callable use.
 **Purpose:** make cheap direct math calls efficient without changing public
 callability or depending on a broad inliner.
 
-- [ ] Certify exact canonical ordinary wrapper bodies containing only a return
+- [x] Certify exact canonical ordinary wrapper bodies containing only a return
   of the designated validated intrinsic with unchanged primitive arguments.
-- [ ] Lower eligible direct calls structurally in both optimization profiles,
+- [x] Lower eligible direct calls structurally in both optimization profiles,
   evaluating every argument once in source order. Apply the mechanism to abs
   and eligible existing `to_bits`/`from_bits` wrappers.
-- [ ] Keep ordinary bodies for function values and indirect calls. Preserve
+- [x] Keep ordinary bodies for function values and indirect calls. Preserve
   signature-based effects, reachability, source spans and required trace identity.
-- [ ] Changed wrappers, reordered/duplicated arguments, extra effects and
+- [x] Changed wrappers, reordered/duplicated arguments, extra effects and
   lookalikes must fall back to ordinary checked calls without losing behavior.
-- [ ] Document the certification boundary and replace any provisional M02
+- [x] Document the certification boundary and replace any provisional M02
   direct-call expectations. Do not retain duplicate expanded-call machinery.
 
 **Tests:** malformed certificate rejection; direct versus indirect calls;
@@ -270,6 +270,27 @@ runtime call in either MIR profile.
 
 **Exit criteria:** one certified mechanism provides direct lowering while all
 ordinary function-reference behavior and fallback effects remain observable.
+
+M03 completion evidence (2026-12-07; task baseline `5369f78f`; changes
+awaiting manual commit): type checking certifies the exact canonical ordinary
+abs/to_bits/from_bits forwarders by current-program FunctionId, signature,
+private leaf identity and parameter-binding order. It feeds the original caller
+arguments to the existing typed intrinsic construction. No persistent proof,
+cache, duplicate normalizer, public intrinsic conversion or broad inliner was
+introduced; nonmatching bodies retain ordinary calls and argument diagnostics.
+
+Owner-local tests reject changed bodies/signatures, alias parameters, duplicated
+arguments and recursion, and inspect primitive-only direct HIR with retained
+addressable bodies. Twenty-six math golden leaves cover actual function values
+for all three wrappers, nested argument effects, managed temporary destruction,
+and changed-wrapper direct/indirect/static effects. `make check` passed with
+1,503 golden leaves and no stage failures; `make msrv-check`, reference and
+documentation checks pass. Assembly inspection in both MIR profiles found no
+direct calls to any of the three wrappers, while all three bodies remain when
+function values use them. The primitive-only order probe has no allocation
+reference. Existing cross-process pipeline determinism checks pass. The permanent
+M02 wrapper bodies are retained; their provisional direct-call cost is removed.
+No temporary implementation artifact or independent discovery remains pending.
 
 ### M04 — Binary64 classification, navigation and total comparison
 
@@ -693,7 +714,7 @@ duplicate paths, provisional checks, instrumentation, stubs and lint allowances.
 | None at planning baseline | Freeze/roadmap change | M20 verifies absence | No implementation artifacts introduced |
 
 M02's ordinary public wrapper is permanent, not disposable scaffolding; M03
-removes direct-call overhead while preserving its function-value body. Reference
+removed direct-call overhead while preserving its function-value body. Reference
 generators, exact-bit data and opt-in measurements are permanent validation
 assets if replayable and owner-scoped. Do not populate the ledger with fictitious
 temporary code merely to fill the table.

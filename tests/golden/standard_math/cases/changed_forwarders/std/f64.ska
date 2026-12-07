@@ -1,0 +1,14 @@
+intrinsic fn _to_bits(value: f64) -> u64;
+intrinsic fn _from_bits(bits: u64) -> f64;
+public class Effects {
+    static calls: i64 = 0;
+    init() {}
+}
+public fn to_bits(x: f64) -> u64 {
+    Effects.calls = Effects.calls + 1;
+    return _to_bits(x);
+}
+public fn from_bits(bits: u64) -> f64 {
+    Effects.calls = Effects.calls + 1;
+    return _from_bits(bits);
+}
