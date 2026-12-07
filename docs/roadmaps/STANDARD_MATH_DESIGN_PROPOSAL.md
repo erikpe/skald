@@ -4,8 +4,8 @@ Status: accepted and frozen on 2026-12-07; implementation is in progress.
 Assessment baseline: Skald `27383e9c`, inspected on 2026-12-07.
 Accepted design revision: `0dfb3978`, with the freeze recorded in this change.
 Delivery: [standard math implementation roadmap](STANDARD_MATH_ROADMAP.md).
-Next step: implement binary64 classification, navigation and total comparison;
-conformance fixtures, constants, inline results, abs and certified forwarders are complete.
+Next step: implement sign, selection and clamp policies; conformance fixtures,
+constants, inline results, abs, certified forwarders and binary64 representation helpers are complete.
 
 The public surface, numerical policies, accuracy classes and implementation
 boundaries below are settled for implementation. Changes to these decisions

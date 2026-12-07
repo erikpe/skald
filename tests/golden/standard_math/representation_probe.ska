@@ -1,0 +1,14 @@
+// Primitive-only probe for representation lowering and emitted-code inspection.
+import std::f64 as f;
+
+fn probe(x: f64) -> i64 {
+    if (f::is_nan(x) == (f::is_infinite(x) || f::is_finite(x))) { return 10; }
+    if (f::is_sign_negative(x) == f::is_sign_positive(x)) { return 20; }
+    if (f::is_finite(x) != (f::is_normal(x) || f::is_subnormal(x) || f::is_zero(x))) {
+        return 30;
+    }
+    return f::total_cmp(f::next_down(x), f::next_up(x));
+}
+fn main() -> i64 {
+    return probe(0.0) + 1;
+}

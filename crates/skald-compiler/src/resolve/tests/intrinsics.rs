@@ -41,9 +41,9 @@ fn canonical_f64_bit_intrinsics_lower_to_verified_bit_reinterpretation() {
         .declarations
         .iter()
         .filter_map(|declaration| match declaration.linkage {
-            ResolvedFunctionLinkage::Intrinsic { intrinsic } => {
-                Some((declaration.name.as_str(), intrinsic, declaration.visibility))
-            }
+            ResolvedFunctionLinkage::Intrinsic {
+                intrinsic: intrinsic @ (Intrinsic::F64ToBits | Intrinsic::F64FromBits),
+            } => Some((declaration.name.as_str(), intrinsic, declaration.visibility)),
             _ => None,
         })
         .collect::<Vec<_>>();
@@ -704,4 +704,89 @@ fn rejects_malformed_math_abs_intrinsic_declarations() {
             output.diagnostics
         );
     }
+}
+
+#[test]
+fn rejects_malformed_binary64_representation_leaves() {
+    for (original, replacement) in [
+        ("intrinsic fn _is_nan", "public intrinsic fn _is_nan"),
+        ("_is_nan(x: f64) -> bool", "_is_nan(x: f64) -> f64"),
+        ("_is_nan(x: f64)", "_is_nan(ref x: f64)"),
+        ("_is_nan(x: f64)", "_is_nan(x: u64)"),
+        ("_is_nan(x: f64)", "_is_nan()"),
+        ("_next_up(x: f64) -> f64", "_next_up(x: f64) -> bool"),
+        (
+            "_total_cmp(a: f64, b: f64) -> i64",
+            "_total_cmp(a: f64, b: f64) -> u64",
+        ),
+        ("_total_cmp(a: f64, b: f64)", "_total_cmp(a: f64)"),
+        (
+            "_total_cmp(a: f64, b: f64)",
+            "_total_cmp(a: f64, ref b: f64)",
+        ),
+        (
+            "intrinsic fn _is_nan(x: f64) -> bool;",
+            "fn _is_nan(x: f64) -> bool { return false; }",
+        ),
+        (
+            "intrinsic fn _is_nan(x: f64) -> bool;",
+            "class _is_nan { init() {} }",
+        ),
+    ] {
+        assert!(CANONICAL_F64_SOURCE.contains(original), "{original}");
+        let source = CANONICAL_F64_SOURCE.replace(original, replacement);
+        let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+            "app",
+            &[("app.ska", "import std::f64; fn main() -> i64 { return 0; }")],
+            &[("std/f64.ska", &source)],
+        );
+        let output = resolve_module_graph(&graph);
+        assert!(
+            output
+                .diagnostics
+                .iter()
+                .any(|d| d.code == INVALID_INTRINSIC_DECLARATION),
+            "expected intrinsic diagnostic for {replacement}: {:?}",
+            output.diagnostics
+        );
+    }
+}
+
+#[test]
+fn binary64_representation_operations_normalize_to_verified_integer_mir() {
+    let mut source = String::from("import std::f64 as f; fn probe(x: f64, y: f64) -> i64 {\n");
+    for op in crate::intrinsic::F64Representation::ALL {
+        let args = if op.arity() == 2 { "x, y" } else { "x" };
+        let result_type = match op {
+            crate::intrinsic::F64Representation::NextUp
+            | crate::intrinsic::F64Representation::NextDown => "f64",
+            crate::intrinsic::F64Representation::TotalCmp => "i64",
+            _ => "bool",
+        };
+        source.push_str(&format!(
+            "var result_{}: {result_type} = f::{}({args});\n",
+            op.name(),
+            op.name()
+        ));
+    }
+    source.push_str("return f::total_cmp(x, y); } fn main() -> i64 { return probe(0.0, -0.0); }");
+    let (_workspace, graph) =
+        load_module_sources_with_standard_library("app", &[("app.ska", &source)]);
+    let resolved = resolve_module_graph(&graph);
+    assert!(
+        resolved.diagnostics.is_empty(),
+        "{:?}",
+        resolved.diagnostics
+    );
+    let checked = type_check(&resolved.program);
+    assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
+    let hir = checked.hir.unwrap();
+    let dump = crate::hir::dump_hir(&hir);
+    for op in crate::intrinsic::F64Representation::ALL {
+        assert!(dump.contains(&format!("F64Representation {}", op.name())));
+    }
+    let mir = lower_hir_to_final_mir(&hir);
+    verify_mir(&mir).unwrap();
+    emit_assembly(Target::X86_64SysV, &mir)
+        .expect("representation operations reach native lowering");
 }

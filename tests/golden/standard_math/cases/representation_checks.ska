@@ -1,0 +1,17 @@
+// Generated from retained standard-math reference data; see the oracle README.
+import std::f64 as f;
+from std::test import assert_eq_u64, assert_eq_i64, assert_true, assert_false;
+
+public fn check_representation() -> unit {
+    assert_true(f::is_nan(f::from_bits(0xfff0000000000001u)));
+    assert_true(f::is_infinite(f::from_bits(0xfff0000000000000u)));
+    assert_true(f::is_finite(f::from_bits(0x0000000000000001u)));
+    assert_false(f::is_normal(f::from_bits(0x000fffffffffffffu)));
+    assert_true(f::is_subnormal(f::from_bits(0x8000000000000001u)));
+    assert_true(f::is_zero(f::from_bits(0x8000000000000000u)));
+    assert_true(f::is_sign_negative(f::from_bits(0xfff8000000000001u)));
+    assert_true(f::is_sign_positive(f::from_bits(0x7ff0000000000001u)));
+    assert_eq_u64(f::to_bits(f::next_up(f::from_bits(0x8000000000000001u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(f::next_down(f::from_bits(0x0000000000000001u))), 0x0000000000000000u);
+    assert_eq_i64(f::total_cmp(f::from_bits(0xfff0000000000001u), f::from_bits(0xfff8000000000001u)), 1);
+}

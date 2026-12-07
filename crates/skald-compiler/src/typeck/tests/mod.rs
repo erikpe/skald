@@ -69,6 +69,14 @@ fn assert_expression_is_fully_typed(expression: &HirExpression) {
             assert_eq!(operand.ty, operation.source_type());
             assert_eq!(expression.ty, operation.result_type());
         }
+        HirExpressionKind::F64Representation {
+            operation,
+            operands,
+        } => {
+            assert_eq!(*operation, crate::intrinsic::F64Representation::TotalCmp);
+            assert_eq!(operands.len(), 2);
+            assert!(operands.iter().all(|operand| operand.ty == Type::F64));
+        }
         HirExpressionKind::Io(_) => {}
         HirExpressionKind::DirectCall { arguments, .. }
         | HirExpressionKind::StaticCall { arguments, .. } => {

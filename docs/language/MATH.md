@@ -1,13 +1,15 @@
 # Standard Scalar Math
 
-Status: **constants, inline result classes and abs implemented; remaining
-numerical functions and new representation helpers remain frozen**. This document owns the accepted
+Status: **constants, inline result classes, abs and representation helpers implemented;
+remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
-binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs` is implemented through a private sign-bit-clearing intrinsic.
-All other numerical functions and new representation helpers remain unavailable.
-Canonical direct calls to abs/to_bits/from_bits expand only when their bodies
-are certified primitive forwarders. Ordinary function values and changed-body
+binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
+is implemented through a private sign-bit-clearing intrinsic.
+`std::f64` classification/sign predicates, adjacent-value navigation and total
+comparison are implemented. Other numerical functions remain unavailable.
+Canonical direct calls to representation helpers and abs/to_bits/from_bits
+expand only when their bodies are certified primitive forwarders. Ordinary function values and changed-body
 calls retain their existing semantics and costs.
 
 The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
@@ -31,8 +33,8 @@ The natural logarithm is named `ln`; no second natural-log alias named `log`
 is proposed. Use descriptive names for the two different floating remainders
 and rounding tie policies.
 
-Illustrative future source: the constants are implemented, but this example
-also calls numerical functions and helpers that remain unavailable:
+Illustrative future source: constants and representation helpers are implemented;
+this example also calls `hypot` and `sqrt`, which remain unavailable:
 
 ```ska
 import std::math as math;
@@ -117,8 +119,8 @@ their absence does not narrow the ordinary elementary-math scope above.
 | `next_up`, `next_down` | `(x: f64) -> f64` | Adjacent value in numeric order, with specified endpoints |
 | `total_cmp` | `(a: f64, b: f64) -> i64` | Return exactly `-1`, `0` or `1` under the representation order below |
 
-Implement classification by representation tests, without arithmetic on a
-signaling NaN. Sign predicates answer a representation question: a NaN's sign
+Classification uses representation tests, without arithmetic on a signaling NaN.
+Sign predicates answer a representation question: a NaN's sign
 is not a mathematical positive/negative classification. Together with the
 existing `to_bits`/`from_bits`, these helpers preserve the distinction already
 made by `BoxF64` between numeric equality and representation identity.
@@ -141,10 +143,30 @@ canonicalization. `total_cmp(a,b) == 0` means identical representations.
 It does not redefine primitive `==`, `<`, `BoxF64` hashing or natural float
 sorting. A `Comparator<f64>` can explicitly use it with existing sorting.
 
-This proposal adds a named library operation for a previously deferred area;
-it does not assert that total comparison is already implemented, or add new
-operator/type-system ordering evidence. Representation ordering of NaN results
-remains dependent on the actual bits produced by preceding numerical operations.
+These helpers are ordinary addressable functions. Certified direct calls lower
+to checked integer operations in either MIR profile, without runtime calls or
+floating arithmetic/comparison. Representation ordering of NaN results depends
+on the actual bits produced by preceding numerical operations.
+
+For explicit representation sorting with `std::sort`:
+
+```ska
+import std::f64 as f;
+from std::sort import Comparator, SortBy;
+
+class RepresentationOrder implements Comparator<f64> {
+    init() {}
+    fn less(ref left: f64, ref right: f64) -> bool {
+        return f::total_cmp(left, right) < 0;
+    }
+}
+```
+
+Pass a `RepresentationOrder` instance to
+`SortBy<f64, RepresentationOrder>.array(values, order)` or `.vector(values, order)`.
+This distinguishes negative and positive zero and orders every NaN encoding.
+Ordinary comparisons, natural sorting and `BoxF64` equality/hashing retain their
+existing contracts.
 
 ### Mathematical constants
 

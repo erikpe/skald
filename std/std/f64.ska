@@ -50,3 +50,69 @@ public class Limits {
     final static min_normal_exponent: i64 = -1022;
     final static max_normal_exponent: i64 = 1023;
 }
+
+intrinsic fn _is_nan(x: f64) -> bool;
+
+public fn is_nan(x: f64) -> bool {
+    return _is_nan(x);
+}
+
+intrinsic fn _is_infinite(x: f64) -> bool;
+
+public fn is_infinite(x: f64) -> bool {
+    return _is_infinite(x);
+}
+
+intrinsic fn _is_finite(x: f64) -> bool;
+
+public fn is_finite(x: f64) -> bool {
+    return _is_finite(x);
+}
+
+intrinsic fn _is_normal(x: f64) -> bool;
+
+public fn is_normal(x: f64) -> bool {
+    return _is_normal(x);
+}
+
+intrinsic fn _is_subnormal(x: f64) -> bool;
+
+public fn is_subnormal(x: f64) -> bool {
+    return _is_subnormal(x);
+}
+
+intrinsic fn _is_zero(x: f64) -> bool;
+
+public fn is_zero(x: f64) -> bool {
+    return _is_zero(x);
+}
+
+intrinsic fn _is_sign_negative(x: f64) -> bool;
+
+public fn is_sign_negative(x: f64) -> bool {
+    return _is_sign_negative(x);
+}
+
+intrinsic fn _is_sign_positive(x: f64) -> bool;
+
+public fn is_sign_positive(x: f64) -> bool {
+    return _is_sign_positive(x);
+}
+
+intrinsic fn _next_up(x: f64) -> f64;
+
+public fn next_up(x: f64) -> f64 {
+    return _next_up(x);
+}
+
+intrinsic fn _next_down(x: f64) -> f64;
+
+public fn next_down(x: f64) -> f64 {
+    return _next_down(x);
+}
+
+intrinsic fn _total_cmp(a: f64, b: f64) -> i64;
+
+public fn total_cmp(a: f64, b: f64) -> i64 {
+    return _total_cmp(a, b);
+}

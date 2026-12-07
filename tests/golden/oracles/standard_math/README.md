@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 32 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 43 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -68,3 +68,11 @@ The generator also updates the spec-owned provider
 constant against retained bits and every integer limit against its exact value.
 `make math-reference-test` rejects a stale generated provider. The library source
 is maintained separately and is never generated as an oracle expectation.
+
+Eleven binary64-definition records cover every representation helper, including
+signaling NaNs, signed subnormal endpoints and reversed negative NaN payload order.
+The generator also writes `standard_math/cases/representation_checks.ska`;
+ordinary reference checks reject a stale consumer or missing family identities.
+The source golden adds a broader table of exact boundary expectations and checks
+all pairs in its explicit representation order. None of these expected results
+uses host floating arithmetic, libm or MPFR NaN handling.

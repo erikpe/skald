@@ -34,6 +34,7 @@ mod places;
 mod primitive;
 mod program;
 mod range_iteration;
+mod representation;
 mod shared;
 mod shift;
 mod statement;

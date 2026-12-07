@@ -4178,7 +4178,8 @@ except sign. Arbitrary external functions retain their existing effect contract.
 ## Certified intrinsic forwarders
 
 Direct calls to the canonical ordinary `std::math::abs`, `std::f64::to_bits`
-and `std::f64::from_bits` functions can use their validated intrinsic operation
+and `std::f64::from_bits`, plus the binary64 classification/sign, navigation and
+total-comparison functions, can use their validated intrinsic operation
 without an intervening wrapper call. This is structural type-checking/lowering,
 independent of MIR optimization settings. It adds no new intrinsic or runtime ABI.
 
@@ -4199,3 +4200,21 @@ existing effects/reachability rules. Only certified pure primitive forwarding is
 removed. Changed bodies keep their calls, static effects, failures and trace
 frames. Argument effects and managed temporary cleanup retain ordinary full-
 expression order. No failing wrapper operation is bypassed by certification.
+
+## Binary64 representation operations
+
+The closed `F64Representation` identity family carries classification/sign
+predicates, navigation and total comparison from validated canonical leaves into
+HIR. Call checking uses ordinary argument validation, including the two by-value
+operands of `total_cmp`. The HIR dumper exposes the identity, result type and
+operands. These operations are pure and cannot fail independently of their inputs.
+
+MIR lowering evaluates each operand once, in source order. The shared binary
+operand path preserves the first operand across control effects in the second.
+Representation operations then normalize to bit reinterpretation, unsigned masks,
+wrapping integer arithmetic, primitive comparisons and integer conversions. No
+new MIR opcode, runtime symbol or target-specific pseudo-operation survives this
+normalization. Existing MIR, LIR and physical verification checks every generated
+primitive operation and result type. Classification/navigation never perform
+floating arithmetic or comparison, preserving signaling-NaN bits. Total comparison
+uses the unsigned order-key contract in [standard math](../language/MATH.md).

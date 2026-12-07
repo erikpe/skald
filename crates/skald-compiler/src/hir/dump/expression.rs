@@ -318,6 +318,20 @@ impl<'types> HirDumper<'types> {
                     dumper.expression(right);
                 });
             }
+            HirExpressionKind::F64Representation {
+                operation,
+                operands,
+            } => {
+                self.typed_line(
+                    &format!("F64Representation {}", operation.name()),
+                    expression,
+                );
+                self.indented(|dumper| {
+                    for operand in operands {
+                        dumper.expression(operand);
+                    }
+                });
+            }
             HirExpressionKind::PrimitiveCast { operation, operand } => {
                 let failure = if operation.may_terminate() {
                     " failure=primitive-cast-out-of-range"

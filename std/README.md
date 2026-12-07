@@ -203,8 +203,7 @@ The `std::math` module currently provides independently rounded final static
 initializers are private; result fields are public and final, and complete result
 values retain ordinary copy and assignment behavior. These additions use existing
 bit conversion, static lifecycle and inline result transport without a new
-intrinsic, runtime symbol or heap allocation. Numerical math functions beyond `abs` and new
-representation helpers remain frozen for later implementation. See the
+intrinsic, runtime symbol or heap allocation. Numerical math functions beyond `abs` remain frozen for later implementation. See the
 [math contract](../docs/language/MATH.md) for availability and exact definitions.
 
 `std::math::abs(x: f64) -> f64` clears only the sign bit, preserving all other
@@ -213,3 +212,10 @@ to the existing checked primitive vocabulary. The public function supports norma
 function values. Certified direct calls avoid wrapper-call overhead; indirect
 calls retain the ordinary body and calling convention. It requires
 no libm/runtime change; other numerical functions remain pending.
+
+`std::f64` also supplies eight classification/sign predicates, `next_up`,
+`next_down` and `total_cmp`. These ordinary addressable functions use exact integer
+bit operations; direct calls expand without a wrapper call in either MIR profile.
+Navigation preserves all NaN bits, and total comparison orders exact encodings.
+See the [math contract](../docs/language/MATH.md#additions-to-stdf64) for endpoints
+and an explicit sorting-comparator example.

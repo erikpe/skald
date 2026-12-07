@@ -27,7 +27,12 @@ pub(super) fn certified_intrinsic(
         "abs" => ("std::math", Intrinsic::MathAbs),
         "to_bits" => ("std::f64", Intrinsic::F64ToBits),
         "from_bits" => ("std::f64", Intrinsic::F64FromBits),
-        _ => return None,
+        name => {
+            let op = crate::intrinsic::F64Representation::ALL
+                .into_iter()
+                .find(|op| op.name() == name)?;
+            ("std::f64", Intrinsic::F64Representation(op))
+        }
     };
     if program
         .modules

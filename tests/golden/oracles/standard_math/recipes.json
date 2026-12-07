@@ -105,6 +105,128 @@
       "policy": "bits",
       "budget": 0,
       "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_nan",
+      "identity": "std::f64::is_nan",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_infinite",
+      "identity": "std::f64::is_infinite",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_finite",
+      "identity": "std::f64::is_finite",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_normal",
+      "identity": "std::f64::is_normal",
+      "inputs": [
+        "000fffffffffffff"
+      ],
+      "expected": false,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_subnormal",
+      "identity": "std::f64::is_subnormal",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_zero",
+      "identity": "std::f64::is_zero",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_sign_negative",
+      "identity": "std::f64::is_sign_negative",
+      "inputs": [
+        "fff8000000000001"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_is_sign_positive",
+      "identity": "std::f64::is_sign_positive",
+      "inputs": [
+        "7ff0000000000001"
+      ],
+      "expected": true,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_next_up",
+      "identity": "std::f64::next_up",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_next_down",
+      "identity": "std::f64::next_down",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "representation_total_cmp",
+      "identity": "std::f64::total_cmp",
+      "inputs": [
+        "fff0000000000001",
+        "fff8000000000001"
+      ],
+      "expected": 1,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ],
   "mpfr": [

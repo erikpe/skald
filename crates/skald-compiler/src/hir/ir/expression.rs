@@ -60,6 +60,10 @@ pub enum HirExpressionKind {
         operation: super::HirPrimitiveCast,
         operand: Box<HirExpression>,
     },
+    F64Representation {
+        operation: crate::intrinsic::F64Representation,
+        operands: Vec<HirExpression>,
+    },
     Io(Box<super::HirIoOperation>),
     DirectCall {
         function: FunctionId,

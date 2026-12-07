@@ -1,0 +1,50 @@
+import std::f64 as f;
+from std::sort import Comparator, SortBy;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 3; }
+}
+class RepresentationOrder implements Comparator<f64> {
+    init() {}
+    fn less(ref left: f64, ref right: f64) -> bool {
+        return f::total_cmp(left, right) < 0;
+    }
+}
+fn value(digit: i64, bits: u64) -> f64 {
+    State.order = State.order * 10 + digit;
+    return f::from_bits(bits);
+}
+fn optional(digit: i64, bits: u64) -> f64? {
+    return value(digit, bits);
+}
+fn main() -> i64 {
+    assert_eq_i64(f::total_cmp(value(1, 0x8000000000000000u),
+                            optional(2, 0u)!), -1);
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(f::next_down(value(1, 0x7ff0000000000001u))),
+                  0x7ff0000000000001u);
+    assert_eq_i64(State.order, 1);
+    State.order = 0;
+    assert_eq_i64(f::total_cmp(Scalar(f::from_bits(0x8000000000000000u)).value,
+                              value(4, 0u)), -1);
+    assert_eq_i64(State.order, 43);
+    var values: f64[] = f64[]{f::from_bits(0x7ff8000000000001u),
+                        0.0, f::from_bits(0xfff0000000000001u), -0.0,
+                        f::from_bits(0x7ff0000000000001u)};
+    var order: RepresentationOrder = RepresentationOrder();
+    SortBy<f64, RepresentationOrder>.array(values, order);
+    assert_eq_u64(f::to_bits(values[0]), 0xfff0000000000001u);
+    assert_eq_u64(f::to_bits(values[1]), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(values[2]), 0u);
+    assert_eq_u64(f::to_bits(values[3]), 0x7ff0000000000001u);
+    assert_eq_u64(f::to_bits(values[4]), 0x7ff8000000000001u);
+    return 0;
+}

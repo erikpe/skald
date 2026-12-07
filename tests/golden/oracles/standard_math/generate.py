@@ -7,7 +7,7 @@ from ctypes.util import find_library
 import json
 import struct
 
-from reference import ROOT, constant_checks, load, validate
+from reference import ROOT, constant_checks, representation_checks, load, validate
 
 
 class Number(C.Structure):
@@ -136,6 +136,8 @@ def generate():
     (ROOT / 'corpus.json').write_text(json.dumps(corpus, indent=2) + '\n')
     consumer = ROOT.parents[1] / 'standard_math/cases/constant_checks.ska'
     consumer.write_text(constant_checks(load('manifest.json'), corpus))
+    representation = ROOT.parents[1] / 'standard_math/cases/representation_checks.ska'
+    representation.write_text(representation_checks(load('manifest.json'), corpus))
 
 
 if __name__ == '__main__':

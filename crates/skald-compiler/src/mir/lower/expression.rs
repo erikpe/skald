@@ -71,6 +71,10 @@ impl BodyLowerer<'_> {
             HirExpressionKind::PrimitiveCast { operation, operand } => {
                 self.lower_primitive_cast(expression, *operation, operand)
             }
+            HirExpressionKind::F64Representation {
+                operation,
+                operands,
+            } => Some(self.lower_representation(expression, *operation, operands)),
             HirExpressionKind::Io(operation) => Some(self.lower_io(operation, expression.span)),
             HirExpressionKind::DirectCall {
                 function,
@@ -246,7 +250,7 @@ impl BodyLowerer<'_> {
         ))
     }
 
-    fn lower_binary_operands(
+    pub(super) fn lower_binary_operands(
         &mut self,
         left: &HirExpression,
         right: &HirExpression,

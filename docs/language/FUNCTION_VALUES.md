@@ -216,7 +216,8 @@ record is preserved in the
 [archived design proposal](../archive/FUNCTION_VALUES_DESIGN_PROPOSAL.md).
 
 Canonical ordinary math/bit wrappers (`std::math::abs`, `std::f64::to_bits`,
-`std::f64::from_bits`) remain valid function-value targets. Their certified direct
+`std::f64::from_bits`) and the `std::f64` classification/sign, navigation and
+total-comparison functions remain valid function-value targets. Their certified direct
 calls may normalize to primitive operations, while function references retain the
 ordinary callable identity/body and indirect ABI. Intrinsic declarations themselves
 remain excluded, and changing a wrapper body does not bypass its effects.

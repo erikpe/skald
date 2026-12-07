@@ -16,7 +16,7 @@ class ReferenceTests(unittest.TestCase):
         self.corpus = load('corpus.json')
 
     def test_retained_corpus(self):
-        self.assertEqual(validate(self.manifest, self.corpus), (90, 32))
+        self.assertEqual(validate(self.manifest, self.corpus), (90, 43))
         recipe = load('recipes.json')
         self.assertEqual(len(recipe['exact']) + len(recipe['mpfr']), len(self.corpus['records']))
         actual = {r['id']: r for r in self.corpus['records']}
@@ -45,6 +45,14 @@ class ReferenceTests(unittest.TestCase):
         from reference import ROOT
         consumer = ROOT.parents[1] / 'standard_math/cases/constant_checks.ska'
         self.assertEqual(consumer.read_text(), constant_checks(self.manifest, self.corpus))
+
+    def test_generated_representation_consumer_is_current(self):
+        from reference import ROOT, representation_checks
+        consumer = ROOT.parents[1] / 'standard_math/cases/representation_checks.ska'
+        self.assertEqual(consumer.read_text(), representation_checks(self.manifest, self.corpus))
+        records = [r for r in self.corpus['records'] if r['id'].startswith('representation_')]
+        expected = {e['identity'] for e in self.manifest['entries'] if e['task'] == 'M04'}
+        self.assertEqual({r['identity'] for r in records}, expected)
 
     def test_constants_and_layout_inventory(self):
         entries = {e['identity']: e for e in self.manifest['entries']}

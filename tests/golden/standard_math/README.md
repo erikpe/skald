@@ -1,8 +1,8 @@
 # Standard math goldens
 
 The current surface consists of `std::math::Constants`, `std::f64::Limits`,
-`SinCos` and `ExponentParts`. `std::math::abs` is also implemented; other numerical functions and new
-representation helpers are not implemented yet. See the [contract](../../../docs/language/MATH.md).
+`SinCos` and `ExponentParts`, `std::math::abs` and all frozen `std::f64`
+representation helpers. Other numerical functions are not implemented yet. See the [contract](../../../docs/language/MATH.md).
 
 `math.golden.toml` owns all sources here. The constants program imports the
 provider under `cases/`, generated from the independent retained oracle data.
@@ -53,3 +53,18 @@ For direct-call inspection, emit `forwarder_order.ska` with each MIR profile.
 It must have no calls to the abs/to_bits/from_bits wrappers. Emit `abs.ska` to
 check the same absence of direct calls while retaining callable wrapper bodies
 for its three function values. Ordinary calls to effectful test helpers remain.
+
+The representation cases consume retained binary64-definition fixtures and an
+explicit table of 20 encodings covering both signs of zeros, subnormal/normal
+boundaries, finite extremes, infinities and signaling/quiet NaN payloads. All eight
+predicates and both adjacent-value results are checked for every encoding. All
+400 ordered pairs check exact comparison results against the table's order,
+including antisymmetry and transitive ordering. Function-value calls exercise
+boolean, floating and signed results. The order program checks effects across
+optional unwrapping, managed temporary cleanup and explicit comparator sorting.
+
+To inspect direct representation lowering, emit `representation_probe.ska` with
+`--emit asm` under the default and `--mir-optimization none` profiles. The
+`probe` function must have no calls or floating arithmetic/comparisons. The whole
+assembly still contains ordinary entry/ABI code and may retain unrelated class
+methods in the unoptimized profile; those are outside the primitive probe.

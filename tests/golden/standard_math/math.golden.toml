@@ -135,3 +135,31 @@ variants = ["default", "optimization-none"]
 
 [[test.run]]
 name = "nested_forwarders_evaluate_arguments_once_in_source_order"
+
+[[test]]
+name = "representation"
+mode = "run"
+source = "representation.ska"
+compiler_args = ["--module-root", "cases"]
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "classification_navigation_and_total_order_bits"
+
+[[test]]
+name = "representation_order"
+mode = "run"
+source = "representation_order.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "operand_effects_cleanup_and_explicit_sorting"
+
+[[test]]
+name = "representation_probe"
+mode = "run"
+source = "representation_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "primitive_only_representation_lowering"

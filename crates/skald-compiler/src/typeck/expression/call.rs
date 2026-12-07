@@ -50,6 +50,31 @@ impl CallableChecker<'_, '_> {
                     );
                     return None;
                 }
+                crate::intrinsic::Intrinsic::F64Representation(operation) => {
+                    let arguments = self.check_arguments(
+                        &call.arguments,
+                        &target.parameters,
+                        call.callee_span,
+                        "function",
+                        Some(&target.name),
+                        Some(target.name_span),
+                    )?;
+                    let operands = arguments
+                        .into_iter()
+                        .map(|arg| match arg {
+                            HirCallArgument::Value(value) => value,
+                            _ => unreachable!("validated representation operand"),
+                        })
+                        .collect();
+                    return Some(HirExpression {
+                        kind: HirExpressionKind::F64Representation {
+                            operation,
+                            operands,
+                        },
+                        ty: lower_type(&target.return_type),
+                        span: call.span,
+                    });
+                }
                 crate::intrinsic::Intrinsic::MathAbs => {
                     return self.check_math_abs_intrinsic_call(call, target);
                 }

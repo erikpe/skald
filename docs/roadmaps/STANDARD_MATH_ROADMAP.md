@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M03 complete; M04 is next.
+Status: in progress; M00–M04 complete; M05 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -103,7 +103,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M01 — Constants and inline result classes
 - [x] M02 — Typed absolute-value vertical slice
 - [x] M03 — Certified intrinsic-forwarder expansion
-- [ ] M04 — Binary64 classification, navigation and total comparison
+- [x] M04 — Binary64 classification, navigation and total comparison
 - [ ] M05 — Sign, selection and clamp policies
 - [ ] M06 — Integral rounding and fractional parts
 - [ ] M07 — Native correctly rounded square root
@@ -297,15 +297,15 @@ No temporary implementation artifact or independent discovery remains pending.
 **Purpose:** deliver exact representation queries using the established pure
 leaf and direct-call path.
 
-- [ ] Implement all eight classification/sign predicates, `next_up`,
+- [x] Implement all eight classification/sign predicates, `next_up`,
   `next_down` and `total_cmp` in `std::f64`, with private leaves where required
   for the frozen direct-lowering expectations.
-- [ ] Use checked bit/integer lowering for classification and adjacency. Preserve
+- [x] Use checked bit/integer lowering for classification and adjacency. Preserve
   NaN bits for navigation, zero signs at subnormal endpoints and the exact
   unsigned total-order-key definition.
-- [ ] Cover bool/i64 result signatures and verification without conflating
+- [x] Cover bool/i64 result signatures and verification without conflating
   numerical equality, representation equality or existing operator evidence.
-- [ ] Document the additions and explicit sorting-comparator use.
+- [x] Document the additions and explicit sorting-comparator use.
 
 **Tests:** exact-bit signed/signaling NaNs; every representation class and
 endpoint; comparator antisymmetry/transitivity samples; direct/function-value
@@ -313,6 +313,33 @@ calls; malformed result signatures. Inspect direct code for no runtime calls.
 
 **Exit criteria:** every frozen representation helper is implemented and its
 raw-bit semantics agree across source execution and independent fixture checks.
+
+M04 completion evidence (2026-12-08; task baseline `6fbd59d8`; changes
+awaiting manual commit): all eleven ordinary public representation helpers are
+implemented behind private canonical leaves. A closed typed HIR family normalizes
+to existing checked integer MIR. Operands evaluate once in source order; binary
+lowering reuses the established preservation path across control effects. Primitive
+builders derive result types from their operations. No runtime, libm, external ABI,
+MIR opcode, comparison evidence or boxing/hash change was needed.
+
+Declaration checks reject malformed bool/f64/i64 results, operand types, arity,
+alias modes, visibility, linkage and reserved-name nonfunctions. New leaves may be
+absent in small replacement-library fixtures; every present leaf is validated,
+and the shipped module declares all eleven. Certification tests also reject
+swapped/duplicated/transformed binary parameters and changed bodies.
+
+Thirty-three math golden leaves now cover the new exact-bit boundary table,
+400 ordered pairs, function values, optional operand control effects, managed
+temporary cleanup and explicit sorting comparators. Eleven retained independent
+binary64-definition records bring the reference corpus to 43 cases; dependency-free
+checks validate its generated source consumer. The primitive representation probe
+contains no calls or floating arithmetic/comparisons in either MIR profile.
+
+`make check` passed with 3,296 compiler unit tests and 1,510 golden leaves, with
+no stage failures. `make msrv-check`, all 12 reference checks and documentation
+checks pass. Living API/compiler documentation and indexes reflect availability.
+All new lowering and validation code has permanent ownership; no temporary
+scaffolding or independent discovery remains pending.
 
 ### M05 — Sign, selection and clamp policies
 

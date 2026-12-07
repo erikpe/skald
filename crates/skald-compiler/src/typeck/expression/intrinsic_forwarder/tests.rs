@@ -125,3 +125,39 @@ fn direct_forwarders_lower_to_primitives_while_bodies_remain_addressable() {
         "direct forwarding must contain only bit primitives"
     );
 }
+
+#[test]
+fn binary_forwarding_requires_distinct_parameters_in_original_order() {
+    use crate::{intrinsic::F64Representation, test_support::CANONICAL_F64_SOURCE};
+
+    for (body, expected) in [
+        (
+            "return _total_cmp(a, b);",
+            Some(Intrinsic::F64Representation(F64Representation::TotalCmp)),
+        ),
+        ("return _total_cmp(b, a);", None),
+        ("return _total_cmp(a, a);", None),
+        ("return _total_cmp(a, -b);", None),
+        ("a = 0.0; return _total_cmp(a, b);", None),
+    ] {
+        let source = CANONICAL_F64_SOURCE.replace("return _total_cmp(a, b);", body);
+        let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+            "app",
+            &[("app.ska", "import std::f64; fn main() -> i64 { return 0; }")],
+            &[("std/f64.ska", &source)],
+        );
+        let resolved = resolve_module_graph(&graph);
+        assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+        let wrapper = resolved
+            .program
+            .declarations
+            .iter()
+            .find(|f| f.name == "total_cmp")
+            .unwrap();
+        assert_eq!(
+            certified_intrinsic(&resolved.program, wrapper.id),
+            expected,
+            "{body}"
+        );
+    }
+}
