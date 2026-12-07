@@ -1,5 +1,10 @@
 # Retained measurement inputs and evidence
 
+[`traci_port/feasibility_27383e9c/`](traci_port/feasibility_27383e9c/README.md)
+retains executable capability probes for the Traci port assessment: scalar
+libm linkage, inline values, shared interface cloning, collection semantics and
+binary PPM output. These are feasibility evidence, not throughput benchmarks.
+
 [`local_mir_redundancy.toml`](local_mir_redundancy.toml) configures the opt-in
 [final-MIR opportunity census](../../docs/development/MIR_REDUNDANCY_MEASUREMENT.md).
 

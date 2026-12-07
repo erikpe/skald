@@ -1,0 +1,64 @@
+from std::ops import OpAdd;
+from std::vec import Vec;
+from std::test import assert_eq_f64;
+from std::io import write_stdout;
+from std::str import Str;
+
+class Vec3 implements OpAdd<Vec3, Vec3> {
+    x: f64;
+    y: f64;
+    z: f64;
+
+    init(x: f64, y: f64, z: f64) {
+        self.x = x;
+        self.y = y;
+        self.z = z;
+    }
+
+    fn op_add(ref rhs: Vec3) -> Vec3 {
+        return Vec3(self.x + rhs.x, self.y + rhs.y, self.z + rhs.z);
+    }
+}
+
+interface Shape {
+    fn copy_shape() -> shared Shape;
+    mut fn shift(delta: f64) -> unit;
+    fn position() -> f64;
+}
+
+class Sphere implements Shape {
+    center: Vec3;
+
+    init(center: Vec3) {
+        self.center = center;
+    }
+
+    fn copy_shape() -> shared Shape {
+        return new Sphere(self.center);
+    }
+
+    mut fn shift(delta: f64) -> unit {
+        self.center.x = self.center.x + delta;
+    }
+
+    fn position() -> f64 {
+        return self.center.x;
+    }
+}
+
+fn main() -> i64 {
+    var center: Vec3 = Vec3(1.0, 2.0, 3.0) + Vec3(2.0, 3.0, 4.0);
+    var original: shared Shape = new Sphere(center);
+    var children: Vec<shared Shape> = Vec<shared Shape>();
+    children.push(original->copy_shape());
+    children[0]->shift(10.0);
+    assert_eq_f64(original->position(), 3.0);
+    assert_eq_f64(children[0]->position(), 13.0);
+    var snapshot: Vec<shared Shape> = children;
+    snapshot[0]->shift(1.0);
+    assert_eq_f64(children[0]->position(), 14.0);
+    write_stdout("P6\n1 1\n255\n");
+    var pixel: u8[] = u8[]{255u8, 0u8, 0u8};
+    write_stdout(Str.from_bytes(pixel));
+    return 0;
+}

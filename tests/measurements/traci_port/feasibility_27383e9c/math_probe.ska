@@ -1,0 +1,24 @@
+from std::io import println_f64;
+
+extern fn sqrt(value: f64) -> f64;
+extern fn sin(value: f64) -> f64;
+extern fn cos(value: f64) -> f64;
+extern fn tan(value: f64) -> f64;
+extern fn acos(value: f64) -> f64;
+extern fn pow(base: f64, exponent: f64) -> f64;
+extern fn exp(value: f64) -> f64;
+extern fn log(value: f64) -> f64;
+extern fn floor(value: f64) -> f64;
+
+fn main() -> i64 {
+    println_f64(sqrt(9.0));
+    println_f64(sin(0.0));
+    println_f64(cos(0.0));
+    println_f64(tan(0.0));
+    println_f64(acos(1.0));
+    println_f64(pow(2.0, 3.0));
+    println_f64(exp(0.0));
+    println_f64(log(1.0));
+    println_f64(floor(-1.5));
+    return 0;
+}
