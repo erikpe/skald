@@ -24,6 +24,11 @@ struct RegistryEntry {
 
 const REGISTRY: &[RegistryEntry] = &[
     RegistryEntry {
+        module: CanonicalModule::Math,
+        name: "_abs",
+        intrinsic: Intrinsic::MathAbs,
+    },
+    RegistryEntry {
         module: CanonicalModule::Error,
         name: "panic",
         intrinsic: Intrinsic::Panic,
@@ -95,19 +100,24 @@ pub(super) fn validate_intrinsic_declarations(
         let io_candidate =
             module_path == &CanonicalModule::Io.path() || declaration.name.starts_with("_io_");
         let f64_candidate = module_path == &CanonicalModule::F64.path();
+        let math_candidate =
+            module_path == &CanonicalModule::Math.path() || declaration.name == "_abs";
         let diagnostic = Diagnostic::error(
             INVALID_INTRINSIC_DECLARATION,
             "intrinsic functions are reserved for compiler-defined declarations",
         );
-        diagnostics.push(if io_candidate || f64_candidate {
+        diagnostics.push(if io_candidate || f64_candidate || math_candidate {
             diagnostic
                 .with_primary_label(
                     declaration.span,
                     "this is not a canonical standard-library intrinsic declaration",
                 )
                 .with_note(
-                    "only the canonical declarations in `std::error`, `std::f64`, and `std::io` \
-                     are recognized",
+                    if math_candidate {
+                        "only `intrinsic fn _abs(value: f64) -> f64;` in `std::math` is recognized for math"
+                    } else {
+                        "only the canonical declarations in `std::error`, `std::f64`, and `std::io` are recognized"
+                    },
                 )
         } else {
             // Preserve the original panic-registry diagnostic for source
@@ -125,7 +135,22 @@ pub(super) fn validate_intrinsic_declarations(
     }
 
     validate_panic_intrinsic(modules, module_declarations, functions, diagnostics);
-    validate_f64_intrinsics(modules, module_declarations, functions, diagnostics);
+    validate_unary_scalar_intrinsics(
+        modules,
+        module_declarations,
+        functions,
+        diagnostics,
+        CanonicalModule::F64,
+        F64_INTRINSICS,
+    );
+    validate_unary_scalar_intrinsics(
+        modules,
+        module_declarations,
+        functions,
+        diagnostics,
+        CanonicalModule::Math,
+        MATH_INTRINSICS,
+    );
     validate_io_intrinsics(
         modules,
         module_declarations,
@@ -135,31 +160,34 @@ pub(super) fn validate_intrinsic_declarations(
     );
 }
 
-fn validate_f64_intrinsics(
+fn validate_unary_scalar_intrinsics(
     modules: &ProgramModuleTable,
     module_declarations: &ResolvedModuleDeclarationTable,
     functions: &ResolvedFunctionDeclarationTable,
     diagnostics: &mut Diagnostics,
+    module: CanonicalModule,
+    specifications: &[UnaryScalarIntrinsicSpecification],
 ) {
-    let Some(f64_module) = canonical_module(modules, CanonicalModule::F64) else {
+    let Some(module_id) = canonical_module(modules, module) else {
         return;
     };
     let declarations = module_declarations
-        .get(f64_module)
+        .get(module_id)
         .expect("every loaded module has a declaration table");
 
-    for specification in F64_INTRINSICS {
-        let qualified_name = format!("`std::f64::{}`", specification.name);
+    for specification in specifications {
+        let qualified_name = format!("`{}::{}`", module.path_str(), specification.name);
         let Some(indexed) = declarations.get(specification.name) else {
             let source_id = modules
-                .get(f64_module)
-                .expect("canonical f64 module must be loaded")
+                .get(module_id)
+                .expect("canonical scalar module must be loaded")
                 .source_id();
             diagnostics.push(
                 Diagnostic::error(
                     INVALID_INTRINSIC_DECLARATION,
                     format!(
-                        "`std::f64` must declare the canonical `{}` intrinsic",
+                        "`{}` must declare the canonical `{}` intrinsic",
+                        module.path_str(),
                         specification.name
                     ),
                 )
@@ -195,7 +223,7 @@ fn validate_f64_intrinsics(
                 )
                 .with_primary_label(
                     declaration.span,
-                    "ordinary and external functions are not f64 bit intrinsics",
+                    "ordinary and external functions are not scalar intrinsics",
                 ),
             );
             continue;
@@ -281,7 +309,7 @@ fn validate_f64_intrinsics(
 }
 
 #[derive(Clone, Copy)]
-struct F64IntrinsicSpecification {
+struct UnaryScalarIntrinsicSpecification {
     intrinsic: Intrinsic,
     name: &'static str,
     parameter_name: &'static str,
@@ -292,8 +320,8 @@ struct F64IntrinsicSpecification {
     source_signature: &'static str,
 }
 
-const F64_INTRINSICS: &[F64IntrinsicSpecification] = &[
-    F64IntrinsicSpecification {
+const F64_INTRINSICS: &[UnaryScalarIntrinsicSpecification] = &[
+    UnaryScalarIntrinsicSpecification {
         intrinsic: Intrinsic::F64ToBits,
         name: "_to_bits",
         parameter_name: "value",
@@ -303,7 +331,7 @@ const F64_INTRINSICS: &[F64IntrinsicSpecification] = &[
         return_type_name: "u64",
         source_signature: "intrinsic fn _to_bits(value: f64) -> u64;",
     },
-    F64IntrinsicSpecification {
+    UnaryScalarIntrinsicSpecification {
         intrinsic: Intrinsic::F64FromBits,
         name: "_from_bits",
         parameter_name: "bits",
@@ -314,6 +342,18 @@ const F64_INTRINSICS: &[F64IntrinsicSpecification] = &[
         source_signature: "intrinsic fn _from_bits(bits: u64) -> f64;",
     },
 ];
+
+const MATH_INTRINSICS: &[UnaryScalarIntrinsicSpecification] =
+    &[UnaryScalarIntrinsicSpecification {
+        intrinsic: Intrinsic::MathAbs,
+        name: "_abs",
+        parameter_name: "value",
+        parameter_type: ResolvedTypeKind::F64,
+        parameter_type_name: "f64",
+        return_type: ResolvedTypeKind::F64,
+        return_type_name: "f64",
+        source_signature: "intrinsic fn _abs(value: f64) -> f64;",
+    }];
 
 fn validate_io_intrinsics(
     modules: &ProgramModuleTable,

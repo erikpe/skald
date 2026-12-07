@@ -180,8 +180,11 @@ whole-array alias parameters. The canonical `std::f64` module additionally
 declares private `_to_bits(f64) -> u64` and `_from_bits(u64) -> f64`
 intrinsics behind ordinary public `to_bits` and `from_bits` wrappers. Their
 calls become pure bit-reinterpretation operations before executable IR and
-never enter the foreign or runtime ABI. Panic, the two binary64 bit
-operations, and the five I/O operations form one closed
+never enter the foreign or runtime ABI. The canonical `std::math` module adds
+private `_abs(value: f64) -> f64` behind ordinary public `abs`. It normalizes
+before completed HIR to exact bit reinterpretation, a `u64` sign-bit mask and
+bit reinterpretation back to `f64`. It introduces no external symbol.
+Panic, the two binary64 bit operations, math abs and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not
 widen the restricted external-function ABI or create prelude bindings.

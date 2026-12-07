@@ -1,5 +1,12 @@
 from std::f64 import from_bits;
 
+intrinsic fn _abs(value: f64) -> f64;
+
+// Clear only the sign bit, preserving all other binary64 bits.
+public fn abs(x: f64) -> f64 {
+    return _abs(x);
+}
+
 // Independently rounded mathematical constants; hexadecimal values are binary64 bits.
 public class Constants {
     private init() {}

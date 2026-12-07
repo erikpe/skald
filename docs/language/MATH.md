@@ -1,11 +1,11 @@
 # Standard Scalar Math
 
-Status: **constants and inline result classes implemented; numerical functions
-and new representation helpers remain frozen**. This document owns the accepted
+Status: **constants, inline result classes and abs implemented; remaining
+numerical functions and new representation helpers remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
-binary64 arithmetic, bit conversion and boxing remain implemented. No new
-numerical function or representation helper below is available yet.
+binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs` is implemented through a private sign-bit-clearing intrinsic.
+All other numerical functions and new representation helpers remain unavailable.
 
 The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
 boundaries and rationale; the [roadmap](../roadmaps/STANDARD_MATH_ROADMAP.md) owns

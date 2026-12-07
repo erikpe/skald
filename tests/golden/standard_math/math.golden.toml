@@ -83,3 +83,36 @@ variants = ["default", "optimization-none"]
 
 [[test.run]]
 name = "primitive_only_static_dependencies_and_inline_results"
+
+[[test]]
+name = "abs"
+mode = "run"
+source = "abs.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "bits_calls_effects_and_static_initialization"
+
+[[test]]
+name = "spoof_abs"
+mode = "compile-fail"
+source = "spoof_abs.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic functions are reserved"
+
+[[test]]
+name = "private_abs"
+mode = "compile-fail"
+source = "private_abs.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_abs_type"
+mode = "compile-fail"
+source = "wrong_abs_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"

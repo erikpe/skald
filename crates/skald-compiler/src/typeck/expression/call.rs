@@ -46,6 +46,9 @@ impl CallableChecker<'_, '_> {
                     );
                     return None;
                 }
+                crate::intrinsic::Intrinsic::MathAbs => {
+                    return self.check_math_abs_intrinsic_call(call, target);
+                }
                 crate::intrinsic::Intrinsic::F64ToBits
                 | crate::intrinsic::Intrinsic::F64FromBits => {
                     return self.check_bit_reinterpretation_intrinsic_call(call, target, intrinsic);

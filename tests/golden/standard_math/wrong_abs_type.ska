@@ -1,0 +1,2 @@
+from std::math import abs;
+fn main() -> i64 { var x: f64 = abs(1u); return 0; }

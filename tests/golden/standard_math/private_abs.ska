@@ -1,0 +1,2 @@
+from std::math import _abs;
+fn main() -> i64 { return 0; }

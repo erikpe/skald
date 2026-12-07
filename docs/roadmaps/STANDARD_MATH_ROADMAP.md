@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00 and M01 complete; M02 is next.
+Status: in progress; M00–M02 complete; M03 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -101,7 +101,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 
 - [x] M00 — Independent reference fixtures and coverage manifest
 - [x] M01 — Constants and inline result classes
-- [ ] M02 — Typed absolute-value vertical slice
+- [x] M02 — Typed absolute-value vertical slice
 - [ ] M03 — Certified intrinsic-forwarder expansion
 - [ ] M04 — Binary64 classification, navigation and total comparison
 - [ ] M05 — Sign, selection and clamp policies
@@ -208,15 +208,15 @@ introduced. Constants/results use existing final/static/inline lifecycle paths.
 **Purpose:** prove the complete pure-math operation path with one exact,
 small operation before generalizing its consumers.
 
-- [ ] Add the canonical math module identity and private abs leaf, plus an
+- [x] Add the canonical math module identity and private abs leaf, plus an
   ordinary public `abs` wrapper. Reject spoofed paths, signatures and visibility.
-- [ ] Carry abs through typed HIR, preliminary/final MIR, effect extraction,
+- [x] Carry abs through typed HIR, preliminary/final MIR, effect extraction,
   retention, dumps, shared LIR publication, selected and physical verification.
-- [ ] Lower to sign-bit clearing using existing integer/bit machinery. Preserve
+- [x] Lower to sign-bit clearing using existing integer/bit machinery. Preserve
   every non-sign bit, including signaling NaN payload bits; use no C call.
-- [ ] Keep operation/signature/effect facts cohesive and typed; register no future
+- [x] Keep operation/signature/effect facts cohesive and typed; register no future
   leaf whose executable path is not yet implemented.
-- [ ] Update intrinsic/compiler documentation and current availability.
+- [x] Update intrinsic/compiler documentation and current availability.
 
 **Tests:** owner-local declaration, malformed-IR, static-effect and backend checks;
 exact-bit native abs cases; qualified/selective calls and ordinary function-value
@@ -225,6 +225,26 @@ calls in both MIR profiles. Inspect the wrapper body's code and allocation absen
 **Exit criteria:** abs is executable end to end; arbitrary externs gain no new
 purity. The wrapper remains an ordinary callable. Direct wrapper-call removal
 is explicitly due in M03, not asserted by this task.
+
+M02 completion evidence (2026-12-07; task baseline `a9fc82f1`; changes
+awaiting manual commit): the canonical private abs leaf and ordinary public
+wrapper execute end to end. Abs normalizes before completed HIR to two typed
+bit reinterpretations around a U64 AND mask; existing preliminary/final MIR,
+effect/retention, shared LIR, selected and physical machinery independently
+checks that primitive representation. No opaque abs IR gate or runtime helper
+was introduced. The unary scalar signature validator is shared with the existing
+bit leaves, and canonical test-source fixtures now include math.
+
+Two owner-local tests cover declaration failures, normalized typed products,
+native publication and malformed MIR rejection. Twenty-one math golden leaves
+cover both signs of finite/subnormal values, infinities and quiet/signaling NaNs,
+static initialization, source effects, lookalikes, function values and access/type
+failures. `make check` passed with 1,498 golden leaves and no stage failures;
+`make msrv-check`, reference tests, documentation and diff checks pass. Assembly
+inspection in both MIR profiles found an integer AND and no calls in the abs
+body, no allocation/math-runtime references in the probe, and retained ordinary
+wrapper calls as expected before M03. There is no temporary compiler scaffold;
+the public wrapper remains permanent for ordinary callable use.
 
 ### M03 — Certified intrinsic-forwarder expansion
 

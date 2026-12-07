@@ -260,8 +260,8 @@ bindings and resolves their uses before lower phases.
 
 The parser also recognizes contextual, bodyless top-level `intrinsic fn`
 declarations as a distinct AST shape. Resolution retains intrinsic linkage
-separately from Skald definitions and external links, validates that the only
-recognized identity is the exact public `std::error::panic` signature, and
+separately from Skald definitions and external links, validates closed canonical identities (including the exact public
+`std::error::panic` signature), and
 resolves every ordinary import/qualification spelling to its `FunctionId`.
 Declaration metadata can pass through HIR and MIR without a definition or
 foreign symbol. A call statement becomes a terminating `HirPanic` and then a
@@ -4155,3 +4155,22 @@ compiles the intentional phase entries, products, dumps, verifier, pass
 pipeline, target boundary, and driver paths together. This protects the
 facades used by repository consumers without freezing private modules or every
 field of an evolving IR schema.
+
+## Exact scalar math normalization
+
+The canonical private `std::math::_abs(value: f64) -> f64` intrinsic is
+signature/visibility checked by the scalar intrinsic registry shared with the
+binary64 bit leaves. Its checked operand appears once in a typed HIR tree:
+`f64`-to-`u64` bit reinterpretation, integer AND with `0x7fffffffffffffff`,
+then inverse bit reinterpretation. The leaf is normalized before completed HIR;
+no opaque math call or abs-specific pseudo-instruction survives into MIR.
+Preliminary/final MIR effects, retention, dumps, shared LIR publication, selected
+recipes and physical verification reuse the existing pure primitive operations.
+Ordinary malformed cast/bitwise verification applies to this normalized tree.
+Numerical comparison/arithmetic never touches the NaN payload.
+
+The public `abs` wrapper remains an ordinary addressable function. It currently
+has ordinary direct/indirect call costs; certified direct forwarder expansion
+remains frozen for later implementation. Native execution performs only bit
+operations, introduces no runtime symbol or allocation, and preserves every bit
+except sign. Arbitrary external functions retain their existing effect contract.

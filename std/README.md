@@ -203,6 +203,12 @@ The `std::math` module currently provides independently rounded final static
 initializers are private; result fields are public and final, and complete result
 values retain ordinary copy and assignment behavior. These additions use existing
 bit conversion, static lifecycle and inline result transport without a new
-intrinsic, runtime symbol or heap allocation. Numerical math functions and new
+intrinsic, runtime symbol or heap allocation. Numerical math functions beyond `abs` and new
 representation helpers remain frozen for later implementation. See the
 [math contract](../docs/language/MATH.md) for availability and exact definitions.
+
+`std::math::abs(x: f64) -> f64` clears only the sign bit, preserving all other
+bits including signaling NaN payloads. Its private validated intrinsic normalizes
+to the existing checked primitive vocabulary. The public function supports normal
+function values and currently retains ordinary wrapper-call overhead. It requires
+no libm/runtime change; other numerical functions remain pending.

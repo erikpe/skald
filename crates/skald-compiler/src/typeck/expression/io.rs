@@ -45,7 +45,7 @@ impl CallableChecker<'_, '_> {
                 handle: value(&mut arguments),
             },
             Intrinsic::Panic => unreachable!("panic is checked as a diverging call statement"),
-            Intrinsic::F64ToBits | Intrinsic::F64FromBits => {
+            Intrinsic::F64ToBits | Intrinsic::F64FromBits | Intrinsic::MathAbs => {
                 unreachable!("f64 bit intrinsics have dedicated expression checking")
             }
         };

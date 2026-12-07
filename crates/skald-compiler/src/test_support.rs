@@ -665,7 +665,7 @@ mod tests {
     #[test]
     fn canonical_standard_library_closure_is_complete_and_overridable() {
         let canonical = canonical_standard_library_sources(&[]);
-        assert_eq!(canonical.len(), 20);
+        assert_eq!(canonical.len(), 21);
         let canonical_source = |path| {
             canonical
                 .iter()
@@ -678,6 +678,7 @@ mod tests {
         assert_eq!(canonical_source("std/range.ska"), CANONICAL_RANGE_SOURCE);
         for path in [
             "std/f64.ska",
+            "std/math.ska",
             "std/hash.ska",
             "std/io.ska",
             "std/u64.ska",

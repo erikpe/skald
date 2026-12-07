@@ -611,3 +611,97 @@ fn rejects_noncanonical_and_malformed_panic_intrinsics_during_resolution() {
         );
     }
 }
+
+#[test]
+fn math_abs_normalizes_to_verified_bit_operations() {
+    let (_workspace, graph) = load_module_sources_with_standard_library(
+        "app",
+        &[(
+            "app.ska",
+            "from std::math import abs; fn main() -> i64 { var x: f64 = abs(-0.0); return 0; }",
+        )],
+    );
+    let resolved = resolve_module_graph(&graph);
+    assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+    let leaf = resolved
+        .program
+        .declarations
+        .iter()
+        .find(|f| f.name == "_abs")
+        .unwrap();
+    assert_eq!(
+        leaf.linkage,
+        ResolvedFunctionLinkage::Intrinsic {
+            intrinsic: Intrinsic::MathAbs
+        }
+    );
+    let checked = type_check(&resolved.program);
+    assert!(!checked.has_errors(), "{:?}", checked.diagnostics);
+    let hir = checked.hir.unwrap();
+    let dump = crate::hir::dump_hir(&hir);
+    assert!(dump.contains("PrimitiveCast bit_reinterpretation f64.u64 : u64"));
+    assert!(dump.contains("PrimitiveCast bit_reinterpretation u64.f64 : f64"));
+    let mut mir = lower_hir_to_final_mir(&hir);
+    verify_mir(&mir).unwrap();
+    let assembly = emit_assembly(Target::X86_64SysV, &mir).unwrap();
+    assert!(!assembly.contains("ska_rt_math"));
+    // Corruption of the normalized representation is rejected by ordinary MIR
+    // verification rather than escaping through an opaque native abs helper.
+    let function = resolved
+        .program
+        .declarations
+        .iter()
+        .find(|f| f.name == "abs")
+        .unwrap()
+        .id;
+    let definition = mir.definitions.get_mut_for_test(function).unwrap();
+    let operation = definition
+        .body
+        .blocks
+        .iter_mut()
+        .flat_map(|b| b.instructions.iter_mut())
+        .find_map(|instruction| {
+            if let crate::mir::MirInstruction::Assign(assignment) = instruction {
+                if let crate::mir::MirRvalueKind::PrimitiveCast { operation, .. } =
+                    &mut assignment.rvalue.kind
+                {
+                    return Some(operation);
+                }
+            }
+            None
+        })
+        .unwrap();
+    operation.set_kind_for_test(crate::mir::MirPrimitiveCastKind::ToBool);
+    assert!(verify_mir(&mir).is_err());
+}
+
+#[test]
+fn rejects_malformed_math_abs_intrinsic_declarations() {
+    for replacement in [
+        "public intrinsic fn _abs(value: f64) -> f64;",
+        "intrinsic fn _abs(value: u64) -> f64;",
+        "intrinsic fn _abs(value: f64) -> u64;",
+        "intrinsic fn _abs(ref value: f64) -> f64;",
+        "intrinsic fn _abs() -> f64;",
+        "fn _abs(value: f64) -> f64 { return value; }",
+        "intrinsic fn _unknown(value: f64) -> f64;",
+    ] {
+        let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+            "app",
+            &[(
+                "app.ska",
+                "import std::math; fn main() -> i64 { return 0; }",
+            )],
+            &[("std/math.ska", replacement)],
+        );
+        let output = resolve_module_graph(&graph);
+        assert!(
+            output
+                .diagnostics
+                .iter()
+                .any(|d| d.code == INVALID_INTRINSIC_DECLARATION),
+            "{replacement}: {:?}",
+            output.diagnostics
+        );
+    }
+}

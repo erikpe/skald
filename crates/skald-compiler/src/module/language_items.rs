@@ -12,6 +12,7 @@ pub(crate) enum CanonicalModule {
     Error,
     Io,
     F64,
+    Math,
 }
 
 impl CanonicalModule {
@@ -24,6 +25,7 @@ impl CanonicalModule {
             Self::Error => "std::error",
             Self::Io => "std::io",
             Self::F64 => "std::f64",
+            Self::Math => "std::math",
         }
     }
 
@@ -55,6 +57,7 @@ mod tests {
         assert_eq!(CanonicalModule::Error.path_str(), "std::error");
         assert_eq!(CanonicalModule::Io.path_str(), "std::io");
         assert_eq!(CanonicalModule::F64.path_str(), "std::f64");
+        assert_eq!(CanonicalModule::Math.path_str(), "std::math");
 
         assert_eq!(
             CompilerDependencyKind::StringLiteral.canonical_module(),
