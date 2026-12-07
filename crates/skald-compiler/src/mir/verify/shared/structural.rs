@@ -6,13 +6,13 @@ use crate::identity::CallableId;
 
 use super::super::{
     super::model::{
-        BlockId, MirAliasAccess, MirBasicBlock, MirDefinitionRef, MirPlace, MirPlaceProjection,
-        MirSharedAdopt, MirSharedAllocate, MirSharedAllocationMode, MirSharedAllocationOrigin,
-        MirSharedAllocationTarget, MirSharedCast, MirSharedCastSource, MirSharedCastTransfer,
-        MirSharedCopy, MirSharedFieldCopy, MirSharedFieldInitialize, MirSharedFieldReplace,
-        MirSharedInitialize, MirSharedMove, MirSharedPublish, MirSharedRelease, MirSharedTarget,
-        MirStorageKind, MirTerminationReason, MirTerminator, MirType, MirViewTarget, StorageId,
-        ValueId,
+        BlockId, MirAliasAccess, MirBasicBlock, MirDefinitionRef, MirPlace, MirPlaceBase,
+        MirPlaceProjection, MirSharedAdopt, MirSharedAllocate, MirSharedAllocationMode,
+        MirSharedAllocationOrigin, MirSharedAllocationTarget, MirSharedCast, MirSharedCastSource,
+        MirSharedCastTransfer, MirSharedCopy, MirSharedFieldCopy, MirSharedFieldInitialize,
+        MirSharedFieldReplace, MirSharedInitialize, MirSharedMove, MirSharedPublish,
+        MirSharedRelease, MirSharedTarget, MirStorageKind, MirTerminationReason, MirTerminator,
+        MirType, MirViewTarget, StorageId, ValueId,
     },
     cell_write::CellWriteFamily,
     context::Verifier,
@@ -388,13 +388,14 @@ impl<'mir> Verifier<'mir> {
                                     | MirPlaceProjection::ArrayElement { .. }
                             )
                         )
-                        || (copy.source.base.static_field().is_some()
+                        || ((copy.source.base.static_field().is_some()
+                            || matches!(copy.source.base, MirPlaceBase::AliasParameter(_)))
                             && copy.source.projections.is_empty()))
         ) {
             self.block_error(
                 function.callable(),
                 block.id,
-                "shared field copy requires a compatible shared field and fresh owner storage",
+                "shared field copy requires a compatible shared place and fresh owner storage",
             );
         }
     }
@@ -449,10 +450,11 @@ impl<'mir> Verifier<'mir> {
                         .verify_place(function, block, place)
                         .is_some_and(|source| {
                             source.ty == MirType::Shared(*target)
-                                && matches!(
+                                && (matches!(
                                     place.projections.last(),
                                     Some(MirPlaceProjection::Field(_))
-                                )
+                                ) || (matches!(place.base, MirPlaceBase::AliasParameter(_))
+                                    && place.projections.is_empty()))
                         })
             }
         };

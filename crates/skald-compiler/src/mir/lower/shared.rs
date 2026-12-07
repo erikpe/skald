@@ -133,11 +133,20 @@ impl BodyLowerer<'_> {
     ) {
         match source {
             HirSharedSource::Place(HirSharedPlace::Binding { binding, .. }) => {
-                self.emit(MirInstruction::SharedCopy(MirSharedCopy {
-                    destination,
-                    source: self.storage_for_binding(*binding),
-                    span,
-                }));
+                let source = self.lower_binding_place(*binding);
+                if let MirPlaceBase::Storage(storage) = source.base {
+                    self.emit(MirInstruction::SharedCopy(MirSharedCopy {
+                        destination,
+                        source: storage,
+                        span,
+                    }));
+                } else {
+                    self.emit(MirInstruction::SharedFieldCopy(MirSharedFieldCopy {
+                        destination,
+                        source,
+                        span,
+                    }));
+                }
             }
             HirSharedSource::Produced(HirSharedProducer::Allocation(allocation)) => {
                 self.lower_shared_allocation(destination, allocation);
@@ -192,13 +201,17 @@ impl BodyLowerer<'_> {
         let (source, transfer) = match &cast.source {
             HirSharedSource::Place(HirSharedPlace::Binding {
                 binding, target, ..
-            }) => (
-                MirSharedCastSource::Owner {
-                    storage: self.storage_for_binding(*binding),
-                    target: lower_shared_target(*target),
-                },
-                MirSharedCastTransfer::Copy,
-            ),
+            }) => {
+                let place = self.lower_binding_place(*binding);
+                let target = lower_shared_target(*target);
+                let source = match place.base {
+                    MirPlaceBase::Storage(storage) => {
+                        MirSharedCastSource::Owner { storage, target }
+                    }
+                    _ => MirSharedCastSource::Field { place, target },
+                };
+                (source, MirSharedCastTransfer::Copy)
+            }
             HirSharedSource::Place(HirSharedPlace::Field { place, target, .. }) => (
                 MirSharedCastSource::Field {
                     place: self.lower_field_place(place),
@@ -372,6 +385,28 @@ impl BodyLowerer<'_> {
         self.full_expression
             .register_temporary(FullExpressionTemporary::Shared(storage));
         storage
+    }
+
+    /// Reuse a direct binding when its owner need not be retained; aliases
+    /// designate a caller-owned slot and must first load and retain its handle.
+    pub(super) fn lower_shared_owner(
+        &mut self,
+        source: &HirSharedSource,
+        span: crate::source::Span,
+        retain_binding: bool,
+    ) -> StorageId {
+        if !retain_binding {
+            if let HirSharedSource::Place(HirSharedPlace::Binding { binding, .. }) = source {
+                let storage = self.storage_for_binding(*binding);
+                if !matches!(
+                    self.storage[storage.index()].kind,
+                    MirStorageKind::AliasParameter(_)
+                ) {
+                    return storage;
+                }
+            }
+        }
+        self.new_shared_anchor(source, span)
     }
 
     pub(super) fn new_shared_anchor(

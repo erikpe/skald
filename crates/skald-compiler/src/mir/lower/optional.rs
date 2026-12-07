@@ -774,13 +774,7 @@ impl BodyLowerer<'_> {
         expression: &crate::hir::HirExpression,
         presence: &crate::hir::HirOptionalBoxPresence,
     ) -> crate::mir::ValueId {
-        let owner = match &presence.source {
-            crate::hir::HirSharedSource::Place(crate::hir::HirSharedPlace::Binding {
-                binding,
-                ..
-            }) => self.storage_for_binding(*binding),
-            source => self.new_shared_anchor(source, presence.span),
-        };
+        let owner = self.lower_shared_owner(&presence.source, presence.span, false);
         self.assign(
             MirRvalueKind::OptionalBoxPresence {
                 owner,
@@ -1001,13 +995,7 @@ impl BodyLowerer<'_> {
             HirOptionalStorage::Field(field) => self.lower_field_place(field),
             HirOptionalStorage::ArrayElement(element) => self.lower_array_element_place(element),
             HirOptionalStorage::SharedPointee(pointee) => {
-                let owner = match &pointee.source {
-                    crate::hir::HirSharedSource::Place(crate::hir::HirSharedPlace::Binding {
-                        binding,
-                        ..
-                    }) => self.storage_for_binding(*binding),
-                    source => self.new_shared_anchor(source, pointee.span),
-                };
+                let owner = self.lower_shared_owner(&pointee.source, pointee.span, false);
                 crate::mir::MirPlace::shared_pointee(owner)
             }
         }

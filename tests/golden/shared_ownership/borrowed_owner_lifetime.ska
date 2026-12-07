@@ -1,0 +1,38 @@
+from std::test import assert_eq_i64;
+class Counts { static destroyed: i64 = 0; init() {} }
+class Item {
+    value: i64;
+    init(value: i64) { self.value = value; }
+    destroy { Counts.destroyed = Counts.destroyed + 1; }
+}
+fn observed(ref values: Item[], ignored: i64) -> i64 {
+    assert_eq_i64(Counts.destroyed, 0);
+    return values[0].value;
+}
+fn replace(mut ref owner: shared Item[]) -> i64 {
+    owner = new Item[]{};
+    return 0;
+}
+fn forwarded(ref owner: shared Item[], mut ref same: shared Item[]) -> i64 {
+    // The pointee was selected before the second argument replaces the owner.
+    return observed(*owner, replace(same));
+}
+fn saved(ref owner: shared Item[], mut ref same: shared Item[]) -> shared Item[] {
+    var result: shared Item[] = owner;
+    var ignored: i64 = replace(same);
+    return result;
+}
+fn run() -> unit {
+    var owner: shared Item[] = new Item[]{Item(7)};
+    assert_eq_i64(forwarded(owner, owner), 7);
+    assert_eq_i64(Counts.destroyed, 1);
+    owner = new Item[]{Item(9)};
+    var result: shared Item[] = saved(owner, owner);
+    assert_eq_i64(Counts.destroyed, 1);
+    assert_eq_i64(result->[0].value, 9);
+}
+fn main() -> i64 {
+    run();
+    assert_eq_i64(Counts.destroyed, 2);
+    return 0;
+}

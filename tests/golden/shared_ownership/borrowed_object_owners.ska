@@ -1,0 +1,43 @@
+from std::test import assert_eq_i64;
+interface Reader { fn read() -> i64; }
+class Base implements Reader {
+    value: i64;
+    init() { self.value = 7; }
+    virtual fn read() -> i64 { return self.value; }
+}
+class Derived extends Base {
+    init() { super(); }
+    override fn read() -> i64 { return 11; }
+}
+fn copy(ref owner: shared Derived) -> shared Derived { return owner; }
+fn upcast(ref owner: shared Derived) -> shared Base { return (shared Base) owner; }
+fn downcast(ref owner: shared Base) -> shared Derived { return (shared Derived) owner; }
+fn interfaced(ref owner: shared Derived) -> shared Reader { return (shared Reader) owner; }
+fn mutate(mut ref owner: shared Derived) -> unit { owner->value = 8; }
+fn direct(ref owner: shared Derived) -> i64 { return owner->read(); }
+fn boxed(ref owner: shared i64?) -> i64 {
+    if (*owner is some) { return (*owner)!; }
+    return -1;
+}
+fn boxed_class(ref owner: shared Derived?) -> i64 { return (*owner)!.read(); }
+fn main() -> i64 {
+    var owner: shared Derived = new Derived();
+    var copied: shared Derived = copy(owner);
+    var base: shared Base = upcast(owner);
+    var derived: shared Derived = downcast(base);
+    var reader: shared Reader = interfaced(owner);
+    assert_eq_i64(copied->read(), 11);
+    assert_eq_i64(base->read(), 11);
+    assert_eq_i64(derived->read(), 11);
+    assert_eq_i64(reader->read(), 11);
+    assert_eq_i64(direct(owner), 11);
+    mutate(owner);
+    assert_eq_i64(owner->value, 8);
+    var present: shared i64? = new i64?(13);
+    var absent: shared i64? = new i64?();
+    assert_eq_i64(boxed(present), 13);
+    assert_eq_i64(boxed(absent), -1);
+    var object_box: shared Derived? = new Derived?(Derived());
+    assert_eq_i64(boxed_class(object_box), 11);
+    return 0;
+}

@@ -444,6 +444,18 @@ produced owner is adopted by a temporary whose lifetime extends through the
 call. A shared allocation's anchor covers every inline subobject within its
 payload.
 
+A shared-owner alias parameter instead holds the address of the caller's
+handle slot. Copies, owning arguments/results, and shared casts load through
+that alias before retaining the handle. MIR uses `SharedFieldCopy` for this
+indirect-place copy and permits alias places as copying shared-cast sources;
+`SharedCopy` remains restricted to actual owner storage. Pointee views from
+owner aliases retain the selected handle in an anchor, including read-only
+aliases, since another alias can replace the caller's slot during evaluation.
+Optional-box presence and unwrap operations follow the same owner-selection
+rule. A read-only owner alias cannot be rebound or provide mutable pointee
+access; a mutable owner alias can replace the caller's handle. Neither alias
+owns the handle merely by being passed.
+
 For a checked place cast from shared ownership, lowering evaluates the source
 once and establishes any required owner before the dynamic check. An existing
 local or value parameter already supplies a stable owner; a replaceable place

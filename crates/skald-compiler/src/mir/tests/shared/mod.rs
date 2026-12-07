@@ -7,6 +7,7 @@ use crate::{
 };
 
 mod anchors;
+mod borrowed_owners;
 mod calls_and_results;
 mod casts_and_views;
 mod copy_allocation;

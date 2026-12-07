@@ -1,0 +1,3 @@
+fn write(mut ref values: i64[]) -> unit { values[0] = 8; }
+fn forward(ref owner: shared i64[]) -> unit { write(*owner); }
+fn main() -> i64 { return 0; }

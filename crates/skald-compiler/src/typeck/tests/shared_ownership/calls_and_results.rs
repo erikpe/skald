@@ -62,3 +62,36 @@ fn direct_call_arguments(statement: &HirStatement) -> &[HirCallArgument] {
     };
     arguments
 }
+
+#[test]
+fn shared_owner_alias_assignment_requires_mutable_access() {
+    for (mode, succeeds) in [("ref", false), ("mut ref", true)] {
+        let output = type_check_source(format!("fn replace({mode} owner: shared i64[]) -> unit {{ owner = new i64[]{{8}}; }} fn main() -> i64 {{ return 0; }}"));
+        if succeeds {
+            assert_diagnostics(&output.diagnostics, &[]);
+        } else {
+            assert_diagnostics(&output.diagnostics, &[crate::typeck::READ_ONLY_RECEIVER]);
+            assert!(output.hir.is_none());
+        }
+    }
+}
+
+#[test]
+fn borrowed_shared_object_alias_preserves_pointee_access() {
+    for (mode, succeeds) in [("ref", false), ("mut ref", true)] {
+        let output = type_check_source(format!("class Item {{ value: i64; init() {{ self.value = 0; }} mut fn set() -> unit {{ self.value = 1; }} }} fn write({mode} owner: shared Item) -> unit {{ owner->set(); }} fn main() -> i64 {{ return 0; }}"));
+        if succeeds {
+            assert_diagnostics(&output.diagnostics, &[]);
+        } else {
+            assert!(output.hir.is_none());
+            assert!(
+                output
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.code == crate::typeck::READ_ONLY_RECEIVER),
+                "{:?}",
+                output.diagnostics
+            );
+        }
+    }
+}

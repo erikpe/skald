@@ -163,7 +163,8 @@ pub struct MirSharedCopy {
     pub span: Span,
 }
 
-/// Copies one live owner stored in an object field into fresh owner storage.
+/// Loads and retains a shared handle from an indirect place (field, array
+/// element, static slot, or owner-handle alias) into fresh owner storage.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MirSharedFieldCopy {
     pub destination: StorageId,

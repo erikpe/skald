@@ -230,8 +230,23 @@ impl CallableChecker<'_, '_> {
         let dynamic_class =
             selected_dynamic_class(self.program, source.exact_dynamic_class(), &projections);
         match source {
-            HirSharedSource::Place(HirSharedPlace::Binding { binding, .. }) => {
+            source @ HirSharedSource::Place(HirSharedPlace::Binding { binding, .. }) => {
                 let access = self.binding_access(binding, false, span)?;
+                // Owner aliases borrow a caller slot that another argument
+                // can replace; retaining the selected handle secures its pointee.
+                if matches!(binding, BindingId::Parameter(id)
+                    if self.parameter(id).binding_mode != crate::resolve::ResolvedParameterBindingMode::Value)
+                {
+                    return Some(CheckedSharedPointee {
+                        source: CheckedSharedPointeeSource::Anchored(source),
+                        owner_target,
+                        target,
+                        dynamic_class,
+                        access,
+                        projections,
+                        span,
+                    });
+                }
                 let mut pointee =
                     CheckedSharedPointee::stable(binding, owner_target, access, projections, span);
                 pointee.target = target;

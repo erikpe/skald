@@ -1,0 +1,42 @@
+from std::test import assert_eq_i64;
+fn read(ref values: i64[]) -> i64 { return values[0]; }
+fn write(mut ref values: i64[]) -> unit { values[0] = values[0] + 1; }
+fn forward(ref owner: shared i64[]) -> i64 { return read(*owner); }
+fn nested(ref owner: shared i64[]) -> i64 { return forward(owner); }
+fn copy(ref owner: shared i64[]) -> shared i64[] {
+    var result: shared i64[] = owner;
+    return result;
+}
+fn returned(ref owner: shared i64[]) -> shared i64[] { return owner; }
+fn consume(owner: shared i64[]) -> i64 { return owner->[0]; }
+fn by_value(ref owner: shared i64[]) -> i64 { return consume(owner); }
+fn change(mut ref owner: shared i64[]) -> unit {
+    write(*owner);
+    var retained: shared i64[] = owner;
+    owner = new i64[]{20};
+    assert_eq_i64(retained->[0], 8);
+}
+class Reader {
+    value: i64;
+    init(ref values: i64[]) { self.value = values[0]; }
+}
+fn constructed(ref owner: shared i64[]) -> i64 {
+    var reader: Reader = Reader(*owner);
+    return reader.value;
+}
+fn main() -> i64 {
+    var owner: shared i64[] = new i64[]{7};
+    assert_eq_i64(forward(owner), 7);
+    assert_eq_i64(nested(owner), 7);
+    assert_eq_i64(by_value(owner), 7);
+    assert_eq_i64(constructed(owner), 7);
+    var copied: shared i64[] = copy(owner);
+    var result: shared i64[] = returned(owner);
+    change(owner);
+    assert_eq_i64(owner->[0], 20);
+    assert_eq_i64(copied->[0], 8);
+    assert_eq_i64(result->[0], 8);
+    var last: shared i64[] = new i64[]{30};
+    assert_eq_i64(forward(last), 30);
+    return 0;
+}

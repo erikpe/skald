@@ -287,6 +287,19 @@ impl CallableChecker<'_, '_> {
         &mut self,
         assignment: &crate::resolve::ResolvedSharedAssignment,
     ) -> CheckedStatement {
+        if !self
+            .binding_access(assignment.destination, false, assignment.span)
+            .is_some_and(|access| access == HirAccess::Mutable)
+        {
+            self.diagnostics.push(
+                Diagnostic::error(
+                    READ_ONLY_RECEIVER,
+                    "cannot replace a read-only shared owner",
+                )
+                .with_primary_label(assignment.span, "shared assignment requires mutable access"),
+            );
+            return CheckedStatement::falls_through(None);
+        }
         let target = crate::typeck::shared::lower_shared_target(assignment.target);
         let value =
             self.check_shared_transfer(&assignment.source, target, "shared local assignment");

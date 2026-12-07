@@ -4,8 +4,7 @@ use crate::{
     hir::{
         HirAccess, HirCallArgument, HirExpression, HirIndirectCall, HirInterfaceCallTarget,
         HirInterfaceReceiver, HirMethodCallTarget, HirMethodReceiver, HirObjectOrigin,
-        HirObjectReceiver, HirObjectView, HirSharedPlace, HirSharedSource, HirViewSource,
-        HirViewTarget,
+        HirObjectReceiver, HirObjectView, HirViewSource, HirViewTarget,
     },
     identity::{FunctionId, MethodId},
 };
@@ -624,14 +623,11 @@ impl BodyLowerer<'_> {
                 view: optional_box,
                 projections,
             } => {
-                let owner = match &optional_box.source {
-                    HirSharedSource::Place(HirSharedPlace::Binding { binding, .. })
-                        if !retain_replaceable_owner =>
-                    {
-                        self.storage_for_binding(*binding)
-                    }
-                    source => self.new_shared_anchor(source, optional_box.span),
-                };
+                let owner = self.lower_shared_owner(
+                    &optional_box.source,
+                    optional_box.span,
+                    retain_replaceable_owner,
+                );
                 projections.iter().fold(
                     self.begin_optional_box_view(owner, optional_box.box_target, optional_box.span),
                     lower_projection,
@@ -656,7 +652,9 @@ impl BodyLowerer<'_> {
                 } => MirObjectOrigin::Shared {
                     owner: source.base.expect_local_storage(),
                     static_target: type_operations::lower_view_target(optional_box.target),
-                    access: type_operations::lower_access(optional_box.access),
+                    // The secured owner supplies mutable storage capability;
+                    // the consumer view separately retains its checked access.
+                    access: MirAliasAccess::Mutable,
                     exact_dynamic_class: optional_box.source.exact_dynamic_class(),
                     span: view.span,
                 },

@@ -1,0 +1,64 @@
+schema = 1
+
+[[test]]
+name = "array_owners"
+mode = "run"
+source = "borrowed_array_owners.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "array_owners_unoptimized"
+mode = "run"
+source = "borrowed_array_owners.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "owner_lifetime"
+mode = "run"
+source = "borrowed_owner_lifetime.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "owner_lifetime_unoptimized"
+mode = "run"
+source = "borrowed_owner_lifetime.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "object_owners"
+mode = "run"
+source = "borrowed_object_owners.ska"
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "object_owners_unoptimized"
+mode = "run"
+source = "borrowed_object_owners.ska"
+compiler_args = ["--mir-optimization", "none"]
+[[test.run]]
+name = "default"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "reject_readonly"
+mode = "compile-fail"
+source = "borrowed_owner_reject_readonly.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP021]" } }
+
+[[test]]
+name = "reject_rebind"
+mode = "compile-fail"
+source = "borrowed_owner_reject_rebind.ska"
+expect = { stderr = { match = "contains", inline = "error[TYP018]" } }
