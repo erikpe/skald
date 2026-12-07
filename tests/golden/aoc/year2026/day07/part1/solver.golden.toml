@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "10185,13797\n" } }
+
+[[test.run]]
+name = "absolute_shovel"
+stdin = { inline = "SHOVEL is at -4,9\n" }
+expect = { stdout = { inline = "-4,9\n" } }
+
+[[test.run]]
+name = "shared_dependency_and_negative_coordinates"
+stdin = { inline = "SHOVEL is between LEFT and RIGHT\nLEFT is +4,-6 from ORIGIN\nRIGHT is -8,+2 from ORIGIN\nORIGIN is at -10,20\n" }
+expect = { stdout = { inline = "-12,18\n" } }
+
+[[test.run]]
+name = "zero_offsets_and_unrelated_cycle"
+stdin = { inline = "SHOVEL is between A and A\nA is +0,-0 from BASE\nBASE is at 0,0\nUNRELATED is between UNRELATED and MISSING\n" }
+expect = { stdout = { inline = "0,0\n" } }
+
+[[test.run]]
+name = "nested_midpoints"
+stdin = { inline = "A is at 100,200\nB is +12,-4 from A\nC is between A and B\nSHOVEL is between C and B\n" }
+expect = { stdout = { inline = "109,197\n" } }
+
+[[test.run]]
+name = "wide_coordinates"
+stdin = { inline = "SHOVEL is +17,-21 from BASE\nBASE is at 3000000000,4000000000\n" }
+expect = { stdout = { inline = "3000000017,3999999979\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "10473,16877\n" } }

@@ -1,0 +1,116 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+fn register(ref name: Str, mut ref ids: Map<Str, i64>) -> unit {
+    if (!ids.contains(name)) {
+        ids[name] = (i64) ids.len();
+    }
+}
+
+fn coordinate(ref text: Str) -> i64 {
+    if (text[0] == '+') {
+        return text[1:].to_i64()!;
+    }
+    return text.to_i64()!;
+}
+
+fn gcd(left: i64, right: i64) -> i64 {
+    var a: i64 = left;
+    var b: i64 = right;
+    if (a < 0) { a = -a; }
+    if (b < 0) { b = -b; }
+    while (b != 0) {
+        var remainder: i64 = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a;
+}
+
+fn eliminate(mut ref row: i64[], ref pivot: i64[], column: i64) -> unit {
+    var divisor: i64 = gcd(row[column], pivot[column]);
+    var scale: i64 = pivot[column] / divisor;
+    var factor: i64 = row[column] / divisor;
+    var common: i64 = 0;
+    // Cross-multiply, then reduce the entire equation to keep integers small.
+    for (index in column + 1 .. (i64) row.len()) {
+        row[index] = scale * row[index] - factor * pivot[index];
+        common = gcd(common, row[index]);
+    }
+    row[column] = 0;
+    if (common > 1) {
+        for (index in column + 1 .. (i64) row.len()) {
+            row[index] = row[index] / common;
+        }
+    }
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var ids: Map<Str, i64> = Map<Str, i64>();
+    for (line in lines) {
+        var words: Vec<Str> = line.split(" ");
+        register(words[0], ids);
+        if (words[2] == "between") {
+            register(words[3], ids);
+            register(words[5], ids);
+        } elif (words[2] != "at") {
+            register(words[4], ids);
+        }
+    }
+    var count: i64 = (i64) ids.len();
+    var basis: i64[][] = i64[][](ids.len());
+    // Columns count + 1 and count + 2 hold the X and Y right-hand sides.
+    // Column count is reserved for the answer variable used below.
+    for (line in lines) {
+        var words: Vec<Str> = line.split(" ");
+        var row: i64[] = i64[](ids.len() + 3u);
+        var location: i64 = ids[words[0]];
+        if (words[2] == "between") {
+            row[location] = 2;
+            row[ids[words[3]]] = row[ids[words[3]]] - 1;
+            row[ids[words[5]]] = row[ids[words[5]]] - 1;
+        } else {
+            row[location] = 1;
+            var text: Str = words[3];
+            if (words[2] != "at") {
+                row[ids[words[4]]] = row[ids[words[4]]] - 1;
+                text = words[2];
+            }
+            var parts: Vec<Str> = text.split(",");
+            row[count + 1] = coordinate(parts[0]);
+            row[count + 2] = coordinate(parts[1]);
+        }
+        // Every description contributes an equation, including repeated names.
+        for (column in 0 .. count) {
+            if (row[column] == 0) { continue; }
+            if (basis[column].len() == 0u) {
+                basis[column] = row;
+                break;
+            }
+            eliminate(row, basis[column], column);
+        }
+    }
+
+    // Reduce X - answer = 0 against the basis. Keeping the answer coefficient
+    // lets elimination remain integral even when intermediate ratios are not.
+    // Unrelated locations can remain undetermined without affecting the answer.
+    var query: i64[] = i64[](ids.len() + 3u);
+    var target: Str = "X";
+    query[ids[target]] = 1;
+    query[count] = -1;
+    for (column in 0 .. count) {
+        if (query[column] != 0) {
+            eliminate(query, basis[column], column);
+        }
+    }
+    return Str.from_i64(query[count + 1] / query[count]) + ","
+        + Str.from_i64(query[count + 2] / query[count]);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

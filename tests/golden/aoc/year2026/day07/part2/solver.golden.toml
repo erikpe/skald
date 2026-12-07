@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_with_x_at_shovel"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "10185,13797\n" } }
+
+[[test.run]]
+name = "reverse_offset"
+stdin = { inline = "A is at 10,20\nA is +4,-6 from X\n" }
+expect = { stdout = { inline = "6,26\n" } }
+
+[[test.run]]
+name = "reverse_midpoint"
+stdin = { inline = "M is at 10,20\nA is at 4,8\nM is between A and X\n" }
+expect = { stdout = { inline = "16,32\n" } }
+
+[[test.run]]
+name = "coupled_equations"
+stdin = { inline = "A is between X and Y\nA is at 10,20\nX is between Y and B\nB is at 4,8\n" }
+expect = { stdout = { inline = "8,16\n" } }
+
+[[test.run]]
+name = "only_target_is_determined"
+stdin = { inline = "X is between A and B\nC is between A and B\nC is at 10,20\nUNRELATED is between UNRELATED and MISSING\n" }
+expect = { stdout = { inline = "10,20\n" } }
+
+[[test.run]]
+name = "repeated_endpoint"
+stdin = { inline = "X is between A and A\nA is at -5,7\n" }
+expect = { stdout = { inline = "-5,7\n" } }
+
+[[test.run]]
+name = "wide_coordinates"
+stdin = { inline = "A is at 3000000000,4000000000\nA is +17,-21 from X\n" }
+expect = { stdout = { inline = "2999999983,4000000021\n" } }
+
+[[test.run]]
+name = "fractional_intermediate_locations"
+stdin = { inline = "A is at 0,0\nB is at 1,3\nC is between A and B\nE is at 1,2\nF is at 2,3\nD is between E and F\nX is between C and D\n" }
+expect = { stdout = { inline = "1,2\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "12939,11091\n" } }

@@ -1,0 +1,63 @@
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::str import Str;
+from std::vec import Vec;
+
+class Point {
+    x: i64;
+    y: i64;
+    init(x: i64, y: i64) {
+        self.x = x;
+        self.y = y;
+    }
+}
+
+fn coordinate(ref text: Str) -> i64 {
+    if (text[0] == '+') {
+        return text[1:].to_i64()!;
+    }
+    return text.to_i64()!;
+}
+
+fn coordinates(ref text: Str) -> Point {
+    var parts: Vec<Str> = text.split(",");
+    return Point(coordinate(parts[0]), coordinate(parts[1]));
+}
+
+fn locate(ref name: Str, ref instructions: Map<Str, Str>, mut ref known: Map<Str, Point>) -> Point {
+    if (known.contains(name)) {
+        return known[name];
+    }
+    var words: Vec<Str> = instructions[name].split(" ");
+    var point: Point = Point(0, 0);
+    if (words[0] == "at") {
+        point = coordinates(words[1]);
+    } elif (words[0] == "between") {
+        var first: Point = locate(words[1], instructions, known);
+        var second: Point = locate(words[3], instructions, known);
+        point = Point((first.x + second.x) / 2, (first.y + second.y) / 2);
+    } else {
+        var offset: Point = coordinates(words[0]);
+        var origin: Point = locate(words[2], instructions, known);
+        point = Point(origin.x + offset.x, origin.y + offset.y);
+    }
+    known[name] = point;
+    return point;
+}
+
+public fn solve(input: Str) -> Str {
+    var instructions: Map<Str, Str> = Map<Str, Str>();
+    for (line in input.splitlines()) {
+        var parts: Vec<Str> = line.split(" is ");
+        instructions[parts[0]] = parts[1];
+    }
+    // Unrelated instructions may reference locations that are never defined.
+    var known: Map<Str, Point> = Map<Str, Point>();
+    var shovel: Point = locate("SHOVEL", instructions, known);
+    return Str.from_i64(shovel.x) + "," + Str.from_i64(shovel.y);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}
