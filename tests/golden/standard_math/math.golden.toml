@@ -1,0 +1,85 @@
+schema = 1
+
+[[test]]
+name = "constants"
+mode = "run"
+source = "constants.ska"
+compiler_args = ["--module-root", "cases"]
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "independent_bits_and_integer_limits"
+
+[[test]]
+name = "results"
+mode = "run"
+source = "results.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "static_inline_copy_assignment_and_transport"
+
+[[test]]
+name = "construct_constants"
+mode = "compile-fail"
+source = "construct_constants.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "initializer of class `Constants` is private"
+
+[[test]]
+name = "construct_limits"
+mode = "compile-fail"
+source = "construct_limits.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "initializer of class `Limits` is private"
+
+[[test]]
+name = "replace_constant"
+mode = "compile-fail"
+source = "replace_constant.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "error[TYP044]"
+
+[[test]]
+name = "replace_limit"
+mode = "compile-fail"
+source = "replace_limit.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "error[TYP044]"
+
+[[test]]
+name = "replace_sine"
+mode = "compile-fail"
+source = "replace_sine.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "error[TYP043]"
+
+[[test]]
+name = "replace_exponent"
+mode = "compile-fail"
+source = "replace_exponent.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "error[TYP043]"
+
+[[test]]
+name = "wrong_exponent_type"
+mode = "compile-fail"
+source = "wrong_exponent_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "no initializer of class `ExponentParts` matches these arguments"
+
+[[test]]
+name = "inline_probe"
+mode = "run"
+source = "inline_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "primitive_only_static_dependencies_and_inline_results"

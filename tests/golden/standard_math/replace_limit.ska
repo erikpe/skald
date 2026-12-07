@@ -1,0 +1,6 @@
+from std::f64 import Limits;
+
+fn main() -> i64 {
+    Limits.max_normal_exponent = 1;
+    return 0;
+}

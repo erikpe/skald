@@ -1,7 +1,7 @@
 # Standard math conformance foundation
 
 This non-discovered oracle directory supports the frozen [math contract](../../../../docs/language/MATH.md).
-No new math operation is implemented by these fixtures.
+These oracle fixtures define expectations independently of the library implementation.
 
 - `manifest.json` inventories 60 proposed functions, 24 constants, two result
   types and four fields, with exact signatures, numerical category and roadmap
@@ -17,7 +17,7 @@ No new math operation is implemented by these fixtures.
   policies. It compares binary64 representations before considering distance,
   distinguishing wrong classes, signs, zeros and unexpected NaNs.
 - `generate.py` is an optional MPFR generator; `test_reference.py` needs only
-  Python's standard library. No native compiler or MPFR is loaded by normal tests.
+  Python's standard library. No native compiler or MPFR is loaded by the reference tooling checks.
 
 Run `make math-reference-test` from the repository root. This target is included
 in `make test-core` and therefore `make check`. Tests cross-check function
@@ -62,3 +62,9 @@ Exact/representation cases have zero budget, and specified compositions are
 checked against their operation sequence rather than a single-rounding oracle.
 Use spec-owned providers under `cases/` and external fixture data when adding
 executable golden consumers; do not copy this tooling into compiler production.
+
+The generator also updates the spec-owned provider
+`tests/golden/standard_math/cases/constant_checks.ska`, which checks every floating
+constant against retained bits and every integer limit against its exact value.
+`make math-reference-test` rejects a stale generated provider. The library source
+is maintained separately and is never generated as an oracle expectation.

@@ -1,0 +1,21 @@
+from std::math import Constants, SinCos, ExponentParts;
+from std::f64 import Limits, to_bits;
+
+fn make_pair(value: f64) -> SinCos {
+    return SinCos(value, Limits.min_positive_subnormal);
+}
+
+fn main() -> i64 {
+    var pair: SinCos = make_pair(Constants.pi);
+    var parts: ExponentParts = ExponentParts(pair.cosine, Limits.min_normal_exponent);
+    if (to_bits(pair.sine) != 0x400921fb54442d18u) {
+        return 1;
+    }
+    if (to_bits(parts.significand) != 1u) {
+        return 2;
+    }
+    if (parts.exponent != -1022) {
+        return 3;
+    }
+    return 0;
+}

@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00 complete; M01 is next.
+Status: in progress; M00 and M01 complete; M02 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -100,7 +100,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 ## Progress
 
 - [x] M00 — Independent reference fixtures and coverage manifest
-- [ ] M01 — Constants and inline result classes
+- [x] M01 — Constants and inline result classes
 - [ ] M02 — Typed absolute-value vertical slice
 - [ ] M03 — Certified intrinsic-forwarder expansion
 - [ ] M04 — Binary64 classification, navigation and total comparison
@@ -174,12 +174,12 @@ contract; no public math implementation or temporary compiler scaffolding landed
 **Purpose:** land the ordinary-source storage/layout boundary without compiler
 math operations or speculative native APIs.
 
-- [ ] Add `std::math::Constants`, `std::f64::Limits`, `SinCos` and
+- [x] Add `std::math::Constants`, `std::f64::Limits`, `SinCos` and
   `ExponentParts` with the exact fields, private namespace-class initializers
   and independently rounded bits required by the design.
-- [ ] Use existing final static fields, inline classes, bit construction and
+- [x] Use existing final static fields, inline classes, bit construction and
   synthesized lifecycle. Add no top-level constant syntax or eager heap caches.
-- [ ] Add `standard_math` specs/providers with unambiguous ownership and update
+- [x] Add `standard_math` specs/providers with unambiguous ownership and update
   standard-library/module documentation for the implemented subset.
 
 **Tests:** math goldens for every constant bit pattern, public field/type/privacy
@@ -188,6 +188,20 @@ parameter/result transport; `make docs-check`.
 
 **Exit criteria:** constants and result types compile and execute through the
 existing pipeline, with no Skald heap allocation or custom native result ABI.
+
+M01 completion evidence (2026-12-07; task baseline `3cdb27b2`; changes
+awaiting manual commit): all 24 constants and both inline result classes are
+implemented. Fifteen math golden leaves and eleven reference-tooling tests pass.
+`make check` passed after replacing one resolver test's brittle global-library
+initializer count with application-owned initializer checks. The M00 manifest's
+`max_normal_exponent` type was corrected to the frozen `i64` contract and is
+now checked explicitly. The generated constant consumer is checked against the
+retained corpus; production source remains independently maintained. Assembly
+inspection in both MIR profiles found no allocation/free/math-runtime references
+in the primitive-only probe and exactly its three referenced static initializers.
+Documentation and diff/whitespace checks pass. No Rust target, manifest or
+supported-syntax contract changed; no new runtime ABI or temporary scaffold was
+introduced. Constants/results use existing final/static/inline lifecycle paths.
 
 ### M02 — Typed absolute-value vertical slice
 

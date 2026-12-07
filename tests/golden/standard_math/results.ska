@@ -1,0 +1,46 @@
+from std::math import Constants, SinCos, ExponentParts;
+from std::f64 import Limits, to_bits, from_bits;
+from std::test import assert_eq_u64, assert_eq_i64;
+
+class Stored {
+    final static initial_pair: SinCos = SinCos(Constants.pi, Limits.min_positive_subnormal);
+    final static initial_parts: ExponentParts = ExponentParts(Limits.min_finite, -1073);
+    pair: SinCos;
+    parts: ExponentParts;
+
+    init(ref pair: SinCos, ref parts: ExponentParts) {
+        self.pair = pair;
+        self.parts = parts;
+    }
+}
+
+fn transport_pair(value: SinCos) -> SinCos {
+    return value;
+}
+
+fn transport_parts(value: ExponentParts) -> ExponentParts {
+    return value;
+}
+
+fn main() -> i64 {
+    var pair: SinCos = Stored.initial_pair;
+    var copied: SinCos = SinCos(copy pair);
+    pair = SinCos(-0.0, Limits.nan);
+    assert_eq_u64(to_bits(copied.sine), 0x400921fb54442d18u);
+    assert_eq_u64(to_bits(copied.cosine), 1u);
+    copied = transport_pair(pair);
+    assert_eq_u64(to_bits(copied.sine), 0x8000000000000000u);
+    assert_eq_u64(to_bits(copied.cosine), 0x7ff8000000000000u);
+
+    var parts: ExponentParts = Stored.initial_parts;
+    var other: ExponentParts = ExponentParts(copy parts);
+    parts = transport_parts(ExponentParts(from_bits(0xfff0000000000001u), 1024));
+    assert_eq_u64(to_bits(other.significand), 0xffefffffffffffffu);
+    assert_eq_i64(other.exponent, -1073);
+    assert_eq_u64(to_bits(parts.significand), 0xfff0000000000001u);
+    assert_eq_i64(parts.exponent, 1024);
+    var stored: Stored = Stored(copied, parts);
+    assert_eq_u64(to_bits(stored.pair.sine), 0x8000000000000000u);
+    assert_eq_i64(stored.parts.exponent, 1024);
+    return 0;
+}

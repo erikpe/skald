@@ -1,0 +1,31 @@
+// Generated from retained standard-math reference data; see the oracle README.
+import std::math as math;
+import std::f64 as floating;
+from std::test import assert_eq_u64, assert_eq_i64;
+
+public fn check_constants() -> unit {
+    assert_eq_u64(floating::to_bits(math::Constants.pi), 0x400921fb54442d18u);
+    assert_eq_u64(floating::to_bits(math::Constants.tau), 0x401921fb54442d18u);
+    assert_eq_u64(floating::to_bits(math::Constants.half_pi), 0x3ff921fb54442d18u);
+    assert_eq_u64(floating::to_bits(math::Constants.quarter_pi), 0x3fe921fb54442d18u);
+    assert_eq_u64(floating::to_bits(math::Constants.inv_pi), 0x3fd45f306dc9c883u);
+    assert_eq_u64(floating::to_bits(math::Constants.e), 0x4005bf0a8b145769u);
+    assert_eq_u64(floating::to_bits(math::Constants.ln_2), 0x3fe62e42fefa39efu);
+    assert_eq_u64(floating::to_bits(math::Constants.ln_10), 0x40026bb1bbb55516u);
+    assert_eq_u64(floating::to_bits(math::Constants.log2_e), 0x3ff71547652b82feu);
+    assert_eq_u64(floating::to_bits(math::Constants.log10_e), 0x3fdbcb7b1526e50eu);
+    assert_eq_u64(floating::to_bits(math::Constants.sqrt_2), 0x3ff6a09e667f3bcdu);
+    assert_eq_u64(floating::to_bits(math::Constants.inv_sqrt_2), 0x3fe6a09e667f3bcdu);
+    assert_eq_u64(floating::to_bits(floating::Limits.max_finite), 0x7fefffffffffffffu);
+    assert_eq_u64(floating::to_bits(floating::Limits.min_finite), 0xffefffffffffffffu);
+    assert_eq_u64(floating::to_bits(floating::Limits.min_positive_normal), 0x0010000000000000u);
+    assert_eq_u64(floating::to_bits(floating::Limits.min_positive_subnormal), 0x0000000000000001u);
+    assert_eq_u64(floating::to_bits(floating::Limits.epsilon), 0x3cb0000000000000u);
+    assert_eq_u64(floating::to_bits(floating::Limits.infinity), 0x7ff0000000000000u);
+    assert_eq_u64(floating::to_bits(floating::Limits.neg_infinity), 0xfff0000000000000u);
+    assert_eq_u64(floating::to_bits(floating::Limits.nan), 0x7ff8000000000000u);
+    assert_eq_u64(floating::Limits.radix, 2u);
+    assert_eq_u64(floating::Limits.significand_bits, 53u);
+    assert_eq_i64(floating::Limits.min_normal_exponent, -1022);
+    assert_eq_i64(floating::Limits.max_normal_exponent, 1023);
+}

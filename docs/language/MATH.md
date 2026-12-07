@@ -1,8 +1,11 @@
 # Standard Scalar Math
 
-Status: **frozen design; not implemented**. This document owns the accepted
-source API and numerical contract. Existing binary64 arithmetic, bit conversion
-and boxing remain implemented; no new entry below is available yet.
+Status: **constants and inline result classes implemented; numerical functions
+and new representation helpers remain frozen**. This document owns the accepted
+source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
+`SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
+binary64 arithmetic, bit conversion and boxing remain implemented. No new
+numerical function or representation helper below is available yet.
 
 The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
 boundaries and rationale; the [roadmap](../roadmaps/STANDARD_MATH_ROADMAP.md) owns
@@ -25,7 +28,8 @@ The natural logarithm is named `ln`; no second natural-log alias named `log`
 is proposed. Use descriptive names for the two different floating remainders
 and rounding tie policies.
 
-Illustrative future source, not a program that compiles at the baseline:
+Illustrative future source: the constants are implemented, but this example
+also calls numerical functions and helpers that remain unavailable:
 
 ```ska
 import std::math as math;

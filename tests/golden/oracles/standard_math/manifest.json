@@ -504,7 +504,7 @@
     },
     {
       "identity": "std::f64::Limits.max_normal_exponent",
-      "signature": "u64",
+      "signature": "i64",
       "category": "constant",
       "task": "M01",
       "value": 1023

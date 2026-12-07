@@ -1,0 +1,6 @@
+import constant_checks as checks;
+
+fn main() -> i64 {
+    checks::check_constants();
+    return 0;
+}

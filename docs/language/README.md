@@ -285,5 +285,6 @@ makes a result source-observable.
 - [Active roadmaps](../roadmaps/README.md) own implementation ordering and open
   profile decisions; archived roadmaps are history only.
 
-The [standard scalar math contract](MATH.md) is frozen for implementation; its
-new functions and constants are not yet available.
+The [standard scalar math contract](MATH.md) provides implemented constants and
+inline result classes; numerical functions and new representation helpers remain
+frozen for implementation.

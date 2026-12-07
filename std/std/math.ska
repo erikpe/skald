@@ -1,0 +1,41 @@
+from std::f64 import from_bits;
+
+// Independently rounded mathematical constants; hexadecimal values are binary64 bits.
+public class Constants {
+    private init() {}
+
+    final static pi: f64 = from_bits(0x400921fb54442d18u);
+    final static tau: f64 = from_bits(0x401921fb54442d18u);
+    final static half_pi: f64 = from_bits(0x3ff921fb54442d18u);
+    final static quarter_pi: f64 = from_bits(0x3fe921fb54442d18u);
+    final static inv_pi: f64 = from_bits(0x3fd45f306dc9c883u);
+    final static e: f64 = from_bits(0x4005bf0a8b145769u);
+    final static ln_2: f64 = from_bits(0x3fe62e42fefa39efu);
+    final static ln_10: f64 = from_bits(0x40026bb1bbb55516u);
+    final static log2_e: f64 = from_bits(0x3ff71547652b82feu);
+    final static log10_e: f64 = from_bits(0x3fdbcb7b1526e50eu);
+    final static sqrt_2: f64 = from_bits(0x3ff6a09e667f3bcdu);
+    final static inv_sqrt_2: f64 = from_bits(0x3fe6a09e667f3bcdu);
+}
+
+// Inline result of one sine/cosine evaluation.
+public class SinCos {
+    final sine: f64;
+    final cosine: f64;
+
+    init(sine: f64, cosine: f64) {
+        self.sine = sine;
+        self.cosine = cosine;
+    }
+}
+
+// Normalized binary significand and exponent; no floating operation is performed here.
+public class ExponentParts {
+    final significand: f64;
+    final exponent: i64;
+
+    init(significand: f64, exponent: i64) {
+        self.significand = significand;
+        self.exponent = exponent;
+    }
+}

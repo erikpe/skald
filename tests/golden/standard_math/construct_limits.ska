@@ -1,0 +1,6 @@
+from std::f64 import Limits;
+
+fn main() -> i64 {
+    var value: Limits = Limits();
+    return 0;
+}

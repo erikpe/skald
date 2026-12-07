@@ -1,0 +1,7 @@
+from std::math import ExponentParts;
+
+fn main() -> i64 {
+    var value: ExponentParts = ExponentParts(0.5, 1);
+    value.exponent = 2;
+    return 0;
+}

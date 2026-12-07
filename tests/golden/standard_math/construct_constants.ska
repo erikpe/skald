@@ -1,0 +1,6 @@
+from std::math import Constants;
+
+fn main() -> i64 {
+    var value: Constants = Constants();
+    return 0;
+}

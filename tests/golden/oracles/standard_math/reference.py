@@ -93,6 +93,27 @@ def compare_value(actual, expected, typ, policy, budget=0):
                for name, field_type in field_types[typ].items())
 
 
+def constant_checks(manifest, corpus):
+    """Render the spec-owned source consumer of independently retained constants."""
+    expected = {r['identity']: r['expected'] for r in corpus['records']}
+    lines = ['// Generated from retained standard-math reference data; see the oracle README.',
+             'import std::math as math;', 'import std::f64 as floating;',
+             'from std::test import assert_eq_u64, assert_eq_i64;', '',
+             'public fn check_constants() -> unit {']
+    for entry in manifest['entries']:
+        if entry['category'] != 'constant':
+            continue
+        identity = entry['identity']
+        expression = identity.replace('std::math::', 'math::').replace('std::f64::', 'floating::')
+        if entry['signature'] == 'f64':
+            lines.append(f"    assert_eq_u64(floating::to_bits({expression}), 0x{expected[identity]}u);")
+        else:
+            kind = entry['signature']
+            suffix = 'u' if kind == 'u64' else ''
+            lines.append(f"    assert_eq_{kind}({expression}, {entry['value']}{suffix});")
+    return '\n'.join(lines + ['}', ''])
+
+
 def validate(manifest, corpus):
     if manifest['schema'] != 1 or corpus['schema'] != 1:
         raise ValueError('unsupported schema')

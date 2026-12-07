@@ -207,4 +207,5 @@ Makefile interface. The repository does not duplicate that infrastructure with
 a CI configuration.
 
 The frozen [standard scalar math contract](language/MATH.md) defines the accepted
-math API and numerical policies; implementation is pending.
+math API and numerical policies; constants and inline result classes are
+implemented, while numerical functions and new representation helpers remain pending.

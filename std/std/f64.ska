@@ -32,3 +32,21 @@ public class BoxF64 implements Equatable, Hashable {
         return mix_u64(_to_bits(self.value) ^ 0x6636345f626f7801u);
     }
 }
+
+// Binary64 limits and encodings. Epsilon is the spacing above 1.0, not a general tolerance.
+public class Limits {
+    private init() {}
+
+    final static max_finite: f64 = _from_bits(0x7fefffffffffffffu);
+    final static min_finite: f64 = _from_bits(0xffefffffffffffffu);
+    final static min_positive_normal: f64 = _from_bits(0x0010000000000000u);
+    final static min_positive_subnormal: f64 = _from_bits(0x0000000000000001u);
+    final static epsilon: f64 = _from_bits(0x3cb0000000000000u);
+    final static infinity: f64 = _from_bits(0x7ff0000000000000u);
+    final static neg_infinity: f64 = _from_bits(0xfff0000000000000u);
+    final static nan: f64 = _from_bits(0x7ff8000000000000u);
+    final static radix: u64 = 2u;
+    final static significand_bits: u64 = 53u;
+    final static min_normal_exponent: i64 = -1022;
+    final static max_normal_exponent: i64 = 1023;
+}

@@ -1,0 +1,7 @@
+from std::math import SinCos;
+
+fn main() -> i64 {
+    var value: SinCos = SinCos(0.0, 1.0);
+    value.sine = 1.0;
+    return 0;
+}

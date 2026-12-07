@@ -263,11 +263,25 @@ fn resolves_imported_string_call_and_inherited_static_initializer_uses_determini
     let second = resolve_module_graph(&second_graph);
     assert!(!second.has_errors(), "{:?}", second.diagnostics);
     assert_eq!(first_dump, dump_resolved(&second.program));
-    assert_eq!(
-        first_dump.matches("DeclarationInitializer").count(),
-        8,
-        "inherited aliases must not create work beyond the three application, three canonical table, and two empty-string backing/hash initializers: {first_dump}"
-    );
+    // Library statics may grow independently of the application's inheritance.
+    // Only the declaring application classes should own these initializers.
+    for (name, expected) in [("Base", 1), ("Config", 2), ("Derived", 0)] {
+        let class = first
+            .program
+            .classes
+            .iter()
+            .find(|class| class.name == name)
+            .unwrap();
+        assert_eq!(
+            class
+                .static_fields
+                .iter()
+                .filter(|field| field.initializer.is_some())
+                .count(),
+            expected,
+            "unexpected initializer ownership for {name}"
+        );
+    }
 }
 
 #[test]

@@ -7,7 +7,7 @@ from generate import Number, Oracle
 from pathlib import Path
 
 from generate import validate_expression
-from reference import compare_value, bits, category, check_value, load, matches, validate
+from reference import constant_checks, compare_value, bits, category, check_value, load, matches, validate
 
 
 class ReferenceTests(unittest.TestCase):
@@ -41,6 +41,11 @@ class ReferenceTests(unittest.TestCase):
                     if e['category'] not in ('constant', 'layout')}
         self.assertEqual(manifest, found)
 
+    def test_generated_constant_consumer_is_current(self):
+        from reference import ROOT
+        consumer = ROOT.parents[1] / 'standard_math/cases/constant_checks.ska'
+        self.assertEqual(consumer.read_text(), constant_checks(self.manifest, self.corpus))
+
     def test_constants_and_layout_inventory(self):
         entries = {e['identity']: e for e in self.manifest['entries']}
         self.assertEqual(sum(e['category'] == 'constant' for e in entries.values()), 24)
@@ -49,6 +54,8 @@ class ReferenceTests(unittest.TestCase):
                     'min_normal_exponent': -1022, 'max_normal_exponent': 1023}
         for name, value in expected.items():
             self.assertEqual(entries['std::f64::Limits.' + name]['value'], value)
+            expected_type = 'i64' if 'exponent' in name else 'u64'
+            self.assertEqual(entries['std::f64::Limits.' + name]['signature'], expected_type)
         records = {r['id']: r for r in self.corpus['records']}
         self.assertEqual(records['constant_pi']['expected'], '400921fb54442d18')
         self.assertEqual(records['constant_inv_sqrt_2']['expected'], '3fe6a09e667f3bcd')

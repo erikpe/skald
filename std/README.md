@@ -196,3 +196,13 @@ The public string contract is documented in
 [Skald Strings](../docs/language/STRINGS.md). Feature maturity and the
 remaining broader library scope are tracked in the
 [status matrix](../docs/language/STATUS.md#not-implemented).
+
+The `std::math` module currently provides independently rounded final static
+`Constants` fields and the inline result classes `SinCos` and `ExponentParts`.
+`std::f64::Limits` supplies exact binary64 limits and encodings. Namespace-class
+initializers are private; result fields are public and final, and complete result
+values retain ordinary copy and assignment behavior. These additions use existing
+bit conversion, static lifecycle and inline result transport without a new
+intrinsic, runtime symbol or heap allocation. Numerical math functions and new
+representation helpers remain frozen for later implementation. See the
+[math contract](../docs/language/MATH.md) for availability and exact definitions.
