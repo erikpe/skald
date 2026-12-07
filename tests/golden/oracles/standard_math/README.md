@@ -1,0 +1,64 @@
+# Standard math conformance foundation
+
+This non-discovered oracle directory supports the frozen [math contract](../../../../docs/language/MATH.md).
+No new math operation is implemented by these fixtures.
+
+- `manifest.json` inventories 60 proposed functions, 24 constants, two result
+  types and four fields, with exact signatures, numerical category and roadmap
+  owner. Integer limit constants include their exact values.
+- `recipes.json` is the independently reviewable input set: binary64-definition
+  cases plus positive MPFR expressions for independently rounded constants and
+  initial scalar numerical cases.
+- `corpus.json` retains 32 cases, including all floating constants, signed-zero,
+  signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
+  Family tasks must extend this initial set with their hard cases. It is not a
+  complete numerical qualification corpus or an exhaustive accuracy guarantee.
+- `reference.py` validates data, typed inputs/results, provenance and acceptance
+  policies. It compares binary64 representations before considering distance,
+  distinguishing wrong classes, signs, zeros and unexpected NaNs.
+- `generate.py` is an optional MPFR generator; `test_reference.py` needs only
+  Python's standard library. No native compiler or MPFR is loaded by normal tests.
+
+Run `make math-reference-test` from the repository root. This target is included
+in `make test-core` and therefore `make check`. Tests cross-check function
+identities/signatures against the frozen contract, retained recipes against
+cases, basic constant values, corrupt schemas/encodings, categories, convergence
+certificates, comparison failures and typed result layouts. Review manifest
+changes alongside the source contract; task ownership is traceability metadata.
+
+To regenerate, install a compatible MPFR shared library in the development
+host's loader path, then run:
+
+```sh
+python3 tests/golden/oracles/standard_math/generate.py
+make math-reference-test
+```
+
+The generator uses MPFR's documented C structure layout and primitive functions
+via `ctypes`; its precision/exponent types follow the MPFR C `long` ABI. It
+records the actual MPFR version. It imports no host transcendental algorithm
+and converts exact input bits directly to MPFR. Each supported positive
+expression is enclosed using downward/upward rounding at 128 bits, doubling
+through 4096 bits if needed. Division reverses the denominator's rounding
+bound. Each endpoint is converted directly with `mpfr_get_d` in nearest/ties-even
+mode, including binary64 subnormal rounding. Matching endpoint encodings certify
+the final rounding; disagreement at the precision cap is a hard generation
+failure. No intermediate conversion to binary64 supplies a nested argument.
+This avoids both host-libm dependence and double rounding at underflow.
+
+The initial expression language is deliberately limited to positive expressions
+with known monotonicity; trig/error functions accept exact literal inputs only.
+Additional domains/functions need explicit enclosure support and tests when their
+families land. Do not extend it by calling arbitrary MPFR symbols or assuming
+all functions are monotone. Special-value raw-bit fixtures do not pass through
+Python floating arithmetic or MPFR's NaN representation.
+
+Regeneration was performed twice with MPFR 4.2.1 during the foundation task and
+produced identical bytes. Ordinary checks validate the retained certificates
+and inputs; they do not rerun or independently prove MPFR computations. Future
+native consumers must apply each record's comparison policy and budget (four
+adjacent-value steps for qualified unary functions/hypot; eight for real pow).
+Exact/representation cases have zero budget, and specified compositions are
+checked against their operation sequence rather than a single-rounding oracle.
+Use spec-owned providers under `cases/` and external fixture data when adding
+executable golden consumers; do not copy this tooling into compiler production.

@@ -1,0 +1,140 @@
+"""Optional MPFR oracle; directed enclosures certify final binary64 rounding.
+
+Only regeneration loads libmpfr. No host transcendental function supplies results.
+"""
+import ctypes as C
+from ctypes.util import find_library
+import json
+import struct
+
+from reference import ROOT, load, validate
+
+
+class Number(C.Structure):
+    _fields_ = [('precision', C.c_long), ('sign', C.c_int),
+                ('exponent', C.c_long), ('limbs', C.POINTER(C.c_ulong))]
+
+
+def encoding(value):
+    return struct.pack('>d', value).hex()
+
+
+def validate_expression(expression, nested=False):
+    if isinstance(expression, str):
+        from reference import bits
+        value = bits(expression)
+        if not 0 < value < 0x7ff0000000000000:
+            raise ValueError('expression requires a positive finite input')
+        return
+    if not isinstance(expression, list) or not expression:
+        raise ValueError('invalid MPFR expression')
+    operation, *arguments = expression
+    if operation == 'pi' and not arguments:
+        return
+    unary = {'exp', 'log', 'log2', 'log10', 'sqrt'}
+    literal_only = {'sin', 'cos', 'tan', 'cbrt', 'erf', 'erfc'}
+    if nested and operation in literal_only:
+        raise ValueError('literal-only functions cannot supply positive expression bounds')
+    if operation in unary | literal_only and len(arguments) == 1:
+        if operation in literal_only and not isinstance(arguments[0], str):
+            raise ValueError('non-monotone expression requires exact literal input')
+    elif operation in {'div', 'mul'} and len(arguments) == 2:
+        pass
+    else:
+        raise ValueError('unsupported MPFR expression operation/arity')
+    for argument in arguments:
+        validate_expression(argument, nested=True)
+    # The current constants use logs only on exact inputs greater than one or
+    # exp(1). Restrict nested logs so positive interval arithmetic stays sound.
+    if operation in {'log', 'log2', 'log10'}:
+        arg = arguments[0]
+        if isinstance(arg, str):
+            if int(arg, 16) <= 0x3ff0000000000000:
+                raise ValueError('positive expression log requires input > 1')
+        elif arg != ['exp', '3ff0000000000000']:
+            raise ValueError('unsupported positive logarithm enclosure')
+
+
+class Oracle:
+    def __init__(self):
+        library = find_library('mpfr')
+        if not library:
+            raise RuntimeError('regeneration requires MPFR; ordinary checks do not')
+        self.lib = C.CDLL(library)
+        ptr = C.POINTER(Number)
+        self.lib.mpfr_init2.argtypes = [ptr, C.c_long]
+        self.lib.mpfr_init2.restype = None
+        self.lib.mpfr_clear.argtypes = [ptr]
+        self.lib.mpfr_clear.restype = None
+        self.lib.mpfr_set_d.argtypes = [ptr, C.c_double, C.c_int]
+        self.lib.mpfr_get_d.argtypes = [ptr, C.c_int]
+        self.lib.mpfr_get_d.restype = C.c_double
+        self.lib.mpfr_get_version.argtypes = []
+        self.lib.mpfr_get_version.restype = C.c_char_p
+        self.version = self.lib.mpfr_get_version().decode()
+        for name in ('const_pi', 'exp', 'log', 'log2', 'log10', 'sqrt', 'sin', 'cos', 'tan', 'cbrt', 'erf', 'erfc'):
+            fn = getattr(self.lib, 'mpfr_' + name)
+            fn.argtypes = [ptr, C.c_int] if name == 'const_pi' else [ptr, ptr, C.c_int]
+        for name in ('div', 'mul'):
+            getattr(self.lib, 'mpfr_' + name).argtypes = [ptr, ptr, ptr, C.c_int]
+
+    def evaluate(self, expression, precision, rounding):
+        number = Number()
+        self.lib.mpfr_init2(C.byref(number), precision)
+        children = []
+        try:
+            if isinstance(expression, str):
+                self.lib.mpfr_set_d(C.byref(number), struct.unpack('>d', bytes.fromhex(expression))[0], rounding)
+            elif expression[0] == 'pi':
+                self.lib.mpfr_const_pi(C.byref(number), rounding)
+            else:
+                operation, *arguments = expression
+                # Positive monotone expressions only. Division reverses the
+                # denominator's enclosure direction, including nested roots.
+                for i, arg in enumerate(arguments):
+                    direction = (3 if rounding == 2 else 2) if operation == 'div' and i == 1 else rounding
+                    children.append(self.evaluate(arg, precision, direction))
+                getattr(self.lib, 'mpfr_' + operation)(C.byref(number), *[C.byref(x) for x in children], rounding)
+            return number
+        except BaseException:
+            self.lib.mpfr_clear(C.byref(number))
+            raise
+        finally:
+            for child in children:
+                self.lib.mpfr_clear(C.byref(child))
+
+    def certify(self, expression):
+        # MPFR_RNDU=2, MPFR_RNDD=3. Conversion with MPFR_RNDN=0
+        # rounds each endpoint directly to binary64, including subnormals.
+        for precision in (128, 256, 512, 1024, 2048, 4096):
+            endpoints = []
+            try:
+                for rounding in (3, 2):
+                    endpoints.append(self.evaluate(expression, precision, rounding))
+                lower, upper = [encoding(self.lib.mpfr_get_d(C.byref(x), 0)) for x in endpoints]
+            finally:
+                for endpoint in endpoints:
+                    self.lib.mpfr_clear(C.byref(endpoint))
+            if lower == upper:
+                return {'precision': precision, 'lower_bits': lower, 'upper_bits': upper}
+        raise ValueError('unresolved reference enclosure')
+
+
+def generate():
+    oracle = Oracle()
+    recipe = load('recipes.json')
+    records = list(recipe['exact'])
+    for case in recipe['mpfr']:
+        validate_expression(case['expression'])
+        certificate = oracle.certify(case['expression'])
+        records.append({**{k: v for k, v in case.items() if k != 'expression'},
+                        'expected': certificate['lower_bits'], 'certificate': certificate,
+                        'provenance': 'mpfr-directed-enclosure'})
+    corpus = {'schema': 1, 'oracle': {'library': 'MPFR', 'version': oracle.version,
+              'rounding': 'nearest-ties-even binary64 conversion of directed endpoints'}, 'records': records}
+    validate(load('manifest.json'), corpus)
+    (ROOT / 'corpus.json').write_text(json.dumps(corpus, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    generate()

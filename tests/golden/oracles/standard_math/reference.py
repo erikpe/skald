@@ -1,0 +1,152 @@
+"""Dependency-free validation of retained standard-math reference records."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SIGN = 1 << 63
+MASK = (1 << 64) - 1
+
+
+def bits(text):
+    if not isinstance(text, str) or len(text) != 16 or any(c not in '0123456789abcdef' for c in text):
+        raise ValueError(f'invalid binary64 bits: {text!r}')
+    return int(text, 16)
+
+
+def category(value):
+    magnitude = value & (SIGN - 1)
+    if magnitude > 0x7ff0000000000000:
+        return 'nan'
+    if magnitude == 0x7ff0000000000000:
+        return 'infinite'
+    if magnitude == 0:
+        return 'zero'
+    return 'finite'
+
+
+def ordered(value):
+    return (~value & MASK) if value & SIGN else value ^ SIGN
+
+
+def matches(actual, expected, policy, budget=0):
+    """Compare representations before distance; never let unordered NaNs pass."""
+    a, e = bits(actual), bits(expected)
+    if policy == 'bits':
+        return a == e
+    if policy == 'nan':
+        return category(e) == category(a) == 'nan'
+    if policy not in ('exact', 'qualified'):
+        raise ValueError(f'unknown comparison policy: {policy}')
+    if category(a) != category(e):
+        return False
+    if category(e) == 'nan':
+        return True
+    if category(e) in ('infinite', 'zero'):
+        return a == e
+    if (a ^ e) & SIGN:
+        return False
+    return abs(ordered(a) - ordered(e)) <= (budget if policy == 'qualified' else 0)
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text())
+
+
+def value_type(signature):
+    return signature.split(' -> ')[-1]
+
+
+def check_value(value, typ):
+    if typ == 'f64':
+        bits(value)
+    elif typ == 'bool':
+        if type(value) is not bool:
+            raise ValueError('invalid boolean datum')
+    elif typ in ('i64', 'u64'):
+        lower, upper = (-(1 << 63), (1 << 63) - 1) if typ == 'i64' else (0, MASK)
+        if type(value) is not int or not lower <= value <= upper:
+            raise ValueError('invalid integer datum')
+    else:
+        fields = {'SinCos': {'sine': 'f64', 'cosine': 'f64'},
+                  'ExponentParts': {'significand': 'f64', 'exponent': 'i64'}}
+        if typ not in fields or not isinstance(value, dict) or set(value) != set(fields[typ]):
+            raise ValueError('invalid result layout')
+        for name, field_type in fields[typ].items():
+            check_value(value[name], field_type)
+
+
+def compare_value(actual, expected, typ, policy, budget=0):
+    """Apply a record policy to scalar or inline result data."""
+    try:
+        check_value(actual, typ)
+        check_value(expected, typ)
+    except ValueError:
+        return False
+    if typ == 'f64':
+        return matches(actual, expected, policy, budget)
+    if typ in ('bool', 'i64', 'u64'):
+        return actual == expected
+    field_types = {'SinCos': {'sine': 'f64', 'cosine': 'f64'},
+                   'ExponentParts': {'significand': 'f64', 'exponent': 'i64'}}
+    return all(compare_value(actual[name], expected[name], field_type, policy, budget)
+               for name, field_type in field_types[typ].items())
+
+
+def validate(manifest, corpus):
+    if manifest['schema'] != 1 or corpus['schema'] != 1:
+        raise ValueError('unsupported schema')
+    oracle = corpus['oracle']
+    if oracle['library'] != 'MPFR' or not re.fullmatch(r'\d+\.\d+\.\d+', oracle['version']):
+        raise ValueError('invalid oracle provenance')
+    if oracle['rounding'] != 'nearest-ties-even binary64 conversion of directed endpoints':
+        raise ValueError('invalid oracle rounding policy')
+    entries = manifest['entries']
+    identities = [e['identity'] for e in entries]
+    if len(set(identities)) != len(identities):
+        raise ValueError('duplicate public identity')
+    index = {e['identity']: e for e in entries}
+    for entry in entries:
+        if not entry['signature'] or entry['category'] not in ('exact', 'qualified', 'composition', 'constant', 'layout'):
+            raise ValueError('invalid manifest category/signature')
+        if entry['task'] not in {f'M{i:02}' for i in range(1, 18)}:
+            raise ValueError('invalid owning task')
+        if 'value' in entry:
+            check_value(entry['value'], entry['signature'])
+    seen = set()
+    for record in corpus['records']:
+        if record['id'] in seen:
+            raise ValueError('duplicate case')
+        seen.add(record['id'])
+        entry = index[record['identity']]
+        parameters = re.findall(r': (f64|i64|u64|bool)', entry['signature'])
+        if len(parameters) != len(record['inputs']):
+            raise ValueError('wrong reference arity')
+        for value, typ in zip(record['inputs'], parameters):
+            check_value(value, typ)
+        result_type = value_type(entry['signature'])
+        check_value(record['expected'], result_type)
+        policy = record['policy']
+        if policy not in ('bits', 'exact', 'qualified', 'nan'):
+            raise ValueError('invalid comparison policy')
+        if policy in ('bits', 'nan') and result_type != 'f64':
+            raise ValueError('comparison policy requires scalar binary64')
+        if policy == 'nan' and category(bits(record['expected'])) != 'nan':
+            raise ValueError('NaN expectation requires a NaN')
+        if policy == 'qualified' and entry['category'] != 'qualified':
+            raise ValueError('qualification category mismatch')
+        budget = record['budget']
+        limit = 8 if record['identity'] == 'std::math::pow' else 4
+        if type(budget) is not int or budget != (limit if policy == 'qualified' else 0):
+            raise ValueError('invalid acceptance budget')
+        if record['provenance'] == 'mpfr-directed-enclosure':
+            certificate = record['certificate']
+            if certificate['precision'] not in (128, 256, 512, 1024, 2048, 4096) or certificate['lower_bits'] != record['expected'] or certificate['upper_bits'] != record['expected']:
+                raise ValueError('unresolved reference enclosure')
+        elif record['provenance'] != 'binary64-definition':
+            raise ValueError('missing reference provenance')
+    return len(entries), len(seen)
+
+
+if __name__ == '__main__':
+    print('Validated math manifest and reference cases:', validate(load('manifest.json'), load('corpus.json')))

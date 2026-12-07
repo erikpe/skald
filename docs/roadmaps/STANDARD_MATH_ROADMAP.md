@@ -1,14 +1,12 @@
 # Standard Math Library Implementation Roadmap
 
-Status: planned; M00 is next. No implementation task is complete.
+Status: in progress; M00 complete; M01 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
-Planning and provisional implementation baseline:
-`0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
-No standard-math implementation exists at this boundary. Before M00's first code
-change, record the actual last preceding commit as the confirmed implementation
-baseline and retain this planning boundary for cumulative review. Record any
-intervening documentation or unrelated changes separately. The freeze/roadmap
-change itself is documentation.
+Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
+Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
+The implementation baseline was confirmed before M00 code changes. The only
+intervening commit from the planning baseline freezes the design and roadmap;
+there are no unrelated changes in that range. Retain both boundaries for review.
 
 Deliver the complete frozen scalar API with predictable binary64 behavior,
 ordinary addressable functions, efficient direct lowering, normal executable
@@ -101,7 +99,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 
 ## Progress
 
-- [ ] M00 — Independent reference fixtures and coverage manifest
+- [x] M00 — Independent reference fixtures and coverage manifest
 - [ ] M01 — Constants and inline result classes
 - [ ] M02 — Typed absolute-value vertical slice
 - [ ] M03 — Certified intrinsic-forwarder expansion
@@ -136,21 +134,21 @@ split it explicitly before expanding the active change.
 **Purpose:** establish reproducible numerical expectations before runtime
 results can influence the oracle or acceptance thresholds.
 
-- [ ] Add the complete public-identity/signature/constant/result inventory and
+- [x] Add the complete public-identity/signature/constant/result inventory and
   category-to-task coverage manifest from the frozen design.
-- [ ] Add a small reference generator with recorded MPFR/tool versions, exact
+- [x] Add a small reference generator with recorded MPFR/tool versions, exact
   input bits, convergence procedure, exponent/subnormal handling and deterministic
   case selection. Include independent validation of raw-bit and NaN fixture data.
-- [ ] Retain independently rounded constant bits, exact boundary cases and an
+- [x] Retain independently rounded constant bits, exact boundary cases and an
   initial qualified-function corpus. Generate additional hard cases with each
   owning family, without replacing the initial acceptance set.
-- [ ] Add finite/classification/sign-aware comparison support. Unexpected NaN,
+- [x] Add finite/classification/sign-aware comparison support. Unexpected NaN,
   infinity and wrong zero signs must fail deliberately. Separate exact results,
   the four/eight-step qualification thresholds and specified compositions.
-- [ ] Add `make math-reference-test` for dependency-free retained-data/tooling
+- [x] Add `make math-reference-test` for dependency-free retained-data/tooling
   checks and include it in ordinary validation. Document optional regeneration;
   do not make MPFR a normal build/test dependency.
-- [ ] Establish focused `docs/language/MATH.md` as the frozen source contract,
+- [x] Establish focused `docs/language/MATH.md` as the frozen source contract,
   retaining explicit availability boundaries and links to the design/roadmap.
 
 **Tests:** `make math-reference-test`, `make docs-check`; generator/schema tests
@@ -160,6 +158,16 @@ entries and NaN-tolerant comparisons. Regenerate a sample twice and compare byte
 **Exit criteria:** all frozen public entries are inventoried, constant/reference
 provenance is retained, normal checks need no MPFR, and no library behavior is
 claimed implemented. Record the confirmed first-code baseline here.
+
+M00 completion evidence (2026-12-07; changes awaiting manual commit): the
+manifest covers 90 functions/constants/types/fields; 32 retained reference cases
+include all floating constants and an initial numerical subset. MPFR 4.2.1
+regeneration produced identical bytes on repeated runs. Ten dependency-free
+reference tests, documentation checks and `git diff --check` pass. `make check`
+passed, including 1,477 golden leaves and no stage failures; final tooling
+refinements were rechecked with the focused reference suite. No Rust changes
+require an MSRV check. Source semantics moved verbatim into the frozen language
+contract; no public math implementation or temporary compiler scaffolding landed.
 
 ### M01 — Constants and inline result classes
 

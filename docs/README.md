@@ -205,3 +205,6 @@ Existing external infrastructure regularly runs `make check` from clean
 checkouts, so it picks up documentation validation through the same local
 Makefile interface. The repository does not duplicate that infrastructure with
 a CI configuration.
+
+The frozen [standard scalar math contract](language/MATH.md) defines the accepted
+math API and numerical policies; implementation is pending.

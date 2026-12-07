@@ -1,0 +1,549 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "identity": "std::math::abs",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M02"
+    },
+    {
+      "identity": "std::math::copysign",
+      "signature": "(x: f64, sign: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::signum",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::min",
+      "signature": "(a: f64, b: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::max",
+      "signature": "(a: f64, b: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::min_number",
+      "signature": "(a: f64, b: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::max_number",
+      "signature": "(a: f64, b: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::clamp",
+      "signature": "(x: f64, lower: f64, upper: f64) -> f64",
+      "category": "exact",
+      "task": "M05"
+    },
+    {
+      "identity": "std::math::floor",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M06"
+    },
+    {
+      "identity": "std::math::ceil",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M06"
+    },
+    {
+      "identity": "std::math::trunc",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M06"
+    },
+    {
+      "identity": "std::math::round_ties_even",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M06"
+    },
+    {
+      "identity": "std::math::round_ties_away",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M06"
+    },
+    {
+      "identity": "std::math::fract",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M06"
+    },
+    {
+      "identity": "std::math::sqrt",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M07"
+    },
+    {
+      "identity": "std::math::cbrt",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M12"
+    },
+    {
+      "identity": "std::math::hypot",
+      "signature": "(x: f64, y: f64) -> f64",
+      "category": "qualified",
+      "task": "M12"
+    },
+    {
+      "identity": "std::math::pow",
+      "signature": "(base: f64, exponent: f64) -> f64",
+      "category": "qualified",
+      "task": "M12"
+    },
+    {
+      "identity": "std::math::powi",
+      "signature": "(base: f64, exponent: i64) -> f64",
+      "category": "composition",
+      "task": "M17"
+    },
+    {
+      "identity": "std::math::exp",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::exp2",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::exp_m1",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::ln",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::log2",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::log10",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::ln_1p",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M11"
+    },
+    {
+      "identity": "std::math::sin",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M13"
+    },
+    {
+      "identity": "std::math::cos",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M13"
+    },
+    {
+      "identity": "std::math::tan",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M13"
+    },
+    {
+      "identity": "std::math::asin",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M14"
+    },
+    {
+      "identity": "std::math::acos",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M14"
+    },
+    {
+      "identity": "std::math::atan",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M14"
+    },
+    {
+      "identity": "std::math::atan2",
+      "signature": "(y: f64, x: f64) -> f64",
+      "category": "qualified",
+      "task": "M14"
+    },
+    {
+      "identity": "std::math::sin_cos",
+      "signature": "(x: f64) -> SinCos",
+      "category": "qualified",
+      "task": "M13"
+    },
+    {
+      "identity": "std::math::to_radians",
+      "signature": "(x: f64) -> f64",
+      "category": "composition",
+      "task": "M13"
+    },
+    {
+      "identity": "std::math::to_degrees",
+      "signature": "(x: f64) -> f64",
+      "category": "composition",
+      "task": "M13"
+    },
+    {
+      "identity": "std::math::sinh",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M15"
+    },
+    {
+      "identity": "std::math::cosh",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M15"
+    },
+    {
+      "identity": "std::math::tanh",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M15"
+    },
+    {
+      "identity": "std::math::asinh",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M15"
+    },
+    {
+      "identity": "std::math::acosh",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M15"
+    },
+    {
+      "identity": "std::math::atanh",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M15"
+    },
+    {
+      "identity": "std::math::fma",
+      "signature": "(x: f64, y: f64, z: f64) -> f64",
+      "category": "exact",
+      "task": "M08"
+    },
+    {
+      "identity": "std::math::rem_trunc",
+      "signature": "(x: f64, y: f64) -> f64",
+      "category": "exact",
+      "task": "M09"
+    },
+    {
+      "identity": "std::math::remainder_nearest",
+      "signature": "(x: f64, y: f64) -> f64",
+      "category": "exact",
+      "task": "M09"
+    },
+    {
+      "identity": "std::math::split_exponent",
+      "signature": "(x: f64) -> ExponentParts",
+      "category": "exact",
+      "task": "M10"
+    },
+    {
+      "identity": "std::math::scale_pow2",
+      "signature": "(x: f64, exponent: i64) -> f64",
+      "category": "exact",
+      "task": "M10"
+    },
+    {
+      "identity": "std::math::erf",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M16"
+    },
+    {
+      "identity": "std::math::erfc",
+      "signature": "(x: f64) -> f64",
+      "category": "qualified",
+      "task": "M16"
+    },
+    {
+      "identity": "std::f64::is_nan",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_infinite",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_finite",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_normal",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_subnormal",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_zero",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_sign_negative",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::is_sign_positive",
+      "signature": "(x: f64) -> bool",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::next_up",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::next_down",
+      "signature": "(x: f64) -> f64",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::f64::total_cmp",
+      "signature": "(a: f64, b: f64) -> i64",
+      "category": "exact",
+      "task": "M04"
+    },
+    {
+      "identity": "std::math::Constants.pi",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.tau",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.half_pi",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.quarter_pi",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.inv_pi",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.e",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.ln_2",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.ln_10",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.log2_e",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.log10_e",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.sqrt_2",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::Constants.inv_sqrt_2",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.max_finite",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.min_finite",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.min_positive_normal",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.min_positive_subnormal",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.epsilon",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.infinity",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.neg_infinity",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.nan",
+      "signature": "f64",
+      "category": "constant",
+      "task": "M01"
+    },
+    {
+      "identity": "std::f64::Limits.radix",
+      "signature": "u64",
+      "category": "constant",
+      "task": "M01",
+      "value": 2
+    },
+    {
+      "identity": "std::f64::Limits.significand_bits",
+      "signature": "u64",
+      "category": "constant",
+      "task": "M01",
+      "value": 53
+    },
+    {
+      "identity": "std::f64::Limits.min_normal_exponent",
+      "signature": "i64",
+      "category": "constant",
+      "task": "M01",
+      "value": -1022
+    },
+    {
+      "identity": "std::f64::Limits.max_normal_exponent",
+      "signature": "u64",
+      "category": "constant",
+      "task": "M01",
+      "value": 1023
+    },
+    {
+      "identity": "std::math::SinCos",
+      "signature": "init(sine: f64, cosine: f64)",
+      "category": "layout",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::SinCos.sine",
+      "signature": "f64",
+      "category": "layout",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::SinCos.cosine",
+      "signature": "f64",
+      "category": "layout",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::ExponentParts",
+      "signature": "init(significand: f64, exponent: i64)",
+      "category": "layout",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::ExponentParts.significand",
+      "signature": "f64",
+      "category": "layout",
+      "task": "M01"
+    },
+    {
+      "identity": "std::math::ExponentParts.exponent",
+      "signature": "i64",
+      "category": "layout",
+      "task": "M01"
+    }
+  ]
+}

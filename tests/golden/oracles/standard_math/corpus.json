@@ -1,0 +1,427 @@
+{
+  "schema": 1,
+  "oracle": {
+    "library": "MPFR",
+    "version": "4.2.1",
+    "rounding": "nearest-ties-even binary64 conversion of directed endpoints"
+  },
+  "records": [
+    {
+      "id": "limit_max_finite",
+      "identity": "std::f64::Limits.max_finite",
+      "inputs": [],
+      "expected": "7fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_finite",
+      "identity": "std::f64::Limits.min_finite",
+      "inputs": [],
+      "expected": "ffefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_positive_normal",
+      "identity": "std::f64::Limits.min_positive_normal",
+      "inputs": [],
+      "expected": "0010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_positive_subnormal",
+      "identity": "std::f64::Limits.min_positive_subnormal",
+      "inputs": [],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_epsilon",
+      "identity": "std::f64::Limits.epsilon",
+      "inputs": [],
+      "expected": "3cb0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_infinity",
+      "identity": "std::f64::Limits.infinity",
+      "inputs": [],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_neg_infinity",
+      "identity": "std::f64::Limits.neg_infinity",
+      "inputs": [],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_nan",
+      "identity": "std::f64::Limits.nan",
+      "inputs": [],
+      "expected": "7ff8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "abs_negative_zero",
+      "identity": "std::math::abs",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "abs_negative_signaling_nan",
+      "identity": "std::math::abs",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "abs_negative_subnormal",
+      "identity": "std::math::abs",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "constant_pi",
+      "identity": "std::math::Constants.pi",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "400921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "400921fb54442d18",
+        "upper_bits": "400921fb54442d18"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_tau",
+      "identity": "std::math::Constants.tau",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "401921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "401921fb54442d18",
+        "upper_bits": "401921fb54442d18"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_half_pi",
+      "identity": "std::math::Constants.half_pi",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3ff921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff921fb54442d18",
+        "upper_bits": "3ff921fb54442d18"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_quarter_pi",
+      "identity": "std::math::Constants.quarter_pi",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3fe921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe921fb54442d18",
+        "upper_bits": "3fe921fb54442d18"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_inv_pi",
+      "identity": "std::math::Constants.inv_pi",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3fd45f306dc9c883",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fd45f306dc9c883",
+        "upper_bits": "3fd45f306dc9c883"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_e",
+      "identity": "std::math::Constants.e",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "4005bf0a8b145769",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4005bf0a8b145769",
+        "upper_bits": "4005bf0a8b145769"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_ln_2",
+      "identity": "std::math::Constants.ln_2",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3fe62e42fefa39ef",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe62e42fefa39ef",
+        "upper_bits": "3fe62e42fefa39ef"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_ln_10",
+      "identity": "std::math::Constants.ln_10",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "40026bb1bbb55516",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "40026bb1bbb55516",
+        "upper_bits": "40026bb1bbb55516"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_log2_e",
+      "identity": "std::math::Constants.log2_e",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3ff71547652b82fe",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff71547652b82fe",
+        "upper_bits": "3ff71547652b82fe"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_log10_e",
+      "identity": "std::math::Constants.log10_e",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3fdbcb7b1526e50e",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fdbcb7b1526e50e",
+        "upper_bits": "3fdbcb7b1526e50e"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_sqrt_2",
+      "identity": "std::math::Constants.sqrt_2",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3ff6a09e667f3bcd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff6a09e667f3bcd",
+        "upper_bits": "3ff6a09e667f3bcd"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "constant_inv_sqrt_2",
+      "identity": "std::math::Constants.inv_sqrt_2",
+      "inputs": [],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3fe6a09e667f3bcd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe6a09e667f3bcd",
+        "upper_bits": "3fe6a09e667f3bcd"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "sin_ordinary",
+      "identity": "std::math::sin",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "3fdeaee8744b05f0",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fdeaee8744b05f0",
+        "upper_bits": "3fdeaee8744b05f0"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "cos_ordinary",
+      "identity": "std::math::cos",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "3fec1528065b7d50",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fec1528065b7d50",
+        "upper_bits": "3fec1528065b7d50"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "tan_ordinary",
+      "identity": "std::math::tan",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "3fe17b4f5bf3474a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe17b4f5bf3474a",
+        "upper_bits": "3fe17b4f5bf3474a"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "exp_ordinary",
+      "identity": "std::math::exp",
+      "inputs": [
+        "3ff0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "4005bf0a8b145769",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4005bf0a8b145769",
+        "upper_bits": "4005bf0a8b145769"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "ln_ordinary",
+      "identity": "std::math::ln",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "3fe62e42fefa39ef",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe62e42fefa39ef",
+        "upper_bits": "3fe62e42fefa39ef"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "sqrt_ordinary",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0,
+      "expected": "3ff6a09e667f3bcd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff6a09e667f3bcd",
+        "upper_bits": "3ff6a09e667f3bcd"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "cbrt_ordinary",
+      "identity": "std::math::cbrt",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "3ff428a2f98d728b",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff428a2f98d728b",
+        "upper_bits": "3ff428a2f98d728b"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "erf_ordinary",
+      "identity": "std::math::erf",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "3fe0a7ef5c18edd2",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe0a7ef5c18edd2",
+        "upper_bits": "3fe0a7ef5c18edd2"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "erfc_ordinary",
+      "identity": "std::math::erfc",
+      "inputs": [
+        "4020000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4,
+      "expected": "39ec74fc41217dfb",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "39ec74fc41217dfb",
+        "upper_bits": "39ec74fc41217dfb"
+      },
+      "provenance": "mpfr-directed-enclosure"
+    }
+  ]
+}

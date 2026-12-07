@@ -8,7 +8,7 @@ CLEANUP_BASELINE_ARGS ?=
 
 .PHONY: help fmt runtime fmt-check build-check lint docs-check static-check \
 	workspace-test compiler-test binary64-test cli-test docs-test golden-runner-test \
-	mir-measure-test measurement-support-test golden-tools \
+	mir-measure-test measurement-support-test math-reference-test golden-tools \
 	golden-release-tools golden-expectations-test golden-test \
 	golden-release-test golden-filter golden-exact \
 	golden-determinism-test runtime-test runtime-trace-benchmark test-core test \
@@ -28,6 +28,7 @@ help:
 	@echo "  make fmt-check        Check Rust formatting"
 	@echo "  make build-check      Type-check every Rust target"
 	@echo "  make lint             Run Clippy for the workspace"
+	@echo "  make math-reference-test Validate retained math reference data and tooling"
 	@echo "  make docs-check       Check repository-local documentation links and indexes"
 	@echo ""
 	@echo "Ordinary behavioral test suites:"
@@ -82,13 +83,16 @@ build-check:
 lint:
 	cargo clippy --locked --workspace --all-targets -- -D warnings
 
+math-reference-test:
+	python3 -m unittest discover -s tests/golden/oracles/standard_math -p 'test_*.py'
+
 docs-check:
 	cargo run --quiet --locked -p skald-docs-check -- .
 
 # Ordinary behavioral suites included in test. Cargo discovers workspace
 # members from the manifest so newly added Rust crates join the complete gate
 # without another manually maintained package list.
-test-core: workspace-test runtime-test
+test-core: workspace-test runtime-test math-reference-test
 
 test: test-core golden-test
 

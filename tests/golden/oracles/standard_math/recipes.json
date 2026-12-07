@@ -1,0 +1,382 @@
+{
+  "schema": 1,
+  "exact": [
+    {
+      "id": "limit_max_finite",
+      "identity": "std::f64::Limits.max_finite",
+      "inputs": [],
+      "expected": "7fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_finite",
+      "identity": "std::f64::Limits.min_finite",
+      "inputs": [],
+      "expected": "ffefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_positive_normal",
+      "identity": "std::f64::Limits.min_positive_normal",
+      "inputs": [],
+      "expected": "0010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_positive_subnormal",
+      "identity": "std::f64::Limits.min_positive_subnormal",
+      "inputs": [],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_epsilon",
+      "identity": "std::f64::Limits.epsilon",
+      "inputs": [],
+      "expected": "3cb0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_infinity",
+      "identity": "std::f64::Limits.infinity",
+      "inputs": [],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_neg_infinity",
+      "identity": "std::f64::Limits.neg_infinity",
+      "inputs": [],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_nan",
+      "identity": "std::f64::Limits.nan",
+      "inputs": [],
+      "expected": "7ff8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "abs_negative_zero",
+      "identity": "std::math::abs",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "abs_negative_signaling_nan",
+      "identity": "std::math::abs",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "abs_negative_subnormal",
+      "identity": "std::math::abs",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    }
+  ],
+  "mpfr": [
+    {
+      "id": "constant_pi",
+      "identity": "std::math::Constants.pi",
+      "inputs": [],
+      "expression": [
+        "pi"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_tau",
+      "identity": "std::math::Constants.tau",
+      "inputs": [],
+      "expression": [
+        "mul",
+        [
+          "pi"
+        ],
+        "4000000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_half_pi",
+      "identity": "std::math::Constants.half_pi",
+      "inputs": [],
+      "expression": [
+        "div",
+        [
+          "pi"
+        ],
+        "4000000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_quarter_pi",
+      "identity": "std::math::Constants.quarter_pi",
+      "inputs": [],
+      "expression": [
+        "div",
+        [
+          "pi"
+        ],
+        "4010000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_inv_pi",
+      "identity": "std::math::Constants.inv_pi",
+      "inputs": [],
+      "expression": [
+        "div",
+        "3ff0000000000000",
+        [
+          "pi"
+        ]
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_e",
+      "identity": "std::math::Constants.e",
+      "inputs": [],
+      "expression": [
+        "exp",
+        "3ff0000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_ln_2",
+      "identity": "std::math::Constants.ln_2",
+      "inputs": [],
+      "expression": [
+        "log",
+        "4000000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_ln_10",
+      "identity": "std::math::Constants.ln_10",
+      "inputs": [],
+      "expression": [
+        "log",
+        "4024000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_log2_e",
+      "identity": "std::math::Constants.log2_e",
+      "inputs": [],
+      "expression": [
+        "log2",
+        [
+          "exp",
+          "3ff0000000000000"
+        ]
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_log10_e",
+      "identity": "std::math::Constants.log10_e",
+      "inputs": [],
+      "expression": [
+        "log10",
+        [
+          "exp",
+          "3ff0000000000000"
+        ]
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_sqrt_2",
+      "identity": "std::math::Constants.sqrt_2",
+      "inputs": [],
+      "expression": [
+        "sqrt",
+        "4000000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "constant_inv_sqrt_2",
+      "identity": "std::math::Constants.inv_sqrt_2",
+      "inputs": [],
+      "expression": [
+        "div",
+        "3ff0000000000000",
+        [
+          "sqrt",
+          "4000000000000000"
+        ]
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "sin_ordinary",
+      "identity": "std::math::sin",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expression": [
+        "sin",
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "cos_ordinary",
+      "identity": "std::math::cos",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expression": [
+        "cos",
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "tan_ordinary",
+      "identity": "std::math::tan",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expression": [
+        "tan",
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "exp_ordinary",
+      "identity": "std::math::exp",
+      "inputs": [
+        "3ff0000000000000"
+      ],
+      "expression": [
+        "exp",
+        "3ff0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "ln_ordinary",
+      "identity": "std::math::ln",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "expression": [
+        "log",
+        "4000000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "sqrt_ordinary",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "expression": [
+        "sqrt",
+        "4000000000000000"
+      ],
+      "policy": "exact",
+      "budget": 0
+    },
+    {
+      "id": "cbrt_ordinary",
+      "identity": "std::math::cbrt",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "expression": [
+        "cbrt",
+        "4000000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "erf_ordinary",
+      "identity": "std::math::erf",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expression": [
+        "erf",
+        "3fe0000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    },
+    {
+      "id": "erfc_ordinary",
+      "identity": "std::math::erfc",
+      "inputs": [
+        "4020000000000000"
+      ],
+      "expression": [
+        "erfc",
+        "4020000000000000"
+      ],
+      "policy": "qualified",
+      "budget": 4
+    }
+  ]
+}
