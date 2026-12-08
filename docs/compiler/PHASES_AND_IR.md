@@ -4239,3 +4239,34 @@ forwarder. Direct/indirect calls retain ordinary effect discovery, callable
 retention, static initialization and panic trace frames. Surrounding argument
 effects precede validation, including when the value is NaN. The exact failure
 message and numerical policies are owned by [standard math](../language/MATH.md).
+
+## Integral rounding and fractional parts
+
+The closed unary `MathRounding` HIR family carries the five integral rounding
+policies and `fract`. Canonical declaration validation fixes by-value binary64
+operands/results; ordinary wrappers remain addressable and structurally certified.
+
+MIR lowering evaluates the input once and secures its bits across the shared
+checked-shift protocol. For magnitudes in `[1, 2^52)`, the exponent determines an
+integer unit and fraction mask. Truncation clears discarded bits; directed
+rounding increments in the appropriate sign direction. Nearest rounding compares
+twice the discarded portion with the unit, testing the retained integer's low bit
+for even ties. Values below one choose signed zero/one explicitly; integral large
+values and nonfinites are selected unchanged. All intermediate arithmetic is
+wrapping unsigned arithmetic, and doubling the discarded portion cannot overflow.
+
+Both shift counts are valid for every encoding: exponent extraction uses 52;
+the fraction-unit count is masked to `0..63`, with out-of-domain candidates ignored.
+Standard shift guards and independent MIR/LIR/native verification remain intact;
+no shift-range failure is possible for these algorithms. Unreachable failure
+edges can remain in either MIR profile. The node is therefore treated as internally
+control-changing for operand preservation, even with a pure input. The shared
+secured-shift builder preserves ordinary source shift evaluation order and operand
+spans as well as the existing carrier/check/result protocol.
+
+Finite `fract` subtracts truncation exactly, restoring negative zero explicitly.
+Nonfinite inputs are replaced with safe zero operands before subtraction and then
+select a NaN result. No checked float-to-integer conversion, host-libm evaluation,
+higher-ISA rounding instruction or floating-environment mutation is introduced.
+The [math contract](../language/MATH.md#rounding-and-fractional-parts) owns policies;
+explicit later integer casts keep their independent range checks.

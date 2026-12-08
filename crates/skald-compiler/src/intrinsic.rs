@@ -11,6 +11,7 @@ pub enum Intrinsic {
     IoClose,
     MathAbs,
     MathSelection(MathSelection),
+    MathRounding(MathRounding),
     F64Representation(F64Representation),
     F64ToBits,
     F64FromBits,
@@ -109,6 +110,39 @@ impl MathSelection {
             1
         } else {
             2
+        }
+    }
+}
+
+/// Exact integral rounding and fractional-part operations on binary64 values.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum MathRounding {
+    Floor,
+    Ceil,
+    Trunc,
+    RoundTiesEven,
+    RoundTiesAway,
+    Fract,
+}
+
+impl MathRounding {
+    pub const ALL: [Self; 6] = [
+        Self::Floor,
+        Self::Ceil,
+        Self::Trunc,
+        Self::RoundTiesEven,
+        Self::RoundTiesAway,
+        Self::Fract,
+    ];
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Floor => "floor",
+            Self::Ceil => "ceil",
+            Self::Trunc => "trunc",
+            Self::RoundTiesEven => "round_ties_even",
+            Self::RoundTiesAway => "round_ties_away",
+            Self::Fract => "fract",
         }
     }
 }

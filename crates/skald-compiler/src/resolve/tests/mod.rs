@@ -53,6 +53,7 @@ mod integer_division;
 mod interfaces;
 mod intrinsics;
 mod iteration;
+mod math_rounding;
 mod math_selection;
 mod modules;
 mod objects;

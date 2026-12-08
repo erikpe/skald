@@ -267,3 +267,69 @@ variants = ["default", "optimization-none"]
 
 [[test.run]]
 name = "primitive_only_sign_and_selection_lowering"
+
+[[test]]
+name = "rounding"
+mode = "run"
+source = "rounding.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "exact_rational_boundaries_and_every_exponent"
+stdin = { file = "rounding_input.txt" }
+
+[[test]]
+name = "rounding_context"
+mode = "run"
+source = "rounding_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "internal_control_effects_operand_order_cleanup_and_statics"
+
+[[test]]
+name = "rounding_cast"
+mode = "run"
+source = "rounding_cast.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "nan"
+args = ["nan"]
+expect = { exit = "failure", stderr = { inline = """panic: floating-point cast out of range
+stacktrace:
+  at rounding_cast::main (tests/golden/standard_math/rounding_cast.ska:8:36)
+""" } }
+
+[[test.run]]
+name = "infinity"
+args = ["infinity"]
+expect = { exit = "failure", stderr = { inline = """panic: floating-point cast out of range
+stacktrace:
+  at rounding_cast::main (tests/golden/standard_math/rounding_cast.ska:9:41)
+""" } }
+
+[[test.run]]
+name = "signed-range"
+args = ["signed-range"]
+expect = { exit = "failure", stderr = { inline = """panic: floating-point cast out of range
+stacktrace:
+  at rounding_cast::main (tests/golden/standard_math/rounding_cast.ska:10:45)
+""" } }
+
+[[test.run]]
+name = "unsigned-negative"
+args = ["unsigned-negative"]
+expect = { exit = "failure", stderr = { inline = """panic: floating-point cast out of range
+stacktrace:
+  at rounding_cast::main (tests/golden/standard_math/rounding_cast.ska:11:23)
+""" } }
+
+[[test]]
+name = "rounding_probe"
+mode = "run"
+source = "rounding_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "baseline_rounding_without_wrapper_calls_or_integer_conversions"

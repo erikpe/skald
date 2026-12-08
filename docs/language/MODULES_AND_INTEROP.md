@@ -194,6 +194,10 @@ The math module also declares private leaves behind `copysign`, `signum`,
 are validated with the other homogeneous scalar families; these operations
 normalize to checked integer MIR. The ordinary `clamp` function validates bounds
 and calls panic on failure; it is excluded from pure-forwarder certification.
+The private rounding/fract leaves have exact `(f64) -> f64` signatures and
+ordinary public wrappers. They normalize to checked exponent/fraction operations,
+with exact finite subtraction for `fract`; they introduce no integer conversion
+or external symbol. All internal shift counts are valid for every input encoding.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

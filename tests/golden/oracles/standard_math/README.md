@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 79 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 175 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -85,3 +85,25 @@ consumers. Numerical NaN records check classification, not a particular payload.
 The shared scalar-fixture renderer applies the retained policy without computing
 expected floating results. Invalid clamp bounds are checked by executable panic
 goldens because the retained numerical-result schema does not describe failures.
+
+Rounding adds 96 compact binary64-definition records and a separately retained
+8,796-row native sweep in `standard_math/rounding_input.txt`. `rounding.py` decodes
+binary64 into exact `Fraction` values, computes integer quotients/remainders, and
+encodes only exactly representable results. It rejects any encoding step requiring
+rounding. It uses no Python floating arithmetic, host libm or MPFR. The sweep
+covers all 2,048 exponent fields with both signs and zero/maximal fraction fields,
+halfway/carry neighbors and 512 inputs from a fixed 64-bit recurrence seeded with
+606. NaN results are checked by classification; zeros use exact sign bits.
+
+Regenerate the dependency-free sweep from the repository root with:
+
+```sh
+python3 tests/golden/oracles/standard_math/rounding.py
+make math-reference-test
+```
+
+The general MPFR regeneration command also writes this sweep. Ordinary checks
+compare retained sweep bytes and compact records with the rational definitions,
+round-trip exact encodings, and check the frozen halfway examples independently.
+The complete reference suite now has 16 tests. Compact metadata avoids duplicating
+all sweep rows in both JSON recipe and corpus; the native consumer owns the data.

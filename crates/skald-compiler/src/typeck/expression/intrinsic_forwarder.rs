@@ -33,6 +33,11 @@ pub(super) fn certified_intrinsic(
                 .find(|op| op.name() == name)
             {
                 ("std::math", Intrinsic::MathSelection(op))
+            } else if let Some(op) = crate::intrinsic::MathRounding::ALL
+                .into_iter()
+                .find(|op| op.name() == name)
+            {
+                ("std::math", Intrinsic::MathRounding(op))
             } else {
                 let op = crate::intrinsic::F64Representation::ALL
                     .into_iter()

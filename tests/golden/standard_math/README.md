@@ -3,7 +3,8 @@
 The current surface consists of `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts`, `std::math::abs` and all frozen `std::f64`
 representation helpers, plus pure sign/selection functions and ordinary `clamp`.
-Other numerical functions are not implemented yet. See the [contract](../../../docs/language/MATH.md).
+Integral rounding and `fract` are also implemented; other numerical functions
+are not implemented yet. See the [contract](../../../docs/language/MATH.md).
 
 `math.golden.toml` owns all sources here. The constants program imports the
 provider under `cases/`, generated from the independent retained oracle data.
@@ -88,3 +89,19 @@ Emit `selection_probe.ska` with `--emit asm` under each MIR profile to inspect
 the dynamic `probe` function: it must contain no calls, floating operations or
 hardware minimum/maximum instructions. Ordinary entry and unrelated retained
 class methods elsewhere in the assembly are outside that probe.
+
+The rounding consumer reads the generated `rounding_input.txt`: 8,796 encodings
+cover every exponent and sign, zero/maximal fractions, halfway neighbors, carry
+boundaries and 512 reproducible mantissa samples. Every case checks all six
+operations through both direct and function-value calls against an independent
+exact-rational oracle. Regeneration and retained metadata live in the
+[oracle README](../oracles/standard_math/README.md). Cast failures separately prove
+rounding does not bypass integer conversion checks. Context cases cover nested
+operations, source order, static initialization, managed cleanup and preservation
+of values across an internally control-changing RHS with a pure input.
+
+Emit `rounding_probe.ska` under both MIR profiles to inspect baseline lowering.
+Its dynamic `probe` must have no calls to math wrappers, float-to-integer conversion,
+SSE4.1 `roundsd` or floating-environment mutation. `fract` may use ordinary SSE2
+subtraction. Existing internal shift guards retain unreachable panic paths in both profiles; all generated counts are constant or masked
+within range. They are separate from an explicit cast in the probe's `main`.

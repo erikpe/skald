@@ -8,7 +8,7 @@ pub(super) fn validate(
     functions: &ResolvedFunctionDeclarationTable,
     diagnostics: &mut Diagnostics,
 ) {
-    use crate::intrinsic::{F64Representation, MathSelection};
+    use crate::intrinsic::{F64Representation, MathRounding, MathSelection};
 
     for op in F64Representation::ALL {
         let result = match op {
@@ -41,6 +41,21 @@ pub(super) fn validate(
                 name: op.name(),
                 intrinsic: Intrinsic::MathSelection(op),
                 arity: op.arity(),
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
+    for op in MathRounding::ALL {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name: op.name(),
+                intrinsic: Intrinsic::MathRounding(op),
+                arity: 1,
                 result: ResolvedTypeKind::F64,
             },
         );

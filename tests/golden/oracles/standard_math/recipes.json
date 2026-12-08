@@ -658,6 +658,1062 @@
       "policy": "nan",
       "budget": 0,
       "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_0000000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_0000000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_0000000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_0000000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_0000000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_0000000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_0000000000000001",
+      "identity": "std::math::floor",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_0000000000000001",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_0000000000000001",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_0000000000000001",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_0000000000000001",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_0000000000000001",
+      "identity": "std::math::fract",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_3fdfffffffffffff",
+      "identity": "std::math::floor",
+      "inputs": [
+        "3fdfffffffffffff"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_3fdfffffffffffff",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "3fdfffffffffffff"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_3fdfffffffffffff",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "3fdfffffffffffff"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_3fdfffffffffffff",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "3fdfffffffffffff"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_3fdfffffffffffff",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "3fdfffffffffffff"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_3fdfffffffffffff",
+      "identity": "std::math::fract",
+      "inputs": [
+        "3fdfffffffffffff"
+      ],
+      "expected": "3fdfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_3fe0000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_3fe0000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_3fe0000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_3fe0000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_3fe0000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_3fe0000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "3fe0000000000000"
+      ],
+      "expected": "3fe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_3fe0000000000001",
+      "identity": "std::math::floor",
+      "inputs": [
+        "3fe0000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_3fe0000000000001",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "3fe0000000000001"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_3fe0000000000001",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "3fe0000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_3fe0000000000001",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "3fe0000000000001"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_3fe0000000000001",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "3fe0000000000001"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_3fe0000000000001",
+      "identity": "std::math::fract",
+      "inputs": [
+        "3fe0000000000001"
+      ],
+      "expected": "3fe0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_4004000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "4004000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_4004000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "4004000000000000"
+      ],
+      "expected": "4008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_4004000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "4004000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_4004000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "4004000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_4004000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "4004000000000000"
+      ],
+      "expected": "4008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_4004000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "4004000000000000"
+      ],
+      "expected": "3fe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_432fffffffffffff",
+      "identity": "std::math::floor",
+      "inputs": [
+        "432fffffffffffff"
+      ],
+      "expected": "432ffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_432fffffffffffff",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "432fffffffffffff"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_432fffffffffffff",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "432fffffffffffff"
+      ],
+      "expected": "432ffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_432fffffffffffff",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "432fffffffffffff"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_432fffffffffffff",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "432fffffffffffff"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_432fffffffffffff",
+      "identity": "std::math::fract",
+      "inputs": [
+        "432fffffffffffff"
+      ],
+      "expected": "3fe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_4330000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "4330000000000000"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_4330000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "4330000000000000"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_4330000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "4330000000000000"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_4330000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "4330000000000000"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_4330000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "4330000000000000"
+      ],
+      "expected": "4330000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_4330000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "4330000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_7ff0000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_7ff0000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_7ff0000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_7ff0000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_7ff0000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_7ff0000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_7ff8000000000042",
+      "identity": "std::math::floor",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_7ff8000000000042",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_7ff8000000000042",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_7ff8000000000042",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_7ff8000000000042",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_7ff8000000000042",
+      "identity": "std::math::fract",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_8000000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_8000000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_8000000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_8000000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_8000000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_8000000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_8000000000000001",
+      "identity": "std::math::floor",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_8000000000000001",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_8000000000000001",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_8000000000000001",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_8000000000000001",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_8000000000000001",
+      "identity": "std::math::fract",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_bfe0000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "bfe0000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_bfe0000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "bfe0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_bfe0000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "bfe0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_bfe0000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "bfe0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_bfe0000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "bfe0000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_bfe0000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "bfe0000000000000"
+      ],
+      "expected": "bfe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_c00c000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "c00c000000000000"
+      ],
+      "expected": "c010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_c00c000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "c00c000000000000"
+      ],
+      "expected": "c008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_c00c000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "c00c000000000000"
+      ],
+      "expected": "c008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_c00c000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "c00c000000000000"
+      ],
+      "expected": "c010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_c00c000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "c00c000000000000"
+      ],
+      "expected": "c010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_c00c000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "c00c000000000000"
+      ],
+      "expected": "bfe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_fff0000000000000",
+      "identity": "std::math::floor",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_fff0000000000000",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_fff0000000000000",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_fff0000000000000",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_fff0000000000000",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_fff0000000000000",
+      "identity": "std::math::fract",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_floor_fff0000000000001",
+      "identity": "std::math::floor",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_ceil_fff0000000000001",
+      "identity": "std::math::ceil",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_trunc_fff0000000000001",
+      "identity": "std::math::trunc",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_even_fff0000000000001",
+      "identity": "std::math::round_ties_even",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_round_ties_away_fff0000000000001",
+      "identity": "std::math::round_ties_away",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rounding_fract_fff0000000000001",
+      "identity": "std::math::fract",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ],
   "mpfr": [

@@ -1,15 +1,16 @@
 # Standard Scalar Math
 
-Status: **constants, inline result classes, abs, sign/selection/clamp and
-representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
+Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract
+and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
 is implemented through a private sign-bit-clearing intrinsic.
 `std::f64` classification/sign predicates, adjacent-value navigation and total
 comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
-`max_number` and `clamp` are implemented in `std::math`. Other numerical functions
-remain unavailable. Canonical direct calls to pure sign/selection and representation
+`max_number`, `clamp`, all five rounding functions and `fract` are implemented in
+`std::math`. Other numerical functions remain unavailable. Canonical direct calls
+to pure rounding, sign/selection and representation
 helpers and abs/to_bits/from_bits expand only when their bodies are certified
 primitive forwarders. Ordinary function values and changed-body calls retain their
 existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
@@ -284,6 +285,25 @@ For finite `x`, `fract` is the exact fractional part relative to truncation,
 with `abs(result) < 1.0` and the sign of `x`, including at exact integers.
 `fract(-2.0)` is `-0.0`; either infinity produces NaN. This is not a positive
 modulo-one function. Traci/Java-specific rounding remains an application helper.
+
+These six ordinary addressable functions are implemented through certified direct
+lowering in either MIR profile. Integer exponent/fraction operations implement
+rounding, with no floating-to-integer conversion, SSE4.1 requirement, libm call or
+floating-environment mutation. Finite `fract` uses exact subtraction from the
+truncated value and restores the input sign at zero. Nonfinite fractional parts
+are NaN; numerical NaN encodings remain unspecified.
+
+Rounding and integer conversion are separate operations:
+
+```ska
+var integral: f64 = math::floor(-2.5); // -3.0
+var integer: i64 = (i64) integral;    // explicit checked conversion
+```
+
+An integral-valued result may still lie outside an integer type's range. A later
+cast retains the usual range checks and rejects NaNs, infinities and out-of-range
+values; rounding does not grant an unchecked conversion or an implicit integer
+result type.
 
 ### Roots, magnitude and fused arithmetic
 

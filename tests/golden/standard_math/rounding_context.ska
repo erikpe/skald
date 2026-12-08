@@ -1,0 +1,39 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+class Startup {
+    static value: f64 = m::round_ties_even(input(1, -0.5));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 3; }
+}
+fn input(digit: i64, value: f64) -> f64 {
+    State.order = State.order * 10 + digit;
+    return value;
+}
+fn optional(digit: i64, value: f64) -> f64? { return input(digit, value); }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.value), 0x8000000000000000u);
+    assert_eq_i64(State.order, 1);
+    State.order = 0;
+    // Each RHS introduces internal shift diamonds. Preserve the completed left
+    // value even when there is no control effect in the RHS's *input*.
+    assert_eq_u64(f::to_bits(m::min(m::floor(input(1, 2.5)), m::ceil(input(2, 1.5)))), f::to_bits(2.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::floor(input(1, 2.5)) + m::ceil(optional(2, 1.5)!)), f::to_bits(4.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::fract(Scalar(-2.0).value) + m::trunc(input(4, -0.5))), 0x8000000000000000u);
+    assert_eq_i64(State.order, 43);
+    assert_eq_u64(f::to_bits(m::round_ties_away(m::fract(-2.5))), f::to_bits(-1.0));
+    return 0;
+}

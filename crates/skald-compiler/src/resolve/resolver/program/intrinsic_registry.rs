@@ -94,6 +94,14 @@ pub(super) fn intrinsic_for_declaration(
             return Some(Intrinsic::MathSelection(operation));
         }
     }
+    if path == &CanonicalModule::Math.path() {
+        if let Some(operation) = crate::intrinsic::MathRounding::ALL
+            .into_iter()
+            .find(|op| name.strip_prefix('_') == Some(op.name()))
+        {
+            return Some(Intrinsic::MathRounding(operation));
+        }
+    }
     REGISTRY
         .iter()
         .find(|entry| entry.name == name && path == &entry.module.path())

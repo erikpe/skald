@@ -51,7 +51,8 @@ impl CallableChecker<'_, '_> {
                     return None;
                 }
                 crate::intrinsic::Intrinsic::F64Representation(_)
-                | crate::intrinsic::Intrinsic::MathSelection(_) => {
+                | crate::intrinsic::Intrinsic::MathSelection(_)
+                | crate::intrinsic::Intrinsic::MathRounding(_) => {
                     let arguments = self.check_arguments(
                         &call.arguments,
                         &target.parameters,
@@ -60,7 +61,7 @@ impl CallableChecker<'_, '_> {
                         Some(&target.name),
                         Some(target.name_span),
                     )?;
-                    let operands = arguments
+                    let operands: Vec<HirExpression> = arguments
                         .into_iter()
                         .map(|arg| match arg {
                             HirCallArgument::Value(value) => value,
@@ -79,6 +80,15 @@ impl CallableChecker<'_, '_> {
                                 HirExpressionKind::MathSelection {
                                     operation,
                                     operands,
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathRounding(operation) => {
+                                let mut operands = operands.into_iter();
+                                let operand = operands.next().expect("validated rounding operand");
+                                debug_assert!(operands.next().is_none());
+                                HirExpressionKind::MathRounding {
+                                    operation,
+                                    operand: Box::new(operand),
                                 }
                             }
                             _ => unreachable!("matched pure scalar family"),

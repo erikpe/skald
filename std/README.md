@@ -227,3 +227,10 @@ The six pure functions use checked bit operations and certified direct lowering.
 `math.clamp: invalid bounds` for NaN/reversed bounds. It preserves an in-range
 zero's sign, supports function values, and retains ordinary static/panic effects.
 See the [selection contract](../docs/language/MATH.md#magnitude-selection-and-interval-restriction).
+
+`floor`, `ceil`, `trunc`, `round_ties_even`, `round_ties_away` and `fract` return
+`f64` values and support function values and certified direct lowering. They
+preserve specified zero signs, handle subnormals/nonfinites and leave already
+integral large values unchanged. Baseline bit/primitive lowering needs no libm,
+SSE4.1 or floating-environment changes. Integer conversion remains a separate
+explicit checked cast. See the [rounding contract](../docs/language/MATH.md#rounding-and-fractional-parts).

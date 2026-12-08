@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M05 complete; M06 is next.
+Status: in progress; M00–M06 complete; M07 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -105,7 +105,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M03 — Certified intrinsic-forwarder expansion
 - [x] M04 — Binary64 classification, navigation and total comparison
 - [x] M05 — Sign, selection and clamp policies
-- [ ] M06 — Integral rounding and fractional parts
+- [x] M06 — Integral rounding and fractional parts
 - [ ] M07 — Native correctly rounded square root
 - [ ] M08 — Strict math runtime/linkage and fused multiply-add
 - [ ] M09 — Exact floating remainders
@@ -401,13 +401,13 @@ follow-up for after this roadmap; it does not expand the active math delivery.
 **Purpose:** implement every rounding policy without checked integer casts or
 an accidental dependency on the host's default `round` function.
 
-- [ ] Implement `floor`, `ceil`, `trunc`, `round_ties_even`,
+- [x] Implement `floor`, `ceil`, `trunc`, `round_ties_even`,
   `round_ties_away` and `fract` through exact bit/primitive lowering.
-- [ ] Preserve zero signs and already-integral large inputs, and handle NaNs,
+- [x] Preserve zero signs and already-integral large inputs, and handle NaNs,
   infinities and subnormals under each operation's exact contract.
-- [ ] Stay within baseline target capabilities; add no unconditional SSE4.1
+- [x] Stay within baseline target capabilities; add no unconditional SSE4.1
   instruction or floating-environment mutation.
-- [ ] Document integer conversion as a separate explicit checked operation.
+- [x] Document integer conversion as a separate explicit checked operation.
 
 **Tests:** ties and neighboring representable inputs, +/-0.5, large integral
 values, negative integral fractions, infinities/NaNs; successful/failing casts
@@ -415,6 +415,50 @@ after rounding; both profiles and direct/function-value execution.
 
 **Exit criteria:** rounding and fract match exact fixtures, preserve specified
 signs and introduce no hidden range panic or higher-ISA requirement.
+
+M06 completion evidence (2026-12-08; task baseline `f53b9c2a`; changes
+awaiting manual commit): all five rounding functions and `fract` are implemented
+behind private validated leaves and ordinary addressable wrappers. A closed unary
+HIR family supports certified direct lowering in either MIR profile. Exact
+exponent/fraction operations implement directed, truncating and both nearest tie
+policies. Comparing twice the discarded fraction avoids an extra shift; the
+retained integer's low bit resolves even ties. Small magnitudes choose signed
+zero/one explicitly; integral large values and nonfinites are handled separately.
+Finite fractional parts use exact subtraction with signed-zero restoration;
+nonfinite fractional parts yield NaN. No floating-to-integer conversion, libm,
+higher-ISA requirement or floating-environment mutation was introduced.
+
+The shared secured-shift builder retains source shift order, operand spans and
+the existing independently verified check/carrier/result protocol. Both internal
+counts are valid for every encoding (constant 52 or masked to 0..63), so no math
+shift-range failure is possible. Rounding HIR is marked internally control-changing
+so completed left values survive RHS shift diamonds even with a pure RHS input.
+Some unreachable guard code remains in both profiles; the separate
+[discoveries](STANDARD_MATH_DISCOVERIES.md) records bounded-count proof/discharge
+for after this roadmap without weakening current shift verification.
+
+Independent exact-rational tooling supplies a retained sweep of 8,796 encodings:
+every exponent and both signs, extreme fractions, halfway neighbors, carry
+boundaries and 512 reproducible mantissa samples. All six functions execute through
+direct and function-value calls in default, optimization-none and reachability-
+disabled variants. Ninety-six compact metadata records bring the general corpus
+to 175 cases without duplicating every sweep row in JSON. Tests round-trip exact
+encodings and reject stale retained data without host floating arithmetic or MPFR.
+
+Owner-local tests reject malformed signatures and corrupted normalized shifts,
+check the absence of float-to-integer conversion and certify every public wrapper.
+Context tests cover static initialization, nested evaluation, optional RHS control
+flow, managed temporary cleanup and changed-wrapper effects. Separate successful
+and failing casts retain the ordinary range checks and trace location after rounding.
+The dynamic probe has no math-wrapper calls, float-to-integer conversions, SSE4.1
+rounding instructions or floating-environment operations in either MIR profile.
+
+`make check` passed with 3,302 compiler unit tests and 1,548 golden leaves,
+including 71 math leaves and no stage failures. `make msrv-check`, all 16 reference
+checks, documentation checks and whitespace checks pass. Living API/compiler
+contracts and indexes reflect current availability and independent integer casts.
+No temporary scaffold remains; the shared shift builder, rational oracle and
+retained data have permanent owners and replayable validation.
 
 ### M07 — Native correctly rounded square root
 
@@ -768,7 +812,7 @@ folding or ISA acceleration needs separately measured, contract-preserving work.
 ## Artifact ledger and follow-up discipline
 
 Independent follow-up: [standard math discoveries](STANDARD_MATH_DISCOVERIES.md)
-records checked word selection for after this roadmap; current primitive lowering
+records checked word selection and internal shift-bound proofs for after this roadmap; current primitive lowering
 remains the validated implementation.
 
 No temporary implementation artifacts exist at roadmap creation. Record new

@@ -48,6 +48,7 @@ impl CallableChecker<'_, '_> {
             Intrinsic::F64Representation(_)
             | Intrinsic::F64ToBits
             | Intrinsic::F64FromBits
+            | Intrinsic::MathRounding(_)
             | Intrinsic::MathSelection(_)
             | Intrinsic::MathAbs => {
                 unreachable!("f64 bit intrinsics have dedicated expression checking")

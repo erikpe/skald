@@ -13,3 +13,9 @@ public fn copysign(x: f64, sign: f64) -> f64 {
     Effects.calls = Effects.calls + 10;
     return _copysign(x, sign);
 }
+
+intrinsic fn _trunc(x: f64) -> f64;
+public fn trunc(x: f64) -> f64 {
+    Effects.calls = Effects.calls + 100;
+    return _trunc(x);
+}

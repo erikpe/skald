@@ -35,11 +35,30 @@ impl BodyLowerer<'_> {
             .lower_expression(&shift.count)
             .expect("typed shift count must produce a value");
         let (count, _) = self.spill_scalar(count, operation.count_type(), shift.count.span);
-        let result = self.new_shift_result(operation.result_type(), expression.span);
+        self.lower_secured_shift(
+            operation,
+            left,
+            count,
+            shift.left.span,
+            shift.count.span,
+            expression.span,
+        )
+    }
 
-        let success = self.body.allocate_block(expression.span);
-        let failure = self.body.allocate_block(expression.span);
-        let join = self.body.allocate_block(expression.span);
+    pub(super) fn lower_secured_shift(
+        &mut self,
+        operation: MirShiftOperation,
+        left: StorageId,
+        count: StorageId,
+        left_span: crate::source::Span,
+        count_span: crate::source::Span,
+        span: crate::source::Span,
+    ) -> ValueId {
+        let result = self.new_shift_result(operation.result_type(), span);
+
+        let success = self.body.allocate_block(span);
+        let failure = self.body.allocate_block(span);
+        let join = self.body.allocate_block(span);
         self.terminate(MirTerminator::ShiftCountCheck {
             check: MirShiftCountCheck {
                 operation,
@@ -49,7 +68,7 @@ impl BodyLowerer<'_> {
             },
             success_target: success,
             failure_target: failure,
-            span: expression.span,
+            span,
         });
 
         self.body
@@ -58,12 +77,12 @@ impl BodyLowerer<'_> {
         let left_value = self.assign(
             MirRvalueKind::Load(MirPlace::base(left)),
             operation.left_type(),
-            shift.left.span,
+            left_span,
         );
         let count_value = self.assign(
             MirRvalueKind::Load(MirPlace::base(count)),
             operation.count_type(),
-            shift.count.span,
+            count_span,
         );
         let shifted = self.assign(
             MirRvalueKind::Shift {
@@ -72,32 +91,29 @@ impl BodyLowerer<'_> {
                 count: count_value,
             },
             operation.result_type(),
-            expression.span,
+            span,
         );
         self.emit(MirInstruction::Store(MirStore {
             destination: MirPlace::base(result),
             value: shifted,
             authorization: None,
             final_authorization: None,
-            span: expression.span,
+            span,
         }));
-        self.terminate(MirTerminator::Goto {
-            target: join,
-            span: expression.span,
-        });
+        self.terminate(MirTerminator::Goto { target: join, span });
 
         self.body
             .select_block(failure)
             .expect("allocated shift failure block must be selectable");
         self.terminate(MirTerminator::Terminate {
             reason: operation.failure_reason(),
-            span: expression.span,
+            span,
         });
 
         self.body
             .select_block(join)
             .expect("allocated shift result join must be selectable");
-        self.load_checked_scalar_result(result, operation.result_type(), expression.span)
+        self.load_checked_scalar_result(result, operation.result_type(), span)
     }
 
     fn new_shift_result(

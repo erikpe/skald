@@ -318,6 +318,10 @@ impl<'types> HirDumper<'types> {
                     dumper.expression(right);
                 });
             }
+            HirExpressionKind::MathRounding { operation, operand } => {
+                self.typed_line(&format!("MathRounding {}", operation.name()), expression);
+                self.indented(|dumper| dumper.expression(operand));
+            }
             HirExpressionKind::MathSelection {
                 operation,
                 operands,

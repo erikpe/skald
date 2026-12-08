@@ -1,0 +1,10 @@
+// Dynamic-input probe: no wrapper calls, integer conversions or higher ISA.
+import std::math as m;
+
+fn probe(x: f64) -> f64 {
+    return m::floor(x) + m::ceil(x) + m::trunc(x) + m::round_ties_even(x)
+         + m::round_ties_away(x) + m::fract(x);
+}
+fn main() -> i64 {
+    return (i64) probe(-0.0);
+}

@@ -121,6 +121,7 @@ class Oracle:
 
 
 def generate():
+    from rounding import write_sweep
     oracle = Oracle()
     recipe = load('recipes.json')
     records = list(recipe['exact'])
@@ -140,6 +141,7 @@ def generate():
     representation.write_text(representation_checks(load('manifest.json'), corpus))
     selection = ROOT.parents[1] / 'standard_math/cases/selection_checks.ska'
     selection.write_text(selection_checks(load('manifest.json'), corpus))
+    write_sweep()
 
 
 if __name__ == '__main__':

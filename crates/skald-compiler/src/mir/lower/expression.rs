@@ -71,6 +71,9 @@ impl BodyLowerer<'_> {
             HirExpressionKind::PrimitiveCast { operation, operand } => {
                 self.lower_primitive_cast(expression, *operation, operand)
             }
+            HirExpressionKind::MathRounding { operation, operand } => {
+                Some(self.lower_math_rounding(expression, *operation, operand))
+            }
             HirExpressionKind::MathSelection {
                 operation,
                 operands,

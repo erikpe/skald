@@ -196,3 +196,29 @@ fn certifies_pure_selection_wrappers_but_never_clamp() {
         .unwrap();
     assert_eq!(certified_intrinsic(&resolved.program, clamp.id), None);
 }
+
+#[test]
+fn certifies_each_ordinary_rounding_forwarder() {
+    use crate::{intrinsic::MathRounding, test_support::load_module_sources_with_standard_library};
+    let (_workspace, graph) = load_module_sources_with_standard_library(
+        "app",
+        &[(
+            "app.ska",
+            "import std::math; fn main() -> i64 { return 0; }",
+        )],
+    );
+    let resolved = resolve_module_graph(&graph);
+    assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+    for op in MathRounding::ALL {
+        let wrapper = resolved
+            .program
+            .declarations
+            .iter()
+            .find(|f| f.name == op.name())
+            .unwrap();
+        assert_eq!(
+            certified_intrinsic(&resolved.program, wrapper.id),
+            Some(Intrinsic::MathRounding(op))
+        );
+    }
+}
