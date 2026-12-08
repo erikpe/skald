@@ -114,6 +114,8 @@ fn declare_runtime_services(facts: &mut PlanFacts) -> Result<(), PlanError> {
         RuntimeService::IoWrite,
         RuntimeService::IoClose,
         RuntimeService::MathFma,
+        RuntimeService::MathRemTrunc,
+        RuntimeService::MathRemainderNearest,
         RuntimeService::AbiMarker,
     ] {
         if facts

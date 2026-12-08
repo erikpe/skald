@@ -1,7 +1,7 @@
 # Standard Scalar Math
 
 Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract,
-sqrt, fma and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
+sqrt, fma, both remainders and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
@@ -9,8 +9,8 @@ is implemented through a private sign-bit-clearing intrinsic.
 `std::f64` classification/sign predicates, adjacent-value navigation and total
 comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
 `max_number`, `clamp`, all five rounding functions, `fract`, native `sqrt` and
-libm-backed `fma` are implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
-to pure fma, sqrt, rounding, sign/selection and representation
+libm-backed `fma`, `rem_trunc` and `remainder_nearest` are implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
+to pure remainder, fma, sqrt, rounding, sign/selection and representation
 helpers and abs/to_bits/from_bits expand only when their bodies are certified
 primitive forwarders. Ordinary function values and changed-body calls retain their
 existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
@@ -470,7 +470,21 @@ operand yields NaN. An exactly zero remainder has the sign of `x`.
 Use qualified native remainder operations or equivalent exact algorithms;
 `x - trunc(x/y)*y` is not a sound general implementation. C's
 [fmod interface](https://man7.org/linux/man-pages/man3/fmod.3.html) is the
-native mapping for `rem_trunc`.
+native mapping for `rem_trunc`; C `remainder` supplies the nearest/ties-even
+quotient policy for `remainder_nearest`.
+
+Both functions are implemented as ordinary addressable wrappers with certified
+direct lowering to one checked binary64 runtime call each. Their remainders are
+exact, including for huge exponent ratios and subnormal results. No rounded
+floating quotient, integer cast, quotient overflow or numerical-domain panic is
+introduced; numerical NaN encodings remain unspecified. Normal executable links
+supply libm automatically through the strict math adapter boundary.
+
+The policies differ from signed integer `%`, whose quotient floors and whose
+nonzero remainder has the divisor's sign: `-7 % 3` is `2`, while
+`rem_trunc(-7.0, 3.0)` is `-1.0`. A nonzero truncated remainder has the dividend's
+sign; a nearest remainder may have either sign. Reversing the divisor sign leaves
+both remainders unchanged. Floating `%` remains unavailable.
 
 For finite nonzero `x`, `split_exponent` returns the exact decomposition
 `x = significand * 2^exponent`, with `0.5 <= abs(significand) < 1.0`.

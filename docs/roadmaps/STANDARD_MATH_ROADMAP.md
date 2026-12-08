@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M08 complete; M09 is next.
+Status: in progress; M00–M09 complete; M10 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -108,7 +108,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M06 — Integral rounding and fractional parts
 - [x] M07 — Native correctly rounded square root
 - [x] M08 — Strict math runtime/linkage and fused multiply-add
-- [ ] M09 — Exact floating remainders
+- [x] M09 — Exact floating remainders
 - [ ] M10 — Binary decomposition and scaling
 - [ ] M11 — Exponentials and logarithms
 - [ ] M12 — Real roots, magnitude and floating powers
@@ -600,17 +600,64 @@ post-roadmap task; existing discoveries retain their documented scope.
 **Purpose:** implement quotient-policy-specific remainders without unsafe
 floating quotient/subtraction compositions.
 
-- [ ] Add `rem_trunc` and `remainder_nearest` leaves, runtime adapters and
+- [x] Add `rem_trunc` and `remainder_nearest` leaves, runtime adapters and
   ordinary public wrappers, extending the exact export/dependency inventories.
-- [ ] Preserve zero signs, quotient ties, huge ratios and all nonfinite rules.
+- [x] Preserve zero signs, quotient ties, huge ratios and all nonfinite rules.
   Leave integer `%` and floating operator syntax unchanged.
-- [ ] Document the distinction from floor integer remainder and native mapping.
+- [x] Document the distinction from floor integer remainder and native mapping.
 
 **Tests:** exact raw-bit remainder fixtures, ties, extreme exponent ratios,
 signed zeros/infinities/NaNs, both profiles, and normal executable linkage.
 
 **Exit criteria:** both remainder policies return exact specified results and
 do not derive the quotient by first rounding `x/y` to a float.
+
+M09 completion evidence (2026-12-08; task baseline `31ac0747`; changes
+awaiting manual commit): private `rem_trunc`/`remainder_nearest` leaves and
+ordinary public wrappers preserve the two exact quotient policies. Certified
+direct calls become distinct binary64 HIR/MIR binary operations, reusing ordinary
+left-to-right snapshots, identity traversal, static/retention analysis and
+independent operand/result verification. Both policies remain executable rather
+than using host constant evaluation, floating CSE or algebraic substitution.
+Integer floor division/remainder and the rejection of floating `%` are unchanged.
+
+The pure runtime services carry exact two-parameter binary64 signatures and only
+the call effect, using the existing checked XMM ABI, full caller clobbers and
+live-value preservation. Shared math-call construction now serves FMA and both
+remainders; the earlier FMA-specific publication branch is removed. Independent
+LIR/selected tests cover all three adapters' arity, operand/result types, narrowed
+effects, ABI bindings and clobbers. Source tests cover direct/function-value
+calls, changed-wrapper effects, ordinary lookalikes, later-operand control flow,
+managed cleanup, statics, nesting and values live across successive runtime calls.
+
+The C adapters use `fmod` and `remainder`, without forming a rounded floating
+quotient or checked integer conversion. Build configuration records the additional
+builtin-disabling flags, and the exact export/service inventories include both
+symbols. ABI version 9 and target-owned libm linkage remain intact. Compatibility
+tests replay all three math exports against a pre-math version-9 archive: old code
+still links; missing math symbols fail without replacing the prior executable.
+
+Independent unbounded rational/integer tooling adds 336 compact records and 8,960
+native pairs. Exact residual encoding rejects unexpected rounding; independently
+checked distance, quotient-integrality, tie-parity and sign certificates cover
+all finite sweep pairs. Cases include normal/subnormal halfway scales, every
+normal exponent with tiny divisors, ratios exceeding finite binary64 quotients,
+large quotients that lose integer bits, both zero/divisor signs, infinities,
+NaNs and 512 reproducible pairs. The C harness shares the independently generated
+compact cases. The full retained reference corpus now contains 607 records.
+
+`make check` passed with 3,320 compiler unit tests and 1,578 golden leaves,
+including 101 math leaves and no stage failures. `make msrv-check`, all 25
+reference checks, runtime build/symbol/strictness checks, documentation and
+whitespace checks pass. Both MIR profiles emit exactly one adapter call per
+remainder policy in the dynamic probe, without public-wrapper calls, floating
+division, integer conversions or inline x87 remainder instructions. Runtime
+object inspection confirms libm references to `fma`, `fmod` and `remainder`.
+
+Living API/compiler/runtime documentation and indexes reflect current behavior.
+The shared math call builder, generalized ABI tests and C result checker remove
+small duplication with permanent owners. No temporary scaffold or new independent
+discovery remains; existing post-roadmap discoveries retain their recorded scope.
 
 ### M10 — Binary decomposition and scaling
 

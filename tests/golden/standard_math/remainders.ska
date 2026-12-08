@@ -1,0 +1,36 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+
+fn check(actual: f64, ref expected: Str) -> unit {
+    if (expected == "nan") { assert_true(f::is_nan(actual)); }
+    else { assert_eq_u64(f::to_bits(actual), expected.to_u64()!); }
+}
+fn main() -> i64 {
+    var truncated: fn(f64, f64) -> f64 = m::rem_trunc;
+    var nearest: fn(f64, f64) -> f64 = m::remainder_nearest;
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "remainders-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (index in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[index].split("|");
+        var x: f64 = f::from_bits(fields[0].to_u64()!);
+        var y: f64 = f::from_bits(fields[1].to_u64()!);
+        check(m::rem_trunc(x, y), fields[2]);
+        check(truncated(x, y), fields[2]);
+        check(m::remainder_nearest(x, y), fields[3]);
+        check(nearest(x, y), fields[3]);
+    }
+    assert_true(f::is_infinite(f::Limits.max_finite / f::from_bits(3u)));
+    assert_true(f::is_finite(m::rem_trunc(f::Limits.max_finite, f::from_bits(3u))));
+    assert_true(f::is_finite(m::remainder_nearest(f::Limits.max_finite, f::from_bits(3u))));
+    // Integer remainder keeps its floor-quotient policy.
+    assert_eq_i64(-7 % 3, 2);
+    assert_eq_u64(f::to_bits(m::rem_trunc(-7.0, 3.0)), f::to_bits(-1.0));
+    assert_eq_u64(f::to_bits(m::remainder_nearest(7.0, 4.0)), f::to_bits(-1.0));
+    return 0;
+}

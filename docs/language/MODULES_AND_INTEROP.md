@@ -207,6 +207,10 @@ Private `std::math::_fma(x: f64, y: f64, z: f64) -> f64` sits behind ordinary
 public `fma`. Exact ternary HIR/MIR preserves a single fused operation, lowering to
 a checked pure runtime adapter call. This closed identity does not give arbitrary
 external functions purity, even when their linker names match runtime symbols.
+Private binary `std::math::_rem_trunc` and `_remainder_nearest` leaves have
+by-value `f64` operands and results. Their public wrappers preserve distinct exact
+quotient policies through typed binary operations and the same pure runtime
+boundary. They do not add floating `%` syntax or alter signed integer remainder.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

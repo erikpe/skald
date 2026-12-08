@@ -332,13 +332,15 @@ promised. SQRTSD may update unexposed floating status flags, as ordinary floatin
 arithmetic does. No environment mutation, higher ISA, reciprocal-root estimate,
 libm call or new runtime ABI is used.
 
-## Baseline fused multiply-add adapter calls
+## Baseline math adapter calls
 
 FMA uses a checked direct runtime call with three binary64 inputs in XMM0/XMM1/
-XMM2 and one result in XMM0. It uses the ordinary full caller-clobber set, ABI
-transfer, stack-alignment, live-value preservation and physical call recipes.
-Its closed effects include the call without Skald memory, allocation or reporting.
+XMM2. Each floating remainder uses two inputs in XMM0/XMM1. All return one result
+in XMM0 and use the ordinary full caller-clobber set, ABI transfer, stack-alignment, live-value preservation and physical call recipes.
+Their closed effects include the call without Skald memory, allocation or reporting.
 No FMA3/AVX capability is assumed or emitted; libm owns its supported-host dispatch.
-The public Skald wrapper remains callable indirectly, while certified direct calls
-reach `ska_rt_math_fma` without a public-wrapper call. The target's link policy
-requires libm after the runtime archive. Optional hardware FMA selection is deferred.
+Public Skald wrappers remain callable indirectly, while certified direct calls
+reach `ska_rt_math_fma`, `ska_rt_math_rem_trunc` or `ska_rt_math_remainder_nearest`
+without a public-wrapper call. Remainder calls do not generate floating division,
+quotient rounding, integer conversion or an inline x87 remainder sequence. The
+target's link policy requires libm after the runtime archive. Optional hardware FMA selection is deferred.

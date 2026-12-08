@@ -185,6 +185,10 @@ fn evaluate_binary(
         | MirBinaryOperation::SubtractF64
         | MirBinaryOperation::MultiplyF64
         | MirBinaryOperation::DivideF64 => floating::evaluate_binary(operation, left, right),
+        // Qualified runtime operations remain executable, never host-folded.
+        MirBinaryOperation::RemTruncF64 | MirBinaryOperation::RemainderNearestF64 => {
+            PrimitiveEvaluation::Unsupported
+        }
         MirBinaryOperation::IntegerBitwise { operation, operand } => {
             evaluate_bitwise(operation, operand, left, right)
         }

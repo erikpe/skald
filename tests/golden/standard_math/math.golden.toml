@@ -413,3 +413,55 @@ variants = ["default", "optimization-none"]
 
 [[test.run]]
 name = "one_runtime_path_without_public_wrapper_or_unconditional_isa"
+
+[[test]]
+name = "remainders"
+mode = "run"
+source = "remainders.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "exact_quotient_policies_extreme_ratios_and_function_values"
+stdin = { file = "remainders_input.txt" }
+
+[[test]]
+name = "remainders_context"
+mode = "run"
+source = "remainders_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "operand_snapshots_cleanup_statics_and_call_preservation"
+
+[[test]]
+name = "remainders_probe"
+mode = "run"
+source = "remainders_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "one_runtime_call_per_policy_without_floating_quotient"
+
+[[test]]
+name = "private_remainder"
+mode = "compile-fail"
+source = "private_remainder.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_remainder_type"
+mode = "compile-fail"
+source = "wrong_remainder_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_remainder_leaf"
+mode = "compile-fail"
+source = "spoof_remainder_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

@@ -38,5 +38,16 @@ fn main() -> i64 {
     result = fused(1.0, 1.0, 1.0);
     if (floating::to_bits(result) != 0x4000000000000000u) { return 16; }
     if (math::Effects.calls != 22223) { return 17; }
+    var truncated: fn(f64, f64) -> f64 = math::rem_trunc;
+    var nearest: fn(f64, f64) -> f64 = math::remainder_nearest;
+    result = math::rem_trunc(-7.0, 3.0);
+    if (floating::to_bits(result) != 0xbff0000000000000u) { return 18; }
+    result = truncated(7.0, 3.0);
+    if (floating::to_bits(result) != 0x3ff0000000000000u) { return 19; }
+    result = math::remainder_nearest(7.0, 4.0);
+    if (floating::to_bits(result) != 0xbff0000000000000u) { return 20; }
+    result = nearest(6.0, 4.0);
+    if (floating::to_bits(result) != 0xc000000000000000u) { return 21; }
+    if (math::Effects.calls != 2222223) { return 22; }
     return 0;
 }

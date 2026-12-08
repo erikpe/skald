@@ -249,3 +249,10 @@ compiler/golden links include target-owned libm dependencies automatically. The
 adapter requires a math-capable version-9 runtime archive; an older archive missing
 its symbol fails linking without replacing an existing executable. Ordinary
 `x * y + z` remains unfused. See the [fused arithmetic contract](../docs/language/MATH.md#roots-magnitude-and-fused-arithmetic).
+
+`std::math::rem_trunc(x, y)` uses an exact quotient truncated toward zero;
+`remainder_nearest(x, y)` uses an exact nearest/ties-even integer quotient.
+Both support function values and lower direct calls to one strict libm adapter,
+without first rounding `x / y`. Exact zero keeps the dividend sign; infinite
+dividends and zero divisors yield NaN. These policies are separate from signed
+integer `%`, whose quotient floors. See the [remainder contract](../docs/language/MATH.md#remainders-and-binary-decomposition).

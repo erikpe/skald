@@ -50,6 +50,8 @@ impl CallableChecker<'_, '_> {
             | Intrinsic::F64FromBits
             | Intrinsic::MathRounding(_)
             | Intrinsic::MathSelection(_)
+            | Intrinsic::MathRemTrunc
+            | Intrinsic::MathRemainderNearest
             | Intrinsic::MathFma
             | Intrinsic::MathSqrt
             | Intrinsic::MathAbs => {

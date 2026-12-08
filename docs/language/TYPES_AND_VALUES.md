@@ -383,7 +383,7 @@ Integer zero-divisor and excessive-shift failure are defined by
 This profile does not define:
 
 - power or exponentiation;
-- floating remainder;
+- floating `%` syntax (named remainder functions are available in [standard math](MATH.md));
 - operators on `Obj`, raw shared owners, optionals, arrays, or future value
   families outside the frozen nominal protocol eligibility rules;
 - implicit numeric promotion or mixed-type operators;
@@ -462,7 +462,8 @@ Binary `/` and `%` accept exactly two operands of the same type among `i64`,
 implicit cast, promotion, narrowing, signedness change, expected-type
 reinterpretation, or truthiness conversion. Floating division and remainder
 are specified separately: floating division is implemented below, while
-floating remainder remains unavailable.
+floating `%` remains unavailable; the named exact remainder functions live in
+[standard math](MATH.md#remainders-and-binary-decomposition).
 
 Unsigned division and remainder use the ordinary nonnegative quotient and
 remainder. Signed `i64` division rounds toward negative infinity; its

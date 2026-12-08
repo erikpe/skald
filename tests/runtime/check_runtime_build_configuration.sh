@@ -77,7 +77,7 @@ run_build "$cc_two" "$changed_flags"
 assert_invocations 12 3
 grep -Fqx "cc=$cc_two" "$build_directory/build-config.txt"
 
-grep -Fqx "math_cflags=$changed_flags -std=c11 -Wall -Wextra -Werror -Iinclude -ffp-contract=off -fno-builtin-fma" \
+grep -Fqx "math_cflags=$changed_flags -std=c11 -Wall -Wextra -Werror -Iinclude -ffp-contract=off -fno-builtin-fma -fno-builtin-fmod -fno-builtin-remainder" \
     "$build_directory/build-config.txt"
 grep -Fqx 'math_ldlibs=-lm' "$build_directory/build-config.txt"
 

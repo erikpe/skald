@@ -277,3 +277,44 @@ fn fma_certification_requires_all_three_original_bindings_in_order() {
         );
     }
 }
+
+#[test]
+fn remainder_certification_preserves_policy_and_operand_order() {
+    use crate::test_support::CANONICAL_MATH_SOURCE;
+    for (name, other, intrinsic) in [
+        ("rem_trunc", "remainder_nearest", Intrinsic::MathRemTrunc),
+        (
+            "remainder_nearest",
+            "rem_trunc",
+            Intrinsic::MathRemainderNearest,
+        ),
+    ] {
+        let original = format!("return _{name}(x, y);");
+        for (body, expected) in [
+            (original.clone(), Some(intrinsic)),
+            (format!("return _{name}(y, x);"), None),
+            (format!("return _{name}(x, x);"), None),
+            (format!("return _{other}(x, y);"), None),
+        ] {
+            let source = CANONICAL_MATH_SOURCE.replace(&original, &body);
+            let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+                "app",
+                &[("app.ska", "import std::math; fn main()->i64{return 0;}")],
+                &[("std/math.ska", &source)],
+            );
+            let resolved = resolve_module_graph(&graph);
+            assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+            let wrapper = resolved
+                .program
+                .declarations
+                .iter()
+                .find(|f| f.name == name)
+                .unwrap();
+            assert_eq!(
+                certified_intrinsic(&resolved.program, wrapper.id),
+                expected,
+                "{body}"
+            );
+        }
+    }
+}

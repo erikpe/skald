@@ -168,7 +168,9 @@ fn binary_replacement(
         MirBinaryOperation::AddF64
         | MirBinaryOperation::SubtractF64
         | MirBinaryOperation::MultiplyF64
-        | MirBinaryOperation::DivideF64 => None,
+        | MirBinaryOperation::DivideF64
+        | MirBinaryOperation::RemTruncF64
+        | MirBinaryOperation::RemainderNearestF64 => None,
     }
 }
 

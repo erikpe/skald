@@ -353,35 +353,47 @@ fn effects_follow_known_objects_and_statics_but_loaded_and_alias_addresses_are_u
 }
 
 #[test]
-fn fma_runtime_call_has_exact_ternary_binary64_shape_and_only_call_effect() {
+fn math_runtime_calls_have_exact_binary64_shapes_and_only_call_effect() {
     let mut supplied = facts();
     let signatures = runtime_declarations(&mut supplied);
     let plan = CheckedPlan::check(supplied).unwrap();
     let mut builder = builder(&plan);
     let entry = entry_block(&mut builder);
     let value = constant(&mut builder, entry, Constant::F64(0x3ff0000000000000));
-    let call = runtime_call(
-        RuntimeService::MathFma,
-        signatures[&RuntimeService::MathFma],
-        &[value; 3],
-        CallAttribution::NonReporting,
-    );
-    let mut wrong = call.clone();
-    wrong.arguments.pop();
-    assert!(builder.append(entry, Operation::Call(wrong)).is_err());
-    let boolean = constant(&mut builder, entry, Constant::Bool(true));
-    let mut wrong = call.clone();
-    wrong.arguments[2].value = boolean;
-    assert!(builder.append(entry, Operation::Call(wrong)).is_err());
-    assert_eq!(
-        err(builder.append_with_effects(entry, Operation::Call(call.clone()), Effects::default())),
-        BuildError::NarrowedEffects
-    );
-    let output = builder
-        .append_with_effects(entry, Operation::Call(call), Effects::new([Effect::Call]))
-        .unwrap();
-    assert_eq!(
-        builder.finish().value(output[0]).unwrap().ty,
-        ScalarType::F64
-    );
+    let mut results = Vec::new();
+    for (service, arity) in [
+        (RuntimeService::MathFma, 3),
+        (RuntimeService::MathRemTrunc, 2),
+        (RuntimeService::MathRemainderNearest, 2),
+    ] {
+        let call = runtime_call(
+            service,
+            signatures[&service],
+            &vec![value; arity],
+            CallAttribution::NonReporting,
+        );
+        let mut wrong = call.clone();
+        wrong.arguments.pop();
+        assert!(builder.append(entry, Operation::Call(wrong)).is_err());
+        let boolean = constant(&mut builder, entry, Constant::Bool(true));
+        let mut wrong = call.clone();
+        wrong.arguments[arity - 1].value = boolean;
+        assert!(builder.append(entry, Operation::Call(wrong)).is_err());
+        assert_eq!(
+            err(builder.append_with_effects(
+                entry,
+                Operation::Call(call.clone()),
+                Effects::default()
+            )),
+            BuildError::NarrowedEffects
+        );
+        let output = builder
+            .append_with_effects(entry, Operation::Call(call), Effects::new([Effect::Call]))
+            .unwrap();
+        results.push(output[0]);
+    }
+    let body = builder.finish();
+    for result in results {
+        assert_eq!(body.value(result).unwrap().ty, ScalarType::F64);
+    }
 }

@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 271 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 607 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -137,6 +137,21 @@ exponent/cancellation coverage and use 512 recurrence triples seeded with 808.
 `python3 tests/golden/oracles/standard_math/fma.py` regenerates both the native
 `standard_math/fma_input.txt` and C `tests/runtime/math_reference_cases.h` consumers;
 the general generator also updates them. Ordinary checks compare retained bytes
-and records, plus exact underflow/overflow halfway examples. There are now 22
+and records, plus exact underflow/overflow halfway examples. There are now 25
 reference tests. Both the C runtime harness and native source consumer enforce
 zero-budget bits or numerical NaN classification against these independent data.
+
+`remainders.py` adds 336 compact records (168 pairs for two policies) and 8,960
+native pairs. It computes the mathematical quotient with unbounded rational/
+integer arithmetic, chooses the truncated or nearest/even integer, then requires
+the exact residual to be representable. It uses no host floating arithmetic,
+libm or MPFR. Independent certificates check integral quotient, remainder bounds,
+dividend signs, tie parity and exact zero signs for every finite sweep pair.
+Fixed examples cover both tie parities and extreme ratios that would overflow a
+floating quotient or lose its integer bits. Scaled halfway pairs cover every
+normal/subnormal scale; 512 recurrence pairs use seed 909.
+
+`python3 tests/golden/oracles/standard_math/remainders.py` regenerates
+`standard_math/remainders_input.txt` and `tests/runtime/remainder_reference_cases.h`;
+the general generator also updates them. Ordinary checks compare retained records
+and consumer bytes, then C/native execution checks exact bits or numerical NaNs.

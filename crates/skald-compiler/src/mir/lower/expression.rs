@@ -212,6 +212,10 @@ impl BodyLowerer<'_> {
                     HirBinaryOperation::SubtractF64 => MirBinaryOperation::SubtractF64,
                     HirBinaryOperation::MultiplyF64 => MirBinaryOperation::MultiplyF64,
                     HirBinaryOperation::DivideF64 => MirBinaryOperation::DivideF64,
+                    HirBinaryOperation::RemTruncF64 => MirBinaryOperation::RemTruncF64,
+                    HirBinaryOperation::RemainderNearestF64 => {
+                        MirBinaryOperation::RemainderNearestF64
+                    }
                     HirBinaryOperation::IntegerBitwise { operation, operand } => {
                         MirBinaryOperation::IntegerBitwise {
                             operation: match operation {

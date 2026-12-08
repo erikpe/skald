@@ -45,6 +45,24 @@ pub(super) fn validate(
             },
         );
     }
+    for (name, intrinsic) in [
+        ("rem_trunc", Intrinsic::MathRemTrunc),
+        ("remainder_nearest", Intrinsic::MathRemainderNearest),
+    ] {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name,
+                intrinsic,
+                arity: 2,
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
     for op in MathRounding::ALL {
         validate_leaf(
             modules,

@@ -240,6 +240,8 @@ fn expression_key(
                     | MirBinaryOperation::SubtractF64
                     | MirBinaryOperation::MultiplyF64
                     | MirBinaryOperation::DivideF64
+                    | MirBinaryOperation::RemTruncF64
+                    | MirBinaryOperation::RemainderNearestF64
             ) {
                 return None;
             }
@@ -485,7 +487,9 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
                 MirBinaryOperation::AddF64
                 | MirBinaryOperation::SubtractF64
                 | MirBinaryOperation::MultiplyF64
-                | MirBinaryOperation::DivideF64,
+                | MirBinaryOperation::DivideF64
+                | MirBinaryOperation::RemTruncF64
+                | MirBinaryOperation::RemainderNearestF64,
             ..
         }
         | MirRvalueKind::PrimitiveComparison {

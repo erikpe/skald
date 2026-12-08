@@ -17,4 +17,8 @@ _Static_assert(sizeof(double) == 8, "Skald math requires 64-bit double");
 /* Round the exact product plus addend once; NaN encodings are unspecified. */
 double ska_rt_math_fma(double x, double y, double z);
 
+/* Exact remainders: quotient truncated toward zero, or nearest/ties-even. */
+double ska_rt_math_rem_trunc(double x, double y);
+double ska_rt_math_remainder_nearest(double x, double y);
+
 #endif

@@ -59,4 +59,4 @@ pub(in crate::backend::x86_64_sysv::native) use address_modes::{
 
 mod square_root;
 
-mod fma;
+mod math;

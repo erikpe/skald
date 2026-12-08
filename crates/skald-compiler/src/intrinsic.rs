@@ -12,6 +12,8 @@ pub enum Intrinsic {
     MathAbs,
     MathSqrt,
     MathFma,
+    MathRemTrunc,
+    MathRemainderNearest,
     MathSelection(MathSelection),
     MathRounding(MathRounding),
     F64Representation(F64Representation),

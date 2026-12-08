@@ -5,7 +5,7 @@ use crate::{
             BinaryOperation, BlockHandle, Constant, LifetimeMarker, ObjectHandle, Operation,
             UnaryOperation, ValueHandle,
         },
-        plan::{ArtifactId, LirCallableId, PlanError, ScalarType},
+        plan::{ArtifactId, LirCallableId, PlanError, RuntimeService, ScalarType},
     },
     mir::{
         BlockId, MirBinaryOperation, MirInstruction, MirIntegerBitwiseOperation, MirRvalueKind,
@@ -49,10 +49,6 @@ impl<'plan> Lowerer<'plan, '_> {
                     .is_some_and(|guard| guard.value == assign.result)
                 {
                     return Ok(()); // The secured load is defined by the predecessor check.
-                }
-                if let MirRvalueKind::FusedMultiplyAdd { operands } = &assign.rvalue.kind {
-                    self.fma(block, assign.result, operands)?;
-                    return Ok(());
                 }
                 if let MirRvalueKind::TypeTest { source, target } = &assign.rvalue.kind {
                     self.type_test(block, assign.result, source, *target)?;
@@ -204,11 +200,22 @@ impl<'plan> Lowerer<'plan, '_> {
                 operation,
                 left,
                 right,
-            } => Operation::Binary {
-                operation: binary(*operation),
-                left: self.values[left.index()],
-                right: self.values[right.index()],
+            } => match operation {
+                MirBinaryOperation::RemTruncF64 => {
+                    self.math_call(RuntimeService::MathRemTrunc, &[*left, *right])?
+                }
+                MirBinaryOperation::RemainderNearestF64 => {
+                    self.math_call(RuntimeService::MathRemainderNearest, &[*left, *right])?
+                }
+                _ => Operation::Binary {
+                    operation: binary(*operation)?,
+                    left: self.values[left.index()],
+                    right: self.values[right.index()],
+                },
             },
+            MirRvalueKind::FusedMultiplyAdd { operands } => {
+                self.math_call(RuntimeService::MathFma, operands)?
+            }
             MirRvalueKind::PrimitiveComparison {
                 operation,
                 left,
@@ -237,8 +244,8 @@ fn unary(operation: MirUnaryOperation) -> UnaryOperation {
         MirUnaryOperation::BitwiseComplement(_) => UnaryOperation::Complement,
     }
 }
-fn binary(operation: MirBinaryOperation) -> BinaryOperation {
-    match operation {
+fn binary(operation: MirBinaryOperation) -> Result<BinaryOperation, LowerError> {
+    Ok(match operation {
         MirBinaryOperation::AddI64
         | MirBinaryOperation::AddU64
         | MirBinaryOperation::AddU8
@@ -252,10 +259,13 @@ fn binary(operation: MirBinaryOperation) -> BinaryOperation {
         | MirBinaryOperation::MultiplyU8
         | MirBinaryOperation::MultiplyF64 => BinaryOperation::Multiply,
         MirBinaryOperation::DivideF64 => BinaryOperation::FloatDivide,
+        MirBinaryOperation::RemTruncF64 | MirBinaryOperation::RemainderNearestF64 => {
+            return Err(PlanError::InvalidDomain.into())
+        }
         MirBinaryOperation::IntegerBitwise { operation, .. } => match operation {
             MirIntegerBitwiseOperation::And => BinaryOperation::And,
             MirIntegerBitwiseOperation::Or => BinaryOperation::Or,
             MirIntegerBitwiseOperation::Xor => BinaryOperation::Xor,
         },
-    }
+    })
 }

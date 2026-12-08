@@ -27,6 +27,16 @@ struct RegistryEntry {
 const REGISTRY: &[RegistryEntry] = &[
     RegistryEntry {
         module: CanonicalModule::Math,
+        name: "_remainder_nearest",
+        intrinsic: Intrinsic::MathRemainderNearest,
+    },
+    RegistryEntry {
+        module: CanonicalModule::Math,
+        name: "_rem_trunc",
+        intrinsic: Intrinsic::MathRemTrunc,
+    },
+    RegistryEntry {
+        module: CanonicalModule::Math,
         name: "_fma",
         intrinsic: Intrinsic::MathFma,
     },

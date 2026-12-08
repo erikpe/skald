@@ -3241,6 +3241,4038 @@
         "upper_bits": "39ec74fc41217dfb"
       },
       "provenance": "mpfr-directed-enclosure"
+    },
+    {
+      "id": "rem_trunc_000",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_000",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_001",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_001",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_002",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_002",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_003",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_003",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_004",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_004",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_005",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_005",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_006",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_006",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_007",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_007",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_008",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_008",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_009",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_009",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_010",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_010",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_011",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_011",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_012",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_012",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_013",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "7fefffffffffffff"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_013",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "7fefffffffffffff"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_014",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "7ff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_014",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "7ff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_015",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_015",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_016",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_016",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_017",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "8000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_017",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "8000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_018",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_018",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_019",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "ffefffffffffffff"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_019",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "ffefffffffffffff"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_020",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "fff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_020",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "fff0000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_021",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000001",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_021",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000001",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_022",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000003",
+        "0000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_022",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000003",
+        "0000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_023",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000003",
+        "8000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_023",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000003",
+        "8000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_024",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000005",
+        "0000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_024",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000005",
+        "0000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_025",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0000000000000005",
+        "8000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_025",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0000000000000005",
+        "8000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_026",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "000fffffffffffff",
+        "0010000000000000"
+      ],
+      "expected": "000fffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_026",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "000fffffffffffff",
+        "0010000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_027",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "000fffffffffffff",
+        "8010000000000000"
+      ],
+      "expected": "000fffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_027",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "000fffffffffffff",
+        "8010000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_028",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0010000000000000",
+        "0000000000000003"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_028",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0010000000000000",
+        "0000000000000003"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_029",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "0010000000000000",
+        "8000000000000003"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_029",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "0010000000000000",
+        "8000000000000003"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_030",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_030",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_031",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_031",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_032",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_032",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_033",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_033",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_034",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_034",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_035",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_035",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_036",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_036",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_037",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_037",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_038",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_038",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_039",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3ff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_039",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3ff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_040",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3fffffffffffffff",
+        "4010000000000000"
+      ],
+      "expected": "3fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_040",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3fffffffffffffff",
+        "4010000000000000"
+      ],
+      "expected": "3fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_041",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "3fffffffffffffff",
+        "c010000000000000"
+      ],
+      "expected": "3fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_041",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "3fffffffffffffff",
+        "c010000000000000"
+      ],
+      "expected": "3fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_042",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4000000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_042",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4000000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_043",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4000000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_043",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4000000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_044",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4000000000000001",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_044",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4000000000000001",
+        "4010000000000000"
+      ],
+      "expected": "bffffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_045",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4000000000000001",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_045",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4000000000000001",
+        "c010000000000000"
+      ],
+      "expected": "bffffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_046",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4018000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_046",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4018000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_047",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4018000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_047",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4018000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_048",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "401c000000000000",
+        "4008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_048",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "401c000000000000",
+        "4008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_049",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "401c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_049",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "401c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_050",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "401c000000000000",
+        "c008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_050",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "401c000000000000",
+        "c008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_051",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "401c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_051",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "401c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_052",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4024000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_052",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4024000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_053",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4024000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_053",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4024000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_054",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "402c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_054",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "402c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_055",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "402c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_055",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "402c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_056",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "433fffffffffffff",
+        "4000000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_056",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "433fffffffffffff",
+        "4000000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_057",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "433fffffffffffff",
+        "c000000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_057",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "433fffffffffffff",
+        "c000000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_058",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4340000000000001",
+        "4008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_058",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4340000000000001",
+        "4008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_059",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "4340000000000001",
+        "c008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_059",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "4340000000000001",
+        "c008000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_060",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7fefffffffffffff",
+        "0000000000000003"
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_060",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7fefffffffffffff",
+        "0000000000000003"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_061",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7fefffffffffffff",
+        "3ff0000000000001"
+      ],
+      "expected": "3ef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_061",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7fefffffffffffff",
+        "3ff0000000000001"
+      ],
+      "expected": "3ef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_062",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7fefffffffffffff",
+        "8000000000000003"
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_062",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7fefffffffffffff",
+        "8000000000000003"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_063",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7fefffffffffffff",
+        "bff0000000000001"
+      ],
+      "expected": "3ef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_063",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7fefffffffffffff",
+        "bff0000000000001"
+      ],
+      "expected": "3ef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_064",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_064",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_065",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_065",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_066",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_066",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_067",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_067",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_068",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_068",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_069",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_069",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_070",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_070",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_071",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_071",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_072",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_072",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_073",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_073",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_074",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_074",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_075",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_075",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_076",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_076",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_077",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_077",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_078",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_078",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_079",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_079",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_080",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_080",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_081",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_081",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_082",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_082",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_083",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "7ff0000000000001",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_083",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "7ff0000000000001",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_084",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_084",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_085",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_085",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_086",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_086",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_087",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_087",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_088",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_088",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_089",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_089",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_090",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_090",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_091",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_091",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_092",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_092",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_093",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_093",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_094",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_094",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_095",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "0000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_095",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "0000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_096",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_096",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_097",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "7fefffffffffffff"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_097",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "7fefffffffffffff"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_098",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "7ff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_098",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "7ff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_099",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_099",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_100",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_100",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_101",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_101",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_102",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "bff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_102",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "bff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_103",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "ffefffffffffffff"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_103",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "ffefffffffffffff"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_104",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "fff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_104",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "fff0000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_105",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000001",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_105",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000001",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_106",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000003",
+        "0000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_106",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000003",
+        "0000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_107",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000003",
+        "8000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_107",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000003",
+        "8000000000000002"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_108",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000005",
+        "0000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_108",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000005",
+        "0000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_109",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8000000000000005",
+        "8000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_109",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8000000000000005",
+        "8000000000000002"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_110",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "800fffffffffffff",
+        "0010000000000000"
+      ],
+      "expected": "800fffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_110",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "800fffffffffffff",
+        "0010000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_111",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "800fffffffffffff",
+        "8010000000000000"
+      ],
+      "expected": "800fffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_111",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "800fffffffffffff",
+        "8010000000000000"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_112",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8010000000000000",
+        "0000000000000003"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_112",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8010000000000000",
+        "0000000000000003"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_113",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "8010000000000000",
+        "8000000000000003"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_113",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "8010000000000000",
+        "8000000000000003"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_114",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_114",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_115",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_115",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_116",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_116",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_117",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_117",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_118",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_118",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_119",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_119",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_120",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_120",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_121",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_121",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_122",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_122",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_123",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_123",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_124",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bfffffffffffffff",
+        "4010000000000000"
+      ],
+      "expected": "bfffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_124",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bfffffffffffffff",
+        "4010000000000000"
+      ],
+      "expected": "bfffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_125",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "bfffffffffffffff",
+        "c010000000000000"
+      ],
+      "expected": "bfffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_125",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "bfffffffffffffff",
+        "c010000000000000"
+      ],
+      "expected": "bfffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_126",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c000000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_126",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c000000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_127",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c000000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_127",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c000000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_128",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c000000000000001",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_128",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c000000000000001",
+        "4010000000000000"
+      ],
+      "expected": "3ffffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_129",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c000000000000001",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_129",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c000000000000001",
+        "c010000000000000"
+      ],
+      "expected": "3ffffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_130",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c018000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_130",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c018000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_131",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c018000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_131",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c018000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_132",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c01c000000000000",
+        "4008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_132",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c01c000000000000",
+        "4008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_133",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c01c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_133",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c01c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_134",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c01c000000000000",
+        "c008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_134",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c01c000000000000",
+        "c008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_135",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c01c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_135",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c01c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_136",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c024000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_136",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c024000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_137",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c024000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_137",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c024000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_138",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c02c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_138",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c02c000000000000",
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_139",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c02c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_139",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c02c000000000000",
+        "c010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_140",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c33fffffffffffff",
+        "4000000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_140",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c33fffffffffffff",
+        "4000000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_141",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c33fffffffffffff",
+        "c000000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_141",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c33fffffffffffff",
+        "c000000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_142",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c340000000000001",
+        "4008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_142",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c340000000000001",
+        "4008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_143",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "c340000000000001",
+        "c008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_143",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "c340000000000001",
+        "c008000000000000"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_144",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "ffefffffffffffff",
+        "0000000000000003"
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_144",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "ffefffffffffffff",
+        "0000000000000003"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_145",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "ffefffffffffffff",
+        "3ff0000000000001"
+      ],
+      "expected": "bef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_145",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "ffefffffffffffff",
+        "3ff0000000000001"
+      ],
+      "expected": "bef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_146",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "ffefffffffffffff",
+        "8000000000000003"
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_146",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "ffefffffffffffff",
+        "8000000000000003"
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_147",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "ffefffffffffffff",
+        "bff0000000000001"
+      ],
+      "expected": "bef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_147",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "ffefffffffffffff",
+        "bff0000000000001"
+      ],
+      "expected": "bef8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_148",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_148",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_149",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_149",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_150",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_150",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_151",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_151",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_152",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_152",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_153",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_153",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_154",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_154",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_155",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_155",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_156",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_156",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_157",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_157",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_158",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_158",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_159",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_159",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "0000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_160",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_160",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_161",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_161",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_162",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_162",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_163",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_163",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_164",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_164",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_165",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_165",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_166",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_166",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "rem_trunc_167",
+      "identity": "std::math::rem_trunc",
+      "inputs": [
+        "fff8000000000042",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "remainder_nearest_167",
+      "identity": "std::math::remainder_nearest",
+      "inputs": [
+        "fff8000000000042",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ]
 }

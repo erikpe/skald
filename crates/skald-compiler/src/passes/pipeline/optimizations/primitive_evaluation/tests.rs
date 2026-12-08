@@ -1,7 +1,7 @@
 use crate::{
     identity::{ArrayTypeId, FunctionId},
     mir::{
-        MirComparisonOperand, MirComparisonPredicate, MirF64ToIntegerRange,
+        MirBinaryOperation, MirComparisonOperand, MirComparisonPredicate, MirF64ToIntegerRange,
         MirIntegerBitwiseOperation, MirIntegerDivisionKind, MirIntegerDivisionOperation,
         MirIntegerType, MirPathConditionValue, MirPlace, MirPrimitiveCast, MirPrimitiveComparison,
         MirPrimitiveType, MirRvalueKind, MirShiftDirection, MirShiftOperation, MirType,
@@ -1048,4 +1048,30 @@ fn fma_stays_fused_and_executable_even_with_constant_operands() {
         ),
         PrimitiveEvaluation::Unsupported
     );
+}
+
+#[test]
+fn remainders_stay_executable_with_constant_operands() {
+    for operation in [
+        MirBinaryOperation::RemTruncF64,
+        MirBinaryOperation::RemainderNearestF64,
+    ] {
+        for bits in [
+            0,
+            1,
+            0x401c000000000000,
+            0x7fefffffffffffff,
+            0x7ff0000000000000,
+            0x7ff0000000000001,
+        ] {
+            assert_eq!(
+                evaluate_binary(
+                    operation,
+                    PrimitiveConstant::F64Bits(bits),
+                    PrimitiveConstant::F64Bits(0x4008000000000000)
+                ),
+                PrimitiveEvaluation::Unsupported
+            );
+        }
+    }
 }

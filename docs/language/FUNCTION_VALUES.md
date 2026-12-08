@@ -216,7 +216,8 @@ record is preserved in the
 [archived design proposal](../archive/FUNCTION_VALUES_DESIGN_PROPOSAL.md).
 
 Canonical ordinary math/bit wrappers (`std::math::abs`, `std::f64::to_bits`,
-`std::f64::from_bits`, `std::math::sqrt`, `std::math::fma`), the pure math sign/selection and
+`std::f64::from_bits`, `std::math::sqrt`, `std::math::fma`, `std::math::rem_trunc`,
+`std::math::remainder_nearest`), the pure math sign/selection and
 rounding/fract functions, and the
 `std::f64` classification/sign, navigation and
 total-comparison functions remain valid function-value targets. Their certified direct

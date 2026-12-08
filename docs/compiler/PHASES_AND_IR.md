@@ -4320,3 +4320,20 @@ contracted. Target runtime-library policy supplies libm after the static archive
 through the shared Toolchain used by the CLI and golden runner. The
 [runtime ABI](RUNTIME_ABI.md#primitive-math-adapters) owns strict builds, symbols
 and additive version-9 compatibility.
+
+## Exact floating remainder operations
+
+The canonical `rem_trunc` and `remainder_nearest` forwarders produce distinct
+`RemTruncF64` and `RemainderNearestF64` HIR/MIR binary operations. Ordinary binary
+lowering evaluates left then right once, preserving the left snapshot across
+right-operand control effects. Existing binary traversal, liveness, static-effect
+discovery and independent operand/result checking apply unchanged.
+
+Both operations require binary64 operands/results and remain executable rather
+than using host constant evaluation or algebraic/CSE substitution. Shared math
+call construction publishes `MathRemTrunc` or `MathRemainderNearest`, each with
+two binary64 parameters, one binary64 result and only the call effect. The usual
+checked runtime-call ABI and full caller-clobber/preservation pipeline apply.
+The runtime delegates to C `fmod` or `remainder`, respectively, without forming a
+rounded floating quotient or checked integer conversion. Integer division and
+remainder keep their separate guarded operations and floor-quotient policy.

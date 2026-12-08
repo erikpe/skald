@@ -128,3 +128,18 @@ wrapper effects and ordinary lookalikes. Emit `fma_probe.ska` under either profi
 its dynamic probe must call `ska_rt_math_fma` once, with no public-wrapper call or
 unconditional FMA3/AVX instruction. CLI and golden linking supplies `-lm` after the
 archive; runtime C tests use the same independently generated compact fixtures.
+
+Remainder cases consume 8,960 exact-rational pairs through both policies and
+both direct/function-value calls in three profiles. They cover every normal
+exponent with tiny divisors, halfway quotients across normal/subnormal scales,
+both zero/divisor signs, nonfinite classes, large quotients that lose integer bits,
+and 512 reproducible pairs. Context cases cover later-operand control effects,
+managed cleanup, statics, nesting, live values across both adapter calls, changed
+canonical wrappers and effectful lookalikes. Compile-fail cases reject private,
+wrong-type and spoofed leaves; existing operator tests still reject floating `%`.
+
+Emit `remainders_probe.ska` under either MIR profile. Its dynamic `probe` must
+contain one `ska_rt_math_rem_trunc` and one `ska_rt_math_remainder_nearest` call,
+without public-wrapper calls, floating division, quotient-to-integer conversions
+or inline x87 remainder instructions. Ordinary entry/ABI and unrelated retained
+methods elsewhere in the assembly are outside that probe.

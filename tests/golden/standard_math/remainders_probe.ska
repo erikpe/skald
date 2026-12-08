@@ -1,0 +1,8 @@
+import std::math as m;
+from std::f64 import to_bits;
+
+fn probe(x: f64, y: f64) -> f64 { return m::rem_trunc(x, y) + m::remainder_nearest(x, y); }
+fn main() -> i64 {
+    if (to_bits(probe(7.0, 4.0)) != to_bits(2.0)) { return 1; }
+    return 0;
+}

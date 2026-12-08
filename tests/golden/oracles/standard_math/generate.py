@@ -121,6 +121,7 @@ class Oracle:
 
 
 def generate():
+    from remainders import write_consumers as write_remainder_consumers
     from fma import write_consumers as write_fma_consumers
     from rounding import write_sweep
     from square_root import write_sweep as write_square_root_sweep
@@ -146,6 +147,7 @@ def generate():
     write_sweep()
     write_square_root_sweep()
     write_fma_consumers()
+    write_remainder_consumers()
 
 
 if __name__ == '__main__':

@@ -143,3 +143,9 @@ intrinsic fn _fma(x: f64, y: f64, z: f64) -> f64;
 public fn fma(x: f64, y: f64, z: f64) -> f64 {
     return _fma(x, y, z);
 }
+
+intrinsic fn _rem_trunc(x: f64, y: f64) -> f64;
+intrinsic fn _remainder_nearest(x: f64, y: f64) -> f64;
+
+public fn rem_trunc(x: f64, y: f64) -> f64 { return _rem_trunc(x, y); }
+public fn remainder_nearest(x: f64, y: f64) -> f64 { return _remainder_nearest(x, y); }

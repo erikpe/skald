@@ -190,6 +190,8 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
                 MirBinaryOperation::SubtractF64 => "sub.f64".to_owned(),
                 MirBinaryOperation::MultiplyF64 => "mul.f64".to_owned(),
                 MirBinaryOperation::DivideF64 => "div.f64".to_owned(),
+                MirBinaryOperation::RemTruncF64 => "rem_trunc.f64".to_owned(),
+                MirBinaryOperation::RemainderNearestF64 => "remainder_nearest.f64".to_owned(),
                 MirBinaryOperation::IntegerBitwise { operation, operand } => {
                     format!("{}.{}", operation.mnemonic(), operand.name())
                 }

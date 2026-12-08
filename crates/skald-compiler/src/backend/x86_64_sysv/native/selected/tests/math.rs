@@ -6,10 +6,10 @@ use crate::backend::{
 };
 
 #[test]
-fn fma_uses_checked_runtime_call_abi_and_full_caller_clobbers() {
+fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
     let fixture = crate::test_support::lower_standard_library_source_to_complete_final_mir_with_sources(
-        "import std::math; fn fused(x:f64,y:f64,z:f64)->f64{return std::math::fma(x,y,z);} fn main()->i64{var value:f64=fused(2.0,3.0,4.0);return 0;}");
-    let mut found = false;
+        "import std::math; fn fused(x:f64,y:f64,z:f64)->f64{return std::math::fma(x,y,z)+std::math::rem_trunc(x,y)+std::math::remainder_nearest(x,y);} fn main()->i64{var value:f64=fused(2.0,3.0,4.0);return 0;}");
+    let mut found = std::collections::BTreeSet::new();
     for_fixture(&fixture, |context, lower| {
         let body = select(context, lower).unwrap();
         let verifier = Verifier::new(lower.receipt().owner().context().profile()).unwrap();
@@ -18,11 +18,23 @@ fn fma_uses_checked_runtime_call_abi_and_full_caller_clobbers() {
                 if let Opcode::Call(call) = &payload.opcode {
                     if matches!(
                         call.target,
-                        CallTarget::Direct(ArtifactId::Runtime(RuntimeService::MathFma))
+                        CallTarget::Direct(ArtifactId::Runtime(
+                            RuntimeService::MathFma
+                                | RuntimeService::MathRemTrunc
+                                | RuntimeService::MathRemainderNearest
+                        ))
                     ) {
-                        found = true;
+                        let CallTarget::Direct(ArtifactId::Runtime(service)) = call.target else {
+                            unreachable!()
+                        };
+                        found.insert(service);
+                        let arity = if service == RuntimeService::MathFma {
+                            3
+                        } else {
+                            2
+                        };
                         assert_eq!(call.attribution, CallAttribution::NonReporting);
-                        assert_eq!(call.inputs.len(), 3);
+                        assert_eq!(call.inputs.len(), arity);
                         assert_eq!(call.outputs.len(), 1);
                         for (index, binding) in call.inputs.iter().enumerate() {
                             assert_eq!(
@@ -58,5 +70,14 @@ fn fma_uses_checked_runtime_call_abi_and_full_caller_clobbers() {
         })
         .unwrap();
     });
-    assert!(found);
+    assert_eq!(
+        found,
+        [
+            RuntimeService::MathFma,
+            RuntimeService::MathRemTrunc,
+            RuntimeService::MathRemainderNearest
+        ]
+        .into_iter()
+        .collect()
+    );
 }

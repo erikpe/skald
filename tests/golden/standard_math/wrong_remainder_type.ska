@@ -1,0 +1,1 @@
+import std::math; fn main()->i64 { var x:f64=std::math::remainder_nearest(7,4.0); return 0; }

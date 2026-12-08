@@ -1,6 +1,7 @@
 //! Direct calls, method calls, and argument binding.
 
 use super::*;
+use crate::hir::HirBinaryOperation;
 use crate::{
     hir::{
         HirAccess, HirCallArgument, HirCopyArgument, HirExpressionKind, HirInterfaceCallTarget,
@@ -53,7 +54,9 @@ impl CallableChecker<'_, '_> {
                 crate::intrinsic::Intrinsic::F64Representation(_)
                 | crate::intrinsic::Intrinsic::MathSelection(_)
                 | crate::intrinsic::Intrinsic::MathRounding(_)
-                | crate::intrinsic::Intrinsic::MathFma => {
+                | crate::intrinsic::Intrinsic::MathFma
+                | crate::intrinsic::Intrinsic::MathRemTrunc
+                | crate::intrinsic::Intrinsic::MathRemainderNearest => {
                     let arguments = self.check_arguments(
                         &call.arguments,
                         &target.parameters,
@@ -97,6 +100,22 @@ impl CallableChecker<'_, '_> {
                                     operands.try_into().expect("validated ternary math arity");
                                 HirExpressionKind::FusedMultiplyAdd {
                                     operands: Box::new(operands),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathRemTrunc
+                            | crate::intrinsic::Intrinsic::MathRemainderNearest => {
+                                let [left, right]: [HirExpression; 2] =
+                                    operands.try_into().expect("validated binary math arity");
+                                HirExpressionKind::Binary {
+                                    operation: if intrinsic
+                                        == crate::intrinsic::Intrinsic::MathRemTrunc
+                                    {
+                                        HirBinaryOperation::RemTruncF64
+                                    } else {
+                                        HirBinaryOperation::RemainderNearestF64
+                                    },
+                                    left: Box::new(left),
+                                    right: Box::new(right),
                                 }
                             }
                             _ => unreachable!("matched pure scalar family"),

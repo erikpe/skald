@@ -237,7 +237,7 @@ fn process_start_failure_is_structured() {
 }
 
 #[test]
-fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_fma_without_replacing_output() {
+fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_replacing_output() {
     let directory = TemporaryDirectory::new("driver-pre-math-runtime").unwrap();
     let runtime = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../runtime");
     let archive = directory.join("runtime_v9.a");
@@ -283,27 +283,38 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_fma_without_r
     };
     assert_eq!(invoke().0, 0);
     let previous = fs::read(&output).unwrap();
-    fs::write(
-        &source,
-        r#"import std::math;
+    for (name, arguments, expected) in [
+        ("fma", "2.0, 3.0, 4.0", "0x4024000000000000u"),
+        ("rem_trunc", "7.0, 3.0", "0x3ff0000000000000u"),
+        ("remainder_nearest", "7.0, 4.0", "0xbff0000000000000u"),
+    ] {
+        fs::write(
+            &source,
+            format!(
+                r#"import std::math;
 import std::f64;
-fn main() -> i64 {
-    if (std::f64::to_bits(std::math::fma(2.0, 3.0, 4.0)) == 0x4024000000000000u) {
+fn main() -> i64 {{
+    if (std::f64::to_bits(std::math::{name}({arguments})) == {expected}) {{
         return 0;
-    }
+    }}
     return 1;
-}"#,
-    )
-    .unwrap();
-    let (status, stdout, stderr) = invoke();
-    assert_eq!(status, EXIT_COMPILE_ERROR);
-    assert!(stdout.is_empty());
-    let message = String::from_utf8(stderr).unwrap();
-    assert!(message.contains("ska_rt_math_fma"), "{message}");
-    assert!(
-        !message.contains("undefined reference to `ska_rt_abi_v9"),
-        "{message}"
-    );
-    assert_eq!(fs::read(&output).unwrap(), previous);
-    assert!(temporary_artifacts(directory.path()).is_empty());
+}}"#
+            ),
+        )
+        .unwrap();
+        let (status, stdout, stderr) = invoke();
+        assert_eq!(status, EXIT_COMPILE_ERROR);
+        assert!(stdout.is_empty());
+        let message = String::from_utf8(stderr).unwrap();
+        assert!(
+            message.contains(&format!("ska_rt_math_{name}")),
+            "{message}"
+        );
+        assert!(
+            !message.contains("undefined reference to `ska_rt_abi_v9"),
+            "{message}"
+        );
+        assert_eq!(fs::read(&output).unwrap(), previous);
+        assert!(temporary_artifacts(directory.path()).is_empty());
+    }
 }

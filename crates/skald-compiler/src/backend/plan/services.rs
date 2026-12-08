@@ -27,6 +27,9 @@ pub(in crate::backend) fn service_signature(service: RuntimeService) -> Signatur
             (&[I64, DataAddress, U64], ReturnShape::Scalar(I64))
         }
         RuntimeService::IoClose => (&[I64], ReturnShape::Scalar(I64)),
+        RuntimeService::MathRemTrunc | RuntimeService::MathRemainderNearest => {
+            (&[F64, F64], ReturnShape::Scalar(F64))
+        }
         RuntimeService::MathFma => (&[F64, F64, F64], ReturnShape::Scalar(F64)),
         RuntimeService::AbiMarker => (&[], ReturnShape::Unit),
     };
@@ -72,6 +75,9 @@ pub(in crate::backend) fn service_effects<O: Copy + Ord>(service: RuntimeService
         RuntimeService::IoStandardHandle | RuntimeService::IoClose => {
             Effects::new([Call, HardTrap])
         }
-        RuntimeService::MathFma | RuntimeService::AbiMarker => Effects::new([Call]),
+        RuntimeService::MathFma
+        | RuntimeService::MathRemTrunc
+        | RuntimeService::MathRemainderNearest
+        | RuntimeService::AbiMarker => Effects::new([Call]),
     }
 }

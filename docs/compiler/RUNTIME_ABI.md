@@ -123,31 +123,40 @@ in the cohesive `runtime/src/math.c` owner:
 
 ```c
 double ska_rt_math_fma(double x, double y, double z);
+double ska_rt_math_rem_trunc(double x, double y);
+double ska_rt_math_remainder_nearest(double x, double y);
 ```
 
-The adapter delegates single-rounding product-plus-sum to C `fma`. It uses primitive
+The adapters delegate single-rounding product-plus-sum to C `fma`, exact
+truncated-quotient remainder to C `fmod`, and exact nearest/ties-even-quotient
+remainder to C `remainder`. The remainder adapters preserve dividend zero signs
+and subnormals, return a finite dividend unchanged for an infinite divisor, and
+return numerical NaNs for infinite dividends, zero divisors or NaN inputs.
+They do not form a rounded quotient. All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual
 underflow apply. NaN encodings and hidden host errno/floating status are not source
 APIs. Compiler-known math calls have a checked pure service identity; a same-named
 source extern does not acquire that identity or its effect contract.
 
-Math compilation adds `-ffp-contract=off -fno-builtin-fma`: an explicit library
-FMA stays a libm call on the baseline, and ordinary C arithmetic is not contracted.
+Math compilation adds `-ffp-contract=off -fno-builtin-fma -fno-builtin-fmod
+-fno-builtin-remainder`: explicit math calls stay libm calls on the baseline, and
+ordinary C arithmetic is not contracted.
 The Makefile rejects requested fast/finite-only, zero-sign-discarding, associative,
 reciprocal and unsafe-math optimization flags; the math header also rejects
 incompatible effective compiler macros and non-binary64 `double` formats. These
 checks apply when building rather than cleaning. `build-config.txt` records the
 math compiler options and `-lm`, and changes invalidate the math object/test along
-with the other products. The exact export inventory includes `ska_rt_math_fma`.
+with the other products. The exact export inventory includes all three adapters
+above.
 
 The target owns its ordered runtime library dependencies. The shared Toolchain
 links assembly, then the runtime archive, then `-lm`; the CLI and golden runner
 need no user linker wrapper or manual flag. The marker remains `ska_rt_abi_v9`:
-this is an additive primitive export, not a layout or calling-convention change.
+these are additive primitive exports, not layout or calling-convention changes.
 A pre-math version-9 archive still links code requiring only its old surface, but
-fails linking code referencing the new symbol. Link failure preserves existing
-output artifacts and reports the missing symbol normally. Version-8 archives
+fails linking code referencing a missing math symbol. Link failure preserves
+existing output artifacts and reports the missing symbol normally. Version-8 archives
 remain incompatible through the unchanged version-9 marker check.
 
 ## Byte I/O ABI

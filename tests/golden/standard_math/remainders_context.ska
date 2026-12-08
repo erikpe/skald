@@ -1,0 +1,53 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+class Startup {
+    static truncated: f64 = m::rem_trunc(input(1, 7.0), input(2, 3.0));
+    static nearest: f64 = m::remainder_nearest(input(3, 7.0), input(4, 4.0));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 3; }
+}
+fn input(digit: i64, value: f64) -> f64 {
+    State.order = State.order * 10 + digit;
+    return value;
+}
+fn optional(digit: i64, value: f64) -> f64? { return input(digit, value); }
+fn preserve(x: f64, y: f64) -> f64 {
+    var live: f64 = x + y;
+    return live + m::rem_trunc(x, y) + m::remainder_nearest(x, y) + live;
+}
+public fn rem_trunc(x: f64, y: f64) -> f64 { State.order = State.order + 1000; return y; }
+public fn remainder_nearest(x: f64, y: f64) -> f64 { State.order = State.order + 10000; return y; }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.truncated), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(Startup.nearest), f::to_bits(-1.0));
+    assert_eq_i64(State.order, 1234);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::rem_trunc(input(1, 7.0), optional(2, 3.0)!)), f::to_bits(1.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::remainder_nearest(input(1, 7.0), optional(2, 4.0)!)), f::to_bits(-1.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::rem_trunc(Scalar(7.0).value, input(2, 3.0))), f::to_bits(1.0));
+    assert_eq_i64(State.order, 23);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::remainder_nearest(Scalar(7.0).value, input(2, 4.0))), f::to_bits(-1.0));
+    assert_eq_i64(State.order, 23);
+    assert_eq_u64(f::to_bits(preserve(2.0, 3.0)), f::to_bits(11.0));
+    assert_eq_u64(f::to_bits(m::rem_trunc(7.0, m::remainder_nearest(10.0, 6.0))), f::to_bits(1.0));
+    State.order = 0;
+    assert_eq_u64(f::to_bits(rem_trunc(7.0, 3.0)), f::to_bits(3.0));
+    assert_eq_u64(f::to_bits(remainder_nearest(7.0, 4.0)), f::to_bits(4.0));
+    assert_eq_i64(State.order, 11000);
+    return 0;
+}
