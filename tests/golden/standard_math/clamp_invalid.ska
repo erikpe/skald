@@ -1,0 +1,31 @@
+import std::math as m;
+import std::f64 as f;
+import std::process;
+from std::str import Str;
+from std::test import assert_eq_i64;
+
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+fn input(digit: i64, value: f64) -> f64 {
+    State.order = State.order * 10 + digit;
+    if (digit == 3) { assert_eq_i64(State.order, 123); }
+    return value;
+}
+fn main() -> i64 {
+    var args: Str[] = std::process::args();
+    var x: f64 = 0.0;
+    var lower: f64 = 1.0;
+    var upper: f64 = -1.0;
+    if (args[1].equals("nan-lower")) { lower = f::from_bits(0xfff0000000000001u); }
+    if (args[1].equals("nan-upper")) { upper = f::from_bits(0x7ff0000000000001u); }
+    if (args[1].equals("nan-value")) { x = f::from_bits(0x7ff8000000000042u); }
+    if (args[1].equals("indirect")) {
+        var clamp: fn(f64, f64, f64) -> f64 = m::clamp;
+        var indirect: f64 = clamp(input(1, x), input(2, lower), input(3, upper));
+        return 1;
+    }
+    var result: f64 = m::clamp(input(1, x), input(2, lower), input(3, upper));
+    return 2;
+}

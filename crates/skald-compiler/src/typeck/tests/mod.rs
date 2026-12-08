@@ -77,6 +77,9 @@ fn assert_expression_is_fully_typed(expression: &HirExpression) {
             assert_eq!(operands.len(), 2);
             assert!(operands.iter().all(|operand| operand.ty == Type::F64));
         }
+        HirExpressionKind::MathSelection { .. } => {
+            panic!("i64 typing helper does not accept floating selection expressions")
+        }
         HirExpressionKind::Io(_) => {}
         HirExpressionKind::DirectCall { arguments, .. }
         | HirExpressionKind::StaticCall { arguments, .. } => {

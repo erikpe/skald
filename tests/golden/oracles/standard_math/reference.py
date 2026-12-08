@@ -115,27 +115,40 @@ def constant_checks(manifest, corpus):
 
 
 def representation_checks(manifest, corpus):
-    """Render exact binary64-definition fixtures without floating arithmetic."""
+    return function_checks(manifest, corpus, 'representation')
+
+
+def selection_checks(manifest, corpus):
+    return function_checks(manifest, corpus, 'selection')
+
+
+def function_checks(manifest, corpus, family):
+    """Render exact scalar fixtures without computing expected floating results."""
     types = {e['identity']: value_type(e['signature']) for e in manifest['entries']}
     lines = ['// Generated from retained standard-math reference data; see the oracle README.',
-             'import std::f64 as f;',
-             'from std::test import assert_eq_u64, assert_eq_i64, assert_true, assert_false;',
-             '', 'public fn check_representation() -> unit {']
+             'import std::f64 as f;']
+    if family == 'selection':
+        lines.append('import std::math as math;')
+    lines += ['from std::test import assert_eq_u64, assert_eq_i64, assert_true, assert_false;',
+              '', f'public fn check_{family}() -> unit {{']
     for record in corpus['records']:
-        if not record['id'].startswith('representation_'):
+        if not record['id'].startswith(family + '_'):
             continue
-        name = record['identity'].removeprefix('std::f64::')
+        name = record['identity'].replace('std::f64::', 'f::').replace('std::math::', 'math::')
         arguments = ', '.join(f'f::from_bits(0x{value}u)' for value in record['inputs'])
-        call = f'f::{name}({arguments})'
+        call = f'{name}({arguments})'
         expected = record['expected']
         typ = types[record['identity']]
-        if typ == 'f64':
+        if record['policy'] == 'nan':
+            lines.append(f'    assert_true(f::is_nan({call}));')
+        elif typ == 'f64':
             lines.append(f'    assert_eq_u64(f::to_bits({call}), 0x{expected}u);')
         elif typ == 'bool':
             lines.append(f'    assert_{str(expected).lower()}({call});')
         else:
             lines.append(f'    assert_eq_i64({call}, {expected});')
     return '\n'.join(lines + ['}', ''])
+
 
 
 def validate(manifest, corpus):

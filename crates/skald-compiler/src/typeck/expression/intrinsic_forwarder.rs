@@ -28,10 +28,17 @@ pub(super) fn certified_intrinsic(
         "to_bits" => ("std::f64", Intrinsic::F64ToBits),
         "from_bits" => ("std::f64", Intrinsic::F64FromBits),
         name => {
-            let op = crate::intrinsic::F64Representation::ALL
+            if let Some(op) = crate::intrinsic::MathSelection::ALL
                 .into_iter()
-                .find(|op| op.name() == name)?;
-            ("std::f64", Intrinsic::F64Representation(op))
+                .find(|op| op.name() == name)
+            {
+                ("std::math", Intrinsic::MathSelection(op))
+            } else {
+                let op = crate::intrinsic::F64Representation::ALL
+                    .into_iter()
+                    .find(|op| op.name() == name)?;
+                ("std::f64", Intrinsic::F64Representation(op))
+            }
         }
     };
     if program

@@ -1,6 +1,6 @@
 //! Closed compiler-known intrinsic registry and canonical declaration checks.
 
-mod representation;
+mod scalar_family;
 
 use crate::{
     diagnostics::{Diagnostic, Diagnostics},
@@ -86,6 +86,14 @@ pub(super) fn intrinsic_for_declaration(
             return Some(Intrinsic::F64Representation(operation));
         }
     }
+    if path == &CanonicalModule::Math.path() {
+        if let Some(operation) = crate::intrinsic::MathSelection::ALL
+            .into_iter()
+            .find(|op| name.strip_prefix('_') == Some(op.name()))
+        {
+            return Some(Intrinsic::MathSelection(operation));
+        }
+    }
     REGISTRY
         .iter()
         .find(|entry| entry.name == name && path == &entry.module.path())
@@ -161,7 +169,7 @@ pub(super) fn validate_intrinsic_declarations(
         CanonicalModule::Math,
         MATH_INTRINSICS,
     );
-    representation::validate(modules, module_declarations, functions, diagnostics);
+    scalar_family::validate(modules, module_declarations, functions, diagnostics);
     validate_io_intrinsics(
         modules,
         module_declarations,

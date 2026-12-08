@@ -1,0 +1,54 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_u64, assert_eq_i64, assert_true;
+
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 3; }
+}
+class Values {
+    static selected: f64 = m::min_number(f::from_bits(0x7ff0000000000001u), -0.0);
+    static clamped: f64 = m::clamp(input(1, -0.0), input(2, 0.0), input(3, -0.0));
+    init() {}
+}
+fn input(digit: i64, value: f64) -> f64 {
+    State.order = State.order * 10 + digit;
+    return value;
+}
+fn optional(digit: i64, value: f64) -> f64? { return input(digit, value); }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Values.clamped), 0x8000000000000000u);
+    assert_eq_i64(State.order, 123);
+    assert_eq_u64(f::to_bits(Values.selected), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::clamp(-1.0, -0.0, 0.0)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::clamp(1.0, -0.0, 0.0)), 0u);
+    assert_eq_u64(f::to_bits(m::clamp(-0.0, 0.0, -0.0)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::clamp(0.0, -0.0, -0.0)), 0u);
+    assert_eq_u64(f::to_bits(m::clamp(-0.0, 0.0, 0.0)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::clamp(0.0, 0.0, -0.0)), 0u);
+    assert_eq_u64(f::to_bits(m::clamp(-1.0, -1.0, 1.0)), f::to_bits(-1.0));
+    assert_eq_u64(f::to_bits(m::clamp(1.0, -1.0, 1.0)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::clamp(-2.0, -1.0, 1.0)), f::to_bits(-1.0));
+    assert_eq_u64(f::to_bits(m::clamp(2.0, -1.0, 1.0)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::clamp(0.0, 1.0, 1.0)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::clamp(f::Limits.infinity, f::Limits.neg_infinity, f::Limits.infinity)), 0x7ff0000000000000u);
+    assert_eq_u64(f::to_bits(m::clamp(f::Limits.neg_infinity, f::Limits.neg_infinity, f::Limits.infinity)), 0xfff0000000000000u);
+    assert_true(f::is_nan(m::clamp(f::from_bits(0xfff0000000000001u), -1.0, 1.0)));
+    var clamp: fn(f64, f64, f64) -> f64 = m::clamp;
+    assert_eq_u64(f::to_bits(clamp(-0.0, 0.0, -0.0)), 0x8000000000000000u);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::copysign(input(1, 0.0), optional(2, -0.0)!)), 0x8000000000000000u);
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::min(input(1, 1.0), optional(2, -0.0)!)), 0x8000000000000000u);
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::max_number(Scalar(-0.0).value, input(4, -1.0))), 0x8000000000000000u);
+    assert_eq_i64(State.order, 43);
+    return 0;
+}

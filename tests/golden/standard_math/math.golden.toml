@@ -163,3 +163,107 @@ variants = ["default", "optimization-none"]
 
 [[test.run]]
 name = "primitive_only_representation_lowering"
+
+[[test]]
+name = "selection"
+mode = "run"
+source = "selection.ska"
+compiler_args = ["--module-root", "cases"]
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "sign_selection_nan_policies_and_function_values"
+
+[[test]]
+name = "clamp"
+mode = "run"
+source = "clamp.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "interval_zero_signs_effects_and_static_initialization"
+
+[[test]]
+name = "clamp_invalid"
+mode = "run"
+source = "clamp_invalid.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "reversed"
+args = ["reversed"]
+expect = { exit = "failure", stderr = { inline = """panic: math.clamp: invalid bounds
+stacktrace:
+  at std::math::clamp (std/math.ska:90:9)
+  at clamp_invalid::main (tests/golden/standard_math/clamp_invalid.ska:29:23)
+""" } }
+
+[[test.run]]
+name = "nan-lower"
+args = ["nan-lower"]
+expect = { exit = "failure", stderr = { inline = """panic: math.clamp: invalid bounds
+stacktrace:
+  at std::math::clamp (std/math.ska:90:9)
+  at clamp_invalid::main (tests/golden/standard_math/clamp_invalid.ska:29:23)
+""" } }
+
+[[test.run]]
+name = "nan-upper"
+args = ["nan-upper"]
+expect = { exit = "failure", stderr = { inline = """panic: math.clamp: invalid bounds
+stacktrace:
+  at std::math::clamp (std/math.ska:90:9)
+  at clamp_invalid::main (tests/golden/standard_math/clamp_invalid.ska:29:23)
+""" } }
+
+[[test.run]]
+name = "nan-value"
+args = ["nan-value"]
+expect = { exit = "failure", stderr = { inline = """panic: math.clamp: invalid bounds
+stacktrace:
+  at std::math::clamp (std/math.ska:90:9)
+  at clamp_invalid::main (tests/golden/standard_math/clamp_invalid.ska:29:23)
+""" } }
+
+[[test.run]]
+name = "indirect"
+args = ["indirect"]
+expect = { exit = "failure", stderr = { inline = """panic: math.clamp: invalid bounds
+stacktrace:
+  at std::math::clamp (std/math.ska:90:9)
+  at clamp_invalid::main (tests/golden/standard_math/clamp_invalid.ska:26:29)
+""" } }
+
+[[test]]
+name = "clamp_invalid_without_trace"
+mode = "run"
+source = "clamp_invalid.ska"
+variants = ["omit-runtime-trace"]
+
+[[test.run]]
+name = "message_without_trace"
+args = ["nan-value"]
+expect = { exit = "failure", stderr = { inline = "panic: math.clamp: invalid bounds\n" } }
+
+[[test]]
+name = "clamp_static_invalid"
+mode = "run"
+source = "clamp_static_invalid.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "panic_during_static_initialization"
+expect = { exit = "failure", stderr = { inline = """panic: math.clamp: invalid bounds
+stacktrace:
+  at std::math::clamp (std/math.ska:90:9)
+  at clamp_static_invalid::State.value::<static-init> (tests/golden/standard_math/clamp_static_invalid.ska:5:25)
+""" } }
+
+[[test]]
+name = "selection_probe"
+mode = "run"
+source = "selection_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "primitive_only_sign_and_selection_lowering"

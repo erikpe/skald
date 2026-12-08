@@ -318,6 +318,17 @@ impl<'types> HirDumper<'types> {
                     dumper.expression(right);
                 });
             }
+            HirExpressionKind::MathSelection {
+                operation,
+                operands,
+            } => {
+                self.typed_line(&format!("MathSelection {}", operation.name()), expression);
+                self.indented(|dumper| {
+                    for operand in operands {
+                        dumper.expression(operand);
+                    }
+                });
+            }
             HirExpressionKind::F64Representation {
                 operation,
                 operands,

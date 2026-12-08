@@ -50,7 +50,8 @@ impl CallableChecker<'_, '_> {
                     );
                     return None;
                 }
-                crate::intrinsic::Intrinsic::F64Representation(operation) => {
+                crate::intrinsic::Intrinsic::F64Representation(_)
+                | crate::intrinsic::Intrinsic::MathSelection(_) => {
                     let arguments = self.check_arguments(
                         &call.arguments,
                         &target.parameters,
@@ -63,13 +64,24 @@ impl CallableChecker<'_, '_> {
                         .into_iter()
                         .map(|arg| match arg {
                             HirCallArgument::Value(value) => value,
-                            _ => unreachable!("validated representation operand"),
+                            _ => unreachable!("validated scalar operand"),
                         })
                         .collect();
                     return Some(HirExpression {
-                        kind: HirExpressionKind::F64Representation {
-                            operation,
-                            operands,
+                        kind: match intrinsic {
+                            crate::intrinsic::Intrinsic::F64Representation(operation) => {
+                                HirExpressionKind::F64Representation {
+                                    operation,
+                                    operands,
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathSelection(operation) => {
+                                HirExpressionKind::MathSelection {
+                                    operation,
+                                    operands,
+                                }
+                            }
+                            _ => unreachable!("matched pure scalar family"),
                         },
                         ty: lower_type(&target.return_type),
                         span: call.span,

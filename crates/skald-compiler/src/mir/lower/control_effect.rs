@@ -11,7 +11,8 @@ pub(super) fn expression_contains_control_effect(expression: &HirExpression) -> 
         HirExpressionKind::Unary { operand, .. } | HirExpressionKind::Grouped(operand) => {
             expression_contains_control_effect(operand)
         }
-        HirExpressionKind::F64Representation { operands, .. } => {
+        HirExpressionKind::F64Representation { operands, .. }
+        | HirExpressionKind::MathSelection { operands, .. } => {
             operands.iter().any(expression_contains_control_effect)
         }
         HirExpressionKind::PrimitiveCast { operation, operand } => {

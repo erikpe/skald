@@ -161,3 +161,38 @@ fn binary_forwarding_requires_distinct_parameters_in_original_order() {
         );
     }
 }
+
+#[test]
+fn certifies_pure_selection_wrappers_but_never_clamp() {
+    use crate::{
+        intrinsic::MathSelection, test_support::load_module_sources_with_standard_library,
+    };
+    let (_workspace, graph) = load_module_sources_with_standard_library(
+        "app",
+        &[(
+            "app.ska",
+            "import std::math; fn main() -> i64 { return 0; }",
+        )],
+    );
+    let resolved = resolve_module_graph(&graph);
+    assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+    for op in MathSelection::ALL {
+        let wrapper = resolved
+            .program
+            .declarations
+            .iter()
+            .find(|f| f.name == op.name())
+            .unwrap();
+        assert_eq!(
+            certified_intrinsic(&resolved.program, wrapper.id),
+            Some(Intrinsic::MathSelection(op))
+        );
+    }
+    let clamp = resolved
+        .program
+        .declarations
+        .iter()
+        .find(|f| f.name == "clamp")
+        .unwrap();
+    assert_eq!(certified_intrinsic(&resolved.program, clamp.id), None);
+}

@@ -1,4 +1,5 @@
-from std::f64 import from_bits;
+from std::f64 import from_bits, is_nan;
+from std::error import panic;
 
 intrinsic fn _abs(value: f64) -> f64;
 
@@ -45,4 +46,50 @@ public class ExponentParts {
         self.significand = significand;
         self.exponent = exponent;
     }
+}
+
+intrinsic fn _copysign(x: f64, sign: f64) -> f64;
+
+public fn copysign(x: f64, sign: f64) -> f64 {
+    return _copysign(x, sign);
+}
+
+intrinsic fn _signum(x: f64) -> f64;
+
+public fn signum(x: f64) -> f64 {
+    return _signum(x);
+}
+
+intrinsic fn _min(a: f64, b: f64) -> f64;
+
+public fn min(a: f64, b: f64) -> f64 {
+    return _min(a, b);
+}
+
+intrinsic fn _max(a: f64, b: f64) -> f64;
+
+public fn max(a: f64, b: f64) -> f64 {
+    return _max(a, b);
+}
+
+intrinsic fn _min_number(a: f64, b: f64) -> f64;
+
+public fn min_number(a: f64, b: f64) -> f64 {
+    return _min_number(a, b);
+}
+
+intrinsic fn _max_number(a: f64, b: f64) -> f64;
+
+public fn max_number(a: f64, b: f64) -> f64 {
+    return _max_number(a, b);
+}
+
+// Validate bounds before examining x, including when x is NaN.
+public fn clamp(x: f64, lower: f64, upper: f64) -> f64 {
+    if (is_nan(lower) || is_nan(upper) || lower > upper) {
+        panic("math.clamp: invalid bounds");
+    }
+    if (x < lower) { return lower; }
+    if (x > upper) { return upper; }
+    return x;
 }

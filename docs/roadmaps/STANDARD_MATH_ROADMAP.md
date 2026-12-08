@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M04 complete; M05 is next.
+Status: in progress; M00–M05 complete; M06 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -104,7 +104,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M02 — Typed absolute-value vertical slice
 - [x] M03 — Certified intrinsic-forwarder expansion
 - [x] M04 — Binary64 classification, navigation and total comparison
-- [ ] M05 — Sign, selection and clamp policies
+- [x] M05 — Sign, selection and clamp policies
 - [ ] M06 — Integral rounding and fractional parts
 - [ ] M07 — Native correctly rounded square root
 - [ ] M08 — Strict math runtime/linkage and fused multiply-add
@@ -346,13 +346,13 @@ scaffolding or independent discovery remains pending.
 **Purpose:** make the frozen NaN, zero and interval policies explicit in source
 and verified lowering.
 
-- [ ] Implement `copysign`, zero-preserving `signum`, propagating `min`/`max`,
+- [x] Implement `copysign`, zero-preserving `signum`, propagating `min`/`max`,
   and `min_number`/`max_number`, using the direct math path as appropriate.
-- [ ] Implement ordinary `clamp` with bound validation, the fixed panic message,
+- [x] Implement ordinary `clamp` with bound validation, the fixed panic message,
   NaN-value propagation and in-range zero preservation.
-- [ ] Preserve panic/static effects for clamp; do not certify its body as a
+- [x] Preserve panic/static effects for clamp; do not certify its body as a
   pure primitive forwarder or substitute incompatible target min/max behavior.
-- [ ] Update selection/sign contracts and availability in living documentation.
+- [x] Update selection/sign contracts and availability in living documentation.
 
 **Tests:** both argument orders for NaNs, signed zeros and infinities; exact
 bit preservation for copysign; clamp invalid and equal-zero bounds, NaN value
@@ -360,6 +360,41 @@ with invalid bounds, argument effects, panic traces and static initializers.
 
 **Exit criteria:** all seven functions have their specified selection behavior;
 the only library precondition panic remains the documented clamp failure.
+
+M05 completion evidence (2026-12-08; task baseline `937338dd`; changes
+awaiting manual commit): all seven functions are implemented. The six pure
+sign/selection functions retain ordinary addressable wrappers and certified direct
+lowering through a closed typed HIR family. Dedicated lowering reuses checked
+scalar-bit builders, shared order keys and binary operand preservation. Selection
+handles NaNs explicitly and uses the frozen representation order for non-NaNs,
+including zero ties; no hardware min/max behavior, libm or new runtime ABI is used.
+The shared key builder now uses an equivalent XOR mask, with the existing
+representation tests retained. Homogeneous scalar-family declaration validation
+is shared rather than duplicated, including result, arity, parameter mode/type,
+visibility, linkage and reserved-name checks.
+
+Ordinary source `clamp` validates bounds before its value and retains direct,
+indirect and static-initializer panic effects. Certification explicitly remains
+inapplicable to its body. Tests cover all six pure function values, clamp function
+values, both NaN argument orders/policies, all ordered pairs of fourteen non-NaN
+encodings, four signed signaling/quiet NaNs, exact copysign bits, signed-zero
+bounds, infinities, finite interval endpoints, operand effects, optional control
+flow and managed temporary cleanup. Changed binary-wrapper bodies retain counter
+writes. Invalid-bound tests assert the fixed message and exact direct, indirect
+and static-init traces, plus trace omission.
+
+`make check` passed with 3,299 compiler unit tests and 1,532 golden leaves,
+including 55 math leaves and no stage failures. `make msrv-check`, all 13
+reference checks and documentation checks pass. Thirty-six independent retained
+binary64-definition cases bring the corpus to 79 records; a shared policy-aware
+renderer produces checked native consumers. Both MIR profiles emit no calls,
+floating operations or hardware min/max in the six-operation dynamic probe.
+Living documentation and indexes reflect current availability.
+
+No temporary scaffold remains. Shared builders/validators replace their former
+representation-only ownership. The separate [discoveries](STANDARD_MATH_DISCOVERIES.md)
+record preserves measured code-size evidence and a checked word-selection
+follow-up for after this roadmap; it does not expand the active math delivery.
 
 ### M06 — Integral rounding and fractional parts
 
@@ -731,6 +766,10 @@ introduce a duplicate host-dependent oracle in the optimizer. Optional later
 folding or ISA acceleration needs separately measured, contract-preserving work.
 
 ## Artifact ledger and follow-up discipline
+
+Independent follow-up: [standard math discoveries](STANDARD_MATH_DISCOVERIES.md)
+records checked word selection for after this roadmap; current primitive lowering
+remains the validated implementation.
 
 No temporary implementation artifacts exist at roadmap creation. Record new
 transitions before their introducing task completes; use this ledger for bridges,

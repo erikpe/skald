@@ -7,3 +7,9 @@ public fn abs(x: f64) -> f64 {
     Effects.calls = Effects.calls + 1;
     return _abs(x);
 }
+
+intrinsic fn _copysign(x: f64, sign: f64) -> f64;
+public fn copysign(x: f64, sign: f64) -> f64 {
+    Effects.calls = Effects.calls + 10;
+    return _copysign(x, sign);
+}

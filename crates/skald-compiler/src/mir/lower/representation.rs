@@ -4,12 +4,7 @@ use super::*;
 use crate::{
     hir::HirExpression,
     intrinsic::F64Representation as Op,
-    mir::{
-        MirComparisonOperand, MirComparisonPredicate as Predicate,
-        MirIntegerBitwiseOperation as Bit, MirPrimitiveCast, MirPrimitiveComparison,
-        MirPrimitiveType,
-    },
-    source::Span,
+    mir::{MirComparisonPredicate as Predicate, MirPrimitiveCast, MirPrimitiveType},
 };
 
 impl BodyLowerer<'_> {
@@ -31,13 +26,13 @@ impl BodyLowerer<'_> {
                 None,
             )
         };
-        let bits = self.repr_cast(
+        let bits = self.scalar_cast(
             first,
             MirPrimitiveCast::bit_reinterpretation(MirPrimitiveType::F64, MirPrimitiveType::U64),
             span,
         );
         if let Some(second) = second {
-            let other = self.repr_cast(
+            let other = self.scalar_cast(
                 second,
                 MirPrimitiveCast::bit_reinterpretation(
                     MirPrimitiveType::F64,
@@ -45,40 +40,40 @@ impl BodyLowerer<'_> {
                 ),
                 span,
             );
-            let a = self.repr_order_key(bits, span);
-            let b = self.repr_order_key(other, span);
-            let less = self.repr_compare(Predicate::LessThan, a, b, span);
-            let greater = self.repr_compare(Predicate::GreaterThan, a, b, span);
-            let less = self.repr_cast(
+            let a = self.bits_order_key(bits, span);
+            let b = self.bits_order_key(other, span);
+            let less = self.bits_compare(Predicate::LessThan, a, b, span);
+            let greater = self.bits_compare(Predicate::GreaterThan, a, b, span);
+            let less = self.scalar_cast(
                 less,
                 MirPrimitiveCast::new(MirPrimitiveType::Bool, MirPrimitiveType::I64),
                 span,
             );
-            let greater = self.repr_cast(
+            let greater = self.scalar_cast(
                 greater,
                 MirPrimitiveCast::new(MirPrimitiveType::Bool, MirPrimitiveType::I64),
                 span,
             );
-            return self.repr_binary(MirBinaryOperation::SubtractI64, greater, less, span);
+            return self.scalar_binary(MirBinaryOperation::SubtractI64, greater, less, span);
         }
         // Classification and adjacency use integer bits throughout, including
         // for signaling NaNs. Never introduce a floating comparison here.
         if matches!(op, Op::IsSignNegative | Op::IsSignPositive) {
-            let sign = self.repr_constant(0x8000_0000_0000_0000, span);
+            let sign = self.bits_constant(0x8000_0000_0000_0000, span);
             let predicate = if op == Op::IsSignNegative {
                 Predicate::GreaterEqual
             } else {
                 Predicate::LessThan
             };
-            return self.repr_compare(predicate, bits, sign, span);
+            return self.bits_compare(predicate, bits, sign, span);
         }
-        let magnitude = self.repr_mask(bits, 0x7fff_ffff_ffff_ffff, span);
+        let magnitude = self.bits_mask(bits, 0x7fff_ffff_ffff_ffff, span);
         if matches!(op, Op::NextUp | Op::NextDown) {
-            let zero = self.repr_constant(0, span);
-            let one = self.repr_constant(1, span);
-            let sign = self.repr_mask(bits, 0x8000_0000_0000_0000, span);
-            let negative = self.repr_compare(Predicate::NotEqual, sign, zero, span);
-            let negative = self.repr_cast(
+            let zero = self.bits_constant(0, span);
+            let one = self.bits_constant(1, span);
+            let sign = self.bits_mask(bits, 0x8000_0000_0000_0000, span);
+            let negative = self.bits_compare(Predicate::NotEqual, sign, zero, span);
+            let negative = self.scalar_cast(
                 negative,
                 MirPrimitiveCast::new(MirPrimitiveType::Bool, MirPrimitiveType::U64),
                 span,
@@ -86,16 +81,16 @@ impl BodyLowerer<'_> {
             // Positive encodings increase numerically with their bits;
             // negative encodings run in the opposite direction. Unsigned
             // subtraction produces a wrapping +1/-1 step without branches.
-            let twice = self.repr_binary(MirBinaryOperation::AddU64, negative, negative, span);
+            let twice = self.scalar_binary(MirBinaryOperation::AddU64, negative, negative, span);
             let (a, b) = if op == Op::NextUp {
                 (one, twice)
             } else {
                 (twice, one)
             };
-            let step = self.repr_binary(MirBinaryOperation::SubtractU64, a, b, span);
-            let candidate = self.repr_binary(MirBinaryOperation::AddU64, bits, step, span);
-            let is_zero = self.repr_compare(Predicate::Equal, magnitude, zero, span);
-            let replacement = self.repr_constant(
+            let step = self.scalar_binary(MirBinaryOperation::SubtractU64, a, b, span);
+            let candidate = self.scalar_binary(MirBinaryOperation::AddU64, bits, step, span);
+            let is_zero = self.bits_compare(Predicate::Equal, magnitude, zero, span);
+            let replacement = self.bits_constant(
                 if op == Op::NextUp {
                     1
                 } else {
@@ -103,10 +98,10 @@ impl BodyLowerer<'_> {
                 },
                 span,
             );
-            let candidate = self.repr_select(is_zero, replacement, candidate, span);
-            let infinity = self.repr_constant(0x7ff0_0000_0000_0000, span);
-            let nan = self.repr_compare(Predicate::GreaterThan, magnitude, infinity, span);
-            let endpoint = self.repr_constant(
+            let candidate = self.bits_select(is_zero, replacement, candidate, span);
+            let infinity = self.bits_constant(0x7ff0_0000_0000_0000, span);
+            let nan = self.bits_compare(Predicate::GreaterThan, magnitude, infinity, span);
+            let endpoint = self.bits_constant(
                 if op == Op::NextUp {
                     0x7ff0_0000_0000_0000
                 } else {
@@ -114,10 +109,10 @@ impl BodyLowerer<'_> {
                 },
                 span,
             );
-            let fixed = self.repr_compare(Predicate::Equal, bits, endpoint, span);
-            let candidate = self.repr_select(fixed, bits, candidate, span);
-            let result = self.repr_select(nan, bits, candidate, span);
-            return self.repr_cast(
+            let fixed = self.bits_compare(Predicate::Equal, bits, endpoint, span);
+            let candidate = self.bits_select(fixed, bits, candidate, span);
+            let result = self.bits_select(nan, bits, candidate, span);
+            return self.scalar_cast(
                 result,
                 MirPrimitiveCast::bit_reinterpretation(
                     MirPrimitiveType::U64,
@@ -135,12 +130,12 @@ impl BodyLowerer<'_> {
                 // Subtracting one excludes zero by unsigned wraparound. The
                 // upper bound excludes all nonfinite (or normal) encodings.
                 let value = if op == Op::IsNormal {
-                    self.repr_mask(bits, 0x7ff0_0000_0000_0000, span)
+                    self.bits_mask(bits, 0x7ff0_0000_0000_0000, span)
                 } else {
                     magnitude
                 };
-                let one = self.repr_constant(1, span);
-                let value = self.repr_binary(MirBinaryOperation::SubtractU64, value, one, span);
+                let one = self.bits_constant(1, span);
+                let value = self.scalar_binary(MirBinaryOperation::SubtractU64, value, one, span);
                 (
                     value,
                     if op == Op::IsNormal {
@@ -153,110 +148,7 @@ impl BodyLowerer<'_> {
             }
             _ => unreachable!("sign, navigation and ordering already lowered"),
         };
-        let limit = self.repr_constant(threshold, span);
-        self.repr_compare(predicate, value, limit, span)
-    }
-
-    fn repr_constant(&mut self, value: u64, span: Span) -> ValueId {
-        self.assign(MirRvalueKind::ConstantU64(value), MirType::U64, span)
-    }
-
-    fn repr_cast(&mut self, value: ValueId, operation: MirPrimitiveCast, span: Span) -> ValueId {
-        self.assign(
-            MirRvalueKind::PrimitiveCast {
-                operation,
-                operand: value,
-            },
-            operation.result_type(),
-            span,
-        )
-    }
-
-    fn repr_binary(
-        &mut self,
-        operation: MirBinaryOperation,
-        left: ValueId,
-        right: ValueId,
-        span: Span,
-    ) -> ValueId {
-        self.assign(
-            MirRvalueKind::Binary {
-                operation,
-                left,
-                right,
-            },
-            operation.result_type(),
-            span,
-        )
-    }
-
-    fn repr_bits(&mut self, operation: Bit, a: ValueId, b: ValueId, span: Span) -> ValueId {
-        self.repr_binary(
-            MirBinaryOperation::IntegerBitwise {
-                operation,
-                operand: MirIntegerType::U64,
-            },
-            a,
-            b,
-            span,
-        )
-    }
-
-    fn repr_mask(&mut self, value: ValueId, mask: u64, span: Span) -> ValueId {
-        let mask = self.repr_constant(mask, span);
-        self.repr_bits(Bit::And, value, mask, span)
-    }
-
-    fn repr_compare(
-        &mut self,
-        predicate: Predicate,
-        left: ValueId,
-        right: ValueId,
-        span: Span,
-    ) -> ValueId {
-        let operation = MirPrimitiveComparison {
-            predicate,
-            operand: MirComparisonOperand::Integer(MirIntegerType::U64),
-        };
-        self.assign(
-            MirRvalueKind::PrimitiveComparison {
-                operation,
-                left,
-                right,
-            },
-            MirType::Bool,
-            span,
-        )
-    }
-
-    // Integer selection preserves every payload bit in both alternatives.
-    fn repr_select(
-        &mut self,
-        condition: ValueId,
-        yes: ValueId,
-        no: ValueId,
-        span: Span,
-    ) -> ValueId {
-        let flag = self.repr_cast(
-            condition,
-            MirPrimitiveCast::new(MirPrimitiveType::Bool, MirPrimitiveType::U64),
-            span,
-        );
-        let zero = self.repr_constant(0, span);
-        let mask = self.repr_binary(MirBinaryOperation::SubtractU64, zero, flag, span);
-        let inverse = self.repr_constant(u64::MAX, span);
-        let inverse = self.repr_bits(Bit::Xor, mask, inverse, span);
-        let yes = self.repr_bits(Bit::And, yes, mask, span);
-        let no = self.repr_bits(Bit::And, no, inverse, span);
-        self.repr_bits(Bit::Or, yes, no, span)
-    }
-
-    fn repr_order_key(&mut self, bits: ValueId, span: Span) -> ValueId {
-        let sign = self.repr_constant(0x8000_0000_0000_0000, span);
-        let negative = self.repr_compare(Predicate::GreaterEqual, bits, sign, span);
-        let all = self.repr_constant(u64::MAX, span);
-        let inverse = self.repr_bits(Bit::Xor, bits, all, span);
-        let positive = self.repr_bits(Bit::Xor, bits, sign, span);
-        self.repr_select(negative, inverse, positive, span)
+        let limit = self.bits_constant(threshold, span);
+        self.bits_compare(predicate, value, limit, span)
     }
 }

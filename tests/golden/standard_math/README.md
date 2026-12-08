@@ -2,7 +2,8 @@
 
 The current surface consists of `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts`, `std::math::abs` and all frozen `std::f64`
-representation helpers. Other numerical functions are not implemented yet. See the [contract](../../../docs/language/MATH.md).
+representation helpers, plus pure sign/selection functions and ordinary `clamp`.
+Other numerical functions are not implemented yet. See the [contract](../../../docs/language/MATH.md).
 
 `math.golden.toml` owns all sources here. The constants program imports the
 provider under `cases/`, generated from the independent retained oracle data.
@@ -68,3 +69,22 @@ To inspect direct representation lowering, emit `representation_probe.ska` with
 `probe` function must have no calls or floating arithmetic/comparisons. The whole
 assembly still contains ordinary entry/ABI code and may retain unrelated class
 methods in the unoptimized profile; those are outside the primitive probe.
+
+The selection matrix checks all ordered pairs of fourteen explicitly ordered
+non-NaN encodings, both argument orders with four signed signaling/quiet NaNs,
+and every NaN pair. Expected numeric selection comes from table position, not
+production order-key logic. It checks all six function values and exact copysign
+bits. Retained binary64-definition fixtures independently cover all seven sign,
+selection and clamp functions; `make math-reference-test` rejects stale consumers.
+
+Clamp cases cover equal signed-zero bounds, infinities, finite interval endpoints,
+NaN values, static initialization and argument order. Failure cases assert the
+fixed message and exact direct, indirect and static-initializer traces in both
+MIR profiles, plus trace omission. The changed-wrapper provider also checks
+counter writes in a binary sign-copy wrapper. Managed temporary cleanup and
+optional RHS control effects exercise the shared operand-preservation path.
+
+Emit `selection_probe.ska` with `--emit asm` under each MIR profile to inspect
+the dynamic `probe` function: it must contain no calls, floating operations or
+hardware minimum/maximum instructions. Ordinary entry and unrelated retained
+class methods elsewhere in the assembly are outside that probe.

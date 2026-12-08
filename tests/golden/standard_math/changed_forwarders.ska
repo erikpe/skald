@@ -14,5 +14,11 @@ fn main() -> i64 {
     if (to_bits(absolute(from_bits(0x8000000000000000u))) != 0u) { return 3; }
     if (math::Effects.calls != 3) { return 4; }
     if (floating::Effects.calls != 4) { return 5; }
+    var sign_copy: fn(f64, f64) -> f64 = math::copysign;
+    var result: f64 = math::copysign(0.0, -0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 6; }
+    result = sign_copy(-0.0, 0.0);
+    if (floating::to_bits(result) != 0u) { return 7; }
+    if (math::Effects.calls != 23) { return 8; }
     return 0;
 }

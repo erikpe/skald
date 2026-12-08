@@ -4179,7 +4179,7 @@ except sign. Arbitrary external functions retain their existing effect contract.
 
 Direct calls to the canonical ordinary `std::math::abs`, `std::f64::to_bits`
 and `std::f64::from_bits`, plus the binary64 classification/sign, navigation and
-total-comparison functions, can use their validated intrinsic operation
+total-comparison and pure math sign/selection functions, can use their validated intrinsic operation
 without an intervening wrapper call. This is structural type-checking/lowering,
 independent of MIR optimization settings. It adds no new intrinsic or runtime ABI.
 
@@ -4218,3 +4218,24 @@ normalization. Existing MIR, LIR and physical verification checks every generate
 primitive operation and result type. Classification/navigation never perform
 floating arithmetic or comparison, preserving signaling-NaN bits. Total comparison
 uses the unsigned order-key contract in [standard math](../language/MATH.md).
+
+## Pure sign/selection and ordinary clamp
+
+The closed `MathSelection` family carries the six pure sign/selection identities
+in HIR. Canonical private leaves and their certified public forwarders use the
+same argument checker; each operand appears once in HIR. Dedicated MIR lowering
+reuses shared scalar-bit builders and the binary operand preservation path.
+`copysign` only replaces a sign bit; `signum` preserves zeros and otherwise
+selects a signed one or NaN. Minimum/maximum compare representation-order keys,
+which agree with numerical order on non-NaNs and implement the frozen zero tie
+rules. Explicit NaN selections then implement propagating or numeric-preferred
+policies. No floating comparison, runtime call or hardware min/max NaN convention
+enters these algorithms. The order-key builder computes the same frozen key
+with an integer XOR mask and is shared with total comparison.
+
+The ordinary source `clamp` function checks NaN bounds and numerical interval
+order before comparing its value. It is not a private leaf or a certified pure
+forwarder. Direct/indirect calls retain ordinary effect discovery, callable
+retention, static initialization and panic trace frames. Surrounding argument
+effects precede validation, including when the value is NaN. The exact failure
+message and numerical policies are owned by [standard math](../language/MATH.md).

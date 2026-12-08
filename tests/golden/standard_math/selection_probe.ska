@@ -1,0 +1,11 @@
+// Primitive-only dynamic-input probe for direct lowering and code inspection.
+import std::math as m;
+from std::f64 import to_bits;
+
+fn probe(x: f64, y: f64) -> f64 {
+    return m::max_number(m::min(m::copysign(m::signum(x), y), y),
+                         m::max(x, m::min_number(x, y)));
+}
+fn main() -> i64 {
+    return (i64) to_bits(probe(-0.0, 0.0));
+}

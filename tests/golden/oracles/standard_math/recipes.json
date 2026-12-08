@@ -227,6 +227,437 @@
       "policy": "exact",
       "budget": 0,
       "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_copysign_signaling_payload",
+      "identity": "std::math::copysign",
+      "inputs": [
+        "fff0000000000042",
+        "0000000000000000"
+      ],
+      "expected": "7ff0000000000042",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_copysign_nan_sign",
+      "identity": "std::math::copysign",
+      "inputs": [
+        "3ff0000000000000",
+        "fff0000000000042"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_copysign_negative_zero",
+      "identity": "std::math::copysign",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_signum_negative_zero",
+      "identity": "std::math::signum",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_signum_positive_zero",
+      "identity": "std::math::signum",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_signum_negative_subnormal",
+      "identity": "std::math::signum",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_signum_infinity",
+      "identity": "std::math::signum",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_signum_nan",
+      "identity": "std::math::signum",
+      "inputs": [
+        "fff0000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_nan_left",
+      "identity": "std::math::min",
+      "inputs": [
+        "fff0000000000042",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_nan_right",
+      "identity": "std::math::min",
+      "inputs": [
+        "8000000000000000",
+        "fff0000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_both_nan",
+      "identity": "std::math::min",
+      "inputs": [
+        "fff0000000000042",
+        "7ff8000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_zero_left",
+      "identity": "std::math::min",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_zero_right",
+      "identity": "std::math::min",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_infinities",
+      "identity": "std::math::min",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_nan_left",
+      "identity": "std::math::max",
+      "inputs": [
+        "fff0000000000042",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_nan_right",
+      "identity": "std::math::max",
+      "inputs": [
+        "8000000000000000",
+        "fff0000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_both_nan",
+      "identity": "std::math::max",
+      "inputs": [
+        "fff0000000000042",
+        "7ff8000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_zero_left",
+      "identity": "std::math::max",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_zero_right",
+      "identity": "std::math::max",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_infinities",
+      "identity": "std::math::max",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_number_nan_left",
+      "identity": "std::math::min_number",
+      "inputs": [
+        "fff0000000000042",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_number_nan_right",
+      "identity": "std::math::min_number",
+      "inputs": [
+        "8000000000000000",
+        "fff0000000000042"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_number_both_nan",
+      "identity": "std::math::min_number",
+      "inputs": [
+        "fff0000000000042",
+        "7ff8000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_number_zero_left",
+      "identity": "std::math::min_number",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_number_zero_right",
+      "identity": "std::math::min_number",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_min_number_infinities",
+      "identity": "std::math::min_number",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_number_nan_left",
+      "identity": "std::math::max_number",
+      "inputs": [
+        "fff0000000000042",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_number_nan_right",
+      "identity": "std::math::max_number",
+      "inputs": [
+        "8000000000000000",
+        "fff0000000000042"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_number_both_nan",
+      "identity": "std::math::max_number",
+      "inputs": [
+        "fff0000000000042",
+        "7ff8000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_number_zero_left",
+      "identity": "std::math::max_number",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_number_zero_right",
+      "identity": "std::math::max_number",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_max_number_infinities",
+      "identity": "std::math::max_number",
+      "inputs": [
+        "fff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_clamp_equal_zero_bounds",
+      "identity": "std::math::clamp",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_clamp_below",
+      "identity": "std::math::clamp",
+      "inputs": [
+        "bff0000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_clamp_above",
+      "identity": "std::math::clamp",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "selection_clamp_nan_value",
+      "identity": "std::math::clamp",
+      "inputs": [
+        "fff0000000000042",
+        "bff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ],
   "mpfr": [

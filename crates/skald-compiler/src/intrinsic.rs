@@ -10,6 +10,7 @@ pub enum Intrinsic {
     IoWrite,
     IoClose,
     MathAbs,
+    MathSelection(MathSelection),
     F64Representation(F64Representation),
     F64ToBits,
     F64FromBits,
@@ -67,6 +68,47 @@ impl F64Representation {
             2
         } else {
             1
+        }
+    }
+}
+
+/// Closed pure sign/selection operations with binary64 operands and results.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum MathSelection {
+    Copysign,
+    Signum,
+    Min,
+    Max,
+    MinNumber,
+    MaxNumber,
+}
+
+impl MathSelection {
+    pub const ALL: [Self; 6] = [
+        Self::Copysign,
+        Self::Signum,
+        Self::Min,
+        Self::Max,
+        Self::MinNumber,
+        Self::MaxNumber,
+    ];
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Copysign => "copysign",
+            Self::Signum => "signum",
+            Self::Min => "min",
+            Self::Max => "max",
+            Self::MinNumber => "min_number",
+            Self::MaxNumber => "max_number",
+        }
+    }
+
+    pub const fn arity(self) -> usize {
+        if matches!(self, Self::Signum) {
+            1
+        } else {
+            2
         }
     }
 }

@@ -1,0 +1,78 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_u64, assert_true;
+from selection_checks import check_selection;
+
+fn main() -> i64 {
+    check_selection();
+    // Independently specified numerical order; -0 precedes +0 for selection.
+    var ordered: u64[] = u64[]{
+        0xfff0000000000000u, 0xffefffffffffffffu, 0xbff0000000000000u,
+        0x8010000000000000u, 0x800fffffffffffffu, 0x8000000000000001u,
+        0x8000000000000000u, 0u, 1u, 0x000fffffffffffffu,
+        0x0010000000000000u, 0x3ff0000000000000u, 0x7fefffffffffffffu,
+        0x7ff0000000000000u
+    };
+    var nans: u64[] = u64[]{0x7ff0000000000001u, 0x7ff8000000000042u,
+                            0xfff0000000000001u, 0xfff8000000000042u};
+    for (i in 0 .. (i64)ordered.len()) {
+        var a: f64 = f::from_bits(ordered[i]);
+        for (j in 0 .. (i64)ordered.len()) {
+            var b: f64 = f::from_bits(ordered[j]);
+            var lower: u64 = ordered[i];
+            var upper: u64 = ordered[j];
+            if (i > j) { lower = ordered[j]; upper = ordered[i]; }
+            assert_eq_u64(f::to_bits(m::min(a, b)), lower);
+            assert_eq_u64(f::to_bits(m::max(a, b)), upper);
+            assert_eq_u64(f::to_bits(m::min_number(a, b)), lower);
+            assert_eq_u64(f::to_bits(m::max_number(a, b)), upper);
+            assert_eq_u64(f::to_bits(m::copysign(a, b)),
+                          (ordered[i] & 0x7fffffffffffffffu) | (ordered[j] & 0x8000000000000000u));
+        }
+        var sign: u64 = 0x3ff0000000000000u;
+        if (i < 7) { sign = 0xbff0000000000000u; }
+        if (i == 6 || i == 7) { sign = ordered[i]; }
+        assert_eq_u64(f::to_bits(m::signum(a)), sign);
+        for (j in 0 .. (i64)nans.len()) {
+            var nan: f64 = f::from_bits(nans[j]);
+            assert_true(f::is_nan(m::min(a, nan)));
+            assert_true(f::is_nan(m::min(nan, a)));
+            assert_true(f::is_nan(m::max(a, nan)));
+            assert_true(f::is_nan(m::max(nan, a)));
+            assert_eq_u64(f::to_bits(m::min_number(a, nan)), ordered[i]);
+            assert_eq_u64(f::to_bits(m::min_number(nan, a)), ordered[i]);
+            assert_eq_u64(f::to_bits(m::max_number(a, nan)), ordered[i]);
+            assert_eq_u64(f::to_bits(m::max_number(nan, a)), ordered[i]);
+            assert_eq_u64(f::to_bits(m::copysign(nan, a)),
+                          (nans[j] & 0x7fffffffffffffffu) | (ordered[i] & 0x8000000000000000u));
+            assert_eq_u64(f::to_bits(m::copysign(a, nan)),
+                          (ordered[i] & 0x7fffffffffffffffu) | (nans[j] & 0x8000000000000000u));
+        }
+    }
+    for (i in 0 .. (i64)nans.len()) {
+        var a: f64 = f::from_bits(nans[i]);
+        assert_true(f::is_nan(m::signum(a)));
+        for (j in 0 .. (i64)nans.len()) {
+            var b: f64 = f::from_bits(nans[j]);
+            assert_true(f::is_nan(m::min(a, b)));
+            assert_true(f::is_nan(m::max(a, b)));
+            assert_true(f::is_nan(m::min_number(a, b)));
+            assert_true(f::is_nan(m::max_number(a, b)));
+            assert_eq_u64(f::to_bits(m::copysign(a, b)),
+                          (nans[i] & 0x7fffffffffffffffu) | (nans[j] & 0x8000000000000000u));
+        }
+    }
+    var copy_sign: fn(f64, f64) -> f64 = m::copysign;
+    var signum: fn(f64) -> f64 = m::signum;
+    var min: fn(f64, f64) -> f64 = m::min;
+    var max: fn(f64, f64) -> f64 = m::max;
+    var min_number: fn(f64, f64) -> f64 = m::min_number;
+    var max_number: fn(f64, f64) -> f64 = m::max_number;
+    assert_eq_u64(f::to_bits(copy_sign(f::from_bits(0x7ff0000000000042u), -0.0)), 0xfff0000000000042u);
+    assert_eq_u64(f::to_bits(signum(-0.0)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(min(0.0, -0.0)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(max(-0.0, 0.0)), 0u);
+    assert_eq_u64(f::to_bits(min_number(f::from_bits(nans[0]), -0.0)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(max_number(-0.0, f::from_bits(nans[0]))), 0x8000000000000000u);
+    return 0;
+}

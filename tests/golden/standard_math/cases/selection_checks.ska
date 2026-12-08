@@ -1,0 +1,43 @@
+// Generated from retained standard-math reference data; see the oracle README.
+import std::f64 as f;
+import std::math as math;
+from std::test import assert_eq_u64, assert_eq_i64, assert_true, assert_false;
+
+public fn check_selection() -> unit {
+    assert_eq_u64(f::to_bits(math::copysign(f::from_bits(0xfff0000000000042u), f::from_bits(0x0000000000000000u))), 0x7ff0000000000042u);
+    assert_eq_u64(f::to_bits(math::copysign(f::from_bits(0x3ff0000000000000u), f::from_bits(0xfff0000000000042u))), 0xbff0000000000000u);
+    assert_eq_u64(f::to_bits(math::copysign(f::from_bits(0x0000000000000000u), f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::signum(f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::signum(f::from_bits(0x0000000000000000u))), 0x0000000000000000u);
+    assert_eq_u64(f::to_bits(math::signum(f::from_bits(0x8000000000000001u))), 0xbff0000000000000u);
+    assert_eq_u64(f::to_bits(math::signum(f::from_bits(0x7ff0000000000000u))), 0x3ff0000000000000u);
+    assert_true(f::is_nan(math::signum(f::from_bits(0xfff0000000000042u))));
+    assert_true(f::is_nan(math::min(f::from_bits(0xfff0000000000042u), f::from_bits(0x8000000000000000u))));
+    assert_true(f::is_nan(math::min(f::from_bits(0x8000000000000000u), f::from_bits(0xfff0000000000042u))));
+    assert_true(f::is_nan(math::min(f::from_bits(0xfff0000000000042u), f::from_bits(0x7ff8000000000000u))));
+    assert_eq_u64(f::to_bits(math::min(f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::min(f::from_bits(0x0000000000000000u), f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::min(f::from_bits(0xfff0000000000000u), f::from_bits(0x7ff0000000000000u))), 0xfff0000000000000u);
+    assert_true(f::is_nan(math::max(f::from_bits(0xfff0000000000042u), f::from_bits(0x8000000000000000u))));
+    assert_true(f::is_nan(math::max(f::from_bits(0x8000000000000000u), f::from_bits(0xfff0000000000042u))));
+    assert_true(f::is_nan(math::max(f::from_bits(0xfff0000000000042u), f::from_bits(0x7ff8000000000000u))));
+    assert_eq_u64(f::to_bits(math::max(f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u))), 0x0000000000000000u);
+    assert_eq_u64(f::to_bits(math::max(f::from_bits(0x0000000000000000u), f::from_bits(0x8000000000000000u))), 0x0000000000000000u);
+    assert_eq_u64(f::to_bits(math::max(f::from_bits(0xfff0000000000000u), f::from_bits(0x7ff0000000000000u))), 0x7ff0000000000000u);
+    assert_eq_u64(f::to_bits(math::min_number(f::from_bits(0xfff0000000000042u), f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::min_number(f::from_bits(0x8000000000000000u), f::from_bits(0xfff0000000000042u))), 0x8000000000000000u);
+    assert_true(f::is_nan(math::min_number(f::from_bits(0xfff0000000000042u), f::from_bits(0x7ff8000000000000u))));
+    assert_eq_u64(f::to_bits(math::min_number(f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::min_number(f::from_bits(0x0000000000000000u), f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::min_number(f::from_bits(0xfff0000000000000u), f::from_bits(0x7ff0000000000000u))), 0xfff0000000000000u);
+    assert_eq_u64(f::to_bits(math::max_number(f::from_bits(0xfff0000000000042u), f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::max_number(f::from_bits(0x8000000000000000u), f::from_bits(0xfff0000000000042u))), 0x8000000000000000u);
+    assert_true(f::is_nan(math::max_number(f::from_bits(0xfff0000000000042u), f::from_bits(0x7ff8000000000000u))));
+    assert_eq_u64(f::to_bits(math::max_number(f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u))), 0x0000000000000000u);
+    assert_eq_u64(f::to_bits(math::max_number(f::from_bits(0x0000000000000000u), f::from_bits(0x8000000000000000u))), 0x0000000000000000u);
+    assert_eq_u64(f::to_bits(math::max_number(f::from_bits(0xfff0000000000000u), f::from_bits(0x7ff0000000000000u))), 0x7ff0000000000000u);
+    assert_eq_u64(f::to_bits(math::clamp(f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u), f::from_bits(0x8000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::clamp(f::from_bits(0xbff0000000000000u), f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(math::clamp(f::from_bits(0x3ff0000000000000u), f::from_bits(0x8000000000000000u), f::from_bits(0x0000000000000000u))), 0x0000000000000000u);
+    assert_true(f::is_nan(math::clamp(f::from_bits(0xfff0000000000042u), f::from_bits(0xbff0000000000000u), f::from_bits(0x3ff0000000000000u))));
+}

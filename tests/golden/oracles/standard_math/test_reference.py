@@ -16,7 +16,7 @@ class ReferenceTests(unittest.TestCase):
         self.corpus = load('corpus.json')
 
     def test_retained_corpus(self):
-        self.assertEqual(validate(self.manifest, self.corpus), (90, 43))
+        self.assertEqual(validate(self.manifest, self.corpus), (90, 79))
         recipe = load('recipes.json')
         self.assertEqual(len(recipe['exact']) + len(recipe['mpfr']), len(self.corpus['records']))
         actual = {r['id']: r for r in self.corpus['records']}
@@ -52,6 +52,14 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(consumer.read_text(), representation_checks(self.manifest, self.corpus))
         records = [r for r in self.corpus['records'] if r['id'].startswith('representation_')]
         expected = {e['identity'] for e in self.manifest['entries'] if e['task'] == 'M04'}
+        self.assertEqual({r['identity'] for r in records}, expected)
+
+    def test_generated_selection_consumer_is_current(self):
+        from reference import ROOT, selection_checks
+        consumer = ROOT.parents[1] / 'standard_math/cases/selection_checks.ska'
+        self.assertEqual(consumer.read_text(), selection_checks(self.manifest, self.corpus))
+        records = [r for r in self.corpus['records'] if r['id'].startswith('selection_')]
+        expected = {e['identity'] for e in self.manifest['entries'] if e['task'] == 'M05'}
         self.assertEqual({r['identity'] for r in records}, expected)
 
     def test_constants_and_layout_inventory(self):

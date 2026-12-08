@@ -203,7 +203,7 @@ The `std::math` module currently provides independently rounded final static
 initializers are private; result fields are public and final, and complete result
 values retain ordinary copy and assignment behavior. These additions use existing
 bit conversion, static lifecycle and inline result transport without a new
-intrinsic, runtime symbol or heap allocation. Numerical math functions beyond `abs` remain frozen for later implementation. See the
+intrinsic, runtime symbol or heap allocation. Other numerical families remain frozen for later implementation. See the
 [math contract](../docs/language/MATH.md) for availability and exact definitions.
 
 `std::math::abs(x: f64) -> f64` clears only the sign bit, preserving all other
@@ -219,3 +219,11 @@ bit operations; direct calls expand without a wrapper call in either MIR profile
 Navigation preserves all NaN bits, and total comparison orders exact encodings.
 See the [math contract](../docs/language/MATH.md#additions-to-stdf64) for endpoints
 and an explicit sorting-comparator example.
+
+`std::math` supplies `copysign`, zero-preserving `signum`, NaN-propagating
+`min`/`max`, numeric-preferred `min_number`/`max_number` and ordinary `clamp`.
+The six pure functions use checked bit operations and certified direct lowering.
+`clamp` validates bounds before its value and panics with
+`math.clamp: invalid bounds` for NaN/reversed bounds. It preserves an in-range
+zero's sign, supports function values, and retains ordinary static/panic effects.
+See the [selection contract](../docs/language/MATH.md#magnitude-selection-and-interval-restriction).

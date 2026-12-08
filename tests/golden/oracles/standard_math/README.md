@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 43 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 79 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -76,3 +76,12 @@ ordinary reference checks reject a stale consumer or missing family identities.
 The source golden adds a broader table of exact boundary expectations and checks
 all pairs in its explicit representation order. None of these expected results
 uses host floating arithmetic, libm or MPFR NaN handling.
+
+Thirty-six further binary64-definition records cover sign/selection/clamp,
+including both NaN argument orders, both zero ties, numeric-preferred NaNs,
+signaling copysign payloads, zero-preserving signum and valid clamp boundaries.
+`standard_math/cases/selection_checks.ska` is generated alongside the existing
+consumers. Numerical NaN records check classification, not a particular payload.
+The shared scalar-fixture renderer applies the retained policy without computing
+expected floating results. Invalid clamp bounds are checked by executable panic
+goldens because the retained numerical-result schema does not describe failures.

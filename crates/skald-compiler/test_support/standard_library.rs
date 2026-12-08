@@ -10,6 +10,7 @@ pub const CANONICAL_STR_PARSE_INTEGER_SOURCE: &str =
 pub const CANONICAL_STR_PARSE_F64_SOURCE: &str = include_str!("../../../std/std/str/parse_f64.ska");
 pub const CANONICAL_BOOL_SOURCE: &str = include_str!("../../../std/std/bool.ska");
 pub const CANONICAL_ERROR_SOURCE: &str = include_str!("../../../std/std/error.ska");
+pub const CANONICAL_MATH_SOURCE: &str = include_str!("../../../std/std/math.ska");
 pub const CANONICAL_F64_SOURCE: &str = include_str!("../../../std/std/f64.ska");
 pub const CANONICAL_HASH_SOURCE: &str = include_str!("../../../std/std/hash.ska");
 pub const CANONICAL_I64_SOURCE: &str = include_str!("../../../std/std/i64.ska");
@@ -51,7 +52,7 @@ const CANONICAL_SOURCES: [(&str, &str); 21] = [
     ("std/u64.ska", CANONICAL_U64_SOURCE),
     ("std/u8.ska", CANONICAL_U8_SOURCE),
     ("std/vec.ska", CANONICAL_VEC_SOURCE),
-    ("std/math.ska", include_str!("../../../std/std/math.ska")),
+    ("std/math.ska", CANONICAL_MATH_SOURCE),
 ];
 
 /// Returns every canonical standard-library module in stable fixture order.

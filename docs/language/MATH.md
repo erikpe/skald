@@ -1,16 +1,18 @@
 # Standard Scalar Math
 
-Status: **constants, inline result classes, abs and representation helpers implemented;
-remaining numerical functions remain frozen**. This document owns the accepted
+Status: **constants, inline result classes, abs, sign/selection/clamp and
+representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
 is implemented through a private sign-bit-clearing intrinsic.
 `std::f64` classification/sign predicates, adjacent-value navigation and total
-comparison are implemented. Other numerical functions remain unavailable.
-Canonical direct calls to representation helpers and abs/to_bits/from_bits
-expand only when their bodies are certified primitive forwarders. Ordinary function values and changed-body
-calls retain their existing semantics and costs.
+comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
+`max_number` and `clamp` are implemented in `std::math`. Other numerical functions
+remain unavailable. Canonical direct calls to pure sign/selection and representation
+helpers and abs/to_bits/from_bits expand only when their bodies are certified
+primitive forwarders. Ordinary function values and changed-body calls retain their
+existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
 
 The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
 boundaries and rationale; the [roadmap](../roadmaps/STANDARD_MATH_ROADMAP.md) owns
@@ -247,6 +249,14 @@ program failures, such as a subsequent checked cast or unrelated stack use.
   NaN, and an in-range zero retains its sign. Equal signed-zero bounds are
   valid under the existing numeric comparison. Bound validation occurs even
   when `x` is NaN; ordinary evaluation of all three arguments still precedes it.
+
+The six pure sign/selection helpers use checked integer bit operations, without
+libm or hardware minimum/maximum NaN conventions. They support ordinary function
+values and certified direct lowering in either MIR profile. `clamp` is an ordinary
+source function; it is not certified as a pure primitive. Invalid-bound failures
+retain its stack frame and participate in ordinary static-initializer effects.
+Apart from `copysign`, numerical NaN result encodings remain unspecified even
+where the implementation can return an input NaN unchanged.
 
 Invalid clamp bounds are an API precondition failure, like invalid collection
 bounds; they are not a floating numerical domain error. This explicit exception

@@ -189,12 +189,17 @@ sign predicates, `next_up`, `next_down` and `total_cmp`. Their exact by-value
 `f64` operands and `bool`/`f64`/`i64` results are validated by the registry. They
 become typed representation operations in HIR, then checked integer MIR without
 floating comparisons or runtime calls. See the [math contract](MATH.md).
-Panic, binary64 bit/representation operations, math abs and the five I/O operations form one closed
+The math module also declares private leaves behind `copysign`, `signum`,
+`min`, `max`, `min_number` and `max_number`. Exact by-value binary64 signatures
+are validated with the other homogeneous scalar families; these operations
+normalize to checked integer MIR. The ordinary `clamp` function validates bounds
+and calls panic on failure; it is excluded from pure-forwarder certification.
+Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not
 widen the restricted external-function ABI or create prelude bindings.
 
-The ordinary public abs/bit-conversion/representation wrappers remain addressable functions.
+The ordinary public pure math/bit-conversion/representation wrappers remain addressable functions.
 Direct calls with the canonical single-return forwarding bodies lower to their
 validated private operation without a wrapper call, in either MIR profile.
 Changed bodies retain ordinary calls and effects; this does not authorize

@@ -35,6 +35,8 @@ mod primitive;
 mod program;
 mod range_iteration;
 mod representation;
+mod scalar_bits;
+mod selection;
 mod shared;
 mod shift;
 mod statement;
