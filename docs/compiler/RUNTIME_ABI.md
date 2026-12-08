@@ -13,14 +13,15 @@ target calling conventions are owned by the
 
 The runtime is a C11 static library built as
 `build/runtime/libskald_runtime.a`. Its ABI contract is declared in
-`runtime/include/skald_runtime.h`. The callable declarations are public ABI
+`runtime/include/skald_runtime.h` and the additive primitive math header
+`runtime/include/skald_math.h`. The callable declarations are public ABI
 entry points; the trace records and hidden TLS declaration in the same header
 form a compiler/runtime-private data contract.
 
 The build writes `build/runtime/build-config.txt` beside the archive. This
 versioned record contains the selected C compiler, archiver, and effective C
-flags. `CFLAGS` supplies the caller-controlled prefix; the Makefile always
-appends its required C11, warning, and include flags. Every runtime object and
+flags, effective math flags and ordered math libraries. `CFLAGS` supplies the
+caller-controlled prefix; the Makefile always appends its required C11, warning, and include flags. Every runtime object and
 test harness depends on the record. An identical invocation preserves it and
 stays incremental, while changing the compiler, archiver, or effective flags
 replaces the record and invalidates all products built with the prior
@@ -114,6 +115,40 @@ int64_t ska_rt_io_close(int64_t handle);
 Primitive formatting, parsing, and line output are ordinary standard-library
 code over `Str` and the byte-I/O boundary. The runtime has no primitive text
 conversion or scalar observation entry point.
+
+## Primitive math adapters
+
+The additive version-9 math surface is declared in `skald_math.h` and implemented
+in the cohesive `runtime/src/math.c` owner:
+
+```c
+double ska_rt_math_fma(double x, double y, double z);
+```
+
+The adapter delegates single-rounding product-plus-sum to C `fma`. It uses primitive
+binary64 values only, with no Skald owner, aggregate result, allocation, report or
+numerical-domain panic. The existing nearest/ties-even environment and gradual
+underflow apply. NaN encodings and hidden host errno/floating status are not source
+APIs. Compiler-known math calls have a checked pure service identity; a same-named
+source extern does not acquire that identity or its effect contract.
+
+Math compilation adds `-ffp-contract=off -fno-builtin-fma`: an explicit library
+FMA stays a libm call on the baseline, and ordinary C arithmetic is not contracted.
+The Makefile rejects requested fast/finite-only, zero-sign-discarding, associative,
+reciprocal and unsafe-math optimization flags; the math header also rejects
+incompatible effective compiler macros and non-binary64 `double` formats. These
+checks apply when building rather than cleaning. `build-config.txt` records the
+math compiler options and `-lm`, and changes invalidate the math object/test along
+with the other products. The exact export inventory includes `ska_rt_math_fma`.
+
+The target owns its ordered runtime library dependencies. The shared Toolchain
+links assembly, then the runtime archive, then `-lm`; the CLI and golden runner
+need no user linker wrapper or manual flag. The marker remains `ska_rt_abi_v9`:
+this is an additive primitive export, not a layout or calling-convention change.
+A pre-math version-9 archive still links code requiring only its old surface, but
+fails linking code referencing the new symbol. Link failure preserves existing
+output artifacts and reports the missing symbol normally. Version-8 archives
+remain incompatible through the unchanged version-9 marker check.
 
 ## Byte I/O ABI
 

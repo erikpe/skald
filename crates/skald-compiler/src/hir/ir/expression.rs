@@ -60,6 +60,9 @@ pub enum HirExpressionKind {
         operation: super::HirPrimitiveCast,
         operand: Box<HirExpression>,
     },
+    FusedMultiplyAdd {
+        operands: Box<[HirExpression; 3]>,
+    },
     MathRounding {
         operation: crate::intrinsic::MathRounding,
         operand: Box<HirExpression>,

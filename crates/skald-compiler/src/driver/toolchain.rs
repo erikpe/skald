@@ -26,6 +26,7 @@ const DEFAULT_STANDARD_LIBRARY_ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Toolchain {
     c_compiler: OsString,
+    target: crate::backend::Target,
     runtime_archive: PathBuf,
     standard_library_root: PathBuf,
 }
@@ -33,6 +34,7 @@ pub struct Toolchain {
 impl Toolchain {
     pub fn from_environment() -> Self {
         Self {
+            target: crate::backend::Target::default(),
             c_compiler: env::var_os(C_COMPILER_ENV).unwrap_or_else(|| OsString::from("cc")),
             runtime_archive: env::var_os(RUNTIME_ARCHIVE_ENV)
                 .map(PathBuf::from)
@@ -45,10 +47,16 @@ impl Toolchain {
 
     pub fn new(c_compiler: impl Into<OsString>, runtime_archive: impl Into<PathBuf>) -> Self {
         Self {
+            target: crate::backend::Target::default(),
             c_compiler: c_compiler.into(),
             runtime_archive: runtime_archive.into(),
             standard_library_root: PathBuf::from(DEFAULT_STANDARD_LIBRARY_ROOT),
         }
+    }
+
+    pub fn with_target(mut self, target: crate::backend::Target) -> Self {
+        self.target = target;
+        self
     }
 
     pub fn with_standard_library_root(mut self, root: impl Into<PathBuf>) -> Self {
@@ -101,18 +109,24 @@ impl Toolchain {
 
         let pending = PendingArtifact::new(output)
             .map_err(|source| ToolchainError::PrepareOutput { source })?;
+        let mut arguments = vec![
+            OsString::from("-x"),
+            OsString::from("assembler"),
+            OsString::from("-"),
+            OsString::from("-x"),
+            OsString::from("none"),
+            self.runtime_archive.as_os_str().to_owned(),
+        ];
+        arguments.extend(
+            self.target
+                .runtime_link_libraries()
+                .iter()
+                .map(|name| OsString::from(format!("-l{name}"))),
+        );
+        arguments.extend([OsString::from("-o"), pending.path().as_os_str().to_owned()]);
         let invocation = LinkInvocation {
             program: self.c_compiler.clone(),
-            arguments: vec![
-                OsString::from("-x"),
-                OsString::from("assembler"),
-                OsString::from("-"),
-                OsString::from("-x"),
-                OsString::from("none"),
-                self.runtime_archive.as_os_str().to_owned(),
-                OsString::from("-o"),
-                pending.path().as_os_str().to_owned(),
-            ],
+            arguments,
             stdin: assembly.as_bytes().to_vec(),
         };
         let result = execute(&invocation)?;

@@ -231,6 +231,7 @@ fn visit_rvalue(rvalue: &MirRvalue, visit: &mut impl FnMut(StorageId)) {
         | MirRvalueKind::ConstantF64Bits(_)
         | MirRvalueKind::ConstantBool(_)
         | MirRvalueKind::CallableAddress(_)
+        | MirRvalueKind::FusedMultiplyAdd { .. }
         | MirRvalueKind::Unary { .. }
         | MirRvalueKind::Binary { .. }
         | MirRvalueKind::IntegerDivision { .. }

@@ -32,5 +32,11 @@ fn main() -> i64 {
     result = root(9.0);
     if (floating::to_bits(result) != 0x4008000000000000u) { return 13; }
     if (math::Effects.calls != 2223) { return 14; }
+    var fused: fn(f64, f64, f64) -> f64 = math::fma;
+    result = math::fma(2.0, 3.0, 4.0);
+    if (floating::to_bits(result) != 0x4024000000000000u) { return 15; }
+    result = fused(1.0, 1.0, 1.0);
+    if (floating::to_bits(result) != 0x4000000000000000u) { return 16; }
+    if (math::Effects.calls != 22223) { return 17; }
     return 0;
 }

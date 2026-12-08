@@ -203,6 +203,10 @@ It becomes a typed binary64 unary operation and baseline native square root;
 there is no external symbol or host-based constant evaluation. Negative-domain
 inputs yield NaN. Canonical declaration validation fixes private by-value operands
 and the exact result type; arbitrary externs gain no new purity.
+Private `std::math::_fma(x: f64, y: f64, z: f64) -> f64` sits behind ordinary
+public `fma`. Exact ternary HIR/MIR preserves a single fused operation, lowering to
+a checked pure runtime adapter call. This closed identity does not give arbitrary
+external functions purity, even when their linker names match runtime symbols.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

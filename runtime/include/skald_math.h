@@ -1,0 +1,20 @@
+#ifndef SKALD_MATH_H
+#define SKALD_MATH_H
+
+/* Additive primitive math surface of runtime ABI version 9. */
+#include <float.h>
+#include "skald_runtime.h"
+
+#if defined(__FAST_MATH__) || (defined(__FINITE_MATH_ONLY__) && __FINITE_MATH_ONLY__ > 0) || \
+    defined(__NO_SIGNED_ZEROS__) || defined(__ASSOCIATIVE_MATH__) || defined(__RECIPROCAL_MATH__)
+#error "Skald math requires strict floating-point compilation"
+#endif
+#if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MAX_EXP != 1024 || DBL_MIN_EXP != -1021
+#error "Skald math requires IEEE-754 binary64 double"
+#endif
+_Static_assert(sizeof(double) == 8, "Skald math requires 64-bit double");
+
+/* Round the exact product plus addend once; NaN encodings are unspecified. */
+double ska_rt_math_fma(double x, double y, double z);
+
+#endif

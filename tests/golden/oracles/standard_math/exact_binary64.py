@@ -36,3 +36,27 @@ def encode_exact(value, negative_zero=False):
         return sign | significand
     return sign | ((exponent + 1023) << 52) | (significand - (1 << 52))
 
+
+def round_nearest(value, negative_zero=False):
+    """Round an exact rational once to binary64, including under/overflow."""
+    sign = SIGN if value < 0 or value == 0 and negative_zero else 0
+    value = abs(value)
+    if not value:
+        return sign
+    exponent = value.numerator.bit_length() - value.denominator.bit_length()
+    if value < power(exponent):
+        exponent -= 1
+    if exponent > 1023:
+        return sign | 0x7ff0000000000000
+    scaled = value / power(max(exponent, -1022) - 52)
+    significand, remainder = divmod(scaled.numerator, scaled.denominator)
+    twice = 2 * remainder
+    significand += twice > scaled.denominator or (twice == scaled.denominator and significand % 2 == 1)
+    if exponent < -1022:
+        return sign | significand
+    if significand == 1 << 53:
+        significand >>= 1
+        exponent += 1
+    if exponent > 1023:
+        return sign | 0x7ff0000000000000
+    return sign | ((exponent + 1023) << 52) | (significand - (1 << 52))

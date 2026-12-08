@@ -281,7 +281,7 @@ fn production_artifact_crosses_driver_toolchain_and_atomic_publication() {
         .link_assembly_with(&artifact.assembly, &output, |invocation| {
             assert_eq!(invocation.stdin(), artifact.assembly.as_bytes());
             assert_eq!(invocation.arguments()[5], runtime.as_os_str());
-            fs::write(&invocation.arguments()[7], "linked production").unwrap();
+            fs::write(&invocation.arguments()[8], "linked production").unwrap();
             Ok(LinkObservation::new(Some(0), Vec::new(), Vec::new()))
         })
         .unwrap();

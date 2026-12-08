@@ -657,6 +657,7 @@ fn primitive_dependencies(rvalue: &crate::mir::MirRvalueKind) -> Vec<ValueId> {
         | crate::mir::MirRvalueKind::ConstantU8(_)
         | crate::mir::MirRvalueKind::ConstantF64Bits(_)
         | crate::mir::MirRvalueKind::ConstantBool(_)
+        | crate::mir::MirRvalueKind::FusedMultiplyAdd { .. }
         | crate::mir::MirRvalueKind::CallableAddress(_)
         | crate::mir::MirRvalueKind::PathCondition(_)
         | crate::mir::MirRvalueKind::Load(_)

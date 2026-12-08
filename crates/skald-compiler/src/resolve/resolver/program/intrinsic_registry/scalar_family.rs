@@ -73,6 +73,19 @@ pub(super) fn validate(
             result: ResolvedTypeKind::F64,
         },
     );
+    validate_leaf(
+        modules,
+        declarations,
+        functions,
+        diagnostics,
+        LeafSignature {
+            module: CanonicalModule::Math,
+            name: "fma",
+            intrinsic: Intrinsic::MathFma,
+            arity: 3,
+            result: ResolvedTypeKind::F64,
+        },
+    );
 }
 
 struct LeafSignature {

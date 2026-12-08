@@ -14,6 +14,7 @@ mod generated_array;
 mod generated_ownership;
 mod io;
 mod lifecycle;
+mod math;
 mod memory;
 mod numeric;
 mod optional;

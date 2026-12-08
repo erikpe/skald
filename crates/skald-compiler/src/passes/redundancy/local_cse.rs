@@ -475,8 +475,9 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
         | MirRvalueKind::ConstantBool(_) => LocalCseExcludedFamily::Constant,
         MirRvalueKind::PrimitiveCast { .. } => LocalCseExcludedFamily::Cast,
         MirRvalueKind::Load(_) => LocalCseExcludedFamily::Load,
-        MirRvalueKind::Unary {
-            operation: MirUnaryOperation::NegateF64,
+        MirRvalueKind::FusedMultiplyAdd { .. }
+        | MirRvalueKind::Unary {
+            operation: MirUnaryOperation::NegateF64 | MirUnaryOperation::SqrtF64,
             ..
         }
         | MirRvalueKind::Binary {

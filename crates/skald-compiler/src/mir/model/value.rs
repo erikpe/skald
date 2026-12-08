@@ -302,6 +302,9 @@ pub enum MirRvalueKind {
         operation: MirUnaryOperation,
         operand: ValueId,
     },
+    FusedMultiplyAdd {
+        operands: [ValueId; 3],
+    },
     Binary {
         operation: MirBinaryOperation,
         left: ValueId,

@@ -68,6 +68,20 @@ fn ordinary_use_fixture() -> (MirFunctionDefinition, ValueId, Vec<MirValueUseSit
 
     let (_, instruction) = append_assignment(
         &mut definition,
+        MirRvalueKind::FusedMultiplyAdd {
+            operands: [selected; 3],
+        },
+        MirType::F64,
+    );
+    for index in 0..3 {
+        expected.push(MirValueUseSite {
+            site: MirLocalIdentitySite::Instruction { block, instruction },
+            role: MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::FusedOperand(index)),
+        });
+    }
+
+    let (_, instruction) = append_assignment(
+        &mut definition,
         MirRvalueKind::Binary {
             operation: MirBinaryOperation::AddI64,
             left: selected,
@@ -184,6 +198,9 @@ fn edit_for(definition: &MirFunctionDefinition) -> MirCallableEdit {
 fn every_semantic_role_has_an_explicit_conservative_forwarding_decision() {
     for role in [
         MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::UnaryOperand),
+        MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::FusedOperand(0)),
+        MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::FusedOperand(1)),
+        MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::FusedOperand(2)),
         MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::BinaryLeft),
         MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::BinaryRight),
         MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::ComparisonLeft),

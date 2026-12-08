@@ -1,0 +1,46 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State {
+    static order: i64 = 0;
+    init() {}
+}
+class Startup {
+    static value: f64 = m::fma(input(1, 2.0), input(2, 3.0), input(3, 4.0));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 4; }
+}
+fn input(digit: i64, value: f64) -> f64 {
+    State.order = State.order * 10 + digit;
+    return value;
+}
+fn optional(digit: i64, value: f64) -> f64? { return input(digit, value); }
+fn retain(x: f64, y: f64, z: f64) -> f64 {
+    var live: f64 = x + y;
+    return live + m::fma(x, y, z) + live;
+}
+public fn fma(x: f64, y: f64, z: f64) -> f64 {
+    State.order = State.order + 1000;
+    return z;
+}
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.value), f::to_bits(10.0));
+    assert_eq_i64(State.order, 123);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::fma(input(1, 2.0), optional(2, 3.0)!, optional(3, 4.0)!)), f::to_bits(10.0));
+    assert_eq_i64(State.order, 123);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::fma(Scalar(2.0).value, input(2, 3.0), input(3, 4.0))), f::to_bits(10.0));
+    assert_eq_i64(State.order, 234);
+    assert_eq_u64(f::to_bits(retain(2.0, 3.0, 4.0)), f::to_bits(20.0));
+    assert_eq_u64(f::to_bits(m::fma(2.0, 3.0, m::fma(1.0, 1.0, 3.0))), f::to_bits(10.0));
+    State.order = 0;
+    assert_eq_u64(f::to_bits(fma(2.0, 3.0, 4.0)), f::to_bits(4.0));
+    assert_eq_i64(State.order, 1000);
+    return 0;
+}

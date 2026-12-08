@@ -161,7 +161,12 @@ fn execute_driver(
             let pending = observe_phase(
                 observer,
                 ReportPhase::HostLinking,
-                || toolchain.link_assembly_pending(&artifact.assembly, output),
+                || {
+                    toolchain
+                        .clone()
+                        .with_target(request.target())
+                        .link_assembly_pending(&artifact.assembly, output)
+                },
                 result_outcome,
             )
             .map_err(DriverError::Toolchain)?;

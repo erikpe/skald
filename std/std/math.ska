@@ -136,3 +136,10 @@ intrinsic fn _sqrt(x: f64) -> f64;
 public fn sqrt(x: f64) -> f64 {
     return _sqrt(x);
 }
+
+// Round the exact product plus addend once, including overflow cancellation.
+intrinsic fn _fma(x: f64, y: f64, z: f64) -> f64;
+
+public fn fma(x: f64, y: f64, z: f64) -> f64 {
+    return _fma(x, y, z);
+}

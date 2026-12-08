@@ -331,3 +331,14 @@ produce numerical NaNs without a language panic; payload/signaling bits are not
 promised. SQRTSD may update unexposed floating status flags, as ordinary floating
 arithmetic does. No environment mutation, higher ISA, reciprocal-root estimate,
 libm call or new runtime ABI is used.
+
+## Baseline fused multiply-add adapter calls
+
+FMA uses a checked direct runtime call with three binary64 inputs in XMM0/XMM1/
+XMM2 and one result in XMM0. It uses the ordinary full caller-clobber set, ABI
+transfer, stack-alignment, live-value preservation and physical call recipes.
+Its closed effects include the call without Skald memory, allocation or reporting.
+No FMA3/AVX capability is assumed or emitted; libm owns its supported-host dispatch.
+The public Skald wrapper remains callable indirectly, while certified direct calls
+reach `ska_rt_math_fma` without a public-wrapper call. The target's link policy
+requires libm after the runtime archive. Optional hardware FMA selection is deferred.

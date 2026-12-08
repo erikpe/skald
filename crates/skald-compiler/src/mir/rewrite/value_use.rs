@@ -18,6 +18,7 @@ use super::{
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub(crate) enum MirScalarValueUse {
     UnaryOperand,
+    FusedOperand(usize),
     BinaryLeft,
     BinaryRight,
     ComparisonLeft,

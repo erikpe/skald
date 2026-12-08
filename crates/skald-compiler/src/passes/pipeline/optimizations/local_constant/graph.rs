@@ -163,7 +163,8 @@ impl LocalConstantGraph {
                     | MirRvalueKind::PrimitiveCast { .. } => {
                         Some(LocalConstantProvenanceCategory::Primitive)
                     }
-                    MirRvalueKind::CallableAddress(_)
+                    MirRvalueKind::FusedMultiplyAdd { .. }
+                    | MirRvalueKind::CallableAddress(_)
                     | MirRvalueKind::PathCondition(_)
                     | MirRvalueKind::Load(_)
                     | MirRvalueKind::IntegerDivision { .. }
@@ -346,7 +347,8 @@ impl LocalConstantGraph {
                 | MirRvalueKind::ConstantU8(_)
                 | MirRvalueKind::ConstantF64Bits(_)
                 | MirRvalueKind::ConstantBool(_) => Vec::new(),
-                MirRvalueKind::CallableAddress(_)
+                MirRvalueKind::FusedMultiplyAdd { .. }
+                | MirRvalueKind::CallableAddress(_)
                 | MirRvalueKind::PathCondition(_)
                 | MirRvalueKind::Load(_)
                 | MirRvalueKind::IntegerDivision { .. }

@@ -40,6 +40,13 @@ macro_rules! define_core_operation_traversal {
                 MirRvalueKind::Load(place) => {
                     map_place(place, mapper, site, MirPlaceUseContext::OrdinaryRead)
                 }
+                MirRvalueKind::FusedMultiplyAdd { operands } => {
+                    for (index, operand) in operands.into_iter().enumerate() {
+                        map_value_use(mapper, site,
+                            MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::FusedOperand(index)), operand)?;
+                    }
+                    Ok(())
+                }
                 MirRvalueKind::Unary {
                     operation: _,
                     operand,

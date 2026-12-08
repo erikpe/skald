@@ -207,6 +207,7 @@ fn runtime_symbol(service: crate::backend::plan::RuntimeService) -> &'static str
         IoRead => "ska_rt_io_read",
         IoWrite => "ska_rt_io_write",
         IoClose => "ska_rt_io_close",
+        MathFma => "ska_rt_math_fma",
         AbiMarker => crate::backend::RUNTIME_ABI_MARKER_SYMBOL,
     }
 }

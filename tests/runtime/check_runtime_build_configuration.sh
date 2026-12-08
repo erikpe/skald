@@ -57,7 +57,7 @@ initial_flags='-O0'
 changed_flags='-O1 -DSKALD_RUNTIME_BUILD_CONFIGURATION_TEST=1'
 
 run_build "$cc_one" "$initial_flags"
-assert_invocations 3 1
+assert_invocations 4 1
 test -f "$build_directory/libskald_runtime.a"
 grep -Fqx 'format=1' "$build_directory/build-config.txt"
 grep -Fqx "cc=$cc_one" "$build_directory/build-config.txt"
@@ -66,13 +66,25 @@ grep -Fqx "cflags=$initial_flags -std=c11 -Wall -Wextra -Werror -Iinclude" \
     "$build_directory/build-config.txt"
 
 run_build "$cc_one" "$initial_flags"
-assert_invocations 3 1
+assert_invocations 4 1
 
 run_build "$cc_one" "$changed_flags"
-assert_invocations 6 2
+assert_invocations 8 2
 grep -Fqx "cflags=$changed_flags -std=c11 -Wall -Wextra -Werror -Iinclude" \
     "$build_directory/build-config.txt"
 
 run_build "$cc_two" "$changed_flags"
-assert_invocations 9 3
+assert_invocations 12 3
 grep -Fqx "cc=$cc_two" "$build_directory/build-config.txt"
+
+grep -Fqx "math_cflags=$changed_flags -std=c11 -Wall -Wextra -Werror -Iinclude -ffp-contract=off -fno-builtin-fma" \
+    "$build_directory/build-config.txt"
+grep -Fqx 'math_ldlibs=-lm' "$build_directory/build-config.txt"
+
+for unsafe_flag in -ffast-math -Ofast -ffinite-math-only -fno-signed-zeros -fassociative-math -freciprocal-math; do
+    if run_build "$cc_one" "-O2 $unsafe_flag" > "$temporary/unsafe.log" 2>&1; then
+        printf 'unsafe math flag was accepted: %s\n' "$unsafe_flag" >&2
+        exit 1
+    fi
+    grep -F 'Skald math requires strict floating-point compilation' "$temporary/unsafe.log" >/dev/null
+done

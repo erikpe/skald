@@ -88,6 +88,7 @@ pub(in crate::backend) enum RuntimeService {
     IoRead,
     IoWrite,
     IoClose,
+    MathFma,
     AbiMarker,
 }
 

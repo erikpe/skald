@@ -25,6 +25,7 @@ mod iteration;
 mod logical;
 mod loop_context;
 mod loop_flow;
+mod math;
 mod object_values;
 mod optional;
 mod optional_box;

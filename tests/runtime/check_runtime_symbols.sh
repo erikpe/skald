@@ -17,6 +17,7 @@ ska_rt_io_open
 ska_rt_io_read
 ska_rt_io_standard_handle
 ska_rt_io_write
+ska_rt_math_fma
 ska_rt_panic
 ska_rt_trace_top'
 

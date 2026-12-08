@@ -1036,3 +1036,16 @@ fn square_root_stays_executable_for_all_constant_classes() {
         );
     }
 }
+
+#[test]
+fn fma_stays_fused_and_executable_even_with_constant_operands() {
+    assert_eq!(
+        evaluate_rvalue(
+            &MirRvalueKind::FusedMultiplyAdd {
+                operands: [value(0), value(1), value(2)]
+            },
+            |_| Some(PrimitiveConstant::F64Bits(0x3ff0000000000000))
+        ),
+        PrimitiveEvaluation::Unsupported
+    );
+}

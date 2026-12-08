@@ -25,3 +25,9 @@ public fn sqrt(x: f64) -> f64 {
     Effects.calls = Effects.calls + 1000;
     return _sqrt(x);
 }
+
+intrinsic fn _fma(x: f64, y: f64, z: f64) -> f64;
+public fn fma(x: f64, y: f64, z: f64) -> f64 {
+    Effects.calls = Effects.calls + 10000;
+    return _fma(x, y, z);
+}

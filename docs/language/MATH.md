@@ -1,16 +1,16 @@
 # Standard Scalar Math
 
 Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract,
-sqrt and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
+sqrt, fma and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
 is implemented through a private sign-bit-clearing intrinsic.
 `std::f64` classification/sign predicates, adjacent-value navigation and total
 comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
-`max_number`, `clamp`, all five rounding functions, `fract` and native `sqrt` are
-implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
-to pure sqrt, rounding, sign/selection and representation
+`max_number`, `clamp`, all five rounding functions, `fract`, native `sqrt` and
+libm-backed `fma` are implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
+to pure fma, sqrt, rounding, sign/selection and representation
 helpers and abs/to_bits/from_bits expand only when their bodies are certified
 primitive forwarders. Ordinary function values and changed-body calls retain their
 existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
@@ -333,6 +333,15 @@ infinite addend yield NaN. Exact nonzero cancellation produces positive zero
 under nearest rounding; adding two negative signed-zero terms produces negative
 zero. The runtime can use C `fma` when the selected ISA lacks an FMA instruction;
 its single-rounding role is documented by the [Linux math interface](https://man7.org/linux/man-pages/man3/fma.3.html).
+
+The implemented `fma` is an ordinary addressable function with certified direct
+lowering. On the baseline target, a direct call uses one checked runtime adapter
+call to `ska_rt_math_fma`, backed by C `fma`. The compiler supplies ordered libm
+linkage automatically. No unconditional FMA3/AVX instruction, source-visible errno,
+extra numerical-domain panic or host-based constant evaluation is introduced.
+The adapter is built under strict floating-point options, with contraction disabled
+and the explicit C function kept as a library call. ABI version 9 is retained;
+older version-9 archives missing the additive symbol fail normal linking.
 
 Ordinary `x * y + z` keeps its two operations. This proposal grants no automatic
 contraction, reassociation, approximate reciprocal or fast-math permission.

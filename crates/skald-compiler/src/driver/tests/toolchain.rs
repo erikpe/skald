@@ -38,8 +38,9 @@ fn injected_executor_preserves_toolchain_command_and_atomic_publication() {
                     runtime.to_str().unwrap(),
                 ]
             );
-            assert_eq!(invocation.arguments()[6], "-o");
-            fs::write(&invocation.arguments()[7], "linked executable").unwrap();
+            assert_eq!(invocation.arguments()[6], "-lm");
+            assert_eq!(invocation.arguments()[7], "-o");
+            fs::write(&invocation.arguments()[8], "linked executable").unwrap();
             Ok(LinkObservation::new(Some(0), Vec::new(), Vec::new()))
         })
         .unwrap();
@@ -233,4 +234,76 @@ fn process_start_failure_is_structured() {
     assert!(error
         .to_string()
         .starts_with("could not start toolchain `skald-test-tool-that-does-not-exist`:"));
+}
+
+#[test]
+fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_fma_without_replacing_output() {
+    let directory = TemporaryDirectory::new("driver-pre-math-runtime").unwrap();
+    let runtime = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../runtime");
+    let archive = directory.join("runtime_v9.a");
+    // These are the three unchanged pre-math owners. Exclude the additive
+    // math object while retaining the actual version-9 ABI and trace state.
+    let mut objects = Vec::new();
+    for name in ["skald_runtime", "panic", "io"] {
+        let object = directory.join(format!("{name}.o"));
+        assert!(Command::new("cc")
+            .args(["-std=c11", "-O2", "-I"])
+            .arg(runtime.join("include"))
+            .arg("-c")
+            .arg(runtime.join(format!("src/{name}.c")))
+            .arg("-o")
+            .arg(&object)
+            .status()
+            .unwrap()
+            .success());
+        objects.push(object);
+    }
+    assert!(Command::new("ar")
+        .arg("rcs")
+        .arg(&archive)
+        .args(&objects)
+        .status()
+        .unwrap()
+        .success());
+    let toolchain = Toolchain::new("cc", archive);
+    let source = directory.join("app.ska");
+    let output = directory.join("app");
+    fs::write(&source, "fn main()->i64{return 0;}").unwrap();
+    let invoke = || {
+        let args = [
+            OsString::from("skac"),
+            source.as_os_str().to_owned(),
+            OsString::from("-o"),
+            output.as_os_str().to_owned(),
+        ];
+        let mut stdout = Vec::new();
+        let mut stderr = Vec::new();
+        let status = run_cli_with_context(args, &mut stdout, &mut stderr, &toolchain).unwrap();
+        (status, stdout, stderr)
+    };
+    assert_eq!(invoke().0, 0);
+    let previous = fs::read(&output).unwrap();
+    fs::write(
+        &source,
+        r#"import std::math;
+import std::f64;
+fn main() -> i64 {
+    if (std::f64::to_bits(std::math::fma(2.0, 3.0, 4.0)) == 0x4024000000000000u) {
+        return 0;
+    }
+    return 1;
+}"#,
+    )
+    .unwrap();
+    let (status, stdout, stderr) = invoke();
+    assert_eq!(status, EXIT_COMPILE_ERROR);
+    assert!(stdout.is_empty());
+    let message = String::from_utf8(stderr).unwrap();
+    assert!(message.contains("ska_rt_math_fma"), "{message}");
+    assert!(
+        !message.contains("undefined reference to `ska_rt_abi_v9"),
+        "{message}"
+    );
+    assert_eq!(fs::read(&output).unwrap(), previous);
+    assert!(temporary_artifacts(directory.path()).is_empty());
 }

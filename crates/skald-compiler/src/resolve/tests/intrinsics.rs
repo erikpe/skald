@@ -644,7 +644,7 @@ fn math_abs_normalizes_to_verified_bit_operations() {
     let mut mir = lower_hir_to_final_mir(&hir);
     verify_mir(&mir).unwrap();
     let assembly = emit_assembly(Target::X86_64SysV, &mir).unwrap();
-    assert!(!assembly.contains("ska_rt_math"));
+    assert!(!assembly.contains("ska_rt_math_abs"));
     // Corruption of the normalized representation is rejected by ordinary MIR
     // verification rather than escaping through an opaque native abs helper.
     let function = resolved

@@ -47,6 +47,7 @@ impl<'solution> BlockLocalConstantView<'solution> {
             MirRvalueKind::CallableAddress(_)
             | MirRvalueKind::PathCondition(_)
             | MirRvalueKind::Load(_)
+            | MirRvalueKind::FusedMultiplyAdd { .. }
             | MirRvalueKind::Unary { .. }
             | MirRvalueKind::Binary { .. }
             | MirRvalueKind::IntegerDivision { .. }

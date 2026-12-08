@@ -152,6 +152,13 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
             output.push_str("load ");
             dump_place(output, place);
         }
+        MirRvalueKind::FusedMultiplyAdd { operands } => {
+            let _ = write!(
+                output,
+                "fma.f64 {}, {}, {}",
+                operands[0], operands[1], operands[2]
+            );
+        }
         MirRvalueKind::Unary { operation, operand } => {
             let operation = match operation {
                 MirUnaryOperation::NegateI64 => "neg.i64".to_owned(),

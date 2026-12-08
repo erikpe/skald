@@ -319,6 +319,14 @@ impl<'types> HirDumper<'types> {
                     dumper.expression(right);
                 });
             }
+            HirExpressionKind::FusedMultiplyAdd { operands } => {
+                self.typed_line("FusedMultiplyAdd", expression);
+                self.indented(|dumper| {
+                    for operand in operands.iter() {
+                        dumper.expression(operand);
+                    }
+                });
+            }
             HirExpressionKind::MathRounding { operation, operand } => {
                 self.typed_line(&format!("MathRounding {}", operation.name()), expression);
                 self.indented(|dumper| dumper.expression(operand));

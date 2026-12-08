@@ -241,6 +241,7 @@ const fn removable_rvalue(kind: &MirRvalueKind) -> bool {
         | MirRvalueKind::ConstantU8(_)
         | MirRvalueKind::ConstantF64Bits(_)
         | MirRvalueKind::ConstantBool(_)
+        | MirRvalueKind::FusedMultiplyAdd { .. }
         | MirRvalueKind::Unary { .. }
         | MirRvalueKind::Binary { .. }
         | MirRvalueKind::PrimitiveComparison { .. } => true,

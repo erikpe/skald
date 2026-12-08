@@ -1923,6 +1923,1007 @@
       "policy": "nan",
       "budget": 0,
       "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_000",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_001",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_002",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_003",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_004",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_005",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_006",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_007",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_008",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_009",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_010",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_011",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000000",
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_012",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000001",
+        "0000000000000001",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_013",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0000000000000001",
+        "3fe0000000000000",
+        "0000000000000001"
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_014",
+      "identity": "std::math::fma",
+      "inputs": [
+        "0010000000000000",
+        "3feffffffffffffe",
+        "8010000000000000"
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_015",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_016",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_017",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_018",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_019",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_020",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_021",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_022",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_023",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "bff0000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_024",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_025",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "3ff0000000000000",
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_026",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "7ff0000000000001",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_027",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_028",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_029",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_030",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_031",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000000",
+        "fff8000000000042",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_032",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000001",
+        "3feffffffffffffe",
+        "bff0000000000000"
+      ],
+      "expected": "b970000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_033",
+      "identity": "std::math::fma",
+      "inputs": [
+        "3ff0000000000001",
+        "3ff0000000000001",
+        "bff0000000000002"
+      ],
+      "expected": "3970000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_034",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7fefffffffffffff",
+        "4000000000000000",
+        "ffefffffffffffff"
+      ],
+      "expected": "7fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_035",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7fefffffffffffff",
+        "7fefffffffffffff",
+        "0000000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_036",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_037",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_038",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_039",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_040",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_041",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_042",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_043",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_044",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_045",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_046",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_047",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000000",
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_048",
+      "identity": "std::math::fma",
+      "inputs": [
+        "7ff0000000000001",
+        "3ff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_049",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_050",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_051",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_052",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_053",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_054",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_055",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_056",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_057",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_058",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_059",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_060",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000000",
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_061",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000001",
+        "0000000000000001",
+        "0000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_062",
+      "identity": "std::math::fma",
+      "inputs": [
+        "8000000000000001",
+        "3fe0000000000000",
+        "8000000000000001"
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_063",
+      "identity": "std::math::fma",
+      "inputs": [
+        "ffefffffffffffff",
+        "4000000000000000",
+        "7fefffffffffffff"
+      ],
+      "expected": "ffefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_064",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_065",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_066",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_067",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "0000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_068",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "3ff0000000000000",
+        "0000000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_069",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "3ff0000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_070",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "3ff0000000000000",
+        "8000000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_071",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "3ff0000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_072",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_073",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000000",
+        "7ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_074",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_075",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff0000000000000",
+        "8000000000000000",
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "fused_076",
+      "identity": "std::math::fma",
+      "inputs": [
+        "fff8000000000042",
+        "3ff0000000000000",
+        "3ff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ],
   "mpfr": [

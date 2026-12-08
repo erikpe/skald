@@ -97,7 +97,8 @@ pub(in crate::passes) fn evaluate_rvalue(
             .map_or(PrimitiveEvaluation::Unsupported, |operand| {
                 evaluate_cast(*operation, operand)
             }),
-        MirRvalueKind::CallableAddress(_)
+        MirRvalueKind::FusedMultiplyAdd { .. }
+        | MirRvalueKind::CallableAddress(_)
         | MirRvalueKind::PathCondition(_)
         | MirRvalueKind::Load(_)
         | MirRvalueKind::IntegerDivision { .. }

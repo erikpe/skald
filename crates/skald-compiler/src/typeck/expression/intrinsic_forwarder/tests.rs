@@ -246,3 +246,34 @@ fn certifies_the_ordinary_square_root_wrapper() {
         Some(Intrinsic::MathSqrt)
     );
 }
+
+#[test]
+fn fma_certification_requires_all_three_original_bindings_in_order() {
+    use crate::test_support::CANONICAL_MATH_SOURCE;
+    for (body, expected) in [
+        ("return _fma(x, y, z);", Some(Intrinsic::MathFma)),
+        ("return _fma(z, y, x);", None),
+        ("return _fma(x, x, z);", None),
+        ("return _fma(x, y, -z);", None),
+    ] {
+        let source = CANONICAL_MATH_SOURCE.replace("return _fma(x, y, z);", body);
+        let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+            "app",
+            &[("app.ska", "import std::math; fn main()->i64{return 0;}")],
+            &[("std/math.ska", &source)],
+        );
+        let resolved = resolve_module_graph(&graph);
+        assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+        let wrapper = resolved
+            .program
+            .declarations
+            .iter()
+            .find(|f| f.name == "fma")
+            .unwrap();
+        assert_eq!(
+            certified_intrinsic(&resolved.program, wrapper.id),
+            expected,
+            "{body}"
+        );
+    }
+}

@@ -241,3 +241,11 @@ returns NaN for negative nonzero inputs. Its ordinary wrapper supports function
 values; certified direct calls use baseline SSE2 `sqrtsd` without a wrapper/runtime
 call or libm dependency. Constant inputs retain native execution. See the
 [root contract](../docs/language/MATH.md#roots-magnitude-and-fused-arithmetic).
+
+`std::math::fma(x, y, z)` rounds the exact product-plus-sum once, preserving finite
+cancellation when a separately rounded product would overflow. Direct calls reach
+one primitive runtime adapter; ordinary function values remain supported. Normal
+compiler/golden links include target-owned libm dependencies automatically. The
+adapter requires a math-capable version-9 runtime archive; an older archive missing
+its symbol fails linking without replacing an existing executable. Ordinary
+`x * y + z` remains unfused. See the [fused arithmetic contract](../docs/language/MATH.md#roots-magnitude-and-fused-arithmetic).

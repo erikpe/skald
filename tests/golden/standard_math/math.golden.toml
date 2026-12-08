@@ -385,3 +385,31 @@ source = "wrong_sqrt_type.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "f64"
+
+[[test]]
+name = "fma"
+mode = "run"
+source = "fma.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "single_rounding_exact_rational_cases_and_function_values"
+stdin = { file = "fma_input.txt" }
+
+[[test]]
+name = "fma_context"
+mode = "run"
+source = "fma_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "ternary_order_control_effects_cleanup_statics_and_call_preservation"
+
+[[test]]
+name = "fma_probe"
+mode = "run"
+source = "fma_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "one_runtime_path_without_public_wrapper_or_unconditional_isa"

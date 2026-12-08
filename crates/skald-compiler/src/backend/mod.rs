@@ -230,6 +230,13 @@ pub enum Target {
 }
 
 impl Target {
+    /// Ordered host-linker dependencies of this target's runtime archive.
+    pub(crate) const fn runtime_link_libraries(self) -> &'static [&'static str] {
+        match self {
+            Self::X86_64SysV => &["m"],
+        }
+    }
+
     pub const fn name(self) -> &'static str {
         match self {
             Self::X86_64SysV => DEFAULT_TARGET_NAME,

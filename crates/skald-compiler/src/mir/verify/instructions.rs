@@ -840,6 +840,14 @@ impl Verifier<'_> {
                     self.block_error(function.callable(), block.id, "load result type mismatch");
                 }
             }
+            MirRvalueKind::FusedMultiplyAdd { operands } => {
+                if rvalue.ty != MirType::F64 {
+                    self.block_error(function.callable(), block.id, "fma result must be f64");
+                }
+                for operand in operands {
+                    self.verify_unary_operand(function, block, *operand, MirType::F64, defined);
+                }
+            }
             MirRvalueKind::Unary { operation, operand } => {
                 if rvalue.ty != operation.result_type() {
                     self.block_error(

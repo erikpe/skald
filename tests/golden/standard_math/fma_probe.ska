@@ -1,0 +1,8 @@
+import std::math as m;
+from std::f64 import to_bits;
+
+fn probe(x: f64, y: f64, z: f64) -> f64 { return m::fma(x, y, z); }
+fn main() -> i64 {
+    if (to_bits(probe(2.0, 3.0, 4.0)) != 0x4024000000000000u) { return 1; }
+    return 0;
+}

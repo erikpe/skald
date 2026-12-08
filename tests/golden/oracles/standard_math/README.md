@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 194 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 271 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -124,5 +124,19 @@ Numerical NaNs are checked by classification, including all negative nonzero
 inputs; signed zeros and positive finite roots use exact bits.
 
 `exact_binary64.py` owns the shared rational decode/encode and power-of-two
-helpers used by rounding and square-root qualification. Family modules retain
+helpers used by rounding, square-root and FMA qualification. Family modules retain
 their own algorithms, case selection and retained-data consumers.
+
+FMA adds 77 compact records and 4,679 native triples. `fma.py` computes finite
+products/sums as exact rationals, then rounds once with ties-to-even and explicit
+underflow/overflow. Special-value classification and zero-sign rules are separate.
+It uses no host floating arithmetic, libm or MPFR. Fixed examples distinguish
+fused/unfused arithmetic and finite overflow cancellation; sweep cases broaden
+exponent/cancellation coverage and use 512 recurrence triples seeded with 808.
+
+`python3 tests/golden/oracles/standard_math/fma.py` regenerates both the native
+`standard_math/fma_input.txt` and C `tests/runtime/math_reference_cases.h` consumers;
+the general generator also updates them. Ordinary checks compare retained bytes
+and records, plus exact underflow/overflow halfway examples. There are now 22
+reference tests. Both the C runtime harness and native source consumer enforce
+zero-budget bits or numerical NaN classification against these independent data.

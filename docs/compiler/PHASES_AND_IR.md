@@ -4292,3 +4292,31 @@ local CSE float exclusions remain intact. No host folding authority, reciprocal
 approximation, numerical-domain trap or runtime symbol was added. The existing
 nearest/ties-even binary64 environment and gradual-underflow contract apply;
 numerical NaN encodings remain unspecified.
+
+## Fused multiply-add and pure math runtime calls
+
+The closed `FusedMultiplyAdd` HIR/MIR nodes contain exactly three scalar operands;
+MIR independently requires binary64 operands and result. Certification accepts only
+the canonical single-return forwarding body with all original parameter bindings
+in order. Lowering completes each operand once, preserving the first two snapshots
+across control effects in later operands. Identity traversal exposes all three
+positions, including rewriting, liveness and use indexing. Static and reachability
+analysis sees ordinary operand effects; the numerical operation itself cannot
+report a language failure or access Skald memory.
+
+Shared lowering publishes one ordinary checked runtime call to `MathFma`, with
+three binary64 runtime parameters and one binary64 result. The closed service
+signature and effects are independently checked. Its effects contain `Call` alone:
+full ABI caller-clobber handling remains mandatory, while hidden errno/floating
+status is outside the source contract. Arbitrary externs keep their existing
+conservative memory/effect rules. The call is non-reporting and needs no math
+specific selected/physical pseudo-operation; existing call recipe and placement
+checks apply to XMM0/XMM1/XMM2 inputs and the XMM0 result.
+
+FMA is not decomposed into multiply/add, folded by the host, or included in current
+floating CSE. Unused pure results may be removed before call lowering; operand
+calls and surrounding effects remain. Ordinary multiply/add instructions are not
+contracted. Target runtime-library policy supplies libm after the static archive
+through the shared Toolchain used by the CLI and golden runner. The
+[runtime ABI](RUNTIME_ABI.md#primitive-math-adapters) owns strict builds, symbols
+and additive version-9 compatibility.

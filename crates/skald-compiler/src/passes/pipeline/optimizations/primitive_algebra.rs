@@ -96,6 +96,7 @@ fn catalog_replacement(
         | MirRvalueKind::ConstantU8(_)
         | MirRvalueKind::ConstantF64Bits(_)
         | MirRvalueKind::ConstantBool(_)
+        | MirRvalueKind::FusedMultiplyAdd { .. }
         | MirRvalueKind::CallableAddress(_)
         | MirRvalueKind::PathCondition(_)
         | MirRvalueKind::Load(_)

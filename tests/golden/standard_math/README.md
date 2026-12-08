@@ -3,7 +3,7 @@
 The current surface consists of `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts`, `std::math::abs` and all frozen `std::f64`
 representation helpers, plus pure sign/selection functions and ordinary `clamp`.
-Integral rounding, `fract` and native `sqrt` are also implemented; other numerical functions
+Integral rounding, `fract`, native `sqrt` and libm-backed `fma` are also implemented; other numerical functions
 are not implemented yet. See the [contract](../../../docs/language/MATH.md).
 
 `math.golden.toml` owns all sources here. The constants program imports the
@@ -118,3 +118,13 @@ Emit `square_root_probe.ska` with `--emit asm` under either MIR profile. Its dyn
 `probe` must contain one `sqrtsd` and no calls. The constant-input root in `main`
 also remains a native `sqrtsd`; root calls must not reference math-runtime/libm
 symbols. Ordinary entry/ABI code elsewhere remains unchanged.
+
+FMA consumes 4,679 exact-rational triples through direct and function-value calls
+under three profiles. Fixtures cover fused/unfused differences, overflow
+cancellation, gradual underflow/ties, zero signs, infinities and NaNs. Context tests
+cover all three argument snapshots across optional control effects, managed cleanup,
+static initialization, nested calls, live values across the runtime call, changed
+wrapper effects and ordinary lookalikes. Emit `fma_probe.ska` under either profile:
+its dynamic probe must call `ska_rt_math_fma` once, with no public-wrapper call or
+unconditional FMA3/AVX instruction. CLI and golden linking supplies `-lm` after the
+archive; runtime C tests use the same independently generated compact fixtures.

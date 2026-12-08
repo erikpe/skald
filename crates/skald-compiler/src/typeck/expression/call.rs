@@ -52,7 +52,8 @@ impl CallableChecker<'_, '_> {
                 }
                 crate::intrinsic::Intrinsic::F64Representation(_)
                 | crate::intrinsic::Intrinsic::MathSelection(_)
-                | crate::intrinsic::Intrinsic::MathRounding(_) => {
+                | crate::intrinsic::Intrinsic::MathRounding(_)
+                | crate::intrinsic::Intrinsic::MathFma => {
                     let arguments = self.check_arguments(
                         &call.arguments,
                         &target.parameters,
@@ -89,6 +90,13 @@ impl CallableChecker<'_, '_> {
                                 HirExpressionKind::MathRounding {
                                     operation,
                                     operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathFma => {
+                                let operands: [HirExpression; 3] =
+                                    operands.try_into().expect("validated ternary math arity");
+                                HirExpressionKind::FusedMultiplyAdd {
+                                    operands: Box::new(operands),
                                 }
                             }
                             _ => unreachable!("matched pure scalar family"),

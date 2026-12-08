@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M07 complete; M08 is next.
+Status: in progress; M00–M08 complete; M09 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -107,7 +107,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M05 — Sign, selection and clamp policies
 - [x] M06 — Integral rounding and fractional parts
 - [x] M07 — Native correctly rounded square root
-- [ ] M08 — Strict math runtime/linkage and fused multiply-add
+- [x] M08 — Strict math runtime/linkage and fused multiply-add
 - [ ] M09 — Exact floating remainders
 - [ ] M10 — Binary decomposition and scaling
 - [ ] M11 — Exponentials and logarithms
@@ -527,15 +527,15 @@ rounding evidence baseline updated to its committed boundary.
 **Purpose:** establish the shared native math boundary with one operation that
 requires correct fallback on the baseline CPU.
 
-- [ ] Add a cohesive C math header/source owner with a prefixed primitive FMA
+- [x] Add a cohesive C math header/source owner with a prefixed primitive FMA
   adapter; retain ABI version 9 under the additive policy above.
-- [ ] Add target-owned `-lm` after the archive through the shared toolchain;
+- [x] Add target-owned `-lm` after the archive through the shared toolchain;
   update driver/golden links, exact symbol checks and runtime build records.
-- [ ] Reject incompatible fast-math/finite-only math builds and integrate a
+- [x] Reject incompatible fast-math/finite-only math builds and integrate a
   focused C math harness into `make runtime-test`.
-- [ ] Add typed ternary FMA leaf/lowering and the ordinary public function.
+- [x] Add typed ternary FMA leaf/lowering and the ordinary public function.
   Use the qualified libm fallback on the baseline; no unconditional FMA3/AVX.
-- [ ] Preserve single rounding and call clobbers; do not contract ordinary
+- [x] Preserve single rounding and call clobbers; do not contract ordinary
   multiply/add. Document linkage, symbols and compatibility tests.
 
 **Tests:** C and source independent exact FMA cases, overflow cancellation and
@@ -546,6 +546,54 @@ and artifact-preservation tests; rejected strictness-breaking builds.
 **Exit criteria:** baseline FMA and normal executable math linkage work without
 user flags, and missing symbols fail safely. Optional hardware FMA selection
 may remain deferred unless an existing explicit target capability supports it.
+
+M08 completion evidence (2026-12-08; task baseline `7b34abcb`; changes
+awaiting manual commit): the private ternary leaf and ordinary public `fma`
+wrapper preserve one fused HIR/MIR operation. All three operands participate in
+shared use/rewrite traversal and independent type checking. Left-to-right
+snapshots survive control effects in later arguments and retain full-expression
+cleanup. Constant evaluation leaves FMA executable; floating CSE excludes it,
+and ordinary multiply/add remains uncontracted.
+
+The closed `MathFma` runtime service carries a ternary binary64 signature and
+only the call effect. It uses ordinary checked ABI transfer, XMM0/XMM1/XMM2
+inputs, XMM0 output, full caller clobbers and live-value preservation. Arbitrary
+source externs retain their existing conservative effects. Both MIR profiles
+emit one `ska_rt_math_fma` call in the dynamic probe, without a public-wrapper
+call or FMA3/AVX requirement. The C object references libm `fma` under strict
+compilation options rather than introducing a baseline hardware instruction.
+
+`skald_math.h` and `runtime/src/math.c` own the additive primitive adapter.
+The shared target-owned link policy places `-lm` after the archive for CLI and
+golden links. Runtime build records include math options/libraries, the exact
+export inventory includes the adapter, and unsafe math build requests fail.
+ABI version 9 remains unchanged: an archive assembled from its pre-math owners
+still links old code, while a consumed FMA result fails with the missing symbol
+and preserves the previous executable. Existing version-8 incompatibility and
+atomic artifact tests continue to pass.
+
+Independent rational tooling supplies 77 compact cases and 4,679 native triples,
+covering every normal exponent with cancellation, 512 reproducible triples,
+fused/unfused differences, overflow cancellation, subnormal ties, zero signs,
+infinities and NaNs. Direct and function-value calls run in both MIR profiles
+and with reachability disabled. Context cases cover statics, nested FMA,
+argument order, optional control effects, managed cleanup, live values across
+the runtime call, changed canonical wrappers and effectful lookalikes. The C
+harness consumes the same independently generated compact cases.
+
+`make check` passed with 3,316 compiler unit tests and 1,567 golden leaves,
+including 90 math leaves and no stage failures. `make msrv-check`, all 22
+reference checks, runtime build/symbol/strictness checks, documentation and
+whitespace checks pass. The final compatibility fixture was replayed after its
+source-string readability cleanup. The general reference corpus now contains
+271 records. Living language/compiler/runtime documentation and indexes reflect
+the implemented surface and linkage.
+
+Small maintenance fixes keep link dependencies target-owned and correct the
+existing square-root CSE exclusion's reporting category. Earlier tests now
+assert their specific absent adapters rather than excluding every math symbol.
+No temporary scaffold remains and no new independent discovery requires a
+post-roadmap task; existing discoveries retain their documented scope.
 
 ### M09 — Exact floating remainders
 

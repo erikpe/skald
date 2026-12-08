@@ -50,6 +50,10 @@ impl<'plan> Lowerer<'plan, '_> {
                 {
                     return Ok(()); // The secured load is defined by the predecessor check.
                 }
+                if let MirRvalueKind::FusedMultiplyAdd { operands } = &assign.rvalue.kind {
+                    self.fma(block, assign.result, operands)?;
+                    return Ok(());
+                }
                 if let MirRvalueKind::TypeTest { source, target } = &assign.rvalue.kind {
                     self.type_test(block, assign.result, source, *target)?;
                     return Ok(());

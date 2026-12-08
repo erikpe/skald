@@ -80,7 +80,7 @@ fn square_root_has_typed_unary_lowering_and_an_ordinary_addressable_wrapper() {
     verify_mir(&mir).unwrap();
     let assembly = emit_assembly_without_runtime_trace(Target::X86_64SysV, &mir).unwrap();
     assert!(assembly.contains("sqrtsd "));
-    assert!(!assembly.contains("ska_rt_math"));
+    assert!(!assembly.contains("ska_rt_math_sqrt"));
     let definition = mir.definitions.get_mut_for_test(wrapper.id).unwrap();
     let assignment = definition
         .body

@@ -9,7 +9,12 @@ BUILD_CONFIGURATION := $(BUILD_DIR)/build-config.txt
 RUNTIME_OBJECT := $(BUILD_DIR)/skald_runtime.o
 PANIC_OBJECT := $(BUILD_DIR)/panic.o
 IO_OBJECT := $(BUILD_DIR)/io.o
-OBJECTS := $(RUNTIME_OBJECT) $(PANIC_OBJECT) $(IO_OBJECT)
+MATH_OBJECT := $(BUILD_DIR)/math.o
+# Keep explicit fma as a libm call on the baseline, even with host ISA flags.
+MATH_CFLAGS := $(RUNTIME_CFLAGS) -ffp-contract=off -fno-builtin-fma
+MATH_LDLIBS := -lm
+UNSAFE_MATH_FLAGS := $(filter -ffast-math -Ofast -ffinite-math-only -fno-signed-zeros -fassociative-math -freciprocal-math -funsafe-math-optimizations,$(CFLAGS))
+OBJECTS := $(RUNTIME_OBJECT) $(PANIC_OBJECT) $(IO_OBJECT) $(MATH_OBJECT)
 ARCHIVE := $(BUILD_DIR)/libskald_runtime.a
 
 TEST_DIR := ../tests/runtime
@@ -32,9 +37,11 @@ IO_TEST_SOURCE := $(TEST_DIR)/test_runtime_io.c
 IO_TEST_BINARY := $(BUILD_DIR)/test_runtime_io
 IO_DEFECTS_TEST_SOURCE := $(TEST_DIR)/test_runtime_io_defects.c
 IO_DEFECTS_TEST_BINARY := $(BUILD_DIR)/test_runtime_io_defects
+MATH_TEST_SOURCE := $(TEST_DIR)/test_runtime_math.c
+MATH_TEST_BINARY := $(BUILD_DIR)/test_runtime_math
 TEST_BINARIES := $(CONTRACT_TEST_BINARY) $(ALLOCATION_TEST_BINARY) \
 	$(ALLOCATION_FAILURE_TEST_BINARY) $(IO_TEST_BINARY) $(IO_DEFECTS_TEST_BINARY) \
-	$(PANIC_TEST_BINARY) $(PANIC_NO_ALLOCATION_TEST_BINARY)
+	$(PANIC_TEST_BINARY) $(PANIC_NO_ALLOCATION_TEST_BINARY) $(MATH_TEST_BINARY)
 
 .PHONY: all test clean FORCE
 
@@ -46,6 +53,7 @@ $(BUILD_DIR):
 FORCE:
 
 $(BUILD_CONFIGURATION): FORCE | $(BUILD_DIR)
+	$(if $(UNSAFE_MATH_FLAGS),$(error Skald math requires strict floating-point compilation: $(UNSAFE_MATH_FLAGS)))
 	@temporary="$@.$$$$.tmp"; \
 	trap 'rm -f "$$temporary"' 0 1 2 3 15; \
 	{ \
@@ -53,6 +61,8 @@ $(BUILD_CONFIGURATION): FORCE | $(BUILD_DIR)
 		printf 'cc=%s\n' "$(CC)"; \
 		printf 'ar=%s\n' "$(AR)"; \
 		printf 'cflags=%s\n' "$(RUNTIME_CFLAGS)"; \
+		printf 'math_cflags=%s\n' "$(MATH_CFLAGS)"; \
+		printf 'math_ldlibs=%s\n' "$(MATH_LDLIBS)"; \
 	} > "$$temporary"; \
 	if test -r "$@" && cmp -s "$@" "$$temporary"; then \
 		:; \
@@ -69,6 +79,9 @@ $(PANIC_OBJECT): src/panic.c include/skald_runtime.h $(BUILD_CONFIGURATION) | $(
 
 $(IO_OBJECT): src/io.c include/skald_runtime.h $(BUILD_CONFIGURATION) | $(BUILD_DIR)
 	$(CC) $(RUNTIME_CFLAGS) -c src/io.c -o $(IO_OBJECT)
+
+$(MATH_OBJECT): src/math.c include/skald_math.h include/skald_runtime.h $(BUILD_CONFIGURATION) | $(BUILD_DIR)
+	$(CC) $(MATH_CFLAGS) -c src/math.c -o $(MATH_OBJECT)
 
 $(ARCHIVE): $(OBJECTS)
 	$(AR) rcs $(ARCHIVE) $(OBJECTS)
@@ -99,6 +112,9 @@ $(PANIC_NO_ALLOCATION_TEST_BINARY): $(PANIC_NO_ALLOCATION_TEST_SOURCE) $(ARCHIVE
 		-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free \
 		-o $(PANIC_NO_ALLOCATION_TEST_BINARY)
 
+$(MATH_TEST_BINARY): $(MATH_TEST_SOURCE) $(TEST_DIR)/math_reference_cases.h $(ARCHIVE) include/skald_math.h
+	$(CC) $(MATH_CFLAGS) $(MATH_TEST_SOURCE) $(ARCHIVE) $(MATH_LDLIBS) -o $(MATH_TEST_BINARY)
+
 test: $(TEST_BINARIES)
 	sh $(BUILD_CONFIGURATION_TEST_SCRIPT)
 	sh $(SYMBOL_TEST_SCRIPT) "$(NM)" "$(ARCHIVE)"
@@ -109,6 +125,7 @@ test: $(TEST_BINARIES)
 	$(IO_DEFECTS_TEST_BINARY)
 	$(PANIC_TEST_BINARY)
 	$(PANIC_NO_ALLOCATION_TEST_BINARY)
+	$(MATH_TEST_BINARY)
 
 clean:
 	rm -f $(BUILD_CONFIGURATION) $(OBJECTS) $(ARCHIVE) $(TEST_SUPPORT_OBJECT) $(TEST_BINARIES)
