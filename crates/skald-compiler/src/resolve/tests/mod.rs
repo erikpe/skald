@@ -55,6 +55,7 @@ mod intrinsics;
 mod iteration;
 mod math_rounding;
 mod math_selection;
+mod math_sqrt;
 mod modules;
 mod objects;
 mod operator_language_item;

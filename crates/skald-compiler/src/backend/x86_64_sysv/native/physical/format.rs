@@ -104,6 +104,15 @@ pub(super) fn format_instruction(
             reg(*destination, *output_bits)?,
             reg(*source, *input_bits)?
         ),
+        Instruction::SquareRoot {
+            source,
+            destination,
+        } => write!(
+            out,
+            "sqrtsd {}, {}",
+            reg(*destination, 64)?,
+            reg(*source, 64)?
+        ),
         Instruction::DividendSignExtend => out.write_str("cqo"),
         Instruction::Divide { signed, divisor } => write!(
             out,

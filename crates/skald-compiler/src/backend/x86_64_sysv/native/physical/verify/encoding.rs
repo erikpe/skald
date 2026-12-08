@@ -136,6 +136,10 @@ pub(super) fn check(i: &Instruction, blocks: usize) -> Result<(), Reason> {
                     && matches!(output_bits, 32 | 64)
             }
         },
+        Instruction::SquareRoot {
+            source,
+            destination,
+        } => xmm(source) && xmm(destination),
         Instruction::DividendSignExtend => true,
         Instruction::Divide { divisor, .. } => gpr(divisor),
         Instruction::Shift {

@@ -14,9 +14,16 @@ use crate::{
 
 pub(in crate::backend::x86_64_sysv::native) fn for_sources(
     source: &str,
-    mut check: impl for<'p> FnMut(&'p selected::SelectionContext<'p>, &lir::VerifiedCallable<'p>),
+    check: impl for<'p> FnMut(&'p selected::SelectionContext<'p>, &lir::VerifiedCallable<'p>),
 ) {
     let fixture = lower_source_to_complete_final_mir_with_sources("native.ska", source);
+    for_fixture(&fixture, check);
+}
+
+fn for_fixture(
+    fixture: &crate::test_support::FinalMirWithSources,
+    mut check: impl for<'p> FnMut(&'p selected::SelectionContext<'p>, &lir::VerifiedCallable<'p>),
+) {
     let planned = plan_program(crate::backend::BackendInput::without_runtime_trace(
         &fixture.mir,
     ))
@@ -49,3 +56,5 @@ mod placement;
 pub(in crate::backend::x86_64_sysv::native) use address_modes::{
     object_mode_draft, FixtureObject, FixtureSpec, FixtureValue,
 };
+
+mod square_root;

@@ -222,3 +222,27 @@ fn certifies_each_ordinary_rounding_forwarder() {
         );
     }
 }
+
+#[test]
+fn certifies_the_ordinary_square_root_wrapper() {
+    use crate::test_support::load_module_sources_with_standard_library;
+    let (_workspace, graph) = load_module_sources_with_standard_library(
+        "app",
+        &[(
+            "app.ska",
+            "import std::math; fn main() -> i64 { return 0; }",
+        )],
+    );
+    let resolved = resolve_module_graph(&graph);
+    assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+    let wrapper = resolved
+        .program
+        .declarations
+        .iter()
+        .find(|f| f.name == "sqrt")
+        .unwrap();
+    assert_eq!(
+        certified_intrinsic(&resolved.program, wrapper.id),
+        Some(Intrinsic::MathSqrt)
+    );
+}

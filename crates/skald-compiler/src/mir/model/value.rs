@@ -365,6 +365,7 @@ pub struct MirPathConditionValue {
 pub enum MirUnaryOperation {
     NegateI64,
     NegateF64,
+    SqrtF64,
     LogicalNotBool,
     BitwiseComplement(MirIntegerType),
 }
@@ -373,7 +374,7 @@ impl MirUnaryOperation {
     pub const fn operand_type(self) -> MirType {
         match self {
             Self::NegateI64 => MirType::I64,
-            Self::NegateF64 => MirType::F64,
+            Self::NegateF64 | Self::SqrtF64 => MirType::F64,
             Self::LogicalNotBool => MirType::Bool,
             Self::BitwiseComplement(integer) => integer.operand_type(),
         }

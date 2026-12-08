@@ -146,6 +146,12 @@ impl Payload for Instruction {
                 operation: UnaryOperation::LogicalNot,
                 ..
             } => &[][..],
+            // SQRTSD reads one scalar input and independently writes its result.
+            // Its unmodeled upper lane creates no low-lane destination use/tie.
+            Opcode::Unary {
+                operation: UnaryOperation::SquareRoot,
+                ..
+            } => &[][..],
             Opcode::Unary { .. } => &[Tie {
                 input: 0,
                 output: 1,

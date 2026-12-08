@@ -156,6 +156,7 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
             let operation = match operation {
                 MirUnaryOperation::NegateI64 => "neg.i64".to_owned(),
                 MirUnaryOperation::NegateF64 => "neg.f64".to_owned(),
+                MirUnaryOperation::SqrtF64 => "sqrt.f64".to_owned(),
                 MirUnaryOperation::LogicalNotBool => "not.bool".to_owned(),
                 MirUnaryOperation::BitwiseComplement(integer) => {
                     format!("not.{}", integer.name())

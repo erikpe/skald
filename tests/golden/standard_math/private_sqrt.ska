@@ -1,0 +1,2 @@
+from std::math import _sqrt;
+fn main() -> i64 { return 0; }

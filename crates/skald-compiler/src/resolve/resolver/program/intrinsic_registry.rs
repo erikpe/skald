@@ -27,6 +27,11 @@ struct RegistryEntry {
 const REGISTRY: &[RegistryEntry] = &[
     RegistryEntry {
         module: CanonicalModule::Math,
+        name: "_sqrt",
+        intrinsic: Intrinsic::MathSqrt,
+    },
+    RegistryEntry {
+        module: CanonicalModule::Math,
         name: "_abs",
         intrinsic: Intrinsic::MathAbs,
     },
@@ -140,7 +145,7 @@ pub(super) fn validate_intrinsic_declarations(
                 )
                 .with_note(
                     if math_candidate {
-                        "only `intrinsic fn _abs(value: f64) -> f64;` in `std::math` is recognized for math"
+                        "only compiler-defined private math intrinsic declarations in `std::math` are recognized"
                     } else {
                         "only the canonical declarations in `std::error`, `std::f64`, and `std::io` are recognized"
                     },

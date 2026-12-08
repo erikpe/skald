@@ -210,6 +210,9 @@ pub(super) fn run(
                         UnaryOperation::Negate if matches!(v, Value::Float(_)) => {
                             Value::Float(v.float().to_bits() ^ (1 << 63))
                         }
+                        // Test interpreter only; native sqrt qualification uses
+                        // retained integer/rational reference data, not this host.
+                        UnaryOperation::SquareRoot => Value::Float(v.float().sqrt().to_bits()),
                         UnaryOperation::Negate => Value::Bits(mask(*out, v.bits().wrapping_neg())),
                         UnaryOperation::Complement => Value::Bits(mask(*out, !v.bits())),
                         UnaryOperation::LogicalNot => Value::Bits(u64::from(v.bits() == 0)),

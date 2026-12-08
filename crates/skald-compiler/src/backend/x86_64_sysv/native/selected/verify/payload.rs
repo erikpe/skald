@@ -87,9 +87,16 @@ impl Verifier {
                             bits(input.representation) || float(input.representation)
                         }
                         UnaryOperation::Complement => bits(input.representation),
+                        UnaryOperation::SquareRoot => float(input.representation),
                         UnaryOperation::LogicalNot => input.representation == bool_rep,
                     };
-                (valid, !matches!(operation, UnaryOperation::Complement))
+                (
+                    valid,
+                    !matches!(
+                        operation,
+                        UnaryOperation::Complement | UnaryOperation::SquareRoot
+                    ),
+                )
             }
             Opcode::Alu {
                 operation,

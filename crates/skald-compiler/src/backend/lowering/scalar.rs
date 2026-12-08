@@ -229,6 +229,7 @@ fn unary(operation: MirUnaryOperation) -> UnaryOperation {
     match operation {
         MirUnaryOperation::NegateI64 | MirUnaryOperation::NegateF64 => UnaryOperation::Negate,
         MirUnaryOperation::LogicalNotBool => UnaryOperation::LogicalNot,
+        MirUnaryOperation::SqrtF64 => UnaryOperation::SquareRoot,
         MirUnaryOperation::BitwiseComplement(_) => UnaryOperation::Complement,
     }
 }

@@ -97,6 +97,9 @@ impl CallableChecker<'_, '_> {
                         span: call.span,
                     });
                 }
+                crate::intrinsic::Intrinsic::MathSqrt => {
+                    return self.check_math_sqrt_intrinsic_call(call, target);
+                }
                 crate::intrinsic::Intrinsic::MathAbs => {
                     return self.check_math_abs_intrinsic_call(call, target);
                 }

@@ -4270,3 +4270,25 @@ select a NaN result. No checked float-to-integer conversion, host-libm evaluatio
 higher-ISA rounding instruction or floating-environment mutation is introduced.
 The [math contract](../language/MATH.md#rounding-and-fractional-parts) owns policies;
 explicit later integer casts keep their independent range checks.
+
+## Native scalar square root
+
+The canonical private square-root leaf constructs `HirUnaryOperation::SqrtF64`,
+which lowers to `MirUnaryOperation::SqrtF64`. Exact binary64 input/result checks
+reuse the independent unary MIR verifier. These pure operations evaluate operands
+once and preserve ordinary surrounding control effects and cleanup. The public
+wrapper remains internal/addressable; only its certified direct calls bypass it.
+
+The shared LIR `UnaryOperation::SquareRoot` accepts only `F64` and publishes an
+`F64` result. Native selection requires equal 64-bit float representations and
+register-only XMM operands, with no input/output tie, scratch, general flag clobber
+or call effects. The fixed binary64 physical cell is independently checked for
+legal XMM registers and exact allocated source/result association before formatting
+`sqrtsd`. See the [x86 native contract](X86_NATIVE_CONTRACTS.md).
+
+Square roots remain executable for constant inputs. Primitive evaluation returns
+unsupported, algebraic involution elimination excludes square root, and the current
+local CSE float exclusions remain intact. No host folding authority, reciprocal
+approximation, numerical-domain trap or runtime symbol was added. The existing
+nearest/ties-even binary64 environment and gradual-underflow contract apply;
+numerical NaN encodings remain unspecified.

@@ -19,3 +19,9 @@ public fn trunc(x: f64) -> f64 {
     Effects.calls = Effects.calls + 100;
     return _trunc(x);
 }
+
+intrinsic fn _sqrt(x: f64) -> f64;
+public fn sqrt(x: f64) -> f64 {
+    Effects.calls = Effects.calls + 1000;
+    return _sqrt(x);
+}

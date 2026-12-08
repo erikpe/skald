@@ -122,6 +122,7 @@ class Oracle:
 
 def generate():
     from rounding import write_sweep
+    from square_root import write_sweep as write_square_root_sweep
     oracle = Oracle()
     recipe = load('recipes.json')
     records = list(recipe['exact'])
@@ -142,6 +143,7 @@ def generate():
     selection = ROOT.parents[1] / 'standard_math/cases/selection_checks.ska'
     selection.write_text(selection_checks(load('manifest.json'), corpus))
     write_sweep()
+    write_square_root_sweep()
 
 
 if __name__ == '__main__':

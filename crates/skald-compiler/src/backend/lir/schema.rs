@@ -83,6 +83,7 @@ impl<'p> DraftChecks<'_, 'p> {
                 let (value, ty) = self.value(value)?;
                 let valid = match operation {
                     UnaryOperation::Negate => integer(ty) || ty == F64,
+                    UnaryOperation::SquareRoot => ty == F64,
                     UnaryOperation::Complement => integer(ty),
                     UnaryOperation::LogicalNot => ty == Bool,
                 };

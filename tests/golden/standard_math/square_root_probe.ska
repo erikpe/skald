@@ -1,0 +1,11 @@
+import std::math as m;
+from std::f64 import to_bits;
+
+fn probe(x: f64) -> f64 {
+    return m::sqrt(x);
+}
+fn main() -> i64 {
+    if (to_bits(probe(2.0)) != 0x3ff6a09e667f3bcdu) { return 1; }
+    if (to_bits(m::sqrt(4.0)) != 0x4000000000000000u) { return 2; }
+    return 0;
+}

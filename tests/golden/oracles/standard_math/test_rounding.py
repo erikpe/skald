@@ -1,7 +1,8 @@
 """Definition and retained-fixture checks for the exact rational rounding oracle."""
 import unittest
 from fractions import Fraction
-from rounding import ROOT, decode, encode_exact, expected, records, sweep_inputs, sweep_text
+from exact_binary64 import decode, encode_exact
+from rounding import ROOT, expected, records, sweep_inputs, sweep_text
 from reference import load
 
 

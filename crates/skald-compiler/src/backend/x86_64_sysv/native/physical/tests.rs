@@ -62,12 +62,21 @@ fn complete_with_policy(
     source: &str,
     trace: bool,
     reachable_only: bool,
-    mut check: impl FnMut(&PhysicalDraft<'_, '_, '_, '_>),
+    check: impl FnMut(&PhysicalDraft<'_, '_, '_, '_>),
 ) -> String {
     let fixture = crate::test_support::lower_source_to_complete_final_mir_with_sources(
         "physical.ska",
         source,
     );
+    complete_fixture(&fixture, trace, reachable_only, check)
+}
+
+fn complete_fixture(
+    fixture: &crate::test_support::FinalMirWithSources,
+    trace: bool,
+    reachable_only: bool,
+    mut check: impl FnMut(&PhysicalDraft<'_, '_, '_, '_>),
+) -> String {
     let mut input = if trace {
         BackendInput::with_runtime_trace(&fixture.mir, &fixture.sources)
     } else {
@@ -869,3 +878,5 @@ pub(in crate::backend::x86_64_sysv::native) fn check_fused_fixture(
         Reason::Recipe
     );
 }
+
+mod square_root;

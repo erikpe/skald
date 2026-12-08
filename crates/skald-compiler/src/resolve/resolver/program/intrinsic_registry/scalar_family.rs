@@ -60,6 +60,19 @@ pub(super) fn validate(
             },
         );
     }
+    validate_leaf(
+        modules,
+        declarations,
+        functions,
+        diagnostics,
+        LeafSignature {
+            module: CanonicalModule::Math,
+            name: "sqrt",
+            intrinsic: Intrinsic::MathSqrt,
+            arity: 1,
+            result: ResolvedTypeKind::F64,
+        },
+    );
 }
 
 struct LeafSignature {

@@ -1714,6 +1714,215 @@
       "policy": "nan",
       "budget": 0,
       "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_0000000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_0000000000000001",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": "1e60000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_000fffffffffffff",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "000fffffffffffff"
+      ],
+      "expected": "1fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_0010000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "0010000000000000"
+      ],
+      "expected": "2000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_3fefffffffffffff",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "3fefffffffffffff"
+      ],
+      "expected": "3fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_3ff0000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "3ff0000000000000"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_3ff0000000000001",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "3ff0000000000001"
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_4000000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "4000000000000000"
+      ],
+      "expected": "3ff6a09e667f3bcd",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_400fffffffffffff",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "400fffffffffffff"
+      ],
+      "expected": "3fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_4010000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "4010000000000000"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_4010000000000001",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "4010000000000001"
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_7fefffffffffffff",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "7fefffffffffffff"
+      ],
+      "expected": "5fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_7ff0000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_7ff0000000000001",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "7ff0000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_8000000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_8000000000000001",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_bff0000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "bff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_fff0000000000000",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "square_root_fff8000000000042",
+      "identity": "std::math::sqrt",
+      "inputs": [
+        "fff8000000000042"
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ],
   "mpfr": [

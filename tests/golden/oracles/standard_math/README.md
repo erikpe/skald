@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 175 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 194 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -107,3 +107,22 @@ compare retained sweep bytes and compact records with the rational definitions,
 round-trip exact encodings, and check the frozen halfway examples independently.
 The complete reference suite now has 16 tests. Compact metadata avoids duplicating
 all sweep rows in both JSON recipe and corpus; the native consumer owns the data.
+
+Square root adds 19 compact records and 12,972 native sweep rows. `square_root.py`
+uses integer square root of an exact scaled rational and compares squared midpoint
+bounds to choose nearest/ties-even encodings. It uses no host floating arithmetic,
+libm or MPFR. Independent tests certify each positive finite result against the
+squared midpoints of its adjacent binary64 encodings, round-trip exact squares,
+and check fixed roots such as sqrt(2), minimum subnormal and minimum normal.
+The native sweep covers all exponent fields and signs, zero/minimal/maximal
+fractions, neighbors of exact squares and 512 recurrence inputs seeded with 707.
+
+Regenerate with `python3 tests/golden/oracles/standard_math/square_root.py`;
+the general MPFR generator also updates this sweep. `make math-reference-test`
+checks retained bytes and records without MPFR. There are now 19 reference tests.
+Numerical NaNs are checked by classification, including all negative nonzero
+inputs; signed zeros and positive finite roots use exact bits.
+
+`exact_binary64.py` owns the shared rational decode/encode and power-of-two
+helpers used by rounding and square-root qualification. Family modules retain
+their own algorithms, case selection and retained-data consumers.

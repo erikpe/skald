@@ -10,6 +10,7 @@ pub enum Intrinsic {
     IoWrite,
     IoClose,
     MathAbs,
+    MathSqrt,
     MathSelection(MathSelection),
     MathRounding(MathRounding),
     F64Representation(F64Representation),

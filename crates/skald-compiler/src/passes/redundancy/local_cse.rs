@@ -214,7 +214,7 @@ fn expression_key(
     match *kind {
         MirRvalueKind::Unary { operation, operand } => {
             let family = match operation {
-                MirUnaryOperation::NegateF64 => return None,
+                MirUnaryOperation::NegateF64 | MirUnaryOperation::SqrtF64 => return None,
                 MirUnaryOperation::LogicalNotBool => LocalCseOperationFamily::BooleanUnary,
                 MirUnaryOperation::NegateI64 | MirUnaryOperation::BitwiseComplement(_) => {
                     LocalCseOperationFamily::IntegerUnary

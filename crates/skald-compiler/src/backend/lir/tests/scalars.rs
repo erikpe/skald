@@ -539,3 +539,43 @@ fn scalar_checks_and_evidence_are_explicit_unverified_obligations() {
         .unwrap();
     assert!(builder.finish().block(entry).unwrap().terminator.is_none());
 }
+
+#[test]
+fn square_root_schema_accepts_only_binary64_and_publishes_its_result_type() {
+    let plan = CheckedPlan::check(facts()).unwrap();
+    let mut builder = builder(&plan);
+    let entry = entry_block(&mut builder);
+    for datum in [
+        Constant::I64(4),
+        Constant::U64(4),
+        Constant::U8(4),
+        Constant::Bool(true),
+    ] {
+        let value = constant(&mut builder, entry, datum);
+        assert_eq!(
+            err(builder.append(
+                entry,
+                Operation::Unary {
+                    operation: UnaryOperation::SquareRoot,
+                    value
+                }
+            )),
+            BuildError::InvalidScalar
+        );
+    }
+    let value = constant(&mut builder, entry, Constant::F64(0x4010000000000000));
+    let output = builder
+        .append(
+            entry,
+            Operation::Unary {
+                operation: UnaryOperation::SquareRoot,
+                value,
+            },
+        )
+        .unwrap();
+    assert_eq!(output.len(), 1);
+    assert_eq!(
+        builder.finish().value(output[0]).unwrap().ty,
+        ScalarType::F64
+    );
+}

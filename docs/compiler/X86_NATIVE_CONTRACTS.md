@@ -93,6 +93,7 @@ greater or equal use above predicates, which already exclude unordered.
 | --- | --- | --- |
 | Raw binary64 constant: integer immediate then MOVQ | 2 | One 64-bit GPR |
 | Binary64 sign flip: MOVQ, sign-mask immediate, XOR, MOVQ | 4 | Two 64-bit GPRs; late flags |
+| Binary64 square root: SQRTSD | 1 | None; no integer flags clobbered |
 | Byte multiply: two zero extensions, 32-bit IMUL, low-byte move | 4 | Two 32-bit GPRs; late flags |
 | Parity-sensitive comparison: UCOMISD, two SETcc, byte combination | 4 | One byte GPR; late flags |
 
@@ -307,3 +308,26 @@ requires no thunks and rejects every thunk form explicitly. Whole-program select
 closure reconciles exact lower receipts after callable bodies are released.
 These witnesses establish selected publication; physical marshaling, TLS encoding
 and native execution are validated by their subsequent owners.
+
+## Scalar binary64 square root
+
+The shared unary square-root operation selects baseline SSE2 `sqrtsd`. Both
+operands are 64-bit scalar float representations in XMM registers. Source and
+result may share a register or use different registers; there is no tied operand,
+old low-lane destination read, scratch reservation, GPR clobber or EFLAGS clobber.
+Upper SIMD lanes are outside the scalar representation. The operation has no call,
+memory or allocation effects.
+
+Physical realization emits one dedicated square-root instruction. Independent
+recipe checking requires the exact allocated input/output registers and no extra
+arithmetic; encoding checking rejects GPRs and unavailable XMM register numbers.
+Formatting cannot substitute a string opcode or authorize publication. Existing
+placement, frame, preservation and physical receipt checks still apply.
+
+The language's default nearest/ties-even environment, masked floating exceptions
+and disabled flush-to-zero/denormals-are-zero preserve correctly rounded roots,
+including subnormal inputs and negative zero. Negative nonzero inputs and NaNs
+produce numerical NaNs without a language panic; payload/signaling bits are not
+promised. SQRTSD may update unexposed floating status flags, as ordinary floating
+arithmetic does. No environment mutation, higher ISA, reciprocal-root estimate,
+libm call or new runtime ABI is used.

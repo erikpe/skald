@@ -129,3 +129,10 @@ intrinsic fn _fract(x: f64) -> f64;
 public fn fract(x: f64) -> f64 {
     return _fract(x);
 }
+
+// Correctly rounded binary64 square root under the language's default environment.
+intrinsic fn _sqrt(x: f64) -> f64;
+
+public fn sqrt(x: f64) -> f64 {
+    return _sqrt(x);
+}

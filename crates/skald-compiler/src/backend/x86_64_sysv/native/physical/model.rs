@@ -110,6 +110,10 @@ pub(in crate::backend) enum Instruction {
         source: Register,
         destination: Register,
     },
+    SquareRoot {
+        source: Register,
+        destination: Register,
+    },
     DividendSignExtend,
     Divide {
         signed: bool,

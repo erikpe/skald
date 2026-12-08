@@ -3,7 +3,7 @@
 The current surface consists of `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts`, `std::math::abs` and all frozen `std::f64`
 representation helpers, plus pure sign/selection functions and ordinary `clamp`.
-Integral rounding and `fract` are also implemented; other numerical functions
+Integral rounding, `fract` and native `sqrt` are also implemented; other numerical functions
 are not implemented yet. See the [contract](../../../docs/language/MATH.md).
 
 `math.golden.toml` owns all sources here. The constants program imports the
@@ -105,3 +105,16 @@ Its dynamic `probe` must have no calls to math wrappers, float-to-integer conver
 SSE4.1 `roundsd` or floating-environment mutation. `fract` may use ordinary SSE2
 subtraction. Existing internal shift guards retain unreachable panic paths in both profiles; all generated counts are constant or masked
 within range. They are separate from an explicit cast in the probe's `main`.
+
+Square-root cases consume 12,972 encodings from `square_root_input.txt`, covering
+every exponent and both signs, zero/minimal/maximal fractions, square neighbors,
+nonfinite/domain values and 512 reproducible mantissa samples. Direct/function-value
+calls require exact result bits except numerical NaNs. Context cases cover live
+inputs across the root, nested roots, argument order, optional unwrapping, managed
+cleanup, statics and effectful lookalikes. A changed canonical wrapper retains its
+counter writes. Compile-fail cases reject manufactured/private/wrong-type leaves.
+
+Emit `square_root_probe.ska` with `--emit asm` under either MIR profile. Its dynamic
+`probe` must contain one `sqrtsd` and no calls. The constant-input root in `main`
+also remains a native `sqrtsd`; root calls must not reference math-runtime/libm
+symbols. Ordinary entry/ABI code elsewhere remains unchanged.

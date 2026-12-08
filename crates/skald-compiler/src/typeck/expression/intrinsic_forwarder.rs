@@ -25,6 +25,7 @@ pub(super) fn certified_intrinsic(
     }
     let (module, expected) = match wrapper.name.as_str() {
         "abs" => ("std::math", Intrinsic::MathAbs),
+        "sqrt" => ("std::math", Intrinsic::MathSqrt),
         "to_bits" => ("std::f64", Intrinsic::F64ToBits),
         "from_bits" => ("std::f64", Intrinsic::F64FromBits),
         name => {

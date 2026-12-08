@@ -26,5 +26,11 @@ fn main() -> i64 {
     result = truncate(-0.5);
     if (floating::to_bits(result) != 0x8000000000000000u) { return 10; }
     if (math::Effects.calls != 223) { return 11; }
+    var root: fn(f64) -> f64 = math::sqrt;
+    result = math::sqrt(4.0);
+    if (floating::to_bits(result) != 0x4000000000000000u) { return 12; }
+    result = root(9.0);
+    if (floating::to_bits(result) != 0x4008000000000000u) { return 13; }
+    if (math::Effects.calls != 2223) { return 14; }
     return 0;
 }

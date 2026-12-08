@@ -333,3 +333,55 @@ variants = ["default", "optimization-none"]
 
 [[test.run]]
 name = "baseline_rounding_without_wrapper_calls_or_integer_conversions"
+
+[[test]]
+name = "square_root"
+mode = "run"
+source = "square_root.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "correctly_rounded_bits_and_numerical_nan_domains"
+stdin = { file = "square_root_input.txt" }
+
+[[test]]
+name = "square_root_context"
+mode = "run"
+source = "square_root_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "order_cleanup_statics_nested_roots_and_ordinary_lookalikes"
+
+[[test]]
+name = "square_root_probe"
+mode = "run"
+source = "square_root_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "native_dynamic_and_constant_input_square_roots"
+
+[[test]]
+name = "spoof_sqrt"
+mode = "compile-fail"
+source = "spoof_sqrt.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic functions are reserved"
+
+[[test]]
+name = "private_sqrt"
+mode = "compile-fail"
+source = "private_sqrt.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_sqrt_type"
+mode = "compile-fail"
+source = "wrong_sqrt_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"

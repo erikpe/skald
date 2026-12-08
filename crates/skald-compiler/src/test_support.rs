@@ -219,6 +219,23 @@ pub(crate) fn lower_source_to_complete_final_mir_with_sources(
     })
 }
 
+/// Loads an explicit standard-library module closure for backend phase tests.
+pub(crate) fn lower_standard_library_source_to_complete_final_mir_with_sources(
+    text: &str,
+) -> FinalMirWithSources {
+    let (_workspace, graph) =
+        load_module_sources_with_standard_library("app", &[("app.ska", text)]);
+    let resolved = crate::resolve::resolve_module_graph(&graph);
+    assert_phase_succeeded("resolution", &resolved.diagnostics);
+    let checked = type_check(&resolved.program);
+    assert_phase_succeeded("type checking", &checked.diagnostics);
+    let hir = checked.hir.expect("successful type checking produces HIR");
+    FinalMirWithSources {
+        sources: graph.into_sources(),
+        mir: verify_final_mir(lower_hir_to_final_mir(&hir)).expect("complete standard-library MIR"),
+    }
+}
+
 /// Runs the mandatory MIR pipeline with the `None` optimization profile while
 /// retaining sources for backend trace tests.
 pub(crate) fn lower_source_to_minimal_final_mir_with_sources(

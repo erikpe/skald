@@ -167,6 +167,7 @@ impl BodyLowerer<'_> {
                 operation: match operation {
                     HirUnaryOperation::NegateI64 => MirUnaryOperation::NegateI64,
                     HirUnaryOperation::NegateF64 => MirUnaryOperation::NegateF64,
+                    HirUnaryOperation::SqrtF64 => MirUnaryOperation::SqrtF64,
                     HirUnaryOperation::LogicalNotBool => MirUnaryOperation::LogicalNotBool,
                     HirUnaryOperation::BitwiseComplement(integer) => {
                         MirUnaryOperation::BitwiseComplement(lower_integer_type(integer))

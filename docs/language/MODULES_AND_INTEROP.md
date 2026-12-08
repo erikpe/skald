@@ -198,6 +198,11 @@ The private rounding/fract leaves have exact `(f64) -> f64` signatures and
 ordinary public wrappers. They normalize to checked exponent/fraction operations,
 with exact finite subtraction for `fract`; they introduce no integer conversion
 or external symbol. All internal shift counts are valid for every input encoding.
+Private `std::math::_sqrt(x: f64) -> f64` sits behind ordinary public `sqrt`.
+It becomes a typed binary64 unary operation and baseline native square root;
+there is no external symbol or host-based constant evaluation. Negative-domain
+inputs yield NaN. Canonical declaration validation fixes private by-value operands
+and the exact result type; arbitrary externs gain no new purity.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

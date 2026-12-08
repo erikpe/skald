@@ -103,6 +103,12 @@ pub(super) fn check(
         Opcode::Unary {
             operation, input, ..
         } => match operation {
+            UnaryOperation::SquareRoot => {
+                c.expect(Instruction::SquareRoot {
+                    source: reg(0)?,
+                    destination: reg(1)?,
+                })?;
+            }
             UnaryOperation::LogicalNot => {
                 c.expect(Instruction::Compare {
                     float: false,

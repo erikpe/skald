@@ -1018,3 +1018,21 @@ fn missing_constant_facts_are_unsupported_without_guessing() {
         PrimitiveEvaluation::Unsupported
     );
 }
+
+#[test]
+fn square_root_stays_executable_for_all_constant_classes() {
+    for bits in [
+        0,
+        0x8000000000000000,
+        1,
+        0x4010000000000000,
+        0xbff0000000000000,
+        0x7ff0000000000000,
+        0x7ff0000000000001,
+    ] {
+        assert_eq!(
+            evaluate_unary(MirUnaryOperation::SqrtF64, PrimitiveConstant::F64Bits(bits)),
+            PrimitiveEvaluation::Unsupported
+        );
+    }
+}

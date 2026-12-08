@@ -234,3 +234,10 @@ preserve specified zero signs, handle subnormals/nonfinites and leave already
 integral large values unchanged. Baseline bit/primitive lowering needs no libm,
 SSE4.1 or floating-environment changes. Integer conversion remains a separate
 explicit checked cast. See the [rounding contract](../docs/language/MATH.md#rounding-and-fractional-parts).
+
+`std::math::sqrt(x: f64) -> f64` is implemented as correctly rounded native
+binary64 square root. It preserves negative zero, handles subnormal inputs, and
+returns NaN for negative nonzero inputs. Its ordinary wrapper supports function
+values; certified direct calls use baseline SSE2 `sqrtsd` without a wrapper/runtime
+call or libm dependency. Constant inputs retain native execution. See the
+[root contract](../docs/language/MATH.md#roots-magnitude-and-fused-arithmetic).

@@ -196,6 +196,7 @@ impl<'types> HirDumper<'types> {
                 let operation = match operation {
                     HirUnaryOperation::NegateI64 => "NegateI64".to_owned(),
                     HirUnaryOperation::NegateF64 => "NegateF64".to_owned(),
+                    HirUnaryOperation::SqrtF64 => "SqrtF64".to_owned(),
                     HirUnaryOperation::LogicalNotBool => "LogicalNotBool".to_owned(),
                     HirUnaryOperation::BitwiseComplement(integer) => {
                         format!("BitwiseComplement.{}", integer.name())

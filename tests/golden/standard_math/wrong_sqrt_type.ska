@@ -1,0 +1,2 @@
+from std::math import sqrt;
+fn main() -> i64 { var result: f64 = sqrt(4); return 0; }

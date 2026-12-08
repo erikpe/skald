@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M06 complete; M07 is next.
+Status: in progress; M00–M07 complete; M08 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -106,7 +106,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M04 — Binary64 classification, navigation and total comparison
 - [x] M05 — Sign, selection and clamp policies
 - [x] M06 — Integral rounding and fractional parts
-- [ ] M07 — Native correctly rounded square root
+- [x] M07 — Native correctly rounded square root
 - [ ] M08 — Strict math runtime/linkage and fused multiply-add
 - [ ] M09 — Exact floating remainders
 - [ ] M10 — Binary decomposition and scaling
@@ -465,13 +465,13 @@ retained data have permanent owners and replayable validation.
 **Purpose:** add a real native floating math instruction under the full checked
 target pipeline before introducing runtime-backed math.
 
-- [ ] Add the private sqrt leaf and ordinary public wrapper with typed verified
+- [x] Add the private sqrt leaf and ordinary public wrapper with typed verified
   semantics, native instruction recipes and independent physical checks.
-- [ ] Specify scalar register operands/clobbers, result production and the
+- [x] Specify scalar register operands/clobbers, result production and the
   existing default binary64 environment; retain -0 and subnormal behavior.
-- [ ] Keep NaN-domain results executable. Do not add host-based constant folding
+- [x] Keep NaN-domain results executable. Do not add host-based constant folding
   or reciprocal-square-root approximations.
-- [ ] Update native/compiler/language documentation together.
+- [x] Update native/compiler/language documentation together.
 
 **Tests:** independent rounded results including tiny/subnormal/boundary inputs,
 negative-domain NaNs and -0; malformed recipes, direct/indirect calls, and
@@ -479,6 +479,48 @@ assembly checks requiring no runtime/wrapper call for direct sqrt.
 
 **Exit criteria:** direct sqrt uses baseline native binary64 square root and
 passes exact reference cases through the checked pipeline.
+
+M07 completion evidence (2026-12-08; task baseline `9cadd5ca`; changes
+awaiting manual commit): the private canonical sqrt leaf and ordinary public
+wrapper execute through typed HIR/MIR unary operations and an exact shared LIR
+binary64 signature. Certified direct calls evaluate their input once and bypass
+the wrapper; function values retain the ordinary body and calling convention.
+Constant evaluation explicitly leaves roots executable, algebraic involution
+elimination excludes sqrt and existing floating CSE exclusions are retained.
+No host folding, reciprocal-root approximation, numerical-domain trap, runtime
+adapter or linkage change was introduced.
+
+Native selection publishes independent 64-bit XMM input/output operands without
+a tie, scratch, general flag clobber or call effect. One fixed-binary64 physical
+cell formats baseline SSE2 `sqrtsd`. Independent selected and physical checks
+reject wrong types/widths, register banks/numbers, extraneous clobbers, substituted
+arithmetic and incorrect allocated input/output associations. Ordinary placement,
+frame, preservation and publication checks remain intact. Source sqrt semantics
+retain signed zero/subnormal behavior and numerical NaN domains under the existing
+nearest/ties-even environment; NaN payload/signaling bits remain unspecified.
+
+Independent integer/rational tooling supplies 19 compact records and 12,972 native
+sweep inputs, covering every exponent/sign, zero/minimal/maximal fractions, exact
+square neighbors and 512 reproducible mantissa samples. Neighboring-encoding squared
+midpoint certificates independently validate every positive finite oracle result.
+All inputs execute through direct and function-value calls in three profiles.
+Context cases cover live inputs, nested roots, statics, argument effects, optional
+unwrapping, managed cleanup, changed-wrapper effects and ordinary lookalikes;
+negative cases reject spoofed/private/wrong-type leaf use.
+
+`make check` passed with 3,309 compiler unit tests and 1,559 golden leaves,
+including 82 math leaves and no stage failures. `make msrv-check`, all 19 reference
+checks, documentation and whitespace checks pass. Both MIR profiles emit one
+`sqrtsd` and no calls in the dynamic probe, with a second native instruction for
+the constant-input call. The general reference corpus contains 194 records.
+
+Living API/compiler/native contracts and indexes reflect current availability.
+Exact binary64 rational helpers are shared by the independent oracles; backend
+tests can now load an explicit standard-library module closure through a shared
+fixture without synthesizing fake math IR. These permanent utilities replace
+local coupling/duplication; no temporary scaffold or new independent discovery
+remains pending. Earlier discoveries retain their post-roadmap scope, with the
+rounding evidence baseline updated to its committed boundary.
 
 ### M08 — Strict math runtime/linkage and fused multiply-add
 

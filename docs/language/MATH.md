@@ -1,16 +1,16 @@
 # Standard Scalar Math
 
-Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract
-and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
+Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract,
+sqrt and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
 is implemented through a private sign-bit-clearing intrinsic.
 `std::f64` classification/sign predicates, adjacent-value navigation and total
 comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
-`max_number`, `clamp`, all five rounding functions and `fract` are implemented in
-`std::math`. Other numerical functions remain unavailable. Canonical direct calls
-to pure rounding, sign/selection and representation
+`max_number`, `clamp`, all five rounding functions, `fract` and native `sqrt` are
+implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
+to pure sqrt, rounding, sign/selection and representation
 helpers and abs/to_bits/from_bits expand only when their bodies are certified
 primitive forwarders. Ordinary function values and changed-body calls retain their
 existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
@@ -37,7 +37,7 @@ is proposed. Use descriptive names for the two different floating remainders
 and rounding tie policies.
 
 Illustrative future source: constants and representation helpers are implemented;
-this example also calls `hypot` and `sqrt`, which remain unavailable:
+this example also calls `hypot`, which remains unavailable:
 
 ```ska
 import std::math as math;
@@ -309,7 +309,14 @@ result type.
 
 `sqrt` is correctly rounded under the existing nearest, ties-to-even model.
 It preserves either zero, returns positive infinity for positive infinity,
-and NaN for negative nonzero values. `cbrt` is the real cube root, including
+and NaN for negative nonzero values. The implemented ordinary function supports
+function values and certified direct lowering to baseline SSE2 `sqrtsd` on x86-64.
+It requires no wrapper/runtime call, libm linkage, reciprocal-root approximation or
+floating-environment mutation for direct calls. NaN encodings remain unspecified;
+negative-domain values return NaN rather than panicking. Constant inputs remain
+executable native square roots rather than using a host constant folder.
+
+`cbrt` is the real cube root, including
 negative inputs, and preserves signed zero and signed infinity.
 
 `hypot` returns a nonnegative result, positive zero for two zeros, and positive

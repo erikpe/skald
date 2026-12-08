@@ -1,0 +1,25 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_true, assert_eq_i64, assert_eq_u64;
+
+fn check(actual: f64, ref expected: Str) -> unit {
+    if (expected == "nan") { assert_true(f::is_nan(actual)); }
+    else { assert_eq_u64(f::to_bits(actual), expected.to_u64()!); }
+}
+fn main() -> i64 {
+    var root: fn(f64) -> f64 = m::sqrt;
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "square-root-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (index in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[index].split("|");
+        var x: f64 = f::from_bits(fields[0].to_u64()!);
+        check(m::sqrt(x), fields[1]);
+        check(root(x), fields[1]);
+    }
+    return 0;
+}

@@ -333,6 +333,7 @@ impl HirCallArgument {
 pub enum HirUnaryOperation {
     NegateI64,
     NegateF64,
+    SqrtF64,
     LogicalNotBool,
     BitwiseComplement(HirIntegerType),
 }
@@ -341,7 +342,7 @@ impl HirUnaryOperation {
     pub const fn operand_type(self) -> Type {
         match self {
             Self::NegateI64 => Type::I64,
-            Self::NegateF64 => Type::F64,
+            Self::NegateF64 | Self::SqrtF64 => Type::F64,
             Self::LogicalNotBool => Type::Bool,
             Self::BitwiseComplement(integer) => integer.operand_type(),
         }

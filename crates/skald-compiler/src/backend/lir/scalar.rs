@@ -36,6 +36,7 @@ impl Constant {
 #[cfg_attr(not(test), allow(dead_code))]
 pub(in crate::backend) enum UnaryOperation {
     Negate,
+    SquareRoot,
     Complement,
     LogicalNot,
 }

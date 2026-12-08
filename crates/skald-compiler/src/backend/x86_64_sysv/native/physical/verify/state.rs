@@ -263,6 +263,7 @@ fn run(
                 Instruction::Unary { destination, .. }
                 | Instruction::Set { destination, .. }
                 | Instruction::Convert { destination, .. }
+                | Instruction::SquareRoot { destination, .. }
                 | Instruction::RipAddress { destination, .. }
                 | Instruction::TraceTlsLoad { destination, .. } => state.write(destination, None),
                 Instruction::TraceTlsStore { .. } => Ok(()),

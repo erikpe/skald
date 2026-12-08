@@ -79,7 +79,12 @@ impl Inputs<'_, '_, '_, '_> {
             Opcode::Unary {
                 operation, input, ..
             } => {
-                if *operation == UnaryOperation::LogicalNot {
+                if *operation == UnaryOperation::SquareRoot {
+                    code.push(Instruction::SquareRoot {
+                        source: r(0)?,
+                        destination: r(1)?,
+                    });
+                } else if *operation == UnaryOperation::LogicalNot {
                     code.push(Instruction::Compare {
                         float: false,
                         bits: bits(0),

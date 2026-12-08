@@ -35,7 +35,7 @@ but this broader compiler change is not required for sign/selection correctness.
 
 ## Proven internal shift bounds
 
-Evidence baseline: `f53b9c2a` plus the uncommitted rounding implementation.
+Evidence baseline: `9cadd5ca` (committed rounding implementation).
 Priority: medium; implement after math delivery.
 Likely owners: MIR shift-range proof/discharge, shared LIR checked-operation
 publication and independent verification; target lowering only where needed.
