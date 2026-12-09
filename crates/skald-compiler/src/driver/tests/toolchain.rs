@@ -291,6 +291,8 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_
         ("acos", "1.0", "0u"),
         ("atan", "0.0", "0u"),
         ("sinh", "0.0", "0u"),
+        ("erf", "0.0", "0u"),
+        ("erfc", "0.0", "0x3ff0000000000000u"),
         ("cosh", "0.0", "0x3ff0000000000000u"),
         ("tanh", "0.0", "0u"),
         ("asinh", "0.0", "0u"),

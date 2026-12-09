@@ -11,7 +11,7 @@ PANIC_OBJECT := $(BUILD_DIR)/panic.o
 IO_OBJECT := $(BUILD_DIR)/io.o
 MATH_OBJECT := $(BUILD_DIR)/math.o
 # Keep primitive adapters as libm calls, even with host ISA flags.
-MATH_LIBM_FUNCTIONS := sinh cosh tanh asinh acosh atanh asin acos atan atan2 sin cos tan cbrt hypot pow fma fmod remainder scalbn exp exp2 expm1 log log2 log10 log1p
+MATH_LIBM_FUNCTIONS := erf erfc sinh cosh tanh asinh acosh atanh asin acos atan atan2 sin cos tan cbrt hypot pow fma fmod remainder scalbn exp exp2 expm1 log log2 log10 log1p
 MATH_CFLAGS := $(RUNTIME_CFLAGS) -ffp-contract=off $(addprefix -fno-builtin-,$(MATH_LIBM_FUNCTIONS))
 MATH_LDLIBS := -lm
 UNSAFE_MATH_FLAGS := $(filter -ffast-math -Ofast -ffinite-math-only -fno-signed-zeros -fassociative-math -freciprocal-math -funsafe-math-optimizations,$(CFLAGS))
@@ -122,6 +122,7 @@ $(MATH_TEST_BINARY): $(MATH_TEST_SOURCE) \
 	$(TEST_DIR)/trigonometry_reference_cases.h \
 	$(TEST_DIR)/inverse_angles_reference_cases.h \
 	$(TEST_DIR)/hyperbolic_reference_cases.h \
+	$(TEST_DIR)/error_functions_reference_cases.h \
 	$(ARCHIVE) \
 	include/skald_math.h
 	$(CC) $(MATH_CFLAGS) $(MATH_TEST_SOURCE) $(ARCHIVE) $(MATH_LDLIBS) -o $(MATH_TEST_BINARY)

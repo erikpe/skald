@@ -1,0 +1,47 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+class State { static order: i64 = 0; init() {} }
+class Startup {
+    static a: f64 = m::erf(input(1, -0.0));
+    static b: f64 = m::erfc(input(2, 0.0));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 4; }
+}
+fn input(digit: i64, value: f64) -> f64 { State.order = State.order * 10 + digit; return value; }
+fn optional(digit: i64, value: f64) -> f64? { return input(digit, value); }
+fn preserve(x: f64) -> f64 {
+    var live: f64 = x + 1.0;
+    return live + m::erf(x) + m::erfc(x) + live;
+}
+public fn erfc(x: f64) -> f64 { State.order = State.order + 1000; return x; }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.a), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(Startup.b), f::to_bits(1.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::fma(m::erf(input(1, 0.0)), m::erfc(optional(2, 0.0)!), input(3, 0.0))), 0u);
+    assert_eq_i64(State.order, 123);
+    State.order = 0;
+    var complement: fn(f64) -> f64 = m::erfc;
+    assert_eq_u64(f::to_bits(complement(input(1, 0.0))), f::to_bits(1.0));
+    assert_eq_i64(State.order, 1);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::erf(Scalar(-0.0).value)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::erfc(Scalar(0.0).value)), f::to_bits(1.0));
+    assert_eq_i64(State.order, 44);
+    assert_eq_u64(f::to_bits(m::erf(m::erf(-0.0))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::erfc(m::erf(-0.0))), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(preserve(0.0)), f::to_bits(3.0));
+    // Independently certified adjacent inputs straddle rounded positive zero.
+    assert_true(m::erfc(f::from_bits(0x403b39dc41e48bfcu)) > 0.0);
+    assert_eq_u64(f::to_bits(complement(f::from_bits(0x403b39dc41e48bfdu))), 0u);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(erfc(2.0)), f::to_bits(2.0));
+    assert_eq_i64(State.order, 1000);
+    return 0;
+}

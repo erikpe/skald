@@ -65,6 +65,8 @@ impl CallableChecker<'_, '_> {
                 | crate::intrinsic::Intrinsic::MathCos
                 | crate::intrinsic::Intrinsic::MathTan
                 | crate::intrinsic::Intrinsic::MathCbrt
+                | crate::intrinsic::Intrinsic::MathErf
+                | crate::intrinsic::Intrinsic::MathErfc
                 | crate::intrinsic::Intrinsic::MathHypot
                 | crate::intrinsic::Intrinsic::MathPow
                 | crate::intrinsic::Intrinsic::MathFma
@@ -196,12 +198,20 @@ impl CallableChecker<'_, '_> {
                                     right: Box::new(x),
                                 }
                             }
-                            crate::intrinsic::Intrinsic::MathSin
+                            crate::intrinsic::Intrinsic::MathErf
+                            | crate::intrinsic::Intrinsic::MathErfc
+                            | crate::intrinsic::Intrinsic::MathSin
                             | crate::intrinsic::Intrinsic::MathCos
                             | crate::intrinsic::Intrinsic::MathTan => {
                                 let [operand]: [HirExpression; 1] =
-                                    operands.try_into().expect("validated trigonometric arity");
+                                    operands.try_into().expect("validated scalar math arity");
                                 let operation = match intrinsic {
+                                    crate::intrinsic::Intrinsic::MathErf => {
+                                        HirUnaryOperation::ErfF64
+                                    }
+                                    crate::intrinsic::Intrinsic::MathErfc => {
+                                        HirUnaryOperation::ErfcF64
+                                    }
                                     crate::intrinsic::Intrinsic::MathSin => {
                                         HirUnaryOperation::SinF64
                                     }
@@ -211,7 +221,7 @@ impl CallableChecker<'_, '_> {
                                     crate::intrinsic::Intrinsic::MathTan => {
                                         HirUnaryOperation::TanF64
                                     }
-                                    _ => unreachable!("matched trigonometric family"),
+                                    _ => unreachable!("matched scalar math family"),
                                 };
                                 HirExpressionKind::Unary {
                                     operation,

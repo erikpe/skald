@@ -231,6 +231,12 @@ impl<'plan> Lowerer<'plan, '_> {
                     self.math_call(RuntimeService::MathTan, &[*operand])?
                 }
 
+                MirUnaryOperation::ErfF64 => {
+                    self.math_call(RuntimeService::MathErf, &[*operand])?
+                }
+                MirUnaryOperation::ErfcF64 => {
+                    self.math_call(RuntimeService::MathErfc, &[*operand])?
+                }
                 MirUnaryOperation::CbrtF64 => {
                     self.math_call(RuntimeService::MathCbrt, &[*operand])?
                 }
@@ -329,6 +335,8 @@ fn unary(operation: MirUnaryOperation) -> Result<UnaryOperation, LowerError> {
         | MirUnaryOperation::CosF64
         | MirUnaryOperation::TanF64
         | MirUnaryOperation::CbrtF64
+        | MirUnaryOperation::ErfF64
+        | MirUnaryOperation::ErfcF64
         | MirUnaryOperation::ExpF64
         | MirUnaryOperation::Exp2F64
         | MirUnaryOperation::ExpM1F64

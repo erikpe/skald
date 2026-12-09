@@ -178,6 +178,8 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
                 MirUnaryOperation::SinF64 => "sin.f64".to_owned(),
                 MirUnaryOperation::CosF64 => "cos.f64".to_owned(),
                 MirUnaryOperation::TanF64 => "tan.f64".to_owned(),
+                MirUnaryOperation::ErfF64 => "erf.f64".to_owned(),
+                MirUnaryOperation::ErfcF64 => "erfc.f64".to_owned(),
                 MirUnaryOperation::CbrtF64 => "cbrt.f64".to_owned(),
                 MirUnaryOperation::SqrtF64 => "sqrt.f64".to_owned(),
                 MirUnaryOperation::ExpF64 => "exp.f64".to_owned(),

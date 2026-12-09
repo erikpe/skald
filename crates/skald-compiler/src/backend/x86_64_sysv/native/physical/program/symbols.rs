@@ -231,6 +231,8 @@ fn runtime_symbol(service: crate::backend::plan::RuntimeService) -> &'static str
         MathCos => "ska_rt_math_cos",
         MathTan => "ska_rt_math_tan",
         MathCbrt => "ska_rt_math_cbrt",
+        MathErf => "ska_rt_math_erf",
+        MathErfc => "ska_rt_math_erfc",
         MathHypot => "ska_rt_math_hypot",
         MathPow => "ska_rt_math_pow",
         MathFma => "ska_rt_math_fma",

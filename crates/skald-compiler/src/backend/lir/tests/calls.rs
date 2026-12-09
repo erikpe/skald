@@ -385,6 +385,8 @@ fn math_runtime_calls_have_exact_binary64_shapes_and_only_call_effect() {
         (RuntimeService::MathCos, 1),
         (RuntimeService::MathTan, 1),
         (RuntimeService::MathCbrt, 1),
+        (RuntimeService::MathErf, 1),
+        (RuntimeService::MathErfc, 1),
         (RuntimeService::MathHypot, 2),
         (RuntimeService::MathPow, 2),
         (RuntimeService::MathFma, 3),

@@ -260,3 +260,22 @@ squaring, exp/log composition, conversion or x87 approximation. The [family
 qualification](../oracles/standard_math/HYPERBOLIC_QUALIFICATION.md) owns native
 observations and capture commands; the ordinary gates use retained independent
 expectations without loading MPFR.
+
+Error-function consumers replay 3,760 cases, including the two original
+foundation records, through direct and function-value calls in three profiles.
+Both signs, tiny inputs, signed zeros/nonfinite endpoints, ordinary values,
+positive/negative tails, gradual underflow and final zero enforce the four-step
+finite budget and exact classifications/signs. Erf/erfc ranges are checked
+separately. Context cases cover statics, optional control effects, single
+evaluation, managed cleanup, nesting, live values across native calls, changed
+wrappers and ordinary lookalikes. Negative cases reject manufactured, private
+and wrong-type leaves.
+
+Adjacent MPFR-certified inputs at `0x403b39dc41e48bfc` and `0x403b39dc41e48bfd`
+straddle erfc's first rounded zero. Native/source cases retain the exact zero
+boundary without requiring universal correct rounding of nonzero finite results.
+Emit `error_functions_probe.ska` under either profile: its dynamic scalar body
+must contain exactly one call each to `ska_rt_math_erf` and `_erfc`, without
+wrapper/allocator calls, subtractive complement, conversion or x87 approximation.
+The [family evidence](../oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md)
+records all observations and the necessary native underflow correction.

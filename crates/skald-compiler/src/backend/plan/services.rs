@@ -46,6 +46,8 @@ pub(in crate::backend) fn service_signature(service: RuntimeService) -> Signatur
         | RuntimeService::MathCos
         | RuntimeService::MathTan
         | RuntimeService::MathCbrt
+        | RuntimeService::MathErf
+        | RuntimeService::MathErfc
         | RuntimeService::MathExp
         | RuntimeService::MathExp2
         | RuntimeService::MathExpM1
@@ -114,6 +116,8 @@ pub(in crate::backend) fn service_effects<O: Copy + Ord>(service: RuntimeService
         | RuntimeService::MathCos
         | RuntimeService::MathTan
         | RuntimeService::MathCbrt
+        | RuntimeService::MathErf
+        | RuntimeService::MathErfc
         | RuntimeService::MathExp
         | RuntimeService::MathExp2
         | RuntimeService::MathExpM1

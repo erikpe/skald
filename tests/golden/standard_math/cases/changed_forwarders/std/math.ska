@@ -145,3 +145,8 @@ intrinsic fn _acosh(x: f64) -> f64;
 public fn acosh(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _acosh(x); }
 intrinsic fn _atanh(x: f64) -> f64;
 public fn atanh(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _atanh(x); }
+
+intrinsic fn _erf(x: f64) -> f64;
+public fn erf(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _erf(x); }
+intrinsic fn _erfc(x: f64) -> f64;
+public fn erfc(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _erfc(x); }

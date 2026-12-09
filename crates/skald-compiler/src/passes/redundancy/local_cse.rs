@@ -227,6 +227,8 @@ fn expression_key(
                 | MirUnaryOperation::SinF64
                 | MirUnaryOperation::CosF64
                 | MirUnaryOperation::TanF64
+                | MirUnaryOperation::ErfF64
+                | MirUnaryOperation::ErfcF64
                 | MirUnaryOperation::CbrtF64
                 | MirUnaryOperation::SqrtF64
                 | MirUnaryOperation::ExpF64
@@ -518,6 +520,8 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
                 | MirUnaryOperation::SinF64
                 | MirUnaryOperation::CosF64
                 | MirUnaryOperation::TanF64
+                | MirUnaryOperation::ErfF64
+                | MirUnaryOperation::ErfcF64
                 | MirUnaryOperation::CbrtF64
                 | MirUnaryOperation::SqrtF64
                 | MirUnaryOperation::ExpF64

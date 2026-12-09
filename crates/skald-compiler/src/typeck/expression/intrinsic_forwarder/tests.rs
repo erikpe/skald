@@ -595,3 +595,39 @@ fn hyperbolic_certification_requires_each_exact_leaf_and_original_operand() {
         }
     }
 }
+
+#[test]
+fn error_function_certification_requires_each_exact_leaf_and_original_operand() {
+    use crate::test_support::CANONICAL_MATH_SOURCE;
+    for (name, intrinsic) in [("erf", Intrinsic::MathErf), ("erfc", Intrinsic::MathErfc)] {
+        let original = format!("return _{name}(x);");
+        for (body, expected) in [
+            (original.clone(), Some(intrinsic)),
+            (format!("return _{name}(-x);"), None),
+            (
+                format!("return _{}(x);", if name == "erf" { "erfc" } else { "erf" }),
+                None,
+            ),
+        ] {
+            let source = CANONICAL_MATH_SOURCE.replace(&original, &body);
+            let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+                "app",
+                &[("app.ska", "import std::math; fn main()->i64{return 0;}")],
+                &[("std/math.ska", &source)],
+            );
+            let resolved = resolve_module_graph(&graph);
+            assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+            let wrapper = resolved
+                .program
+                .declarations
+                .iter()
+                .find(|f| f.name == name)
+                .unwrap();
+            assert_eq!(
+                certified_intrinsic(&resolved.program, wrapper.id),
+                expected,
+                "{name}: {body}"
+            );
+        }
+    }
+}

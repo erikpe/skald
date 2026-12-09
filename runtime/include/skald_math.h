@@ -57,4 +57,8 @@ double ska_rt_math_asinh(double x);
 double ska_rt_math_acosh(double x);
 double ska_rt_math_atanh(double x);
 
+/* Error function and independently evaluated complementary tails. */
+double ska_rt_math_erf(double x);
+double ska_rt_math_erfc(double x);
+
 #endif

@@ -27,6 +27,8 @@ ska_rt_math_atanh
 ska_rt_math_cbrt
 ska_rt_math_cos
 ska_rt_math_cosh
+ska_rt_math_erf
+ska_rt_math_erfc
 ska_rt_math_exp
 ska_rt_math_exp2
 ska_rt_math_exp_m1

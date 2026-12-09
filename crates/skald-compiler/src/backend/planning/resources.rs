@@ -115,6 +115,8 @@ fn declare_runtime_services(facts: &mut PlanFacts) -> Result<(), PlanError> {
         RuntimeService::IoClose,
         RuntimeService::MathFma,
         RuntimeService::MathCbrt,
+        RuntimeService::MathErf,
+        RuntimeService::MathErfc,
         RuntimeService::MathSin,
         RuntimeService::MathAtan2,
         RuntimeService::MathAsin,

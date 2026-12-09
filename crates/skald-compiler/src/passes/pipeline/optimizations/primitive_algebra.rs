@@ -287,6 +287,8 @@ fn unary_replacement(
         | (MirUnaryOperation::SinF64, _)
         | (MirUnaryOperation::CosF64, _)
         | (MirUnaryOperation::TanF64, _)
+        | (MirUnaryOperation::ErfF64, _)
+        | (MirUnaryOperation::ErfcF64, _)
         | (MirUnaryOperation::CbrtF64, _)
         | (MirUnaryOperation::SqrtF64, _)
         | (MirUnaryOperation::NegateF64, _)

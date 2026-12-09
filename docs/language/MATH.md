@@ -5,9 +5,9 @@ owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
 family, real cube root, safe magnitude, floating real power, forward trigonometry,
-paired sine/cosine, angle conversions, inverse trigonometry and the complete
-hyperbolic/inverse hyperbolic family are implemented.
-Other numerical families remain unavailable.
+paired sine/cosine, angle conversions, inverse trigonometry, the complete
+hyperbolic/inverse hyperbolic family and both error functions are implemented.
+Specified integer exponentiation remains unavailable.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
 source statics and inline values. Functions remain addressable through ordinary
@@ -531,6 +531,22 @@ inputs; it does not promise universal correct rounding or shared last bits.
 either zero to 1.0, negative infinity to 2.0 and positive infinity to positive
 zero. Both propagate NaN. Their stable evaluation, particularly the positive
 tail of `erfc`, makes them useful foundations for later probability libraries.
+Erf stays in `[-1,1]` and erfc in `[0,2]`, including positive zero after final
+underflow. All finite results follow the four-step qualification policy, with
+classes and zero signs checked before numerical distance.
+
+Both functions are implemented through separate strict scalar adapters, with
+explicit zero/NaN/infinity handling. Finite erfc uses its own native algorithm;
+it is not computed as `1 - erf(x)`. A narrowly certified positive-zero cutoff
+corrects native double rounding at the erfc underflow boundary: the first
+binary64 input whose mathematical result rounds to zero has bits
+`0x403b39dc41e48bfd`. Independent directed enclosures at that input and its
+predecessor establish the cutoff, and decreasing erfc remains rounded zero
+above it. Remaining finite evaluation uses the corresponding libm function.
+There is no general clamping or claim of universal correct rounding.
+The [error-function qualification](../../tests/golden/oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md)
+owns the retained tail, gradual-underflow, cutoff and range evidence. Certified
+direct calls and ordinary function values preserve changed wrapper effects.
 
 ### Remainders and binary decomposition
 

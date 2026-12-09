@@ -208,6 +208,8 @@ impl<'types> HirDumper<'types> {
                     HirUnaryOperation::SinF64 => "SinF64".to_owned(),
                     HirUnaryOperation::CosF64 => "CosF64".to_owned(),
                     HirUnaryOperation::TanF64 => "TanF64".to_owned(),
+                    HirUnaryOperation::ErfF64 => "ErfF64".to_owned(),
+                    HirUnaryOperation::ErfcF64 => "ErfcF64".to_owned(),
                     HirUnaryOperation::CbrtF64 => "CbrtF64".to_owned(),
                     HirUnaryOperation::SqrtF64 => "SqrtF64".to_owned(),
                     HirUnaryOperation::ExpF64 => "ExpF64".to_owned(),

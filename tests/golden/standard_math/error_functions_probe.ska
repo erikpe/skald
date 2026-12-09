@@ -1,0 +1,4 @@
+import std::math as m;
+from std::f64 import to_bits;
+fn scalar(x: f64) -> f64 { return m::erf(x) + m::erfc(x); }
+fn main() -> i64 { if (to_bits(scalar(0.0)) != to_bits(1.0)) { return 1; } return 0; }

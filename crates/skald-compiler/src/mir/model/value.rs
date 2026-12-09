@@ -387,6 +387,8 @@ pub enum MirUnaryOperation {
 
     CosF64,
     TanF64,
+    ErfF64,
+    ErfcF64,
 
     ExpF64,
     Exp2F64,
@@ -419,6 +421,8 @@ impl MirUnaryOperation {
             | Self::AtanhF64
             | Self::CosF64
             | Self::TanF64
+            | Self::ErfF64
+            | Self::ErfcF64
             | Self::ExpF64
             | Self::Exp2F64
             | Self::ExpM1F64

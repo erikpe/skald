@@ -191,6 +191,8 @@ impl BodyLowerer<'_> {
                     HirUnaryOperation::SinF64 => MirUnaryOperation::SinF64,
                     HirUnaryOperation::CosF64 => MirUnaryOperation::CosF64,
                     HirUnaryOperation::TanF64 => MirUnaryOperation::TanF64,
+                    HirUnaryOperation::ErfF64 => MirUnaryOperation::ErfF64,
+                    HirUnaryOperation::ErfcF64 => MirUnaryOperation::ErfcF64,
                     HirUnaryOperation::CbrtF64 => MirUnaryOperation::CbrtF64,
                     HirUnaryOperation::SqrtF64 => MirUnaryOperation::SqrtF64,
                     HirUnaryOperation::ExpF64 => MirUnaryOperation::ExpF64,

@@ -34,6 +34,8 @@ pub(super) fn certified_intrinsic(
         "atan" => ("std::math", Intrinsic::MathAtan),
         "atan2" => ("std::math", Intrinsic::MathAtan2),
         "sin" => ("std::math", Intrinsic::MathSin),
+        "erf" => ("std::math", Intrinsic::MathErf),
+        "erfc" => ("std::math", Intrinsic::MathErfc),
         "cos" => ("std::math", Intrinsic::MathCos),
         "tan" => ("std::math", Intrinsic::MathTan),
         "cbrt" => ("std::math", Intrinsic::MathCbrt),

@@ -130,6 +130,8 @@ pub(super) fn validate(
     }
     for (name, intrinsic) in [
         ("sin", Intrinsic::MathSin),
+        ("erf", Intrinsic::MathErf),
+        ("erfc", Intrinsic::MathErfc),
         ("cos", Intrinsic::MathCos),
         ("tan", Intrinsic::MathTan),
     ] {

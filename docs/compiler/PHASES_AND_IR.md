@@ -4459,3 +4459,21 @@ squaring, exp/log composition or new aggregate ABI is introduced. The [math
 contract](../language/MATH.md#hyperbolic-and-error-functions) and [qualification
 evidence](../../tests/golden/oracles/standard_math/HYPERBOLIC_QUALIFICATION.md)
 own domains, finite budgets, ranges and retained observations.
+
+## Error functions and complementary tails
+
+Canonical private error-function leaves have exact by-value `f64 -> f64`
+signatures and distinct `ErfF64`/`ErfcF64` unary HIR/MIR operations. Independent
+operand/result verification, evaluation snapshots, identity traversal, static/
+retention analysis and liveness reuse existing unary owners. Primitive folding,
+algebraic rewriting and floating CSE leave the operations executable. Forwarder
+certification requires the corresponding leaf and unchanged original operand;
+changed public bodies remain ordinary effectful calls and support function values.
+
+Each operation lowers to one checked pure runtime call with existing binary64
+ABI transfer and caller-clobber handling. Separate C erf/erfc algorithms preserve
+small complementary tails. Adapters own specified classes/zero signs and the
+independently certified erfc zero cutoff described by the [math contract](../language/MATH.md#hyperbolic-and-error-functions).
+No subtractive composition, new aggregate ABI or compiler-native approximation
+is introduced. [Retained qualification](../../tests/golden/oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md)
+checks the finite budget, result ranges and exact final-zero behavior.

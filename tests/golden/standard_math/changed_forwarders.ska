@@ -194,5 +194,16 @@ fn main() -> i64 {
     result = atanh_value(-0.0);
     if (floating::to_bits(result) != 0x8000000000000000u) { return 84; }
     if (math::Effects.calls != 22222297) { return 85; }
+    var erf_value: fn(f64) -> f64 = math::erf;
+    result = math::erf(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 86; }
+    result = erf_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 87; }
+    var erfc_value: fn(f64) -> f64 = math::erfc;
+    result = math::erfc(0.0);
+    if (floating::to_bits(result) != 0x3ff0000000000000u) { return 88; }
+    result = erfc_value(0.0);
+    if (floating::to_bits(result) != 0x3ff0000000000000u) { return 89; }
+    if (math::Effects.calls != 22222301) { return 90; }
     return 0;
 }

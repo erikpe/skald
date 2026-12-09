@@ -104,7 +104,7 @@ class Oracle:
                 self.lib.mpfr_clear(C.byref(child))
 
     def evaluate_unary(self, operation, input_bits, precision, rounding):
-        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'}:
+        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'erf', 'erfc'}:
             raise ValueError('unsupported unary MPFR operation')
         return self._evaluate_flat(operation, [input_bits], precision, rounding)
 
@@ -238,6 +238,8 @@ def generate():
     write_inverse_angle_consumers(corpus)
     from hyperbolic import write_consumers as write_hyperbolic_consumers
     write_hyperbolic_consumers(corpus)
+    from error_functions import write_consumers as write_error_function_consumers
+    write_error_function_consumers(corpus)
     write_remainder_consumers()
 
 

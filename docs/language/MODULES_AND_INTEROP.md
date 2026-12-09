@@ -246,6 +246,12 @@ wrappers stay ordinary addressable functions; certification requires the exact
 matching leaf and unchanged original operand. Same-spelled user functions and
 arbitrary externs acquire no intrinsic or purity semantics.
 
+Private `std::math::_erf` and `_erfc` have exact by-value `f64 -> f64`
+signatures. Distinct typed unary operations use checked pure runtime calls.
+Both public wrappers remain ordinary addressable functions; direct certification
+requires the matching leaf and unchanged original operand. Their names confer
+no semantics or purity on arbitrary user functions or externs.
+
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

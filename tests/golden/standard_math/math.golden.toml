@@ -814,3 +814,56 @@ source = "spoof_hyperbolic_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "error_functions"
+mode = "run"
+source = "error_functions.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "mpfr_complementary_tails_gradual_underflow_and_function_values"
+stdin = { file = "error_functions_input.txt" }
+
+[[test]]
+name = "error_functions_context"
+mode = "run"
+source = "error_functions_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "evaluation_order_statics_cleanup_and_complementary_tail_calls"
+
+[[test]]
+name = "error_functions_probe"
+mode = "run"
+source = "error_functions_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "evaluation_order_statics_cleanup_and_complementary_tail_calls"
+
+[[test]]
+name = "private_error_function"
+mode = "compile-fail"
+source = "private_error_function.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_error_function_type"
+mode = "compile-fail"
+source = "wrong_error_function_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_error_function_leaf"
+mode = "compile-fail"
+source = "spoof_error_function_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

@@ -270,5 +270,6 @@ direct and function-value calls in both MIR profiles and with reachability
 disabled. Inverse-angle cases separately check principal ranges and atan2 sign
 conventions, with context cases for argument order, static initialization and
 managed cleanup. Hyperbolic consumers also check tiny inputs, huge inverse
-arguments, domains/poles and result ranges. See the [math oracle workflow](oracles/standard_math/README.md)
+arguments, domains/poles and result ranges. Error-function consumers retain
+separate complementary tails, gradual underflow and the certified zero boundary. See the [math oracle workflow](oracles/standard_math/README.md)
 for generation and supported-host qualification capture.

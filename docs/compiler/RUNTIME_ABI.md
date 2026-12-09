@@ -149,6 +149,8 @@ double ska_rt_math_tanh(double x);
 double ska_rt_math_asinh(double x);
 double ska_rt_math_acosh(double x);
 double ska_rt_math_atanh(double x);
+double ska_rt_math_erf(double x);
+double ska_rt_math_erfc(double x);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -197,6 +199,15 @@ atanh's signed-infinity poles at +/-1 from its NaN domain outside [-1,1]. Each
 ordinary finite input uses its corresponding C sinh/cosh/tanh/asinh/acosh/atanh
 algorithm, without an exp/log or squaring composition. Tiny results, legitimate
 final overflow and huge finite inverse arguments follow the qualified contract.
+Error-function adapters preserve erf's signed zeros, map infinities to signed
+one, and return erfc's exact one/two/positive-zero endpoints; both propagate
+NaN. Ordinary finite calls use separate native erf/erfc algorithms, without
+subtractive complementary evaluation. A certified erfc cutoff at input bits
+`403b39dc41e48bfd` returns positive zero at/above the first binary64 argument
+whose mathematical result rounds to zero. Directed enclosures of that input
+and its predecessor, together with decreasing erfc, justify the correction to
+native tail double rounding. It introduces no extended-precision ABI or extra
+native symbol. Remaining finite results follow independent four-step qualification.
 All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual

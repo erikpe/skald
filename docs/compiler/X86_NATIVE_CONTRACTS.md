@@ -337,7 +337,7 @@ libm call or new runtime ABI is used.
 FMA uses a checked direct runtime call with three binary64 inputs in XMM0/XMM1/
 XMM2. Each floating remainder, `hypot`, `pow` and `atan2(y,x)` uses two inputs in XMM0/XMM1, preserving source operand order. Binary scaling
 uses a binary64 input in XMM0 and a full-width signed integer exponent in RDI.
-Exponential/logarithmic, cube-root, forward-trigonometric, inverse-trigonometric and hyperbolic unary calls use one
+Exponential/logarithmic, cube-root, forward-trigonometric, inverse-trigonometric, hyperbolic and error-function unary calls use one
 binary64 input in XMM0. All math
 adapters return one result in XMM0 and use the ordinary full caller-clobber set,
 ABI transfer, stack alignment, live-value preservation and physical call recipes.

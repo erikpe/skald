@@ -63,6 +63,8 @@ impl CallableChecker<'_, '_> {
             | Intrinsic::MathCos
             | Intrinsic::MathTan
             | Intrinsic::MathCbrt
+            | Intrinsic::MathErf
+            | Intrinsic::MathErfc
             | Intrinsic::MathHypot
             | Intrinsic::MathPow
             | Intrinsic::MathFma

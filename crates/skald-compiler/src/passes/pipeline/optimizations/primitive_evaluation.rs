@@ -139,6 +139,8 @@ fn evaluate_unary(operation: MirUnaryOperation, operand: PrimitiveConstant) -> P
         | MirUnaryOperation::SinF64
         | MirUnaryOperation::CosF64
         | MirUnaryOperation::TanF64
+        | MirUnaryOperation::ErfF64
+        | MirUnaryOperation::ErfcF64
         | MirUnaryOperation::CbrtF64
         | MirUnaryOperation::SqrtF64
         | MirUnaryOperation::ExpF64

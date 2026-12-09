@@ -307,3 +307,10 @@ infinities, domains and poles; ordinary finite inputs use stable libm algorithms
 for tiny arguments and huge inverse inputs. Both direct and function-value calls
 are supported. See the [hyperbolic contract](../docs/language/MATH.md#hyperbolic-and-error-functions)
 and [retained qualification](../tests/golden/oracles/standard_math/HYPERBOLIC_QUALIFICATION.md).
+
+`std::math::erf` and `erfc` provide the error function and its stable complement.
+They use separate native algorithms; erfc retains small positive tails that a
+subtraction from one would lose. Adapters explicitly handle signed/special
+endpoints and correct erfc's rounded-zero boundary using independent certificates.
+Both direct and function-value calls are supported. See the [numerical contract](../docs/language/MATH.md#hyperbolic-and-error-functions)
+and [retained qualification](../tests/golden/oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md).

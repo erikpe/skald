@@ -1,0 +1,45 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from qualified_checks import check_number;
+
+fn direct(index: i64, x: f64) -> f64 {
+    if (index == 0) { return m::erf(x); }
+    return m::erfc(x);
+}
+fn indirect(index: i64, x: f64) -> f64 {
+    var operation: fn(f64) -> f64 = m::erf;
+    if (index == 1) { operation = m::erfc; }
+    return operation(x);
+}
+fn check_range(index: i64, result: f64) -> unit {
+    if (f::is_nan(result)) { return; }
+    if (index == 0) { assert_true(result >= -1.0 && result <= 1.0); }
+    else { assert_true(result >= 0.0 && result <= 2.0); }
+}
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "error-functions-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (row in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[row].split("|");
+        var index: i64 = fields[0].to_i64()!;
+        var x: f64 = f::from_bits(fields[1].to_u64()!);
+        var budget: u64 = fields[3].to_u64()!;
+        var a: f64 = direct(index, x);
+        var b: f64 = indirect(index, x);
+        check_number(a, fields[2], budget);
+        check_number(b, fields[2], budget);
+        check_range(index, a);
+        check_range(index, b);
+    }
+    // The complementary tail has an independently qualified positive result.
+    assert_true(m::erfc(6.0) > 0.0);
+    assert_true(f::is_subnormal(m::erfc(27.0)));
+    assert_eq_u64(f::to_bits(m::erfc(28.0)), 0u);
+    return 0;
+}

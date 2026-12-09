@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 14,392 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 18,150 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -290,3 +290,29 @@ below cosh's minimum or above tanh's maximum despite meeting the accuracy budget
 The [family evidence](HYPERBOLIC_QUALIFICATION.md) retains exact flags, provenance,
 observations and replay instructions. Earlier records and family digests remain
 valid; ordinary checks load no MPFR and never compute expectations with libm.
+
+`error_functions.py` adds 3,758 records: 3,742 directed MPFR enclosures and 16
+bit-definition cases. The consumers also replay both foundation records, for
+3,760 observations. Separate erf/erfc primitives receive exact finite encodings;
+the earlier positive-expression grammar is unchanged. Inputs cover both signs,
+subnormals/tiny arguments, endpoint/nonfinite rules, ordinary dyadics, positive/
+negative tails and reproducible samples (seed 1616). Dense dyadic neighborhoods
+cover erfc's gradual underflow and final-zero transitions.
+
+Independently selected first-subnormal and first-zero input encodings are
+`403a8b12fc6e4892` and `403b39dc41e48bfd`. Directed erfc enclosures at each input
+and its predecessor establish the corresponding rounded transitions. Generation
+validates these certificates and classes before writing consumers, rejecting a
+changed boundary rather than silently accepting it. The zero boundary certifies
+a narrow adapter correction for native tail double rounding; source constants
+do not generate the mathematical expectations. Erf(6)'s rounded target is one
+while erfc(6) has a positive mathematical target; complementary expectations
+never come from subtraction or native production output.
+
+C/source consumers separately enforce erf in [-1,1] and erfc in [0,2]. Capture
+uses `--observe-error-functions`; `qualify_error_functions.py` reuses shared
+classification/distance/digest machinery and layers range replay over it. Negative
+replay tests reject one-step range escapes that satisfy the accuracy budget.
+The [qualification record](ERROR_FUNCTIONS_QUALIFICATION.md) retains host/compiler/
+libc/flags provenance, observations, cutoff evidence and reproducible commands.
+All earlier records and family digests remain valid; ordinary checks load no MPFR.

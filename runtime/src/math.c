@@ -301,3 +301,38 @@ double ska_rt_math_atanh(double x) {
     }
     return atanh(x);
 }
+
+/* The complementary tail has its own native algorithm: subtracting erf from
+   one would lose small positive results long before gradual underflow. */
+double ska_rt_math_erf(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return x;
+    }
+    if (isinf(x)) {
+        return copysign(1.0, x);
+    }
+    return erf(x);
+}
+
+double ska_rt_math_erfc(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return 1.0;
+    }
+    if (isinf(x)) {
+        return signbit(x) ? 2.0 : 0.0;
+    }
+    /* First binary64 input whose mathematical erfc rounds to zero. Directed
+       MPFR certificates for this input and its predecessor establish the
+       boundary; erfc is decreasing. Some libm implementations retain the least
+       subnormal past it because their tail calculation rounds twice. */
+    if (x >= 0x1.b39dc41e48bfdp+4) {
+        return 0.0;
+    }
+    return erfc(x);
+}

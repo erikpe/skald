@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M15 complete; M16 is next.
+Status: in progress; M00–M16 complete; M17 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -115,7 +115,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M13 — Trigonometry, paired results and angle conversion
 - [x] M14 — Inverse trigonometry and branch cuts
 - [x] M15 — Hyperbolic and inverse hyperbolic functions
-- [ ] M16 — Error functions and complementary tails
+- [x] M16 — Error functions and complementary tails
 - [ ] M17 — Specified integer exponentiation
 - [ ] M18 — Complete numerical qualification and composition audit
 - [ ] M19 — Emitted-code and performance acceptance
@@ -1135,16 +1135,74 @@ Committing remains manual; M16 is next.
 **Purpose:** supply useful probability-library foundations without cancellation
 in complementary tails.
 
-- [ ] Add `erf` and `erfc` through qualified native leaves and ordinary wrappers.
-- [ ] Retain independent tail, underflow, zero/nonfinite and finite-accuracy cases;
+- [x] Add `erf` and `erfc` through qualified native leaves and ordinary wrappers.
+- [x] Retain independent tail, underflow, zero/nonfinite and finite-accuracy cases;
   do not implement erfc by subtracting erf from 1.0.
-- [ ] Extend exact exports, four-step family qualification and documentation.
+- [x] Extend exact exports, four-step family qualification and documentation.
 
 **Tests:** positive/negative tails, tiny erfc outputs, signed erf zeros, erfc
 zero/infinity endpoints, NaNs and representative function-value calls.
 
 **Exit criteria:** both error functions meet their distinct result contracts and
 qualification criteria, including complementary tails.
+
+M16 completion evidence (2026-12-09; task baseline `37000b38`, committed
+M15; current changes awaiting manual commit): two private by-value binary64
+leaves lower to distinct `ErfF64`/`ErfcF64` unary HIR/MIR operations and ordinary
+addressable wrappers. Exact forwarder certification requires the corresponding
+leaf and unchanged original operand; changed wrappers retain source effects.
+Existing evaluation, snapshots, identity traversal, static/retention analysis,
+liveness and independent type verification apply. Primitive evaluation,
+algebraic rewriting and floating CSE leave the operations executable. Existing
+scalar-math signature/lowering matches are extended without another duplicate
+unary family dispatcher.
+
+Strict C adapters own signed zero, NaN and infinity results. Finite erfc uses its
+own native algorithm rather than subtraction from erf. Independent adjacent
+MPFR enclosures certify the first rounded-subnormal input (`403a8b12fc6e4892`)
+and first rounded-zero input (`403b39dc41e48bfd`). Uncorrected glibc erfc retained
+the least subnormal for five cases at/just above the correct zero threshold.
+The adapter returns positive zero at/above the certified threshold; the
+predecessor's nonzero result and decreasing mathematical erfc justify this
+binary64 cutoff independent of libc version. Other finite results retain native
+evaluation. Generation validates both boundary certificates/classes before
+writing consumers, and corrupted endpoint evidence is rejected. This permanent
+correction preserves the frozen exact-zero requirement without general clamping,
+extended-precision ABI, new native dependency or a weakened accuracy bound.
+
+Recipes add 3,758 records: 3,742 directed MPFR enclosures and 16 bit-definition
+cases. Both original error-function foundation records remain in the native and
+source consumers, for 3,760 observations. All 14,392 earlier records are unchanged;
+the complete corpus contains 18,150 records and earlier family digests validate.
+The [error-function qualification](../../tests/golden/oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md)
+retains native observations and exact host/libc/compiler/flags provenance. On the
+recorded glibc 2.39 / GCC 13.3 host, worst finite error is one adjacent binary64
+step for erf and two for erfc, with no classification, sign, accuracy or range
+failures after correction. The frozen four-step limit is unchanged. Separate
+range replay rejects one-step escapes despite meeting that accuracy budget.
+Ordinary checks load no MPFR and expectations never use native production output
+or subtractive complement.
+
+The complete family executes through direct and function-value calls in both
+MIR profiles and with reachability disabled. Cases cover both signs, tiny inputs,
+special endpoints, positive/negative tails, gradual underflow and final zero.
+Source context cases retain statics, optional control effects, single evaluation,
+managed temporary cleanup, nesting, live values across native calls, changed
+wrapper effects and ordinary lookalikes. Malformed/private/spoofed leaves and
+corrupted operand/result types are rejected. Emitted probes in both profiles
+contain exactly two separate adapter calls, without public-wrapper/allocator
+calls, subtractive complement, conversion or x87 approximation. Runtime object
+inspection retains both intended libm references. Exact exports, strict build
+flags, header dependencies and pre-math version-9 compatibility/artifact-preservation
+tests extend additively to all 29 math adapters; ABI version 9 is unchanged.
+Shared classification/distance/digest machinery is reused. No temporary scaffold
+or new deferred independent discovery remains; existing findings retain their scope.
+
+Validation: `make check` passed with 3,349 compiler unit tests and 1,664 golden
+leaves, including 187 math leaves and no stage failures or cancellations.
+`make msrv-check`, all 52 reference-tool tests, strict runtime build/export
+checks, documentation validation, formatting and whitespace checks pass.
+Committing remains manual; M17 is next.
 
 ### M17 — Specified integer exponentiation
 

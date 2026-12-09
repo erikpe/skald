@@ -257,3 +257,9 @@ supports `fn(f64) -> f64`. Both call forms preserve the [hyperbolic numerical
 contract](MATH.md#hyperbolic-and-error-functions), including signed zeros,
 infinities, poles and domain NaNs. Certified direct calls bypass only unchanged
 public forwarding bodies; modified bodies retain their source effects.
+
+`std::math::erf` and `erfc` each support `fn(f64) -> f64`. Both call forms preserve
+the [error-function contract](MATH.md#hyperbolic-and-error-functions), including
+independent complementary-tail evaluation and specified endpoint/zero signs.
+Only unchanged canonical forwarding bodies bypass public calls; modified bodies
+retain their source effects.
