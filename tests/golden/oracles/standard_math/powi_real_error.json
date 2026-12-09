@@ -1,0 +1,6459 @@
+{
+  "schema": 1,
+  "oracle": {
+    "library": "MPFR",
+    "version": "4.2.1",
+    "rounding": "nearest-ties-even binary64 conversion of directed endpoints"
+  },
+  "operation": "mpfr_pow_si",
+  "sequence_corpus_sha256": "cbe7083ca5bd47440b99e3a7bffe8cbdee9be8f1eb4747ba9a4f06151247bfe7",
+  "observations": [
+    {
+      "id": "powi_0067",
+      "inputs": [
+        "0000000000000001",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0070",
+      "inputs": [
+        "0000000000000001",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0075",
+      "inputs": [
+        "0000000000000001",
+        -9007199254740993
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0079",
+      "inputs": [
+        "0000000000000001",
+        -4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0087",
+      "inputs": [
+        "0000000000000001",
+        -1075
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0088",
+      "inputs": [
+        "0000000000000001",
+        -1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0089",
+      "inputs": [
+        "0000000000000001",
+        -1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0092",
+      "inputs": [
+        "0000000000000001",
+        -31
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0093",
+      "inputs": [
+        "0000000000000001",
+        -10
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0097",
+      "inputs": [
+        "0000000000000001",
+        -3
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0099",
+      "inputs": [
+        "0000000000000001",
+        -1
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0100",
+      "inputs": [
+        "0000000000000001",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0101",
+      "inputs": [
+        "0000000000000001",
+        1
+      ],
+      "sequence": "0000000000000001",
+      "real": "0000000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000001",
+        "upper_bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "powi_0103",
+      "inputs": [
+        "0000000000000001",
+        3
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0106",
+      "inputs": [
+        "0000000000000001",
+        7
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0108",
+      "inputs": [
+        "0000000000000001",
+        31
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0111",
+      "inputs": [
+        "0000000000000001",
+        1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0112",
+      "inputs": [
+        "0000000000000001",
+        1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0113",
+      "inputs": [
+        "0000000000000001",
+        1075
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0121",
+      "inputs": [
+        "0000000000000001",
+        4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0125",
+      "inputs": [
+        "0000000000000001",
+        9007199254740993
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0130",
+      "inputs": [
+        "0000000000000001",
+        4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0133",
+      "inputs": [
+        "0000000000000001",
+        9223372036854775807
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0268",
+      "inputs": [
+        "0010000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0271",
+      "inputs": [
+        "0010000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0276",
+      "inputs": [
+        "0010000000000000",
+        -9007199254740993
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0280",
+      "inputs": [
+        "0010000000000000",
+        -4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0288",
+      "inputs": [
+        "0010000000000000",
+        -1075
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0289",
+      "inputs": [
+        "0010000000000000",
+        -1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0290",
+      "inputs": [
+        "0010000000000000",
+        -1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0293",
+      "inputs": [
+        "0010000000000000",
+        -31
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0294",
+      "inputs": [
+        "0010000000000000",
+        -10
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0298",
+      "inputs": [
+        "0010000000000000",
+        -3
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0300",
+      "inputs": [
+        "0010000000000000",
+        -1
+      ],
+      "sequence": "7fd0000000000000",
+      "real": "7fd0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7fd0000000000000",
+        "upper_bits": "7fd0000000000000"
+      }
+    },
+    {
+      "id": "powi_0301",
+      "inputs": [
+        "0010000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0302",
+      "inputs": [
+        "0010000000000000",
+        1
+      ],
+      "sequence": "0010000000000000",
+      "real": "0010000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0010000000000000",
+        "upper_bits": "0010000000000000"
+      }
+    },
+    {
+      "id": "powi_0304",
+      "inputs": [
+        "0010000000000000",
+        3
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0307",
+      "inputs": [
+        "0010000000000000",
+        7
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0309",
+      "inputs": [
+        "0010000000000000",
+        31
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0312",
+      "inputs": [
+        "0010000000000000",
+        1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0313",
+      "inputs": [
+        "0010000000000000",
+        1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0314",
+      "inputs": [
+        "0010000000000000",
+        1075
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0322",
+      "inputs": [
+        "0010000000000000",
+        4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0326",
+      "inputs": [
+        "0010000000000000",
+        9007199254740993
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0331",
+      "inputs": [
+        "0010000000000000",
+        4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0334",
+      "inputs": [
+        "0010000000000000",
+        9223372036854775807
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0544",
+      "inputs": [
+        "3fe0000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0547",
+      "inputs": [
+        "3fe0000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0552",
+      "inputs": [
+        "3fe0000000000000",
+        -9007199254740993
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0556",
+      "inputs": [
+        "3fe0000000000000",
+        -4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0564",
+      "inputs": [
+        "3fe0000000000000",
+        -1075
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0565",
+      "inputs": [
+        "3fe0000000000000",
+        -1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0566",
+      "inputs": [
+        "3fe0000000000000",
+        -1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0569",
+      "inputs": [
+        "3fe0000000000000",
+        -31
+      ],
+      "sequence": "41e0000000000000",
+      "real": "41e0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "41e0000000000000",
+        "upper_bits": "41e0000000000000"
+      }
+    },
+    {
+      "id": "powi_0570",
+      "inputs": [
+        "3fe0000000000000",
+        -10
+      ],
+      "sequence": "4090000000000000",
+      "real": "4090000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4090000000000000",
+        "upper_bits": "4090000000000000"
+      }
+    },
+    {
+      "id": "powi_0574",
+      "inputs": [
+        "3fe0000000000000",
+        -3
+      ],
+      "sequence": "4020000000000000",
+      "real": "4020000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4020000000000000",
+        "upper_bits": "4020000000000000"
+      }
+    },
+    {
+      "id": "powi_0576",
+      "inputs": [
+        "3fe0000000000000",
+        -1
+      ],
+      "sequence": "4000000000000000",
+      "real": "4000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4000000000000000",
+        "upper_bits": "4000000000000000"
+      }
+    },
+    {
+      "id": "powi_0577",
+      "inputs": [
+        "3fe0000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0578",
+      "inputs": [
+        "3fe0000000000000",
+        1
+      ],
+      "sequence": "3fe0000000000000",
+      "real": "3fe0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe0000000000000",
+        "upper_bits": "3fe0000000000000"
+      }
+    },
+    {
+      "id": "powi_0580",
+      "inputs": [
+        "3fe0000000000000",
+        3
+      ],
+      "sequence": "3fc0000000000000",
+      "real": "3fc0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fc0000000000000",
+        "upper_bits": "3fc0000000000000"
+      }
+    },
+    {
+      "id": "powi_0583",
+      "inputs": [
+        "3fe0000000000000",
+        7
+      ],
+      "sequence": "3f80000000000000",
+      "real": "3f80000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3f80000000000000",
+        "upper_bits": "3f80000000000000"
+      }
+    },
+    {
+      "id": "powi_0585",
+      "inputs": [
+        "3fe0000000000000",
+        31
+      ],
+      "sequence": "3e00000000000000",
+      "real": "3e00000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3e00000000000000",
+        "upper_bits": "3e00000000000000"
+      }
+    },
+    {
+      "id": "powi_0588",
+      "inputs": [
+        "3fe0000000000000",
+        1024
+      ],
+      "sequence": "0004000000000000",
+      "real": "0004000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0004000000000000",
+        "upper_bits": "0004000000000000"
+      }
+    },
+    {
+      "id": "powi_0589",
+      "inputs": [
+        "3fe0000000000000",
+        1074
+      ],
+      "sequence": "0000000000000001",
+      "real": "0000000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000001",
+        "upper_bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "powi_0590",
+      "inputs": [
+        "3fe0000000000000",
+        1075
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0598",
+      "inputs": [
+        "3fe0000000000000",
+        4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0602",
+      "inputs": [
+        "3fe0000000000000",
+        9007199254740993
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0607",
+      "inputs": [
+        "3fe0000000000000",
+        4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0610",
+      "inputs": [
+        "3fe0000000000000",
+        9223372036854775807
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0692",
+      "inputs": [
+        "3fefffffffffffff",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0695",
+      "inputs": [
+        "3fefffffffffffff",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "6e19476504ba85f9",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "6e19476504ba85f9",
+        "upper_bits": "6e19476504ba85f9"
+      }
+    },
+    {
+      "id": "powi_0700",
+      "inputs": [
+        "3fefffffffffffff",
+        -9007199254740993
+      ],
+      "sequence": "401d8e64b16f0b95",
+      "real": "4005bf0a8b14576a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4005bf0a8b14576a",
+        "upper_bits": "4005bf0a8b14576a"
+      }
+    },
+    {
+      "id": "powi_0704",
+      "inputs": [
+        "3fefffffffffffff",
+        -4503599627370496
+      ],
+      "sequence": "4005bf0a885ba4cc",
+      "real": "3ffa61298e1e069c",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ffa61298e1e069c",
+        "upper_bits": "3ffa61298e1e069c"
+      }
+    },
+    {
+      "id": "powi_0712",
+      "inputs": [
+        "3fefffffffffffff",
+        -1075
+      ],
+      "sequence": "3ff0000000000433",
+      "real": "3ff000000000021a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff000000000021a",
+        "upper_bits": "3ff000000000021a"
+      }
+    },
+    {
+      "id": "powi_0713",
+      "inputs": [
+        "3fefffffffffffff",
+        -1074
+      ],
+      "sequence": "3ff0000000000432",
+      "real": "3ff0000000000219",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000219",
+        "upper_bits": "3ff0000000000219"
+      }
+    },
+    {
+      "id": "powi_0714",
+      "inputs": [
+        "3fefffffffffffff",
+        -1024
+      ],
+      "sequence": "3ff0000000000400",
+      "real": "3ff0000000000200",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000200",
+        "upper_bits": "3ff0000000000200"
+      }
+    },
+    {
+      "id": "powi_0717",
+      "inputs": [
+        "3fefffffffffffff",
+        -31
+      ],
+      "sequence": "3ff000000000001f",
+      "real": "3ff0000000000010",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000010",
+        "upper_bits": "3ff0000000000010"
+      }
+    },
+    {
+      "id": "powi_0718",
+      "inputs": [
+        "3fefffffffffffff",
+        -10
+      ],
+      "sequence": "3ff000000000000a",
+      "real": "3ff0000000000005",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000005",
+        "upper_bits": "3ff0000000000005"
+      }
+    },
+    {
+      "id": "powi_0722",
+      "inputs": [
+        "3fefffffffffffff",
+        -3
+      ],
+      "sequence": "3ff0000000000003",
+      "real": "3ff0000000000002",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000002",
+        "upper_bits": "3ff0000000000002"
+      }
+    },
+    {
+      "id": "powi_0724",
+      "inputs": [
+        "3fefffffffffffff",
+        -1
+      ],
+      "sequence": "3ff0000000000001",
+      "real": "3ff0000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000001",
+        "upper_bits": "3ff0000000000001"
+      }
+    },
+    {
+      "id": "powi_0725",
+      "inputs": [
+        "3fefffffffffffff",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0726",
+      "inputs": [
+        "3fefffffffffffff",
+        1
+      ],
+      "sequence": "3fefffffffffffff",
+      "real": "3fefffffffffffff",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffff",
+        "upper_bits": "3fefffffffffffff"
+      }
+    },
+    {
+      "id": "powi_0728",
+      "inputs": [
+        "3fefffffffffffff",
+        3
+      ],
+      "sequence": "3feffffffffffffd",
+      "real": "3feffffffffffffd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffffd",
+        "upper_bits": "3feffffffffffffd"
+      }
+    },
+    {
+      "id": "powi_0731",
+      "inputs": [
+        "3fefffffffffffff",
+        7
+      ],
+      "sequence": "3feffffffffffff9",
+      "real": "3feffffffffffff9",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffff9",
+        "upper_bits": "3feffffffffffff9"
+      }
+    },
+    {
+      "id": "powi_0733",
+      "inputs": [
+        "3fefffffffffffff",
+        31
+      ],
+      "sequence": "3fefffffffffffe1",
+      "real": "3fefffffffffffe1",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffe1",
+        "upper_bits": "3fefffffffffffe1"
+      }
+    },
+    {
+      "id": "powi_0736",
+      "inputs": [
+        "3fefffffffffffff",
+        1024
+      ],
+      "sequence": "3feffffffffffc00",
+      "real": "3feffffffffffc00",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffc00",
+        "upper_bits": "3feffffffffffc00"
+      }
+    },
+    {
+      "id": "powi_0737",
+      "inputs": [
+        "3fefffffffffffff",
+        1074
+      ],
+      "sequence": "3feffffffffffbce",
+      "real": "3feffffffffffbce",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffbce",
+        "upper_bits": "3feffffffffffbce"
+      }
+    },
+    {
+      "id": "powi_0738",
+      "inputs": [
+        "3fefffffffffffff",
+        1075
+      ],
+      "sequence": "3feffffffffffbcd",
+      "real": "3feffffffffffbcd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffbcd",
+        "upper_bits": "3feffffffffffbcd"
+      }
+    },
+    {
+      "id": "powi_0746",
+      "inputs": [
+        "3fefffffffffffff",
+        4503599627370496
+      ],
+      "sequence": "3fe368b2fb39722f",
+      "real": "3fe368b2fc6f960a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe368b2fc6f960a",
+        "upper_bits": "3fe368b2fc6f960a"
+      }
+    },
+    {
+      "id": "powi_0750",
+      "inputs": [
+        "3fefffffffffffff",
+        9007199254740993
+      ],
+      "sequence": "3fd78b56333c7f22",
+      "real": "3fd78b56362cef37",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fd78b56362cef37",
+        "upper_bits": "3fd78b56362cef37"
+      }
+    },
+    {
+      "id": "powi_0755",
+      "inputs": [
+        "3fefffffffffffff",
+        4611686018427387904
+      ],
+      "sequence": "11c44104df1f819a",
+      "real": "11c44109edb2088f",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "11c44109edb2088f",
+        "upper_bits": "11c44109edb2088f"
+      }
+    },
+    {
+      "id": "powi_0758",
+      "inputs": [
+        "3fefffffffffffff",
+        9223372036854775807
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0759",
+      "inputs": [
+        "3ff0000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0762",
+      "inputs": [
+        "3ff0000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0767",
+      "inputs": [
+        "3ff0000000000000",
+        -9007199254740993
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0771",
+      "inputs": [
+        "3ff0000000000000",
+        -4503599627370496
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0779",
+      "inputs": [
+        "3ff0000000000000",
+        -1075
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0780",
+      "inputs": [
+        "3ff0000000000000",
+        -1074
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0781",
+      "inputs": [
+        "3ff0000000000000",
+        -1024
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0784",
+      "inputs": [
+        "3ff0000000000000",
+        -31
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0785",
+      "inputs": [
+        "3ff0000000000000",
+        -10
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0789",
+      "inputs": [
+        "3ff0000000000000",
+        -3
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0791",
+      "inputs": [
+        "3ff0000000000000",
+        -1
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0792",
+      "inputs": [
+        "3ff0000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0793",
+      "inputs": [
+        "3ff0000000000000",
+        1
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0795",
+      "inputs": [
+        "3ff0000000000000",
+        3
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0798",
+      "inputs": [
+        "3ff0000000000000",
+        7
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0800",
+      "inputs": [
+        "3ff0000000000000",
+        31
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0803",
+      "inputs": [
+        "3ff0000000000000",
+        1024
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0804",
+      "inputs": [
+        "3ff0000000000000",
+        1074
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0805",
+      "inputs": [
+        "3ff0000000000000",
+        1075
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0813",
+      "inputs": [
+        "3ff0000000000000",
+        4503599627370496
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0817",
+      "inputs": [
+        "3ff0000000000000",
+        9007199254740993
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0822",
+      "inputs": [
+        "3ff0000000000000",
+        4611686018427387904
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0825",
+      "inputs": [
+        "3ff0000000000000",
+        9223372036854775807
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0826",
+      "inputs": [
+        "3ff0000000000001",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0829",
+      "inputs": [
+        "3ff0000000000001",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_0841",
+      "inputs": [
+        "3ff0000000000001",
+        -9007199254740993
+      ],
+      "sequence": "3fc152aa9f6c4809",
+      "real": "3fc152aaa3bf81cc",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fc152aaa3bf81cc",
+        "upper_bits": "3fc152aaa3bf81cc"
+      }
+    },
+    {
+      "id": "powi_0845",
+      "inputs": [
+        "3ff0000000000001",
+        -4503599627370496
+      ],
+      "sequence": "3fd78b56333c7f23",
+      "real": "3fd78b56362cef39",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fd78b56362cef39",
+        "upper_bits": "3fd78b56362cef39"
+      }
+    },
+    {
+      "id": "powi_0892",
+      "inputs": [
+        "3ff0000000000001",
+        -1075
+      ],
+      "sequence": "3feffffffffff79a",
+      "real": "3feffffffffff79a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff79a",
+        "upper_bits": "3feffffffffff79a"
+      }
+    },
+    {
+      "id": "powi_0893",
+      "inputs": [
+        "3ff0000000000001",
+        -1074
+      ],
+      "sequence": "3feffffffffff79c",
+      "real": "3feffffffffff79c",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff79c",
+        "upper_bits": "3feffffffffff79c"
+      }
+    },
+    {
+      "id": "powi_0894",
+      "inputs": [
+        "3ff0000000000001",
+        -1024
+      ],
+      "sequence": "3feffffffffff800",
+      "real": "3feffffffffff800",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff800",
+        "upper_bits": "3feffffffffff800"
+      }
+    },
+    {
+      "id": "powi_0901",
+      "inputs": [
+        "3ff0000000000001",
+        -31
+      ],
+      "sequence": "3fefffffffffffc2",
+      "real": "3fefffffffffffc2",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffc2",
+        "upper_bits": "3fefffffffffffc2"
+      }
+    },
+    {
+      "id": "powi_0903",
+      "inputs": [
+        "3ff0000000000001",
+        -10
+      ],
+      "sequence": "3fefffffffffffec",
+      "real": "3fefffffffffffec",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffec",
+        "upper_bits": "3fefffffffffffec"
+      }
+    },
+    {
+      "id": "powi_0909",
+      "inputs": [
+        "3ff0000000000001",
+        -3
+      ],
+      "sequence": "3feffffffffffffa",
+      "real": "3feffffffffffffa",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffffa",
+        "upper_bits": "3feffffffffffffa"
+      }
+    },
+    {
+      "id": "powi_0911",
+      "inputs": [
+        "3ff0000000000001",
+        -1
+      ],
+      "sequence": "3feffffffffffffe",
+      "real": "3feffffffffffffe",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffffe",
+        "upper_bits": "3feffffffffffffe"
+      }
+    },
+    {
+      "id": "powi_0912",
+      "inputs": [
+        "3ff0000000000001",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0913",
+      "inputs": [
+        "3ff0000000000001",
+        1
+      ],
+      "sequence": "3ff0000000000001",
+      "real": "3ff0000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000001",
+        "upper_bits": "3ff0000000000001"
+      }
+    },
+    {
+      "id": "powi_0915",
+      "inputs": [
+        "3ff0000000000001",
+        3
+      ],
+      "sequence": "3ff0000000000003",
+      "real": "3ff0000000000003",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000003",
+        "upper_bits": "3ff0000000000003"
+      }
+    },
+    {
+      "id": "powi_0919",
+      "inputs": [
+        "3ff0000000000001",
+        7
+      ],
+      "sequence": "3ff0000000000007",
+      "real": "3ff0000000000007",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000007",
+        "upper_bits": "3ff0000000000007"
+      }
+    },
+    {
+      "id": "powi_0923",
+      "inputs": [
+        "3ff0000000000001",
+        31
+      ],
+      "sequence": "3ff000000000001f",
+      "real": "3ff000000000001f",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff000000000001f",
+        "upper_bits": "3ff000000000001f"
+      }
+    },
+    {
+      "id": "powi_0930",
+      "inputs": [
+        "3ff0000000000001",
+        1024
+      ],
+      "sequence": "3ff0000000000400",
+      "real": "3ff0000000000400",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000400",
+        "upper_bits": "3ff0000000000400"
+      }
+    },
+    {
+      "id": "powi_0931",
+      "inputs": [
+        "3ff0000000000001",
+        1074
+      ],
+      "sequence": "3ff0000000000432",
+      "real": "3ff0000000000432",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000432",
+        "upper_bits": "3ff0000000000432"
+      }
+    },
+    {
+      "id": "powi_0932",
+      "inputs": [
+        "3ff0000000000001",
+        1075
+      ],
+      "sequence": "3ff0000000000433",
+      "real": "3ff0000000000433",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000433",
+        "upper_bits": "3ff0000000000433"
+      }
+    },
+    {
+      "id": "powi_0979",
+      "inputs": [
+        "3ff0000000000001",
+        4503599627370496
+      ],
+      "sequence": "4005bf0a885ba4cc",
+      "real": "4005bf0a8b145769",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4005bf0a8b145769",
+        "upper_bits": "4005bf0a8b145769"
+      }
+    },
+    {
+      "id": "powi_0983",
+      "inputs": [
+        "3ff0000000000001",
+        9007199254740993
+      ],
+      "sequence": "401d8e64b16f0b95",
+      "real": "401d8e64b8d4ddae",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "401d8e64b8d4ddae",
+        "upper_bits": "401d8e64b8d4ddae"
+      }
+    },
+    {
+      "id": "powi_0995",
+      "inputs": [
+        "3ff0000000000001",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0998",
+      "inputs": [
+        "3ff0000000000001",
+        9223372036854775807
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_0999",
+      "inputs": [
+        "3ff0000000000002",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1002",
+      "inputs": [
+        "3ff0000000000002",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1007",
+      "inputs": [
+        "3ff0000000000002",
+        -9007199254740993
+      ],
+      "sequence": "3f92c155aec3b0e7",
+      "real": "3f92c155b8213cf7",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3f92c155b8213cf7",
+        "upper_bits": "3f92c155b8213cf7"
+      }
+    },
+    {
+      "id": "powi_1011",
+      "inputs": [
+        "3ff0000000000002",
+        -4503599627370496
+      ],
+      "sequence": "3fc152aa9f6c480a",
+      "real": "3fc152aaa3bf81ce",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fc152aaa3bf81ce",
+        "upper_bits": "3fc152aaa3bf81ce"
+      }
+    },
+    {
+      "id": "powi_1019",
+      "inputs": [
+        "3ff0000000000002",
+        -1075
+      ],
+      "sequence": "3fefffffffffef34",
+      "real": "3fefffffffffef34",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffef34",
+        "upper_bits": "3fefffffffffef34"
+      }
+    },
+    {
+      "id": "powi_1020",
+      "inputs": [
+        "3ff0000000000002",
+        -1074
+      ],
+      "sequence": "3fefffffffffef38",
+      "real": "3fefffffffffef38",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffef38",
+        "upper_bits": "3fefffffffffef38"
+      }
+    },
+    {
+      "id": "powi_1021",
+      "inputs": [
+        "3ff0000000000002",
+        -1024
+      ],
+      "sequence": "3feffffffffff000",
+      "real": "3feffffffffff000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff000",
+        "upper_bits": "3feffffffffff000"
+      }
+    },
+    {
+      "id": "powi_1024",
+      "inputs": [
+        "3ff0000000000002",
+        -31
+      ],
+      "sequence": "3fefffffffffff84",
+      "real": "3fefffffffffff84",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffff84",
+        "upper_bits": "3fefffffffffff84"
+      }
+    },
+    {
+      "id": "powi_1025",
+      "inputs": [
+        "3ff0000000000002",
+        -10
+      ],
+      "sequence": "3fefffffffffffd8",
+      "real": "3fefffffffffffd8",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffd8",
+        "upper_bits": "3fefffffffffffd8"
+      }
+    },
+    {
+      "id": "powi_1029",
+      "inputs": [
+        "3ff0000000000002",
+        -3
+      ],
+      "sequence": "3feffffffffffff4",
+      "real": "3feffffffffffff4",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffff4",
+        "upper_bits": "3feffffffffffff4"
+      }
+    },
+    {
+      "id": "powi_1031",
+      "inputs": [
+        "3ff0000000000002",
+        -1
+      ],
+      "sequence": "3feffffffffffffc",
+      "real": "3feffffffffffffc",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffffc",
+        "upper_bits": "3feffffffffffffc"
+      }
+    },
+    {
+      "id": "powi_1032",
+      "inputs": [
+        "3ff0000000000002",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1033",
+      "inputs": [
+        "3ff0000000000002",
+        1
+      ],
+      "sequence": "3ff0000000000002",
+      "real": "3ff0000000000002",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000002",
+        "upper_bits": "3ff0000000000002"
+      }
+    },
+    {
+      "id": "powi_1035",
+      "inputs": [
+        "3ff0000000000002",
+        3
+      ],
+      "sequence": "3ff0000000000006",
+      "real": "3ff0000000000006",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000006",
+        "upper_bits": "3ff0000000000006"
+      }
+    },
+    {
+      "id": "powi_1038",
+      "inputs": [
+        "3ff0000000000002",
+        7
+      ],
+      "sequence": "3ff000000000000e",
+      "real": "3ff000000000000e",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff000000000000e",
+        "upper_bits": "3ff000000000000e"
+      }
+    },
+    {
+      "id": "powi_1040",
+      "inputs": [
+        "3ff0000000000002",
+        31
+      ],
+      "sequence": "3ff000000000003e",
+      "real": "3ff000000000003e",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff000000000003e",
+        "upper_bits": "3ff000000000003e"
+      }
+    },
+    {
+      "id": "powi_1043",
+      "inputs": [
+        "3ff0000000000002",
+        1024
+      ],
+      "sequence": "3ff0000000000800",
+      "real": "3ff0000000000800",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000800",
+        "upper_bits": "3ff0000000000800"
+      }
+    },
+    {
+      "id": "powi_1044",
+      "inputs": [
+        "3ff0000000000002",
+        1074
+      ],
+      "sequence": "3ff0000000000864",
+      "real": "3ff0000000000864",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000864",
+        "upper_bits": "3ff0000000000864"
+      }
+    },
+    {
+      "id": "powi_1045",
+      "inputs": [
+        "3ff0000000000002",
+        1075
+      ],
+      "sequence": "3ff0000000000866",
+      "real": "3ff0000000000866",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000866",
+        "upper_bits": "3ff0000000000866"
+      }
+    },
+    {
+      "id": "powi_1053",
+      "inputs": [
+        "3ff0000000000002",
+        4503599627370496
+      ],
+      "sequence": "401d8e64b16f0b93",
+      "real": "401d8e64b8d4ddaa",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "401d8e64b8d4ddaa",
+        "upper_bits": "401d8e64b8d4ddaa"
+      }
+    },
+    {
+      "id": "powi_1057",
+      "inputs": [
+        "3ff0000000000002",
+        9007199254740993
+      ],
+      "sequence": "404b4c90207cd752",
+      "real": "404b4c902e273a55",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "404b4c902e273a55",
+        "upper_bits": "404b4c902e273a55"
+      }
+    },
+    {
+      "id": "powi_1062",
+      "inputs": [
+        "3ff0000000000002",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1065",
+      "inputs": [
+        "3ff0000000000002",
+        9223372036854775807
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1155",
+      "inputs": [
+        "4000000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1158",
+      "inputs": [
+        "4000000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1163",
+      "inputs": [
+        "4000000000000000",
+        -9007199254740993
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1167",
+      "inputs": [
+        "4000000000000000",
+        -4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1175",
+      "inputs": [
+        "4000000000000000",
+        -1075
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1176",
+      "inputs": [
+        "4000000000000000",
+        -1074
+      ],
+      "sequence": "0000000000000001",
+      "real": "0000000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000001",
+        "upper_bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "powi_1177",
+      "inputs": [
+        "4000000000000000",
+        -1024
+      ],
+      "sequence": "0004000000000000",
+      "real": "0004000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0004000000000000",
+        "upper_bits": "0004000000000000"
+      }
+    },
+    {
+      "id": "powi_1180",
+      "inputs": [
+        "4000000000000000",
+        -31
+      ],
+      "sequence": "3e00000000000000",
+      "real": "3e00000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3e00000000000000",
+        "upper_bits": "3e00000000000000"
+      }
+    },
+    {
+      "id": "powi_1181",
+      "inputs": [
+        "4000000000000000",
+        -10
+      ],
+      "sequence": "3f50000000000000",
+      "real": "3f50000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3f50000000000000",
+        "upper_bits": "3f50000000000000"
+      }
+    },
+    {
+      "id": "powi_1185",
+      "inputs": [
+        "4000000000000000",
+        -3
+      ],
+      "sequence": "3fc0000000000000",
+      "real": "3fc0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fc0000000000000",
+        "upper_bits": "3fc0000000000000"
+      }
+    },
+    {
+      "id": "powi_1187",
+      "inputs": [
+        "4000000000000000",
+        -1
+      ],
+      "sequence": "3fe0000000000000",
+      "real": "3fe0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe0000000000000",
+        "upper_bits": "3fe0000000000000"
+      }
+    },
+    {
+      "id": "powi_1188",
+      "inputs": [
+        "4000000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1189",
+      "inputs": [
+        "4000000000000000",
+        1
+      ],
+      "sequence": "4000000000000000",
+      "real": "4000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4000000000000000",
+        "upper_bits": "4000000000000000"
+      }
+    },
+    {
+      "id": "powi_1191",
+      "inputs": [
+        "4000000000000000",
+        3
+      ],
+      "sequence": "4020000000000000",
+      "real": "4020000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4020000000000000",
+        "upper_bits": "4020000000000000"
+      }
+    },
+    {
+      "id": "powi_1194",
+      "inputs": [
+        "4000000000000000",
+        7
+      ],
+      "sequence": "4060000000000000",
+      "real": "4060000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4060000000000000",
+        "upper_bits": "4060000000000000"
+      }
+    },
+    {
+      "id": "powi_1196",
+      "inputs": [
+        "4000000000000000",
+        31
+      ],
+      "sequence": "41e0000000000000",
+      "real": "41e0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "41e0000000000000",
+        "upper_bits": "41e0000000000000"
+      }
+    },
+    {
+      "id": "powi_1199",
+      "inputs": [
+        "4000000000000000",
+        1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1200",
+      "inputs": [
+        "4000000000000000",
+        1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1201",
+      "inputs": [
+        "4000000000000000",
+        1075
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1209",
+      "inputs": [
+        "4000000000000000",
+        4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1213",
+      "inputs": [
+        "4000000000000000",
+        9007199254740993
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1218",
+      "inputs": [
+        "4000000000000000",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1221",
+      "inputs": [
+        "4000000000000000",
+        9223372036854775807
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1222",
+      "inputs": [
+        "4008000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1225",
+      "inputs": [
+        "4008000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1230",
+      "inputs": [
+        "4008000000000000",
+        -9007199254740993
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1234",
+      "inputs": [
+        "4008000000000000",
+        -4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1242",
+      "inputs": [
+        "4008000000000000",
+        -1075
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1243",
+      "inputs": [
+        "4008000000000000",
+        -1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1244",
+      "inputs": [
+        "4008000000000000",
+        -1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1247",
+      "inputs": [
+        "4008000000000000",
+        -31
+      ],
+      "sequence": "3cdd2a388ca90943",
+      "real": "3cdd2a388ca90949",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3cdd2a388ca90949",
+        "upper_bits": "3cdd2a388ca90949"
+      }
+    },
+    {
+      "id": "powi_1248",
+      "inputs": [
+        "4008000000000000",
+        -10
+      ],
+      "sequence": "3ef1c1fa5f678883",
+      "real": "3ef1c1fa5f678884",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ef1c1fa5f678884",
+        "upper_bits": "3ef1c1fa5f678884"
+      }
+    },
+    {
+      "id": "powi_1252",
+      "inputs": [
+        "4008000000000000",
+        -3
+      ],
+      "sequence": "3fa2f684bda12f68",
+      "real": "3fa2f684bda12f68",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fa2f684bda12f68",
+        "upper_bits": "3fa2f684bda12f68"
+      }
+    },
+    {
+      "id": "powi_1254",
+      "inputs": [
+        "4008000000000000",
+        -1
+      ],
+      "sequence": "3fd5555555555555",
+      "real": "3fd5555555555555",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fd5555555555555",
+        "upper_bits": "3fd5555555555555"
+      }
+    },
+    {
+      "id": "powi_1255",
+      "inputs": [
+        "4008000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1256",
+      "inputs": [
+        "4008000000000000",
+        1
+      ],
+      "sequence": "4008000000000000",
+      "real": "4008000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4008000000000000",
+        "upper_bits": "4008000000000000"
+      }
+    },
+    {
+      "id": "powi_1258",
+      "inputs": [
+        "4008000000000000",
+        3
+      ],
+      "sequence": "403b000000000000",
+      "real": "403b000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "403b000000000000",
+        "upper_bits": "403b000000000000"
+      }
+    },
+    {
+      "id": "powi_1261",
+      "inputs": [
+        "4008000000000000",
+        7
+      ],
+      "sequence": "40a1160000000000",
+      "real": "40a1160000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "40a1160000000000",
+        "upper_bits": "40a1160000000000"
+      }
+    },
+    {
+      "id": "powi_1263",
+      "inputs": [
+        "4008000000000000",
+        31
+      ],
+      "sequence": "43018e2a5afb5158",
+      "real": "43018e2a5afb5158",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "43018e2a5afb5158",
+        "upper_bits": "43018e2a5afb5158"
+      }
+    },
+    {
+      "id": "powi_1266",
+      "inputs": [
+        "4008000000000000",
+        1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1267",
+      "inputs": [
+        "4008000000000000",
+        1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1268",
+      "inputs": [
+        "4008000000000000",
+        1075
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1276",
+      "inputs": [
+        "4008000000000000",
+        4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1280",
+      "inputs": [
+        "4008000000000000",
+        9007199254740993
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1285",
+      "inputs": [
+        "4008000000000000",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1288",
+      "inputs": [
+        "4008000000000000",
+        9223372036854775807
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1500",
+      "inputs": [
+        "7fefffffffffffff",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1503",
+      "inputs": [
+        "7fefffffffffffff",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1508",
+      "inputs": [
+        "7fefffffffffffff",
+        -9007199254740993
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1512",
+      "inputs": [
+        "7fefffffffffffff",
+        -4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1520",
+      "inputs": [
+        "7fefffffffffffff",
+        -1075
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1521",
+      "inputs": [
+        "7fefffffffffffff",
+        -1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1522",
+      "inputs": [
+        "7fefffffffffffff",
+        -1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1525",
+      "inputs": [
+        "7fefffffffffffff",
+        -31
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1526",
+      "inputs": [
+        "7fefffffffffffff",
+        -10
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1530",
+      "inputs": [
+        "7fefffffffffffff",
+        -3
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1532",
+      "inputs": [
+        "7fefffffffffffff",
+        -1
+      ],
+      "sequence": "0004000000000000",
+      "real": "0004000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0004000000000000",
+        "upper_bits": "0004000000000000"
+      }
+    },
+    {
+      "id": "powi_1533",
+      "inputs": [
+        "7fefffffffffffff",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1534",
+      "inputs": [
+        "7fefffffffffffff",
+        1
+      ],
+      "sequence": "7fefffffffffffff",
+      "real": "7fefffffffffffff",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7fefffffffffffff",
+        "upper_bits": "7fefffffffffffff"
+      }
+    },
+    {
+      "id": "powi_1536",
+      "inputs": [
+        "7fefffffffffffff",
+        3
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1539",
+      "inputs": [
+        "7fefffffffffffff",
+        7
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1541",
+      "inputs": [
+        "7fefffffffffffff",
+        31
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1544",
+      "inputs": [
+        "7fefffffffffffff",
+        1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1545",
+      "inputs": [
+        "7fefffffffffffff",
+        1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1546",
+      "inputs": [
+        "7fefffffffffffff",
+        1075
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1554",
+      "inputs": [
+        "7fefffffffffffff",
+        4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1558",
+      "inputs": [
+        "7fefffffffffffff",
+        9007199254740993
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1563",
+      "inputs": [
+        "7fefffffffffffff",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1566",
+      "inputs": [
+        "7fefffffffffffff",
+        9223372036854775807
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1835",
+      "inputs": [
+        "8000000000000001",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1838",
+      "inputs": [
+        "8000000000000001",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1843",
+      "inputs": [
+        "8000000000000001",
+        -9007199254740993
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1847",
+      "inputs": [
+        "8000000000000001",
+        -4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1855",
+      "inputs": [
+        "8000000000000001",
+        -1075
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1856",
+      "inputs": [
+        "8000000000000001",
+        -1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1857",
+      "inputs": [
+        "8000000000000001",
+        -1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1860",
+      "inputs": [
+        "8000000000000001",
+        -31
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1861",
+      "inputs": [
+        "8000000000000001",
+        -10
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1865",
+      "inputs": [
+        "8000000000000001",
+        -3
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1867",
+      "inputs": [
+        "8000000000000001",
+        -1
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1868",
+      "inputs": [
+        "8000000000000001",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_1869",
+      "inputs": [
+        "8000000000000001",
+        1
+      ],
+      "sequence": "8000000000000001",
+      "real": "8000000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000001",
+        "upper_bits": "8000000000000001"
+      }
+    },
+    {
+      "id": "powi_1871",
+      "inputs": [
+        "8000000000000001",
+        3
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_1874",
+      "inputs": [
+        "8000000000000001",
+        7
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_1876",
+      "inputs": [
+        "8000000000000001",
+        31
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_1879",
+      "inputs": [
+        "8000000000000001",
+        1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1880",
+      "inputs": [
+        "8000000000000001",
+        1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1881",
+      "inputs": [
+        "8000000000000001",
+        1075
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_1889",
+      "inputs": [
+        "8000000000000001",
+        4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1893",
+      "inputs": [
+        "8000000000000001",
+        9007199254740993
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_1898",
+      "inputs": [
+        "8000000000000001",
+        4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_1901",
+      "inputs": [
+        "8000000000000001",
+        9223372036854775807
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2036",
+      "inputs": [
+        "8010000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2039",
+      "inputs": [
+        "8010000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2044",
+      "inputs": [
+        "8010000000000000",
+        -9007199254740993
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2048",
+      "inputs": [
+        "8010000000000000",
+        -4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2056",
+      "inputs": [
+        "8010000000000000",
+        -1075
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2057",
+      "inputs": [
+        "8010000000000000",
+        -1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2058",
+      "inputs": [
+        "8010000000000000",
+        -1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2061",
+      "inputs": [
+        "8010000000000000",
+        -31
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2062",
+      "inputs": [
+        "8010000000000000",
+        -10
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2066",
+      "inputs": [
+        "8010000000000000",
+        -3
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2068",
+      "inputs": [
+        "8010000000000000",
+        -1
+      ],
+      "sequence": "ffd0000000000000",
+      "real": "ffd0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "ffd0000000000000",
+        "upper_bits": "ffd0000000000000"
+      }
+    },
+    {
+      "id": "powi_2069",
+      "inputs": [
+        "8010000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2070",
+      "inputs": [
+        "8010000000000000",
+        1
+      ],
+      "sequence": "8010000000000000",
+      "real": "8010000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8010000000000000",
+        "upper_bits": "8010000000000000"
+      }
+    },
+    {
+      "id": "powi_2072",
+      "inputs": [
+        "8010000000000000",
+        3
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2075",
+      "inputs": [
+        "8010000000000000",
+        7
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2077",
+      "inputs": [
+        "8010000000000000",
+        31
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2080",
+      "inputs": [
+        "8010000000000000",
+        1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2081",
+      "inputs": [
+        "8010000000000000",
+        1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2082",
+      "inputs": [
+        "8010000000000000",
+        1075
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2090",
+      "inputs": [
+        "8010000000000000",
+        4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2094",
+      "inputs": [
+        "8010000000000000",
+        9007199254740993
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2099",
+      "inputs": [
+        "8010000000000000",
+        4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2102",
+      "inputs": [
+        "8010000000000000",
+        9223372036854775807
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2315",
+      "inputs": [
+        "bfe0000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2318",
+      "inputs": [
+        "bfe0000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2323",
+      "inputs": [
+        "bfe0000000000000",
+        -9007199254740993
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2327",
+      "inputs": [
+        "bfe0000000000000",
+        -4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2335",
+      "inputs": [
+        "bfe0000000000000",
+        -1075
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2336",
+      "inputs": [
+        "bfe0000000000000",
+        -1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2337",
+      "inputs": [
+        "bfe0000000000000",
+        -1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2340",
+      "inputs": [
+        "bfe0000000000000",
+        -31
+      ],
+      "sequence": "c1e0000000000000",
+      "real": "c1e0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c1e0000000000000",
+        "upper_bits": "c1e0000000000000"
+      }
+    },
+    {
+      "id": "powi_2341",
+      "inputs": [
+        "bfe0000000000000",
+        -10
+      ],
+      "sequence": "4090000000000000",
+      "real": "4090000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4090000000000000",
+        "upper_bits": "4090000000000000"
+      }
+    },
+    {
+      "id": "powi_2345",
+      "inputs": [
+        "bfe0000000000000",
+        -3
+      ],
+      "sequence": "c020000000000000",
+      "real": "c020000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c020000000000000",
+        "upper_bits": "c020000000000000"
+      }
+    },
+    {
+      "id": "powi_2347",
+      "inputs": [
+        "bfe0000000000000",
+        -1
+      ],
+      "sequence": "c000000000000000",
+      "real": "c000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c000000000000000",
+        "upper_bits": "c000000000000000"
+      }
+    },
+    {
+      "id": "powi_2348",
+      "inputs": [
+        "bfe0000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2349",
+      "inputs": [
+        "bfe0000000000000",
+        1
+      ],
+      "sequence": "bfe0000000000000",
+      "real": "bfe0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfe0000000000000",
+        "upper_bits": "bfe0000000000000"
+      }
+    },
+    {
+      "id": "powi_2351",
+      "inputs": [
+        "bfe0000000000000",
+        3
+      ],
+      "sequence": "bfc0000000000000",
+      "real": "bfc0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfc0000000000000",
+        "upper_bits": "bfc0000000000000"
+      }
+    },
+    {
+      "id": "powi_2354",
+      "inputs": [
+        "bfe0000000000000",
+        7
+      ],
+      "sequence": "bf80000000000000",
+      "real": "bf80000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bf80000000000000",
+        "upper_bits": "bf80000000000000"
+      }
+    },
+    {
+      "id": "powi_2356",
+      "inputs": [
+        "bfe0000000000000",
+        31
+      ],
+      "sequence": "be00000000000000",
+      "real": "be00000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "be00000000000000",
+        "upper_bits": "be00000000000000"
+      }
+    },
+    {
+      "id": "powi_2359",
+      "inputs": [
+        "bfe0000000000000",
+        1024
+      ],
+      "sequence": "0004000000000000",
+      "real": "0004000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0004000000000000",
+        "upper_bits": "0004000000000000"
+      }
+    },
+    {
+      "id": "powi_2360",
+      "inputs": [
+        "bfe0000000000000",
+        1074
+      ],
+      "sequence": "0000000000000001",
+      "real": "0000000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000001",
+        "upper_bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "powi_2361",
+      "inputs": [
+        "bfe0000000000000",
+        1075
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2369",
+      "inputs": [
+        "bfe0000000000000",
+        4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2373",
+      "inputs": [
+        "bfe0000000000000",
+        9007199254740993
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2378",
+      "inputs": [
+        "bfe0000000000000",
+        4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2381",
+      "inputs": [
+        "bfe0000000000000",
+        9223372036854775807
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2457",
+      "inputs": [
+        "bfefffffffffffff",
+        -9223372036854775808
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2460",
+      "inputs": [
+        "bfefffffffffffff",
+        -4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "6e19476504ba85f9",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "6e19476504ba85f9",
+        "upper_bits": "6e19476504ba85f9"
+      }
+    },
+    {
+      "id": "powi_2465",
+      "inputs": [
+        "bfefffffffffffff",
+        -9007199254740993
+      ],
+      "sequence": "c01d8e64b16f0b95",
+      "real": "c005bf0a8b14576a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c005bf0a8b14576a",
+        "upper_bits": "c005bf0a8b14576a"
+      }
+    },
+    {
+      "id": "powi_2469",
+      "inputs": [
+        "bfefffffffffffff",
+        -4503599627370496
+      ],
+      "sequence": "4005bf0a885ba4cc",
+      "real": "3ffa61298e1e069c",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ffa61298e1e069c",
+        "upper_bits": "3ffa61298e1e069c"
+      }
+    },
+    {
+      "id": "powi_2477",
+      "inputs": [
+        "bfefffffffffffff",
+        -1075
+      ],
+      "sequence": "bff0000000000433",
+      "real": "bff000000000021a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff000000000021a",
+        "upper_bits": "bff000000000021a"
+      }
+    },
+    {
+      "id": "powi_2478",
+      "inputs": [
+        "bfefffffffffffff",
+        -1074
+      ],
+      "sequence": "3ff0000000000432",
+      "real": "3ff0000000000219",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000219",
+        "upper_bits": "3ff0000000000219"
+      }
+    },
+    {
+      "id": "powi_2479",
+      "inputs": [
+        "bfefffffffffffff",
+        -1024
+      ],
+      "sequence": "3ff0000000000400",
+      "real": "3ff0000000000200",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000200",
+        "upper_bits": "3ff0000000000200"
+      }
+    },
+    {
+      "id": "powi_2482",
+      "inputs": [
+        "bfefffffffffffff",
+        -31
+      ],
+      "sequence": "bff000000000001f",
+      "real": "bff0000000000010",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000010",
+        "upper_bits": "bff0000000000010"
+      }
+    },
+    {
+      "id": "powi_2483",
+      "inputs": [
+        "bfefffffffffffff",
+        -10
+      ],
+      "sequence": "3ff000000000000a",
+      "real": "3ff0000000000005",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000005",
+        "upper_bits": "3ff0000000000005"
+      }
+    },
+    {
+      "id": "powi_2487",
+      "inputs": [
+        "bfefffffffffffff",
+        -3
+      ],
+      "sequence": "bff0000000000003",
+      "real": "bff0000000000002",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000002",
+        "upper_bits": "bff0000000000002"
+      }
+    },
+    {
+      "id": "powi_2489",
+      "inputs": [
+        "bfefffffffffffff",
+        -1
+      ],
+      "sequence": "bff0000000000001",
+      "real": "bff0000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000001",
+        "upper_bits": "bff0000000000001"
+      }
+    },
+    {
+      "id": "powi_2490",
+      "inputs": [
+        "bfefffffffffffff",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2491",
+      "inputs": [
+        "bfefffffffffffff",
+        1
+      ],
+      "sequence": "bfefffffffffffff",
+      "real": "bfefffffffffffff",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfefffffffffffff",
+        "upper_bits": "bfefffffffffffff"
+      }
+    },
+    {
+      "id": "powi_2493",
+      "inputs": [
+        "bfefffffffffffff",
+        3
+      ],
+      "sequence": "bfeffffffffffffd",
+      "real": "bfeffffffffffffd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffffd",
+        "upper_bits": "bfeffffffffffffd"
+      }
+    },
+    {
+      "id": "powi_2496",
+      "inputs": [
+        "bfefffffffffffff",
+        7
+      ],
+      "sequence": "bfeffffffffffff9",
+      "real": "bfeffffffffffff9",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffff9",
+        "upper_bits": "bfeffffffffffff9"
+      }
+    },
+    {
+      "id": "powi_2498",
+      "inputs": [
+        "bfefffffffffffff",
+        31
+      ],
+      "sequence": "bfefffffffffffe1",
+      "real": "bfefffffffffffe1",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfefffffffffffe1",
+        "upper_bits": "bfefffffffffffe1"
+      }
+    },
+    {
+      "id": "powi_2501",
+      "inputs": [
+        "bfefffffffffffff",
+        1024
+      ],
+      "sequence": "3feffffffffffc00",
+      "real": "3feffffffffffc00",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffc00",
+        "upper_bits": "3feffffffffffc00"
+      }
+    },
+    {
+      "id": "powi_2502",
+      "inputs": [
+        "bfefffffffffffff",
+        1074
+      ],
+      "sequence": "3feffffffffffbce",
+      "real": "3feffffffffffbce",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffffbce",
+        "upper_bits": "3feffffffffffbce"
+      }
+    },
+    {
+      "id": "powi_2503",
+      "inputs": [
+        "bfefffffffffffff",
+        1075
+      ],
+      "sequence": "bfeffffffffffbcd",
+      "real": "bfeffffffffffbcd",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffbcd",
+        "upper_bits": "bfeffffffffffbcd"
+      }
+    },
+    {
+      "id": "powi_2511",
+      "inputs": [
+        "bfefffffffffffff",
+        4503599627370496
+      ],
+      "sequence": "3fe368b2fb39722f",
+      "real": "3fe368b2fc6f960a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe368b2fc6f960a",
+        "upper_bits": "3fe368b2fc6f960a"
+      }
+    },
+    {
+      "id": "powi_2515",
+      "inputs": [
+        "bfefffffffffffff",
+        9007199254740993
+      ],
+      "sequence": "bfd78b56333c7f22",
+      "real": "bfd78b56362cef37",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfd78b56362cef37",
+        "upper_bits": "bfd78b56362cef37"
+      }
+    },
+    {
+      "id": "powi_2520",
+      "inputs": [
+        "bfefffffffffffff",
+        4611686018427387904
+      ],
+      "sequence": "11c44104df1f819a",
+      "real": "11c44109edb2088f",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "11c44109edb2088f",
+        "upper_bits": "11c44109edb2088f"
+      }
+    },
+    {
+      "id": "powi_2523",
+      "inputs": [
+        "bfefffffffffffff",
+        9223372036854775807
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2524",
+      "inputs": [
+        "bff0000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2527",
+      "inputs": [
+        "bff0000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2539",
+      "inputs": [
+        "bff0000000000000",
+        -9007199254740993
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2543",
+      "inputs": [
+        "bff0000000000000",
+        -4503599627370496
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2590",
+      "inputs": [
+        "bff0000000000000",
+        -1075
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2591",
+      "inputs": [
+        "bff0000000000000",
+        -1074
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2592",
+      "inputs": [
+        "bff0000000000000",
+        -1024
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2599",
+      "inputs": [
+        "bff0000000000000",
+        -31
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2601",
+      "inputs": [
+        "bff0000000000000",
+        -10
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2607",
+      "inputs": [
+        "bff0000000000000",
+        -3
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2609",
+      "inputs": [
+        "bff0000000000000",
+        -1
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2610",
+      "inputs": [
+        "bff0000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2611",
+      "inputs": [
+        "bff0000000000000",
+        1
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2613",
+      "inputs": [
+        "bff0000000000000",
+        3
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2617",
+      "inputs": [
+        "bff0000000000000",
+        7
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2621",
+      "inputs": [
+        "bff0000000000000",
+        31
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2628",
+      "inputs": [
+        "bff0000000000000",
+        1024
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2629",
+      "inputs": [
+        "bff0000000000000",
+        1074
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2630",
+      "inputs": [
+        "bff0000000000000",
+        1075
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2677",
+      "inputs": [
+        "bff0000000000000",
+        4503599627370496
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2681",
+      "inputs": [
+        "bff0000000000000",
+        9007199254740993
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2693",
+      "inputs": [
+        "bff0000000000000",
+        4611686018427387904
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2696",
+      "inputs": [
+        "bff0000000000000",
+        9223372036854775807
+      ],
+      "sequence": "bff0000000000000",
+      "real": "bff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000000",
+        "upper_bits": "bff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2697",
+      "inputs": [
+        "bff0000000000001",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2700",
+      "inputs": [
+        "bff0000000000001",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2705",
+      "inputs": [
+        "bff0000000000001",
+        -9007199254740993
+      ],
+      "sequence": "bfc152aa9f6c4809",
+      "real": "bfc152aaa3bf81cc",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfc152aaa3bf81cc",
+        "upper_bits": "bfc152aaa3bf81cc"
+      }
+    },
+    {
+      "id": "powi_2709",
+      "inputs": [
+        "bff0000000000001",
+        -4503599627370496
+      ],
+      "sequence": "3fd78b56333c7f23",
+      "real": "3fd78b56362cef39",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fd78b56362cef39",
+        "upper_bits": "3fd78b56362cef39"
+      }
+    },
+    {
+      "id": "powi_2717",
+      "inputs": [
+        "bff0000000000001",
+        -1075
+      ],
+      "sequence": "bfeffffffffff79a",
+      "real": "bfeffffffffff79a",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffff79a",
+        "upper_bits": "bfeffffffffff79a"
+      }
+    },
+    {
+      "id": "powi_2718",
+      "inputs": [
+        "bff0000000000001",
+        -1074
+      ],
+      "sequence": "3feffffffffff79c",
+      "real": "3feffffffffff79c",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff79c",
+        "upper_bits": "3feffffffffff79c"
+      }
+    },
+    {
+      "id": "powi_2719",
+      "inputs": [
+        "bff0000000000001",
+        -1024
+      ],
+      "sequence": "3feffffffffff800",
+      "real": "3feffffffffff800",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff800",
+        "upper_bits": "3feffffffffff800"
+      }
+    },
+    {
+      "id": "powi_2722",
+      "inputs": [
+        "bff0000000000001",
+        -31
+      ],
+      "sequence": "bfefffffffffffc2",
+      "real": "bfefffffffffffc2",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfefffffffffffc2",
+        "upper_bits": "bfefffffffffffc2"
+      }
+    },
+    {
+      "id": "powi_2723",
+      "inputs": [
+        "bff0000000000001",
+        -10
+      ],
+      "sequence": "3fefffffffffffec",
+      "real": "3fefffffffffffec",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffec",
+        "upper_bits": "3fefffffffffffec"
+      }
+    },
+    {
+      "id": "powi_2727",
+      "inputs": [
+        "bff0000000000001",
+        -3
+      ],
+      "sequence": "bfeffffffffffffa",
+      "real": "bfeffffffffffffa",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffffa",
+        "upper_bits": "bfeffffffffffffa"
+      }
+    },
+    {
+      "id": "powi_2729",
+      "inputs": [
+        "bff0000000000001",
+        -1
+      ],
+      "sequence": "bfeffffffffffffe",
+      "real": "bfeffffffffffffe",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffffe",
+        "upper_bits": "bfeffffffffffffe"
+      }
+    },
+    {
+      "id": "powi_2730",
+      "inputs": [
+        "bff0000000000001",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2731",
+      "inputs": [
+        "bff0000000000001",
+        1
+      ],
+      "sequence": "bff0000000000001",
+      "real": "bff0000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000001",
+        "upper_bits": "bff0000000000001"
+      }
+    },
+    {
+      "id": "powi_2733",
+      "inputs": [
+        "bff0000000000001",
+        3
+      ],
+      "sequence": "bff0000000000003",
+      "real": "bff0000000000003",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000003",
+        "upper_bits": "bff0000000000003"
+      }
+    },
+    {
+      "id": "powi_2736",
+      "inputs": [
+        "bff0000000000001",
+        7
+      ],
+      "sequence": "bff0000000000007",
+      "real": "bff0000000000007",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000007",
+        "upper_bits": "bff0000000000007"
+      }
+    },
+    {
+      "id": "powi_2738",
+      "inputs": [
+        "bff0000000000001",
+        31
+      ],
+      "sequence": "bff000000000001f",
+      "real": "bff000000000001f",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff000000000001f",
+        "upper_bits": "bff000000000001f"
+      }
+    },
+    {
+      "id": "powi_2741",
+      "inputs": [
+        "bff0000000000001",
+        1024
+      ],
+      "sequence": "3ff0000000000400",
+      "real": "3ff0000000000400",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000400",
+        "upper_bits": "3ff0000000000400"
+      }
+    },
+    {
+      "id": "powi_2742",
+      "inputs": [
+        "bff0000000000001",
+        1074
+      ],
+      "sequence": "3ff0000000000432",
+      "real": "3ff0000000000432",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000432",
+        "upper_bits": "3ff0000000000432"
+      }
+    },
+    {
+      "id": "powi_2743",
+      "inputs": [
+        "bff0000000000001",
+        1075
+      ],
+      "sequence": "bff0000000000433",
+      "real": "bff0000000000433",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000433",
+        "upper_bits": "bff0000000000433"
+      }
+    },
+    {
+      "id": "powi_2751",
+      "inputs": [
+        "bff0000000000001",
+        4503599627370496
+      ],
+      "sequence": "4005bf0a885ba4cc",
+      "real": "4005bf0a8b145769",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4005bf0a8b145769",
+        "upper_bits": "4005bf0a8b145769"
+      }
+    },
+    {
+      "id": "powi_2755",
+      "inputs": [
+        "bff0000000000001",
+        9007199254740993
+      ],
+      "sequence": "c01d8e64b16f0b95",
+      "real": "c01d8e64b8d4ddae",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c01d8e64b8d4ddae",
+        "upper_bits": "c01d8e64b8d4ddae"
+      }
+    },
+    {
+      "id": "powi_2760",
+      "inputs": [
+        "bff0000000000001",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2763",
+      "inputs": [
+        "bff0000000000001",
+        9223372036854775807
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2764",
+      "inputs": [
+        "bff0000000000002",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2767",
+      "inputs": [
+        "bff0000000000002",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2772",
+      "inputs": [
+        "bff0000000000002",
+        -9007199254740993
+      ],
+      "sequence": "bf92c155aec3b0e7",
+      "real": "bf92c155b8213cf7",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bf92c155b8213cf7",
+        "upper_bits": "bf92c155b8213cf7"
+      }
+    },
+    {
+      "id": "powi_2776",
+      "inputs": [
+        "bff0000000000002",
+        -4503599627370496
+      ],
+      "sequence": "3fc152aa9f6c480a",
+      "real": "3fc152aaa3bf81ce",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fc152aaa3bf81ce",
+        "upper_bits": "3fc152aaa3bf81ce"
+      }
+    },
+    {
+      "id": "powi_2784",
+      "inputs": [
+        "bff0000000000002",
+        -1075
+      ],
+      "sequence": "bfefffffffffef34",
+      "real": "bfefffffffffef34",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfefffffffffef34",
+        "upper_bits": "bfefffffffffef34"
+      }
+    },
+    {
+      "id": "powi_2785",
+      "inputs": [
+        "bff0000000000002",
+        -1074
+      ],
+      "sequence": "3fefffffffffef38",
+      "real": "3fefffffffffef38",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffef38",
+        "upper_bits": "3fefffffffffef38"
+      }
+    },
+    {
+      "id": "powi_2786",
+      "inputs": [
+        "bff0000000000002",
+        -1024
+      ],
+      "sequence": "3feffffffffff000",
+      "real": "3feffffffffff000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3feffffffffff000",
+        "upper_bits": "3feffffffffff000"
+      }
+    },
+    {
+      "id": "powi_2789",
+      "inputs": [
+        "bff0000000000002",
+        -31
+      ],
+      "sequence": "bfefffffffffff84",
+      "real": "bfefffffffffff84",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfefffffffffff84",
+        "upper_bits": "bfefffffffffff84"
+      }
+    },
+    {
+      "id": "powi_2790",
+      "inputs": [
+        "bff0000000000002",
+        -10
+      ],
+      "sequence": "3fefffffffffffd8",
+      "real": "3fefffffffffffd8",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fefffffffffffd8",
+        "upper_bits": "3fefffffffffffd8"
+      }
+    },
+    {
+      "id": "powi_2794",
+      "inputs": [
+        "bff0000000000002",
+        -3
+      ],
+      "sequence": "bfeffffffffffff4",
+      "real": "bfeffffffffffff4",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffff4",
+        "upper_bits": "bfeffffffffffff4"
+      }
+    },
+    {
+      "id": "powi_2796",
+      "inputs": [
+        "bff0000000000002",
+        -1
+      ],
+      "sequence": "bfeffffffffffffc",
+      "real": "bfeffffffffffffc",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfeffffffffffffc",
+        "upper_bits": "bfeffffffffffffc"
+      }
+    },
+    {
+      "id": "powi_2797",
+      "inputs": [
+        "bff0000000000002",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2798",
+      "inputs": [
+        "bff0000000000002",
+        1
+      ],
+      "sequence": "bff0000000000002",
+      "real": "bff0000000000002",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000002",
+        "upper_bits": "bff0000000000002"
+      }
+    },
+    {
+      "id": "powi_2800",
+      "inputs": [
+        "bff0000000000002",
+        3
+      ],
+      "sequence": "bff0000000000006",
+      "real": "bff0000000000006",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000006",
+        "upper_bits": "bff0000000000006"
+      }
+    },
+    {
+      "id": "powi_2803",
+      "inputs": [
+        "bff0000000000002",
+        7
+      ],
+      "sequence": "bff000000000000e",
+      "real": "bff000000000000e",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff000000000000e",
+        "upper_bits": "bff000000000000e"
+      }
+    },
+    {
+      "id": "powi_2805",
+      "inputs": [
+        "bff0000000000002",
+        31
+      ],
+      "sequence": "bff000000000003e",
+      "real": "bff000000000003e",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff000000000003e",
+        "upper_bits": "bff000000000003e"
+      }
+    },
+    {
+      "id": "powi_2808",
+      "inputs": [
+        "bff0000000000002",
+        1024
+      ],
+      "sequence": "3ff0000000000800",
+      "real": "3ff0000000000800",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000800",
+        "upper_bits": "3ff0000000000800"
+      }
+    },
+    {
+      "id": "powi_2809",
+      "inputs": [
+        "bff0000000000002",
+        1074
+      ],
+      "sequence": "3ff0000000000864",
+      "real": "3ff0000000000864",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000864",
+        "upper_bits": "3ff0000000000864"
+      }
+    },
+    {
+      "id": "powi_2810",
+      "inputs": [
+        "bff0000000000002",
+        1075
+      ],
+      "sequence": "bff0000000000866",
+      "real": "bff0000000000866",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bff0000000000866",
+        "upper_bits": "bff0000000000866"
+      }
+    },
+    {
+      "id": "powi_2818",
+      "inputs": [
+        "bff0000000000002",
+        4503599627370496
+      ],
+      "sequence": "401d8e64b16f0b93",
+      "real": "401d8e64b8d4ddaa",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "401d8e64b8d4ddaa",
+        "upper_bits": "401d8e64b8d4ddaa"
+      }
+    },
+    {
+      "id": "powi_2822",
+      "inputs": [
+        "bff0000000000002",
+        9007199254740993
+      ],
+      "sequence": "c04b4c90207cd752",
+      "real": "c04b4c902e273a55",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c04b4c902e273a55",
+        "upper_bits": "c04b4c902e273a55"
+      }
+    },
+    {
+      "id": "powi_2827",
+      "inputs": [
+        "bff0000000000002",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2830",
+      "inputs": [
+        "bff0000000000002",
+        9223372036854775807
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2927",
+      "inputs": [
+        "c000000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2930",
+      "inputs": [
+        "c000000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2935",
+      "inputs": [
+        "c000000000000000",
+        -9007199254740993
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2939",
+      "inputs": [
+        "c000000000000000",
+        -4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2947",
+      "inputs": [
+        "c000000000000000",
+        -1075
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_2948",
+      "inputs": [
+        "c000000000000000",
+        -1074
+      ],
+      "sequence": "0000000000000001",
+      "real": "0000000000000001",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000001",
+        "upper_bits": "0000000000000001"
+      }
+    },
+    {
+      "id": "powi_2949",
+      "inputs": [
+        "c000000000000000",
+        -1024
+      ],
+      "sequence": "0004000000000000",
+      "real": "0004000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0004000000000000",
+        "upper_bits": "0004000000000000"
+      }
+    },
+    {
+      "id": "powi_2952",
+      "inputs": [
+        "c000000000000000",
+        -31
+      ],
+      "sequence": "be00000000000000",
+      "real": "be00000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "be00000000000000",
+        "upper_bits": "be00000000000000"
+      }
+    },
+    {
+      "id": "powi_2953",
+      "inputs": [
+        "c000000000000000",
+        -10
+      ],
+      "sequence": "3f50000000000000",
+      "real": "3f50000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3f50000000000000",
+        "upper_bits": "3f50000000000000"
+      }
+    },
+    {
+      "id": "powi_2957",
+      "inputs": [
+        "c000000000000000",
+        -3
+      ],
+      "sequence": "bfc0000000000000",
+      "real": "bfc0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfc0000000000000",
+        "upper_bits": "bfc0000000000000"
+      }
+    },
+    {
+      "id": "powi_2959",
+      "inputs": [
+        "c000000000000000",
+        -1
+      ],
+      "sequence": "bfe0000000000000",
+      "real": "bfe0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfe0000000000000",
+        "upper_bits": "bfe0000000000000"
+      }
+    },
+    {
+      "id": "powi_2960",
+      "inputs": [
+        "c000000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2961",
+      "inputs": [
+        "c000000000000000",
+        1
+      ],
+      "sequence": "c000000000000000",
+      "real": "c000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c000000000000000",
+        "upper_bits": "c000000000000000"
+      }
+    },
+    {
+      "id": "powi_2963",
+      "inputs": [
+        "c000000000000000",
+        3
+      ],
+      "sequence": "c020000000000000",
+      "real": "c020000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c020000000000000",
+        "upper_bits": "c020000000000000"
+      }
+    },
+    {
+      "id": "powi_2966",
+      "inputs": [
+        "c000000000000000",
+        7
+      ],
+      "sequence": "c060000000000000",
+      "real": "c060000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c060000000000000",
+        "upper_bits": "c060000000000000"
+      }
+    },
+    {
+      "id": "powi_2968",
+      "inputs": [
+        "c000000000000000",
+        31
+      ],
+      "sequence": "c1e0000000000000",
+      "real": "c1e0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c1e0000000000000",
+        "upper_bits": "c1e0000000000000"
+      }
+    },
+    {
+      "id": "powi_2971",
+      "inputs": [
+        "c000000000000000",
+        1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2972",
+      "inputs": [
+        "c000000000000000",
+        1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2973",
+      "inputs": [
+        "c000000000000000",
+        1075
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2981",
+      "inputs": [
+        "c000000000000000",
+        4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2985",
+      "inputs": [
+        "c000000000000000",
+        9007199254740993
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2990",
+      "inputs": [
+        "c000000000000000",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2993",
+      "inputs": [
+        "c000000000000000",
+        9223372036854775807
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_2994",
+      "inputs": [
+        "c008000000000000",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_2997",
+      "inputs": [
+        "c008000000000000",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3002",
+      "inputs": [
+        "c008000000000000",
+        -9007199254740993
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_3006",
+      "inputs": [
+        "c008000000000000",
+        -4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3014",
+      "inputs": [
+        "c008000000000000",
+        -1075
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_3015",
+      "inputs": [
+        "c008000000000000",
+        -1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3016",
+      "inputs": [
+        "c008000000000000",
+        -1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3019",
+      "inputs": [
+        "c008000000000000",
+        -31
+      ],
+      "sequence": "bcdd2a388ca90943",
+      "real": "bcdd2a388ca90949",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bcdd2a388ca90949",
+        "upper_bits": "bcdd2a388ca90949"
+      }
+    },
+    {
+      "id": "powi_3020",
+      "inputs": [
+        "c008000000000000",
+        -10
+      ],
+      "sequence": "3ef1c1fa5f678883",
+      "real": "3ef1c1fa5f678884",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ef1c1fa5f678884",
+        "upper_bits": "3ef1c1fa5f678884"
+      }
+    },
+    {
+      "id": "powi_3024",
+      "inputs": [
+        "c008000000000000",
+        -3
+      ],
+      "sequence": "bfa2f684bda12f68",
+      "real": "bfa2f684bda12f68",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfa2f684bda12f68",
+        "upper_bits": "bfa2f684bda12f68"
+      }
+    },
+    {
+      "id": "powi_3026",
+      "inputs": [
+        "c008000000000000",
+        -1
+      ],
+      "sequence": "bfd5555555555555",
+      "real": "bfd5555555555555",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "bfd5555555555555",
+        "upper_bits": "bfd5555555555555"
+      }
+    },
+    {
+      "id": "powi_3027",
+      "inputs": [
+        "c008000000000000",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3028",
+      "inputs": [
+        "c008000000000000",
+        1
+      ],
+      "sequence": "c008000000000000",
+      "real": "c008000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c008000000000000",
+        "upper_bits": "c008000000000000"
+      }
+    },
+    {
+      "id": "powi_3030",
+      "inputs": [
+        "c008000000000000",
+        3
+      ],
+      "sequence": "c03b000000000000",
+      "real": "c03b000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c03b000000000000",
+        "upper_bits": "c03b000000000000"
+      }
+    },
+    {
+      "id": "powi_3033",
+      "inputs": [
+        "c008000000000000",
+        7
+      ],
+      "sequence": "c0a1160000000000",
+      "real": "c0a1160000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c0a1160000000000",
+        "upper_bits": "c0a1160000000000"
+      }
+    },
+    {
+      "id": "powi_3035",
+      "inputs": [
+        "c008000000000000",
+        31
+      ],
+      "sequence": "c3018e2a5afb5158",
+      "real": "c3018e2a5afb5158",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "c3018e2a5afb5158",
+        "upper_bits": "c3018e2a5afb5158"
+      }
+    },
+    {
+      "id": "powi_3038",
+      "inputs": [
+        "c008000000000000",
+        1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3039",
+      "inputs": [
+        "c008000000000000",
+        1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3040",
+      "inputs": [
+        "c008000000000000",
+        1075
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3048",
+      "inputs": [
+        "c008000000000000",
+        4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3052",
+      "inputs": [
+        "c008000000000000",
+        9007199254740993
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3057",
+      "inputs": [
+        "c008000000000000",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3060",
+      "inputs": [
+        "c008000000000000",
+        9223372036854775807
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3272",
+      "inputs": [
+        "ffefffffffffffff",
+        -9223372036854775808
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3275",
+      "inputs": [
+        "ffefffffffffffff",
+        -4611686018427387904
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3280",
+      "inputs": [
+        "ffefffffffffffff",
+        -9007199254740993
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_3284",
+      "inputs": [
+        "ffefffffffffffff",
+        -4503599627370496
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3292",
+      "inputs": [
+        "ffefffffffffffff",
+        -1075
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_3293",
+      "inputs": [
+        "ffefffffffffffff",
+        -1074
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3294",
+      "inputs": [
+        "ffefffffffffffff",
+        -1024
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3297",
+      "inputs": [
+        "ffefffffffffffff",
+        -31
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_3298",
+      "inputs": [
+        "ffefffffffffffff",
+        -10
+      ],
+      "sequence": "0000000000000000",
+      "real": "0000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "0000000000000000",
+        "upper_bits": "0000000000000000"
+      }
+    },
+    {
+      "id": "powi_3302",
+      "inputs": [
+        "ffefffffffffffff",
+        -3
+      ],
+      "sequence": "8000000000000000",
+      "real": "8000000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8000000000000000",
+        "upper_bits": "8000000000000000"
+      }
+    },
+    {
+      "id": "powi_3304",
+      "inputs": [
+        "ffefffffffffffff",
+        -1
+      ],
+      "sequence": "8004000000000000",
+      "real": "8004000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "8004000000000000",
+        "upper_bits": "8004000000000000"
+      }
+    },
+    {
+      "id": "powi_3305",
+      "inputs": [
+        "ffefffffffffffff",
+        0
+      ],
+      "sequence": "3ff0000000000000",
+      "real": "3ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff0000000000000",
+        "upper_bits": "3ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3306",
+      "inputs": [
+        "ffefffffffffffff",
+        1
+      ],
+      "sequence": "ffefffffffffffff",
+      "real": "ffefffffffffffff",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "ffefffffffffffff",
+        "upper_bits": "ffefffffffffffff"
+      }
+    },
+    {
+      "id": "powi_3308",
+      "inputs": [
+        "ffefffffffffffff",
+        3
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3311",
+      "inputs": [
+        "ffefffffffffffff",
+        7
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3313",
+      "inputs": [
+        "ffefffffffffffff",
+        31
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3316",
+      "inputs": [
+        "ffefffffffffffff",
+        1024
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3317",
+      "inputs": [
+        "ffefffffffffffff",
+        1074
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3318",
+      "inputs": [
+        "ffefffffffffffff",
+        1075
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3326",
+      "inputs": [
+        "ffefffffffffffff",
+        4503599627370496
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3330",
+      "inputs": [
+        "ffefffffffffffff",
+        9007199254740993
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3335",
+      "inputs": [
+        "ffefffffffffffff",
+        4611686018427387904
+      ],
+      "sequence": "7ff0000000000000",
+      "real": "7ff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "7ff0000000000000",
+        "upper_bits": "7ff0000000000000"
+      }
+    },
+    {
+      "id": "powi_3338",
+      "inputs": [
+        "ffefffffffffffff",
+        9223372036854775807
+      ],
+      "sequence": "fff0000000000000",
+      "real": "fff0000000000000",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "fff0000000000000",
+        "upper_bits": "fff0000000000000"
+      }
+    }
+  ],
+  "summary": {
+    "cases": 460,
+    "comparable_finite": 240,
+    "class_or_sign_differences": 2,
+    "worst_steps": 6701910561829931,
+    "worst_case": "powi_0700"
+  }
+}

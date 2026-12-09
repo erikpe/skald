@@ -473,7 +473,7 @@ fn trig_forwarders_require_their_leaf_and_compositions_remain_ordinary() {
                 expected,
                 "{name}: {body}"
             );
-            for name in ["sin_cos", "to_radians", "to_degrees"] {
+            for name in ["sin_cos", "to_radians", "to_degrees", "powi"] {
                 let ordinary = resolved
                     .program
                     .declarations

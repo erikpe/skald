@@ -273,3 +273,8 @@ managed cleanup. Hyperbolic consumers also check tiny inputs, huge inverse
 arguments, domains/poles and result ranges. Error-function consumers retain
 separate complementary tails, gradual underflow and the certified zero boundary. See the [math oracle workflow](oracles/standard_math/README.md)
 for generation and supported-host qualification capture.
+
+Integer-power consumers separately replay the exact specified binary64 sequence
+for full-width exponents, with ordinary direct/function-value calls. Mathematical
+real-power error observations remain separate from composition acceptance; see
+[integer-power evidence](oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md).

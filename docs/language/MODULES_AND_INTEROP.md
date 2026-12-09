@@ -646,3 +646,8 @@ compiler-generated symbol handling are implementation details owned by the
 markers are owned by the [runtime ABI](../compiler/RUNTIME_ABI.md). Tool
 invocation and artifact publication are owned by
 [driver and artifacts](../compiler/DRIVER_AND_ARTIFACTS.md).
+
+`std::math::powi(base: f64, exponent: i64) -> f64` is an ordinary source
+composition. It has no private intrinsic leaf and is excluded from forwarding
+certification. Direct/function-value calls keep its source body, evaluation
+order and replacement-provider effects; its exponent remains an integer.

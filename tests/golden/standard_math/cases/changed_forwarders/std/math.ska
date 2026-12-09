@@ -150,3 +150,8 @@ intrinsic fn _erf(x: f64) -> f64;
 public fn erf(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _erf(x); }
 intrinsic fn _erfc(x: f64) -> f64;
 public fn erfc(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _erfc(x); }
+
+public fn powi(base: f64, exponent: i64) -> f64 {
+    Effects.calls = Effects.calls + 1;
+    return base + (f64)exponent;
+}

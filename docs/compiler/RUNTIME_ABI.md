@@ -837,3 +837,9 @@ version-8 archive fails the version-9 link guard without replacing an existing
 output artifact. Native golden programs exercise public standard-I/O functions
 over private intrinsic lowering through the real archive, including checked
 ranges, ordinary negative host failures, and exact stdout expectations.
+
+`std::math::powi` is implemented entirely in ordinary source arithmetic/control
+flow and adds no runtime export, dependency or version change. It can execute
+against a version-9 archive without the additive math object. The driver
+compatibility test executes integer power against that archive before verifying
+that native math leaves fail linking without replacing the existing output.

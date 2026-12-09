@@ -209,6 +209,25 @@ public fn hypot(x: f64, y: f64) -> f64 { return _hypot(x, y); }
 intrinsic fn _pow(base: f64, exponent: f64) -> f64;
 public fn pow(base: f64, exponent: f64) -> f64 { return _pow(base, exponent); }
 
+// Specified binary64 composition: keep reciprocal and multiplication order.
+public fn powi(base: f64, exponent: i64) -> f64 {
+    if (exponent == 0) { return 1.0; }
+    var magnitude: u64 = (u64)exponent;
+    var factor: f64 = base;
+    if (exponent < 0) {
+        // Wrapping unsigned subtraction also handles i64::MIN exactly.
+        magnitude = 0u - magnitude;
+        factor = 1.0 / base;
+    }
+    var accumulator: f64 = 1.0;
+    while (magnitude != 0u) {
+        if ((magnitude & 1u) != 0u) { accumulator = accumulator * factor; }
+        magnitude = magnitude >> 1u;
+        if (magnitude != 0u) { factor = factor * factor; }
+    }
+    return accumulator;
+}
+
 // Forward angles use radians; paired results use ordinary inline construction.
 intrinsic fn _sin(x: f64) -> f64;
 public fn sin(x: f64) -> f64 { return _sin(x); }

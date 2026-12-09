@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M16 complete; M17 is next.
+Status: in progress; M00–M17 complete; M18 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -116,7 +116,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M14 — Inverse trigonometry and branch cuts
 - [x] M15 — Hyperbolic and inverse hyperbolic functions
 - [x] M16 — Error functions and complementary tails
-- [ ] M17 — Specified integer exponentiation
+- [x] M17 — Specified integer exponentiation
 - [ ] M18 — Complete numerical qualification and composition audit
 - [ ] M19 — Emitted-code and performance acceptance
 - [ ] M20 — Cumulative review, cleanup and closure
@@ -1209,11 +1209,11 @@ Committing remains manual; M17 is next.
 **Purpose:** deliver full-width integer powers with the accepted portable
 binary64 composition rather than lossy exponent conversion.
 
-- [ ] Implement ordinary `powi` using the frozen accumulator/factor order,
+- [x] Implement ordinary `powi` using the frozen accumulator/factor order,
   reciprocal-before-squaring rule and safe unsigned exponent magnitude.
-- [ ] Handle `i64::MIN`, exponent zero and all base classes without adding
+- [x] Handle `i64::MIN`, exponent zero and all base classes without adding
   checked-cast panics or runtime symbols.
-- [ ] Retain an independent sequence oracle and separate real-power error
+- [x] Retain an independent sequence oracle and separate real-power error
   observations; update documentation without implying a single-rounding guarantee.
 
 **Tests:** both integer extremes, parity beyond exact f64 integer range,
@@ -1222,6 +1222,66 @@ to multiplication order; both profiles and direct/function-value calls.
 
 **Exit criteria:** every result follows the specified binary64 sequence; no
 optimization substitutes real pow or reorders multiplications.
+
+M17 completion evidence (2026-12-09; task baseline `3a1bff50`, committed
+M16; current changes awaiting manual commit): ordinary `powi(base: f64,
+exponent: i64)` implements the frozen low-bit accumulator sequence. Exponent
+zero returns one for every base; integer reinterpretation and wrapping unsigned
+subtraction form the complete magnitude without negating the signed minimum.
+Negative exponents take the reciprocal before any squaring. Each multiply/divide
+uses existing binary64 rounding, and no unused final square is evaluated.
+At most 64 loop iterations preserve every exponent bit, including parity beyond
+2^53. No intrinsic, HIR/MIR vocabulary, runtime service, export or ABI change is
+introduced; direct and function-value calls keep the ordinary body. Changed
+source bodies retain both their effects and changed result.
+
+An independent exact rational oracle rounds every product/reciprocal separately,
+with explicit NaN/infinity/zero rules and a bit-position scheduler distinct from
+the source loop. Its 3,540 bit-definition cases cover both i64 extremes, each
+exponent bit, all base classes, near-one bases, broad magnitudes, final range loss
+and deterministic samples. A 2^512 base at exponent -2 distinguishes reciprocal
+first from final inversion; rounded 1.1 at exponent 5 distinguishes accumulator
+order from linear multiplication. Every non-NaN result is checked bit-exactly;
+NaN payload freedom is preserved. All 18,150 earlier corpus records remain
+unchanged, earlier family digests validate, and the complete corpus contains
+21,690 records. Ordinary reference checks load no MPFR.
+
+The [composition evidence](../../tests/golden/oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md)
+retains separate real-power observations for 460 selected cases, with directed
+MPFR pow_si enclosures at exact signed 64-bit exponents. Regeneration requires a
+64-bit C long for that interface; there is no floating exponent conversion or
+extension of the existing floating/positive-expression whitelists. Replay
+validates provenance/digest, matching sequence records, certificates and summary.
+Among 240 comparable finite results, the largest adjacent-value distance is
+6,701,910,561,829,931. Two cases overflow under the sequence while mathematical
+real power remains finite. These consequences of initial reciprocal rounding
+are documented explicitly; real-power observations impose no ULP or equal-class
+acceptance threshold on the specified composition.
+
+Source consumers check the complete sequence corpus through both call forms in
+both MIR profiles and with reachability disabled. Context cases retain statics,
+optional later arguments, base snapshots, evaluation even at exponent zero,
+managed cleanup, nesting, live values, changed provider bodies and ordinary
+lookalikes. Wrong base/exponent types, unsigned exponents and manufactured
+intrinsic leaves are rejected. Forwarder tests retain powi as an ordinary
+composition. The driver compatibility test builds and executes integer power
+against a version-9 archive without the math object, then preserves existing
+missing-native-symbol and output-preservation checks.
+
+Both emitted profiles retain an ordinary power body with one reciprocal division
+and two multiply sites, no math-runtime/allocator reference and no exponent-to-f64
+conversion. The constant shift by one retains an unreachable range-panic path
+under existing checked-shift publication; this additional site is recorded in
+the existing deferred proof finding. The stale math-golden availability summary
+now links the authoritative complete source API. No temporary scaffold remains;
+performance, complete numerical/composition and cumulative audits remain next.
+
+Validation: `make check` passed with 3,349 compiler unit tests and 1,676 golden
+leaves, including 199 math leaves and no stage failures or cancellations.
+`make msrv-check`, all 56 reference-tool tests, strict runtime/export checks,
+documentation validation, formatting and whitespace checks pass. The focused
+pre-math archive execution/output-preservation test also passes.
+Committing remains manual; M18 is next.
 
 ### M18 — Complete numerical qualification and composition audit
 

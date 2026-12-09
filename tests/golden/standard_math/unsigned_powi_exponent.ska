@@ -1,0 +1,1 @@
+import std::math; fn main()->i64 {var x:f64=std::math::powi(2.0,3u);return 0;}

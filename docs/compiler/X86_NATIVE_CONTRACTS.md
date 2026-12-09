@@ -359,3 +359,11 @@ result-address and component preservation use existing checked call/placement
 rules. There is no paired libm symbol or math heap allocation. Angle conversion
 bodies each use one baseline binary64 multiplication with a fixed factor; they
 keep ordinary source calling conventions and require no runtime math symbol.
+
+Integer `powi` remains an ordinary source body with full-width integer control
+flow and baseline binary64 multiplication/division. Negative exponents take the
+reciprocal before the squaring loop. Calls use the ordinary mixed f64/i64 source
+signature; no integer-to-floating exponent conversion or math-runtime power call
+is introduced. Existing checked shift publication still applies to the constant
+count one. Preserve the [specified rounding order](../language/MATH.md#exponentials-logarithms-and-real-powers)
+rather than substituting floating pow or reassociating products.

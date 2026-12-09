@@ -263,3 +263,8 @@ the [error-function contract](MATH.md#hyperbolic-and-error-functions), including
 independent complementary-tail evaluation and specified endpoint/zero signs.
 Only unchanged canonical forwarding bodies bypass public calls; modified bodies
 retain their source effects.
+
+`std::math::powi` supports `fn(f64, i64) -> f64`. Both call forms preserve the
+[specified binary64 sequence](MATH.md#exponentials-logarithms-and-real-powers),
+including reciprocal-before-squaring and the full-width exponent. It keeps an
+ordinary source body; source replacements retain their effects and result.

@@ -75,6 +75,7 @@ class Oracle:
         for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'cbrt', 'erf', 'erfc'):
             fn = getattr(self.lib, 'mpfr_' + name)
             fn.argtypes = [ptr, C.c_int] if name == 'const_pi' else [ptr, ptr, C.c_int]
+        self.lib.mpfr_pow_si.argtypes = [ptr, ptr, C.c_long, C.c_int]
         for name in ('div', 'mul', 'hypot', 'pow', 'atan2'):
             getattr(self.lib, 'mpfr_' + name).argtypes = [ptr, ptr, ptr, C.c_int]
 
@@ -113,7 +114,7 @@ class Oracle:
             raise ValueError('unsupported binary MPFR operation/arity')
         return self._evaluate_flat(operation, input_bits, precision, rounding)
 
-    def _evaluate_flat(self, operation, input_bits, precision, rounding):
+    def _evaluate_flat(self, operation, input_bits, precision, rounding, integer_exponent=None):
         # Flat primitives receive exact finite operands; signed results need
         # no nested-expression monotonicity assumptions or rounded children.
         from reference import bits
@@ -129,7 +130,10 @@ class Oracle:
                 self.lib.mpfr_init2(C.byref(operand), precision)
                 operands.append(operand)
                 self.lib.mpfr_set_d(C.byref(operand), struct.unpack('>d', bytes.fromhex(value))[0], 0)
-            getattr(self.lib, 'mpfr_' + operation)(C.byref(result), *[C.byref(x) for x in operands], rounding)
+            arguments = [C.byref(x) for x in operands]
+            if integer_exponent is not None:
+                arguments.append(C.c_long(integer_exponent))
+            getattr(self.lib, 'mpfr_' + operation)(C.byref(result), *arguments, rounding)
             return result
         except BaseException:
             self.lib.mpfr_clear(C.byref(result))
@@ -145,6 +149,13 @@ class Oracle:
     def certify_binary(self, operation, input_bits):
         return self._certify(lambda precision, rounding:
                              self.evaluate_binary(operation, input_bits, precision, rounding))
+
+    def certify_integer_power(self, input_bits, exponent):
+        # MPFR receives the integer exactly, including values beyond 2^53.
+        if C.sizeof(C.c_long) != 8 or type(exponent) is not int or not -(1 << 63) <= exponent < (1 << 63):
+            raise ValueError('integer-power regeneration requires an exact signed 64-bit long')
+        return self._certify(lambda precision, rounding:
+                             self._evaluate_flat('pow_si', [input_bits], precision, rounding, exponent))
 
     def certify(self, expression):
         return self._certify(lambda precision, rounding:
@@ -240,6 +251,9 @@ def generate():
     write_hyperbolic_consumers(corpus)
     from error_functions import write_consumers as write_error_function_consumers
     write_error_function_consumers(corpus)
+    from powi import write_consumers as write_powi_consumers, write_real_error_observations
+    write_powi_consumers(corpus)
+    write_real_error_observations(oracle, corpus)
     write_remainder_consumers()
 
 

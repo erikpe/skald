@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 18,150 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 21,690 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -316,3 +316,30 @@ replay tests reject one-step range escapes that satisfy the accuracy budget.
 The [qualification record](ERROR_FUNCTIONS_QUALIFICATION.md) retains host/compiler/
 libc/flags provenance, observations, cutoff evidence and reproducible commands.
 All earlier records and family digests remain valid; ordinary checks load no MPFR.
+
+`powi.py` adds 3,540 bit-definition records for the specified integer-power
+composition. Exact rational multiplication and reciprocal primitives classify
+zeros/nonfinite values explicitly and round every finite operation independently
+to binary64, including subnormal ties and overflow. A bit-position scheduler
+selects the prescribed products independently of the library's mutable low-bit
+loop. Python floating arithmetic, native pow and rounded floating exponents never
+supply sequence expectations. The source consumer checks every non-NaN result
+exactly, in both call forms and three profiles.
+
+Cases include both i64 extremes, each magnitude bit, parity beyond 2^53, signed
+zeros/infinities/NaNs, near-one bases, exponent-zero identities, broad magnitudes
+and deterministic samples (seed 1717). A 2^512 base at exponent -2 distinguishes
+reciprocal-before-squaring from final inversion; rounded 1.1 at exponent 5
+distinguishes the accumulator order from linear repeated multiplication.
+
+`powi_real_error.json` independently compares 460 selected sequence outcomes
+with directed MPFR `pow_si` enclosures at exact integer exponents. Regeneration
+requires a signed 64-bit C long for that interface, passes the i64 exponent
+unchanged, and leaves the existing flat floating and positive-expression
+whitelists closed. Shared enclosure machinery certifies the real mathematical
+result. Ordinary replay checks digest, operation/provenance, matching sequence
+records, certificates and summary, without loading MPFR. There is deliberately
+no real-power ULP acceptance threshold or rejection of differing final classes.
+The [composition evidence](POWI_COMPOSITION_EVIDENCE.md) records the observed
+error and exact sequence validation separately. No new runtime export or native
+observation harness is needed for this ordinary composition.

@@ -4477,3 +4477,21 @@ independently certified erfc zero cutoff described by the [math contract](../lan
 No subtractive composition, new aggregate ABI or compiler-native approximation
 is introduced. [Retained qualification](../../tests/golden/oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md)
 checks the finite budget, result ranges and exact final-zero behavior.
+
+## Specified integer power
+
+`std::math::powi(base: f64, exponent: i64)` is an ordinary source function.
+Existing integer reinterpretation, wrapping unsigned subtraction, bit tests,
+constant right shift, control flow and binary64 multiply/divide express its
+complete algorithm. It introduces no HIR/MIR operation, private intrinsic,
+runtime service or foreign ABI. Both direct and function-value calls retain
+the ordinary body and public source replacements keep their effects.
+
+The [specified sequence](../language/MATH.md#exponentials-logarithms-and-real-powers)
+fixes reciprocal-before-squaring and low-bit accumulator order. Existing floating
+rules prohibit reassociation, real-pow substitution and host-libm folding.
+The exponent never becomes f64; all 64 bits, including the signed minimum,
+remain represented by an unsigned magnitude. Independent rational fixtures
+check the rounded sequence exactly in both MIR profiles and with reachability
+disabled. Separate MPFR real-power observations impose no ULP acceptance bound
+on this specified composition.

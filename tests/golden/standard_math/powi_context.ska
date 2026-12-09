@@ -1,0 +1,44 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+class State { static order: i64 = 0; static base: f64 = 2.0; init() {} }
+class Startup {
+    static value: f64 = m::powi(input(1, 2.0), exponent(2, -3));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 4; }
+}
+fn input(digit: i64, value: f64) -> f64 { State.order = State.order * 10 + digit; return value; }
+fn exponent(digit: i64, value: i64) -> i64 { State.order = State.order * 10 + digit; return value; }
+fn optional_exponent() -> i64? { return exponent(2, 3); }
+fn mutate_base() -> i64 { State.base = 3.0; return 3; }
+fn preserve(x: f64, e: i64) -> f64 { var live: f64 = x + 1.0; return live + m::powi(x, e) + live; }
+public fn powi(x: f64, e: i64) -> f64 { State.order = State.order + 1000; return x; }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.value), f::to_bits(0.125));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::powi(input(1, f::Limits.nan), exponent(2, 0))), f::to_bits(1.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    var operation: fn(f64, i64) -> f64 = m::powi;
+    assert_eq_u64(f::to_bits(operation(input(1, -1.0), exponent(2, 9007199254740993))), f::to_bits(-1.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::powi(Scalar(input(1, 2.0)).value, optional_exponent()!)), f::to_bits(8.0));
+    assert_eq_i64(State.order, 124);
+    assert_eq_u64(f::to_bits(m::powi(State.base, mutate_base())), f::to_bits(8.0));
+    assert_eq_u64(f::to_bits(m::powi(-1.0, -9223372036854775808)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::powi(-0.0, 9223372036854775807)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::powi(f::from_bits(0x5ff0000000000000u), -2)), 0x0004000000000000u);
+    assert_eq_u64(f::to_bits(m::powi(f::from_bits(0x3ff199999999999au), 5)), 0x3ff9c4a6223e186cu);
+    assert_eq_u64(f::to_bits(m::powi(m::powi(2.0, -2), 2)), f::to_bits(0.0625));
+    assert_eq_u64(f::to_bits(preserve(2.0, 3)), f::to_bits(14.0));
+    State.order = 0;
+    assert_eq_u64(f::to_bits(powi(2.0, 3)), f::to_bits(2.0));
+    assert_eq_i64(State.order, 1000);
+    return 0;
+}

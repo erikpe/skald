@@ -314,3 +314,11 @@ subtraction from one would lose. Adapters explicitly handle signed/special
 endpoints and correct erfc's rounded-zero boundary using independent certificates.
 Both direct and function-value calls are supported. See the [numerical contract](../docs/language/MATH.md#hyperbolic-and-error-functions)
 and [retained qualification](../tests/golden/oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md).
+
+`std::math::powi(base, exponent)` takes an f64 base and i64 exponent. Its ordinary
+source body preserves all exponent bits, handles the signed minimum via unsigned
+magnitude arithmetic, and applies the [specified binary64 sequence](../docs/language/MATH.md#exponentials-logarithms-and-real-powers).
+Negative exponents take the reciprocal before squaring. It supports ordinary
+function values and introduces no runtime power symbol. [Composition evidence](../tests/golden/oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md)
+separates exact sequence checks from real-power error, which has no uniform small
+ULP bound and can include different final classes at extreme exponents.

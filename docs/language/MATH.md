@@ -1,13 +1,14 @@
 # Standard Scalar Math
 
-Status: **partially implemented; remaining numerical API frozen**. This document
+Status: **public scalar API implemented; final audits pending**. This document
 owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
 family, real cube root, safe magnitude, floating real power, forward trigonometry,
 paired sine/cosine, angle conversions, inverse trigonometry, the complete
 hyperbolic/inverse hyperbolic family and both error functions are implemented.
-Specified integer exponentiation remains unavailable.
+`powi` is implemented as an ordinary source composition. Numerical/composition,
+performance and cumulative audits remain tracked by the roadmap.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
 source statics and inline values. Functions remain addressable through ordinary
@@ -426,6 +427,20 @@ ULP error bound relative to the real power: repeated rounding can accumulate.
 Do not replace it by `pow(base, (f64) exponent)` or change multiplication order
 as an optimization. A differently rounded algorithm would need a separate
 contract review.
+
+The implemented source function reinterprets the exponent as u64 and uses wrapping
+unsigned subtraction for negative magnitudes, including `i64::MIN`. It evaluates
+both source arguments normally, returns early for exponent zero, takes at most
+64 loop iterations and omits the unused final square. Direct and function-value
+calls use the same ordinary body; no intrinsic forwarding or runtime power symbol
+is involved. Replacing the public body preserves its ordinary effects and result.
+
+Initial reciprocal rounding is part of the specified sequence. With extreme
+exponents it can even change the final class relative to real power: for the
+predecessor of 1.0 and exponent `-2^62`, the sequence overflows while mathematical
+real power remains finite. The [integer-power composition evidence](../../tests/golden/oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md)
+retains exact sequence fixtures and separate independently certified real-power
+error observations; that comparison has no four/eight-step acceptance threshold.
 
 ### Trigonometry, inverse functions and angle units
 

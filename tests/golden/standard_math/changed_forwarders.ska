@@ -205,5 +205,11 @@ fn main() -> i64 {
     result = erfc_value(0.0);
     if (floating::to_bits(result) != 0x3ff0000000000000u) { return 89; }
     if (math::Effects.calls != 22222301) { return 90; }
+    var integer_power: fn(f64, i64) -> f64 = math::powi;
+    result = math::powi(2.0, 3);
+    if (floating::to_bits(result) != 0x4014000000000000u) { return 91; }
+    result = integer_power(2.0, 3);
+    if (floating::to_bits(result) != 0x4014000000000000u) { return 92; }
+    if (math::Effects.calls != 22222303) { return 93; }
     return 0;
 }

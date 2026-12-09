@@ -206,8 +206,8 @@ checkouts, so it picks up documentation validation through the same local
 Makefile interface. The repository does not duplicate that infrastructure with
 a CI configuration.
 
-The frozen [standard scalar math contract](language/MATH.md) defines the accepted
-math API and numerical policies; constants, inline result classes, `abs`,
-sign/selection/clamp, rounding/fract, native sqrt, fused multiply-add, exact floating remainders, binary decomposition/scaling, exponentials/logarithms, real roots/magnitude/power, forward trigonometry/paired results/angle conversions, inverse trigonometry/branch cuts, hyperbolic/inverse hyperbolic functions, error functions/complementary tails and binary64 representation
-helpers are implemented. Other
-numerical functions remain pending.
+The frozen [standard scalar math contract](language/MATH.md) defines the implemented
+scalar API, constants, inline results, representation helpers, qualified native
+functions and ordinary compositions, including full-width integer `powi`.
+The [math roadmap](roadmaps/STANDARD_MATH_ROADMAP.md) tracks the remaining numerical/
+composition, performance and cumulative audits.

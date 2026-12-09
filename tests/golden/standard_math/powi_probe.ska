@@ -1,0 +1,4 @@
+import std::math as m;
+from std::f64 import to_bits;
+fn scalar(x: f64, e: i64) -> f64 { return m::powi(x, e); }
+fn main() -> i64 { if (to_bits(scalar(-1.0, -9223372036854775808)) != to_bits(1.0)) { return 1; } return 0; }

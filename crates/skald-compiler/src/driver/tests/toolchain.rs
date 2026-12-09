@@ -268,7 +268,22 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_
     let toolchain = Toolchain::new("cc", archive);
     let source = directory.join("app.ska");
     let output = directory.join("app");
-    fs::write(&source, "fn main()->i64{return 0;}").unwrap();
+    // Source-only integer power must also work without any math runtime object.
+    fs::write(
+        &source,
+        r#"
+        import std::math as m;
+        import std::f64 as f;
+        fn main() -> i64 {
+            if (f::to_bits(m::powi(-1.0, -9223372036854775808)) != f::to_bits(1.0)) {
+                return 1;
+            }
+            if (f::to_bits(m::powi(2.0, -3)) != f::to_bits(0.125)) { return 2; }
+            return 0;
+        }
+    "#,
+    )
+    .unwrap();
     let invoke = || {
         let args = [
             OsString::from("skac"),
@@ -282,6 +297,7 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_
         (status, stdout, stderr)
     };
     assert_eq!(invoke().0, 0);
+    assert!(Command::new(&output).status().unwrap().success());
     let previous = fs::read(&output).unwrap();
     let cases = [
         ("sin", "0.0", "0u"),

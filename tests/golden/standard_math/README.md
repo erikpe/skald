@@ -1,10 +1,10 @@
 # Standard math goldens
 
-The current surface consists of `std::math::Constants`, `std::f64::Limits`,
-`SinCos` and `ExponentParts`, `std::math::abs` and all frozen `std::f64`
-representation helpers, plus pure sign/selection functions and ordinary `clamp`.
-Integral rounding, `fract`, native `sqrt` and libm-backed `fma` are also implemented; other numerical functions
-are not implemented yet. See the [contract](../../../docs/language/MATH.md).
+The complete frozen scalar API is implemented. These goldens exercise ordinary
+source functions, qualified native functions, representation helpers, constants
+and inline results against independent retained data. The [contract](../../../docs/language/MATH.md)
+owns availability and semantics; the [roadmap](../../../docs/roadmaps/STANDARD_MATH_ROADMAP.md)
+tracks remaining numerical/composition, performance and cumulative audits.
 
 `math.golden.toml` owns all sources here. The constants program imports the
 provider under `cases/`, generated from the independent retained oracle data.
@@ -279,3 +279,22 @@ must contain exactly one call each to `ska_rt_math_erf` and `_erfc`, without
 wrapper/allocator calls, subtractive complement, conversion or x87 approximation.
 The [family evidence](../oracles/standard_math/ERROR_FUNCTIONS_QUALIFICATION.md)
 records all observations and the necessary native underflow correction.
+
+Integer-power tests consume 3,540 independent exact sequence records through
+direct and function-value calls in three profiles. Both i64 extremes, each
+exponent bit, odd parity beyond 2^53, all base classes, gradual/final range loss,
+reciprocal-before-squaring and multiplication-order witnesses retain the frozen
+composition. NaN encodings remain unspecified; every other sequence result is
+bit-exact. Context cases cover statics, optional argument control, base snapshots,
+single evaluation even for exponent zero, managed cleanup, nesting, live values,
+changed source bodies and ordinary lookalikes. Type/spoof failures reject wrong
+base/exponent types, unsigned exponents and manufactured intrinsic leaves.
+
+Emit `powi_probe.ska` under either profile. Its caller and `std::math::powi` keep
+ordinary calls and loop control, with one reciprocal division and the two
+multiply sites in the source algorithm. The power body must reference no native
+power symbol or allocator and perform no exponent-to-f64 conversion. Existing
+checked-shift publication for constant count one remains allowed. [Composition
+evidence](../oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md) owns separate
+MPFR real-power comparisons; these observations do not set an accuracy budget
+for the specified binary64 sequence.

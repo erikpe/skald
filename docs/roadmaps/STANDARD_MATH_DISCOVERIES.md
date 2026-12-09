@@ -56,6 +56,14 @@ Retain negative tests for unknown/out-of-range counts and corrupted proofs, plus
 nested operand order, managed cleanup, static activation and both MIR profiles.
 Measure checks, carriers/frame traffic and timings before adopting wider changes.
 
+Additional evidence (2026-12-09; baseline `3a1bff50` plus uncommitted integer
+power): the ordinary `powi` loop shifts its unsigned magnitude by the literal
+count one. Its body nevertheless retains one unreachable "shift count out of
+range" panic path in both MIR profiles. This is another instance of the same
+proof opportunity, not a reason to add an unchecked math helper or change source
+shift semantics. Include this loop in the bounded constant-count follow-up and
+retain its exact sequence/exponent-extreme tests.
+
 ## Shared integer leading-bit operations
 
 Evidence baseline: `8fd9da51` for existing integer/string implementations;

@@ -867,3 +867,64 @@ source = "spoof_error_function_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "powi"
+mode = "run"
+source = "powi.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "exact_binary64_sequence_full_width_exponents_and_function_values"
+stdin = { file = "powi_input.txt" }
+
+[[test]]
+name = "powi_context"
+mode = "run"
+source = "powi_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "ordinary_calls_order_statics_and_sequence_composition"
+
+[[test]]
+name = "powi_probe"
+mode = "run"
+source = "powi_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "ordinary_calls_order_statics_and_sequence_composition"
+
+[[test]]
+name = "wrong_powi_base"
+mode = "compile-fail"
+source = "wrong_powi_base.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "wrong_powi_exponent"
+mode = "compile-fail"
+source = "wrong_powi_exponent.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "i64"
+
+[[test]]
+name = "unsigned_powi_exponent"
+mode = "compile-fail"
+source = "unsigned_powi_exponent.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "i64"
+
+[[test]]
+name = "spoof_powi_leaf"
+mode = "compile-fail"
+source = "spoof_powi_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

@@ -1,0 +1,23 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_true;
+from qualified_checks import check_number;
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "powi-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    var operation: fn(f64, i64) -> f64 = m::powi;
+    for (row in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[row].split("|");
+        var base: f64 = f::from_bits(fields[0].to_u64()!);
+        var exponent: i64 = fields[1].to_i64()!;
+        check_number(m::powi(base, exponent), fields[2], 0u);
+        check_number(operation(base, exponent), fields[2], 0u);
+    }
+    return 0;
+}
