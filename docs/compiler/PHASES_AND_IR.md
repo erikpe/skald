@@ -4397,3 +4397,28 @@ all shifts before use; large representable integers are even. Native power sees
 a positive base magnitude and the specified sign is applied afterwards, including
 finite underflow/overflow. The independent corpus uses rational integer/parity
 classification rather than duplicating that runtime bit classifier.
+
+## Forward angles, paired results and angle conversion
+
+Canonical scalar trigonometric leaves lower to distinct `SinF64`, `CosF64` and
+`TanF64` HIR/MIR unary operations with independently checked binary64 operands
+and results. Exact forwarder certification, ordinary operand evaluation, control
+snapshots, identity traversal, static/retention analysis and liveness apply.
+Host folding, involution elimination and floating CSE leave the operations
+executable. Each publishes one checked non-reporting runtime call with its exact
+signature, only the call effect and full caller-clobber handling. C adapters own
+zero/nonfinite results and delegate full finite range reduction to native libm.
+
+`sin_cos` remains an ordinary source body constructing `SinCos(sin(x), cos(x))`.
+The caller evaluates x once, ordinary parameter/result destinations retain both
+components across calls, and constructor/copy/static/function-value paths use
+existing inline-value rules. No aggregate math node or foreign paired ABI exists.
+Changed scalar wrappers remain observable inside the paired body.
+
+`to_radians`/`to_degrees` also remain ordinary source functions. Each body contains
+one binary64 multiplication by a fixed independently rounded conversion factor
+obtained through the existing bit helper. No source-specific conversion intrinsic,
+reassociation with rounded pi, division or host-libm call is introduced. Exact
+primitive multiplication/bit-reinterpretation rules apply; changing public helper
+bodies preserves their ordinary effects. Both profiles retain one multiply in
+each conversion body without extending forwarder certification to compositions.

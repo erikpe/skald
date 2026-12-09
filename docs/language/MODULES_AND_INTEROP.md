@@ -226,6 +226,11 @@ binary64 signatures with one or two by-value operands. Their distinct typed
 unary/binary operations lower to checked pure runtime calls, retaining original
 binding order. They do not add a foreign aggregate ABI, integer exponent cast or
 power operator; numerical domains remain executable NaN results.
+Private `std::math::_sin`, `_cos` and `_tan` leaves have exact by-value binary64
+signatures and distinct typed unary operations. Ordinary `sin_cos` composes the
+public scalar functions and constructs `SinCos` inline; angle conversions use
+one ordinary multiplication by fixed factor bits. These compositions introduce
+no new aggregate intrinsic, foreign pointer-output ABI or primitive method lookup.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

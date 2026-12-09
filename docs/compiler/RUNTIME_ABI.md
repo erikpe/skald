@@ -136,6 +136,9 @@ double ska_rt_math_ln_1p(double x);
 double ska_rt_math_cbrt(double x);
 double ska_rt_math_hypot(double x, double y);
 double ska_rt_math_pow(double base, double exponent);
+double ska_rt_math_sin(double x);
+double ska_rt_math_cos(double x);
+double ska_rt_math_tan(double x);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -165,7 +168,12 @@ in the specified order. A private finite-exponent classifier uses `memcpy` into
 Values at least `2^53` are even; remaining integer parity controls the result sign.
 C `pow` evaluates the positive magnitude and the adapter applies that sign,
 including for final zero/infinity results. These helpers are private to the C
-math owner and add no exported bit-classification ABI. All adapters use primitive
+math owner and add no exported bit-classification ABI. Forward trigonometric
+adapters preserve sine/tangent zero signs, return one for cosine of either zero,
+return numerical NaN for nonfinite inputs, and call C `sin`/`cos`/`tan` for finite
+range reduction. There is no `sincos` dependency or paired C export: source code
+constructs inline `SinCos` from two scalar calls. Angle conversions are ordinary
+source multiplications with no runtime export. All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual
 underflow apply. NaN encodings and hidden host errno/floating status are not source

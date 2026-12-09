@@ -128,3 +128,33 @@ double ska_rt_math_pow(double base, double exponent) {
        and gives signed finite underflow/overflow the same explicit sign rule. */
     return copysign(pow(magnitude, exponent), negative ? -1.0 : 1.0);
 }
+
+double ska_rt_math_sin(double x) {
+    if (x == 0.0) {
+        return x;
+    }
+    if (!isfinite(x)) {
+        return NAN;
+    }
+    return sin(x);
+}
+
+double ska_rt_math_cos(double x) {
+    if (x == 0.0) {
+        return 1.0;
+    }
+    if (!isfinite(x)) {
+        return NAN;
+    }
+    return cos(x);
+}
+
+double ska_rt_math_tan(double x) {
+    if (x == 0.0) {
+        return x;
+    }
+    if (!isfinite(x)) {
+        return NAN;
+    }
+    return tan(x);
+}

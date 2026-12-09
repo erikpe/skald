@@ -196,6 +196,9 @@ impl<'types> HirDumper<'types> {
                 let operation = match operation {
                     HirUnaryOperation::NegateI64 => "NegateI64".to_owned(),
                     HirUnaryOperation::NegateF64 => "NegateF64".to_owned(),
+                    HirUnaryOperation::SinF64 => "SinF64".to_owned(),
+                    HirUnaryOperation::CosF64 => "CosF64".to_owned(),
+                    HirUnaryOperation::TanF64 => "TanF64".to_owned(),
                     HirUnaryOperation::CbrtF64 => "CbrtF64".to_owned(),
                     HirUnaryOperation::SqrtF64 => "SqrtF64".to_owned(),
                     HirUnaryOperation::ExpF64 => "ExpF64".to_owned(),

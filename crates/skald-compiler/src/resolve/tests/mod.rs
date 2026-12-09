@@ -61,6 +61,7 @@ mod math_roots_power;
 mod math_rounding;
 mod math_selection;
 mod math_sqrt;
+mod math_trigonometry;
 mod modules;
 mod objects;
 mod operator_language_item;

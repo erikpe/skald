@@ -1,0 +1,15 @@
+import std::math as m;
+from std::f64 import to_bits;
+
+fn scalar(x: f64) -> f64 { return m::sin(x) + m::cos(x) + m::tan(x); }
+fn pair(x: f64) -> m::SinCos { return m::sin_cos(x); }
+fn radians(x: f64) -> f64 { return m::to_radians(x); }
+fn degrees(x: f64) -> f64 { return m::to_degrees(x); }
+fn main() -> i64 {
+    var value: m::SinCos = pair(-0.0);
+    if (to_bits(value.sine) != 0x8000000000000000u) { return 1; }
+    if (to_bits(value.cosine) != to_bits(1.0)) { return 2; }
+    if (to_bits(scalar(0.0)) != to_bits(1.0)) { return 3; }
+    if (to_bits(radians(0.0)) != 0u || to_bits(degrees(0.0)) != 0u) { return 4; }
+    return 0;
+}

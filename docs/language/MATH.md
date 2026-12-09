@@ -4,7 +4,8 @@ Status: **partially implemented; remaining numerical API frozen**. This document
 owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
-family, real cube root, safe magnitude and floating real power are implemented.
+family, real cube root, safe magnitude, floating real power, forward trigonometry,
+paired sine/cosine and angle conversions are implemented.
 Other numerical families remain unavailable.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
@@ -432,6 +433,11 @@ Finite trigonometric input is in radians. Infinite input to `sin`, `cos` or
 is 1.0. A rounded pi constant is not the mathematical pi, so `sin(Constants.pi)`
 is not promised to be zero. Large finite arguments require proper range
 reduction; a naive remainder by a rounded tau is not an acceptable replacement.
+The implemented `sin`, `cos` and `tan` functions use strict scalar C adapters with
+explicit zero/nonfinite handling and native full-range reduction. Certified direct
+calls use one checked runtime path; ordinary function values remain supported.
+Finite results follow the four-step qualification policy, including large arguments
+and neighbors of rounded angular constants. No x87 approximation sequence is used.
 
 `asin` has range `[-pi/2, pi/2]`, preserves signed zero and rejects values
 outside `[-1,1]` with NaN. `acos` has range `[0,pi]`, maps +1 to positive zero
@@ -464,6 +470,23 @@ be used when qualified; the baseline does not require a nonstandard C `sincos`
 symbol. `to_radians` and `to_degrees` are each one ordinary multiplication by
 an independently rounded pi/180 or 180/pi factor, respectively. Their zeros,
 NaNs and infinities follow that existing multiplication.
+
+The implemented `sin_cos` is an ordinary source function returning
+`SinCos(sin(x), cos(x))` into an inline destination. Its argument is evaluated once,
+its component results survive both native calls, and copying, static storage and
+aggregate-return function values use existing value semantics. No C `sincos`,
+foreign output-pointer convention or paired heap box is introduced. Component
+fixtures carry independently validated sine/cosine enclosures; tests do not
+require identity with separate calls or an exact sum-of-squares result.
+
+Conversions are ordinary source functions containing exactly one multiplication:
+`to_radians` uses factor bits `0x3f91df46a2529d39`, and `to_degrees` uses
+`0x404ca5dc1a63c1f8`. These independently round mathematical pi/180 and 180/pi,
+rather than computing with a rounded pi at each call. Their bodies use no runtime
+adapter or division. They preserve ordinary source-call/function-value behavior,
+including effects if their public bit helper or their own body is replaced.
+The [retained angular qualification](../../tests/golden/oracles/standard_math/TRIGONOMETRY_QUALIFICATION.md)
+owns scalar observations, component certificates and factor/composition evidence.
 
 ### Hyperbolic and error functions
 

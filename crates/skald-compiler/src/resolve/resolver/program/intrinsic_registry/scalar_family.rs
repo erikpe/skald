@@ -113,6 +113,25 @@ pub(super) fn validate(
             },
         );
     }
+    for (name, intrinsic) in [
+        ("sin", Intrinsic::MathSin),
+        ("cos", Intrinsic::MathCos),
+        ("tan", Intrinsic::MathTan),
+    ] {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name,
+                intrinsic,
+                parameters: &[ResolvedTypeKind::F64],
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
     for op in MathRounding::ALL {
         validate_leaf(
             modules,

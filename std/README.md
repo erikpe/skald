@@ -282,3 +282,14 @@ and signed underflow/overflow, without an integer exponent cast. All three suppo
 function values and certified direct scalar calls. The finite qualification limits
 are four steps for cbrt/hypot and eight for pow; [family evidence](../tests/golden/oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
 records the independent corpus and observations. No power operator is added.
+
+`std::math::sin`, `cos` and `tan` take radians and use qualified full-range native
+reduction, including huge finite angles. `sin_cos` evaluates its argument once
+and returns ordinary inline `SinCos` components from scalar calls. Both direct
+and aggregate function-value use preserve normal source value semantics.
+`to_radians` and `to_degrees` each perform one multiplication by an independently
+rounded fixed factor; they support ordinary function values with no new runtime
+adapter. The [angular contract](../docs/language/MATH.md#trigonometry-inverse-functions-and-angle-units)
+and [qualification evidence](../tests/golden/oracles/standard_math/TRIGONOMETRY_QUALIFICATION.md)
+cover special signs/classes, huge range reduction, component accuracy and exact
+conversion composition. Rounded pi is not treated as an exact trigonometric root.

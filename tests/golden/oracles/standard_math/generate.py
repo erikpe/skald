@@ -104,7 +104,7 @@ class Oracle:
                 self.lib.mpfr_clear(C.byref(child))
 
     def evaluate_unary(self, operation, input_bits, precision, rounding):
-        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt'}:
+        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan'}:
             raise ValueError('unsupported unary MPFR operation')
         return self._evaluate_flat(operation, [input_bits], precision, rounding)
 
@@ -193,6 +193,12 @@ def generate():
         records.append({**{k: v for k, v in case.items() if k != 'operation'},
                         'expected': certificate['lower_bits'], 'certificate': certificate,
                         'provenance': 'mpfr-directed-enclosure'})
+    by_id = {record['id']: record for record in records}
+    for case in recipe.get('paired', []):
+        components = {field: by_id[identifier] for field, identifier in case['components'].items()}
+        records.append({**case, 'expected': {field: source['expected'] for field, source in components.items()},
+                        'certificate': {field: source['certificate'] for field, source in components.items()},
+                        'provenance': 'mpfr-component-enclosures'})
     corpus = {'schema': 1, 'oracle': {'library': 'MPFR', 'version': oracle.version,
               'rounding': 'nearest-ties-even binary64 conversion of directed endpoints'}, 'records': records}
     validate(load('manifest.json'), corpus)
@@ -211,6 +217,16 @@ def generate():
     write_exp_log_consumers(corpus)
     from roots_power import write_consumers as write_roots_power_consumers
     write_roots_power_consumers(corpus)
+    from trigonometry import FACTORS, write_consumers as write_trigonometry_consumers
+    factors = {}
+    for name, factor in FACTORS.items():
+        validate_expression(factor['expression'])
+        certificate = oracle.certify(factor['expression'])
+        if certificate['lower_bits'] != f'{factor["bits"]:016x}':
+            raise ValueError('angle factor requires source/design review')
+        factors[name] = dict(expression=factor['expression'], expected=certificate['lower_bits'], certificate=certificate)
+    (ROOT / 'angle_factors.json').write_text(json.dumps(dict(schema=1, oracle=corpus['oracle'], factors=factors), indent=2) + '\n')
+    write_trigonometry_consumers(corpus)
     write_remainder_consumers()
 
 

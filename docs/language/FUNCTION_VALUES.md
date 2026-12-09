@@ -239,3 +239,9 @@ canonical bodies keep their source effects in both forms.
 `std::math::cbrt` supports `fn(f64) -> f64`; `hypot` and floating `pow` support
 `fn(f64, f64) -> f64`. Both direct and function-value calls preserve the specified
 special-case ordering. Only unchanged canonical forwarders bypass public bodies.
+
+`std::math::sin`, `cos`, `tan`, `to_radians` and `to_degrees` support
+`fn(f64) -> f64`; `sin_cos` supports `fn(f64) -> std::math::SinCos` through ordinary
+inline result destinations. Scalar trig forwarders can bypass unchanged public
+bodies. The paired function and conversion compositions keep ordinary bodies and
+calls, preserving custom wrapper/helper effects and single argument evaluation.

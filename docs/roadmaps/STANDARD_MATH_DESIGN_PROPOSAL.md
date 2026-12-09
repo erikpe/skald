@@ -4,9 +4,9 @@ Status: accepted and frozen on 2026-12-07; implementation is in progress.
 Assessment baseline: Skald `27383e9c`, inspected on 2026-12-07.
 Accepted design revision: `0dfb3978`, with the freeze recorded in this change.
 Delivery: [standard math implementation roadmap](STANDARD_MATH_ROADMAP.md).
-Next step: implement trigonometry, paired results and angle conversion; conformance fixtures, constants,
+Next step: implement inverse trigonometry and branch cuts; conformance fixtures, constants,
 inline results, abs, certified forwarders, binary64 representation helpers,
-sign/selection/clamp, rounding/fract, native square root, strict runtime/FMA, exact floating remainders, binary decomposition/scaling, exponentials/logarithms and real roots/magnitude/power are complete.
+sign/selection/clamp, rounding/fract, native square root, strict runtime/FMA, exact floating remainders, binary decomposition/scaling, exponentials/logarithms, real roots/magnitude/power and forward angles/pairs/conversions are complete.
 
 The public surface, numerical policies, accuracy classes and implementation
 boundaries below are settled for implementation. Changes to these decisions

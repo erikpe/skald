@@ -13,6 +13,10 @@ pub enum Intrinsic {
     MathSqrt,
     MathFma,
     MathCbrt,
+    MathSin,
+    MathCos,
+    MathTan,
+
     MathHypot,
     MathPow,
     MathScalePow2,

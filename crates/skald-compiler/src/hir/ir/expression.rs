@@ -342,6 +342,10 @@ pub enum HirUnaryOperation {
     NegateF64,
     SqrtF64,
     CbrtF64,
+    SinF64,
+    CosF64,
+    TanF64,
+
     ExpF64,
     Exp2F64,
     ExpM1F64,
@@ -361,6 +365,9 @@ impl HirUnaryOperation {
             Self::NegateF64
             | Self::SqrtF64
             | Self::CbrtF64
+            | Self::SinF64
+            | Self::CosF64
+            | Self::TanF64
             | Self::ExpF64
             | Self::Exp2F64
             | Self::ExpM1F64

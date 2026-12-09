@@ -179,6 +179,9 @@ impl BodyLowerer<'_> {
                 operation: match operation {
                     HirUnaryOperation::NegateI64 => MirUnaryOperation::NegateI64,
                     HirUnaryOperation::NegateF64 => MirUnaryOperation::NegateF64,
+                    HirUnaryOperation::SinF64 => MirUnaryOperation::SinF64,
+                    HirUnaryOperation::CosF64 => MirUnaryOperation::CosF64,
+                    HirUnaryOperation::TanF64 => MirUnaryOperation::TanF64,
                     HirUnaryOperation::CbrtF64 => MirUnaryOperation::CbrtF64,
                     HirUnaryOperation::SqrtF64 => MirUnaryOperation::SqrtF64,
                     HirUnaryOperation::ExpF64 => MirUnaryOperation::ExpF64,

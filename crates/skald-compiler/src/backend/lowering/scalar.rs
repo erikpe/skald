@@ -193,6 +193,16 @@ impl<'plan> Lowerer<'plan, '_> {
                 representation: self.representation(condition.activation)?,
             },
             MirRvalueKind::Unary { operation, operand } => match operation {
+                MirUnaryOperation::SinF64 => {
+                    self.math_call(RuntimeService::MathSin, &[*operand])?
+                }
+                MirUnaryOperation::CosF64 => {
+                    self.math_call(RuntimeService::MathCos, &[*operand])?
+                }
+                MirUnaryOperation::TanF64 => {
+                    self.math_call(RuntimeService::MathTan, &[*operand])?
+                }
+
                 MirUnaryOperation::CbrtF64 => {
                     self.math_call(RuntimeService::MathCbrt, &[*operand])?
                 }
@@ -275,7 +285,10 @@ fn unary(operation: MirUnaryOperation) -> Result<UnaryOperation, LowerError> {
         MirUnaryOperation::LogicalNotBool => UnaryOperation::LogicalNot,
         MirUnaryOperation::SqrtF64 => UnaryOperation::SquareRoot,
         MirUnaryOperation::BitwiseComplement(_) => UnaryOperation::Complement,
-        MirUnaryOperation::CbrtF64
+        MirUnaryOperation::SinF64
+        | MirUnaryOperation::CosF64
+        | MirUnaryOperation::TanF64
+        | MirUnaryOperation::CbrtF64
         | MirUnaryOperation::ExpF64
         | MirUnaryOperation::Exp2F64
         | MirUnaryOperation::ExpM1F64

@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M12 complete; M13 is next.
+Status: in progress; M00–M13 complete; M14 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -112,7 +112,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M10 — Binary decomposition and scaling
 - [x] M11 — Exponentials and logarithms
 - [x] M12 — Real roots, magnitude and floating powers
-- [ ] M13 — Trigonometry, paired results and angle conversion
+- [x] M13 — Trigonometry, paired results and angle conversion
 - [ ] M14 — Inverse trigonometry and branch cuts
 - [ ] M15 — Hyperbolic and inverse hyperbolic functions
 - [ ] M16 — Error functions and complementary tails
@@ -907,11 +907,11 @@ existing post-roadmap findings retain their scope. Committing remains manual.
 **Purpose:** deliver forward angular functions and ordinary multi-result use
 without requiring a nonstandard native paired-output ABI.
 
-- [ ] Add `sin`, `cos`, `tan` and `sin_cos`, constructing `SinCos` inline from
+- [x] Add `sin`, `cos`, `tan` and `sin_cos`, constructing `SinCos` inline from
   scalar leaves initially. Do not require C `sincos` or exact paired-call identity.
-- [ ] Add `to_radians`/`to_degrees` as the specified one-multiply compositions
+- [x] Add `to_radians`/`to_degrees` as the specified one-multiply compositions
   with independently rounded conversion factors.
-- [ ] Qualify large-argument range reduction and component results; extend
+- [x] Qualify large-argument range reduction and component results; extend
   export/coverage inventories and angular documentation.
 
 **Tests:** huge finite angles, signed zeros/nonfinite inputs, near-pole cases,
@@ -920,6 +920,79 @@ and exact conversion-factor/composition fixtures.
 
 **Exit criteria:** all six entry points work with no paired-result heap box,
 new foreign aggregate signature or incorrect exact-zero assumption at rounded pi.
+
+M13 completion evidence (2026-12-09; task baseline `f49fd8d8`; changes
+awaiting manual commit): private `sin`, `cos` and `tan` leaves have exact scalar
+signatures, distinct HIR/MIR unary operations and ordinary addressable wrappers.
+Certified direct forwarding requires the original binding and exact leaf; changed
+bodies keep source effects. Evaluation, snapshots, identity traversal, liveness,
+static/retention analysis and independent type checking reuse existing unary
+owners. Constant evaluation, involution elimination and floating CSE leave the
+operations executable. Checked pure runtime calls use binary64 input/output,
+only the call effect and full caller-clobber handling. C adapters preserve
+sine/tangent zero signs, return one for cosine of either zero, classify nonfinite
+inputs as numerical NaNs and use native full finite range reduction.
+
+`sin_cos` is an ordinary body constructing inline `SinCos(sin(x), cos(x))`.
+The argument is evaluated once; components, result destinations, constructors,
+copying, transport, fields, statics and aggregate-return function values retain
+ordinary checked value semantics. The implementation uses two scalar calls,
+without a C sincos dependency, aggregate intrinsic, foreign pointer-output ABI
+or heap result. Component tests compare independently certified mathematical
+results rather than separate-call bit identity or an exact rounded identity.
+
+`to_radians` and `to_degrees` are ordinary one-multiply bodies with independently
+rounded mathematical pi/180 and 180/pi factors, bits `3f91df46a2529d39` and
+`404ca5dc1a63c1f8`. MPFR factor expressions and directed certificates are retained
+separately from library source. Exact rational multiplication supplies conversion
+expectations, including signed zeros and gradual/final range loss. No conversion
+intrinsic, runtime adapter, division or reassociation by rounded pi is introduced.
+Ordinary public bit-helper effects remain observable if its body is replaced.
+
+Independent recipes add 2,640 records: 1,296 directed scalar MPFR enclosures,
+432 component-certified pairs and 912 definition/composition cases. The native
+scalar consumer also replays all three original foundation cases, for 1,323
+observations. Paired source consumers check 440 records and angle conversions
+check 880 exact compositions. Inputs cover huge finite encodings, both signs over
+broad exponent ranges, rounded angular/pole neighbors, subnormals, zero/nonfinite
+classes and 64 deterministic magnitude samples with both signs. The validator
+requires each finite pair's exact field shape and matching scalar identity,
+input, expected result and resolved enclosure; corrupt cross-input/field/bound
+references are rejected. No aggregate native MPFR primitive is admitted.
+
+The retained [angular qualification](../../tests/golden/oracles/standard_math/TRIGONOMETRY_QUALIFICATION.md)
+owns scalar observations, factor evidence, component references, a family digest
+and exact supported-host/libc/compiler/flags provenance. On the recorded glibc
+2.39 / GCC 13.3 host, each scalar function's worst finite error is one adjacent
+binary64 step with no classification, sign or accuracy failures. The frozen
+four-step bound is unchanged. Earlier family digests and all 4,698 prior records
+remain valid; the complete reference corpus now contains 7,338 records.
+
+Source consumers exercise direct and function-value calls in both MIR profiles
+and with reachability disabled. Context cases cover single argument evaluation,
+inline paired copy/assignment/transport/field/static storage, optional control
+flow, managed cleanup, nested conversions, live values across native calls and
+effectful lookalikes. Replacement-library tests retain changed scalar, paired,
+conversion and public bit-helper effects, including scalar effects inside the
+paired composition. Malformed/private/spoofed leaves and corrupted unary types
+are rejected; MIR tests retain exactly one floating multiply per conversion body.
+
+`make check` passed with 3,336 compiler unit tests and 1,631 golden leaves,
+including 154 math leaves and no stage failures. `make msrv-check`, all 40
+reference checks, runtime build/symbol/strictness checks, documentation and
+whitespace checks pass. Both MIR profiles emit three adapter calls in the scalar
+probe, two scalar calls plus an ordinary inline constructor in the paired body,
+and exactly one `mulsd` with no calls or other floating arithmetic in each
+canonical conversion body. No wrapper/allocator call, nonstandard sincos symbol
+or inline x87 approximation is used in direct scalar lowering. Runtime object
+inspection confirms sin/cos/tan references and no C paired dependency.
+
+Strict build options, exact exports, service dependencies and pre-math version-9
+compatibility/artifact-preservation tests extend additively to all seventeen math
+adapters. ABI version 9 and target-owned libm ordering remain unchanged. Living
+contracts, qualification evidence and indexes reflect current behavior. No
+temporary scaffold or new independent discovery remains; existing post-roadmap
+findings retain their recorded scope. Committing remains manual.
 
 ### M14 — Inverse trigonometry and branch cuts
 

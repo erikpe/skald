@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 4,698 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 7,338 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -34,6 +34,7 @@ python3 tests/golden/oracles/standard_math/generate.py
 make runtime-test
 python3 tests/golden/oracles/standard_math/qualify_exp_log.py
 python3 tests/golden/oracles/standard_math/qualify_roots_power.py
+python3 tests/golden/oracles/standard_math/qualify_trigonometry.py
 make math-reference-test
 ```
 
@@ -140,7 +141,7 @@ exponent/cancellation coverage and use 512 recurrence triples seeded with 808.
 `python3 tests/golden/oracles/standard_math/fma.py` regenerates both the native
 `standard_math/fma_input.txt` and C `tests/runtime/math_reference_cases.h` consumers;
 the general generator also updates them. Ordinary checks compare retained bytes
-and records, plus exact underflow/overflow halfway examples. There are now 36
+and records, plus exact underflow/overflow halfway examples. There are now 40
 reference tests. Both the C runtime harness and native source consumer enforce
 zero-budget bits or numerical NaN classification against these independent data.
 
@@ -223,3 +224,33 @@ explicit capture. [Family evidence](ROOTS_POWER_QUALIFICATION.md) links all reta
 results, flags and replay instructions. Adding unrelated families leaves existing
 family digests valid. Native consumers enforce the same data/policies through
 both profiles, function values and the normal runtime/link pipeline.
+
+`trigonometry.py` adds 2,640 records: 1,296 directed scalar MPFR enclosures, 432
+paired component enclosures and 912 definition/composition records. The scalar
+consumer additionally retains the three original foundation cases (1,323 native
+observations), while 440 paired records and 880 conversions execute through source
+consumers. Inputs cover huge finite range reduction, both signs over broad exponent
+ranges, rounded pi/half-pi/tau neighbors, subnormals, nonfinite classes and 64
+reproducible magnitude samples with both signs (seed 1313).
+
+Finite paired records retain two scalar certificate references under
+`mpfr-component-enclosures`. Validation requires exact sine/cosine field names,
+matching input/identity/result and resolved scalar certificates for each field.
+Zero/nonfinite pairs remain definition records. This certifies each component's
+mathematical target without requiring identity with separate native calls. Flat
+MPFR admission explicitly adds only scalar sin/cos/tan, leaving aggregate results
+and nonfinite arguments outside the native oracle interface.
+
+`angle_factors.json` retains directed MPFR pi/180 and 180/pi expressions, factor
+bits and convergence certificates. The library source is maintained separately.
+Exact rational multiplication by those binary64 factors supplies conversion
+expectations, including gradual underflow/overflow and signed zero. Regeneration
+rejects a changed factor instead of silently rewriting library code. New tests
+check factor provenance, scalar/pair consumer bytes and malformed/incorrect-input
+component certificates. Ordinary checks use no live MPFR.
+
+[Angular evidence](TRIGONOMETRY_QUALIFICATION.md) links the scalar observation
+record and component/factor data. Native capture uses `--observe-trigonometry`
+through the shared qualification owner and leaves earlier family digests valid.
+The ordinary C and source gates replay all frozen four-step and exact composition
+policies. There is no C `sincos` dependency or source-to-source oracle.

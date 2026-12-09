@@ -208,3 +208,17 @@ intrinsic fn _hypot(x: f64, y: f64) -> f64;
 public fn hypot(x: f64, y: f64) -> f64 { return _hypot(x, y); }
 intrinsic fn _pow(base: f64, exponent: f64) -> f64;
 public fn pow(base: f64, exponent: f64) -> f64 { return _pow(base, exponent); }
+
+// Forward angles use radians; paired results use ordinary inline construction.
+intrinsic fn _sin(x: f64) -> f64;
+public fn sin(x: f64) -> f64 { return _sin(x); }
+intrinsic fn _cos(x: f64) -> f64;
+public fn cos(x: f64) -> f64 { return _cos(x); }
+intrinsic fn _tan(x: f64) -> f64;
+public fn tan(x: f64) -> f64 { return _tan(x); }
+
+public fn sin_cos(x: f64) -> SinCos { return SinCos(sin(x), cos(x)); }
+
+// Independently rounded mathematical pi/180 and 180/pi; exactly one multiply.
+public fn to_radians(x: f64) -> f64 { return x * from_bits(0x3f91df46a2529d39u); }
+public fn to_degrees(x: f64) -> f64 { return x * from_bits(0x404ca5dc1a63c1f8u); }

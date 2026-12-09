@@ -436,3 +436,52 @@ fn root_magnitude_and_power_forwarders_require_their_exact_leaf_and_binding_orde
         }
     }
 }
+
+#[test]
+fn trig_forwarders_require_their_leaf_and_compositions_remain_ordinary() {
+    use crate::test_support::CANONICAL_MATH_SOURCE;
+    for (name, intrinsic) in [
+        ("sin", Intrinsic::MathSin),
+        ("cos", Intrinsic::MathCos),
+        ("tan", Intrinsic::MathTan),
+    ] {
+        let original = format!("return _{name}(x);");
+        for (body, expected) in [
+            (original.clone(), Some(intrinsic)),
+            (format!("return _{name}(-x);"), None),
+            (
+                format!("return _{}(x);", if name == "sin" { "cos" } else { "sin" }),
+                None,
+            ),
+        ] {
+            let source = CANONICAL_MATH_SOURCE.replace(&original, &body);
+            let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+                "app",
+                &[("app.ska", "import std::math; fn main()->i64{return 0;}")],
+                &[("std/math.ska", &source)],
+            );
+            let resolved = resolve_module_graph(&graph);
+            assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+            let wrapper = resolved
+                .program
+                .declarations
+                .iter()
+                .find(|f| f.name == name)
+                .unwrap();
+            assert_eq!(
+                certified_intrinsic(&resolved.program, wrapper.id),
+                expected,
+                "{name}: {body}"
+            );
+            for name in ["sin_cos", "to_radians", "to_degrees"] {
+                let ordinary = resolved
+                    .program
+                    .declarations
+                    .iter()
+                    .find(|f| f.name == name)
+                    .unwrap();
+                assert_eq!(certified_intrinsic(&resolved.program, ordinary.id), None);
+            }
+        }
+    }
+}

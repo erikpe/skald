@@ -1,0 +1,70 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State { static order: i64 = 0; init() {} }
+class Startup {
+    static pair: m::SinCos = m::sin_cos(input(1, -0.0));
+    static angle: f64 = m::to_degrees(input(2, -0.0));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 4; }
+}
+class Stored {
+    pair: m::SinCos;
+    init(ref pair: m::SinCos) { self.pair = pair; }
+}
+fn input(digit: i64, value: f64) -> f64 { State.order = State.order * 10 + digit; return value; }
+fn optional(digit: i64, value: f64) -> f64? { return input(digit, value); }
+fn transport(value: m::SinCos) -> m::SinCos { return value; }
+fn preserve(x: f64) -> f64 {
+    var live: f64 = x + 1.0;
+    var pair: m::SinCos = m::sin_cos(x);
+    return live + pair.sine + pair.cosine + m::tan(x) + live;
+}
+public fn sin(x: f64) -> f64 { State.order = State.order + 1000; return x; }
+public fn sin_cos(x: f64) -> m::SinCos { State.order = State.order + 10000; return m::SinCos(x, x); }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.pair.sine), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(Startup.pair.cosine), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(Startup.angle), 0x8000000000000000u);
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::fma(m::sin(input(1, 0.0)), m::cos(optional(2, 0.0)!), m::tan(input(3, 0.0)))), 0u);
+    assert_eq_i64(State.order, 123);
+    State.order = 0;
+    var paired: fn(f64) -> m::SinCos = m::sin_cos;
+    var pair: m::SinCos = paired(input(1, -0.0));
+    assert_eq_i64(State.order, 1);
+    var copied: m::SinCos = m::SinCos(copy pair);
+    pair = transport(m::sin_cos(0.0));
+    var stored: Stored = Stored(copied);
+    assert_eq_u64(f::to_bits(stored.pair.sine), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(stored.pair.cosine), f::to_bits(1.0));
+    State.order = 0;
+    pair = m::sin_cos(Scalar(-0.0).value);
+    assert_eq_i64(State.order, 4);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::sin(Scalar(-0.0).value)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::cos(Scalar(0.0).value)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::tan(Scalar(-0.0).value)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::to_radians(Scalar(-0.0).value)), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::to_degrees(Scalar(-0.0).value)), 0x8000000000000000u);
+    assert_eq_i64(State.order, 44444);
+    State.order = 0;
+    pair = m::sin_cos(m::to_radians(input(1, 0.0)));
+    assert_eq_i64(State.order, 1);
+    assert_eq_u64(f::to_bits(pair.sine), 0u);
+    assert_eq_u64(f::to_bits(pair.cosine), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(preserve(0.0)), f::to_bits(3.0));
+    State.order = 0;
+    assert_eq_u64(f::to_bits(sin(1.0)), f::to_bits(1.0));
+    pair = sin_cos(2.0);
+    assert_eq_u64(f::to_bits(pair.sine), f::to_bits(2.0));
+    assert_eq_u64(f::to_bits(pair.cosine), f::to_bits(2.0));
+    assert_eq_i64(State.order, 11000);
+    return 0;
+}

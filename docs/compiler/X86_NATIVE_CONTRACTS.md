@@ -337,7 +337,8 @@ libm call or new runtime ABI is used.
 FMA uses a checked direct runtime call with three binary64 inputs in XMM0/XMM1/
 XMM2. Each floating remainder, `hypot` and `pow` uses two inputs in XMM0/XMM1. Binary scaling
 uses a binary64 input in XMM0 and a full-width signed integer exponent in RDI.
-Exponential/logarithmic and cube-root unary calls use one binary64 input in XMM0. All math
+Exponential/logarithmic, cube-root and forward-trigonometric unary calls use one
+binary64 input in XMM0. All math
 adapters return one result in XMM0 and use the ordinary full caller-clobber set,
 ABI transfer, stack alignment, live-value preservation and physical call recipes.
 Their closed effects include the call without Skald memory, allocation or reporting.
@@ -345,10 +346,16 @@ No FMA3/AVX capability is assumed or emitted; libm owns its supported-host dispa
 Public Skald wrappers remain callable indirectly, while certified direct calls
 reach `ska_rt_math_fma`, `ska_rt_math_rem_trunc`, `ska_rt_math_remainder_nearest`
 or `ska_rt_math_scale_pow2`, plus the seven prefixed exponential/logarithmic
-adapters and the three real-root/magnitude/power adapters, without a public-wrapper
-call. Remainder calls do not generate floating division,
+adapters, real-root/magnitude/power adapters and the three forward-trig adapters,
+without a public-wrapper call. Remainder calls do not generate floating division,
 quotient rounding, integer conversion or an inline x87 remainder sequence. The
 target's link policy requires libm after the runtime archive. Optional hardware FMA selection is deferred.
-Exponential/logarithmic and real-root/power functions use no inline x87
+Exponential/logarithmic, real-root/power and forward-trig functions use no inline x87
 approximation sequence. Power receives two binary64 arguments, with no checked
 integer exponent conversion in the compiled path.
+
+The paired source body calls scalar sine/cosine and an ordinary inline constructor;
+result-address and component preservation use existing checked call/placement
+rules. There is no paired libm symbol or math heap allocation. Angle conversion
+bodies each use one baseline binary64 multiplication with a fixed factor; they
+keep ordinary source calling conventions and require no runtime math symbol.

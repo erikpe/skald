@@ -151,6 +151,13 @@ def function_checks(manifest, corpus, family):
 
 
 
+def check_enclosure(certificate, expected):
+    if (certificate['precision'] not in (128, 256, 512, 1024, 2048, 4096)
+            or certificate['lower_bits'] != expected or certificate['upper_bits'] != expected):
+        raise ValueError('unresolved reference enclosure')
+    bits(expected)
+
+
 def validate(manifest, corpus):
     if manifest['schema'] != 1 or corpus['schema'] != 1:
         raise ValueError('unsupported schema')
@@ -171,6 +178,7 @@ def validate(manifest, corpus):
             raise ValueError('invalid owning task')
         if 'value' in entry:
             check_value(entry['value'], entry['signature'])
+    by_id = {record['id']: record for record in corpus['records']}
     seen = set()
     for record in corpus['records']:
         if record['id'] in seen:
@@ -198,9 +206,23 @@ def validate(manifest, corpus):
         if type(budget) is not int or budget != (limit if policy == 'qualified' else 0):
             raise ValueError('invalid acceptance budget')
         if record['provenance'] == 'mpfr-directed-enclosure':
-            certificate = record['certificate']
-            if certificate['precision'] not in (128, 256, 512, 1024, 2048, 4096) or certificate['lower_bits'] != record['expected'] or certificate['upper_bits'] != record['expected']:
-                raise ValueError('unresolved reference enclosure')
+            if result_type != 'f64':
+                raise ValueError('scalar enclosure requires binary64 result')
+            check_enclosure(record['certificate'], record['expected'])
+        elif record['provenance'] == 'mpfr-component-enclosures':
+            fields = {'sine': 'std::math::sin', 'cosine': 'std::math::cos'}
+            if (result_type != 'SinCos' or not isinstance(record['certificate'], dict)
+                    or not isinstance(record['components'], dict)
+                    or set(record['certificate']) != set(fields) or set(record['components']) != set(fields)):
+                raise ValueError('invalid component enclosure shape')
+            for field, identity in fields.items():
+                source = by_id[record['components'][field]]
+                if (source['identity'] != identity or source['inputs'] != record['inputs']
+                        or source['expected'] != record['expected'][field]
+                        or source['provenance'] != 'mpfr-directed-enclosure'
+                        or source['certificate'] != record['certificate'][field]):
+                    raise ValueError('component enclosure does not match scalar evidence')
+                check_enclosure(record['certificate'][field], record['expected'][field])
         elif record['provenance'] != 'binary64-definition':
             raise ValueError('missing reference provenance')
     return len(entries), len(seen)

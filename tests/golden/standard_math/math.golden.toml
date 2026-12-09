@@ -633,3 +633,78 @@ source = "spoof_hypot_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "trigonometry"
+mode = "run"
+source = "trigonometry.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "mpfr_full_range_reduction_poles_and_function_values"
+stdin = { file = "trigonometry_input.txt" }
+
+[[test]]
+name = "sin_cos"
+mode = "run"
+source = "sin_cos.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "independent_component_qualification_and_aggregate_function_values"
+stdin = { file = "sin_cos_input.txt" }
+
+[[test]]
+name = "angle_conversion"
+mode = "run"
+source = "angle_conversion.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "independent_factors_and_exact_one_multiply_compositions"
+stdin = { file = "angle_conversion_input.txt" }
+
+[[test]]
+name = "trigonometry_context"
+mode = "run"
+source = "trigonometry_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "single_evaluation_inline_transport_statics_cleanup_and_composition"
+
+[[test]]
+name = "trigonometry_probe"
+mode = "run"
+source = "trigonometry_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "scalar_calls_inline_pair_and_single_multiply_conversion_bodies"
+
+[[test]]
+name = "private_trig"
+mode = "compile-fail"
+source = "private_trig.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_trig_type"
+mode = "compile-fail"
+source = "wrong_trig_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_trig_leaf"
+mode = "compile-fail"
+source = "spoof_trig_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

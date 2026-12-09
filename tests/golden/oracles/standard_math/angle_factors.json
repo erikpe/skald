@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "oracle": {
+    "library": "MPFR",
+    "version": "4.2.1",
+    "rounding": "nearest-ties-even binary64 conversion of directed endpoints"
+  },
+  "factors": {
+    "to_radians": {
+      "expression": [
+        "div",
+        [
+          "pi"
+        ],
+        "4066800000000000"
+      ],
+      "expected": "3f91df46a2529d39",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3f91df46a2529d39",
+        "upper_bits": "3f91df46a2529d39"
+      }
+    },
+    "to_degrees": {
+      "expression": [
+        "div",
+        "4066800000000000",
+        [
+          "pi"
+        ]
+      ],
+      "expected": "404ca5dc1a63c1f8",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "404ca5dc1a63c1f8",
+        "upper_bits": "404ca5dc1a63c1f8"
+      }
+    }
+  }
+}

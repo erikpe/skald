@@ -56,6 +56,9 @@ impl CallableChecker<'_, '_> {
                 | crate::intrinsic::Intrinsic::MathRounding(_)
                 | crate::intrinsic::Intrinsic::MathScalePow2
                 | crate::intrinsic::Intrinsic::MathExpLog(_)
+                | crate::intrinsic::Intrinsic::MathSin
+                | crate::intrinsic::Intrinsic::MathCos
+                | crate::intrinsic::Intrinsic::MathTan
                 | crate::intrinsic::Intrinsic::MathCbrt
                 | crate::intrinsic::Intrinsic::MathHypot
                 | crate::intrinsic::Intrinsic::MathPow
@@ -127,6 +130,28 @@ impl CallableChecker<'_, '_> {
                                             HirUnaryOperation::Ln1pF64
                                         }
                                     },
+                                    operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathSin
+                            | crate::intrinsic::Intrinsic::MathCos
+                            | crate::intrinsic::Intrinsic::MathTan => {
+                                let [operand]: [HirExpression; 1] =
+                                    operands.try_into().expect("validated trigonometric arity");
+                                let operation = match intrinsic {
+                                    crate::intrinsic::Intrinsic::MathSin => {
+                                        HirUnaryOperation::SinF64
+                                    }
+                                    crate::intrinsic::Intrinsic::MathCos => {
+                                        HirUnaryOperation::CosF64
+                                    }
+                                    crate::intrinsic::Intrinsic::MathTan => {
+                                        HirUnaryOperation::TanF64
+                                    }
+                                    _ => unreachable!("matched trigonometric family"),
+                                };
+                                HirExpressionKind::Unary {
+                                    operation,
                                     operand: Box::new(operand),
                                 }
                             }

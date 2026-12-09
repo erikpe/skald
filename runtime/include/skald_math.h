@@ -38,4 +38,9 @@ double ska_rt_math_cbrt(double x);
 double ska_rt_math_hypot(double x, double y);
 double ska_rt_math_pow(double base, double exponent);
 
+/* Forward trigonometry; radians, full finite range reduction, no paired ABI. */
+double ska_rt_math_sin(double x);
+double ska_rt_math_cos(double x);
+double ska_rt_math_tan(double x);
+
 #endif

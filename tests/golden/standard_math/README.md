@@ -198,3 +198,28 @@ profile: its dynamic function must contain one runtime call per operation, with
 no public-wrapper/allocator call, integer exponent conversion, square composition
 or inline x87 power approximation. The [family qualification](../oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
 owns native observations and reproducible commands.
+
+Forward trigonometry consumes 1,323 scalar cases, including all three original
+foundation inputs, with direct/function-value calls in three profiles. Huge
+finite arguments, rounded pole/constant neighbors, signed zeros/nonfinite inputs,
+subnormals and deterministic samples enforce four-step finite qualification with
+exact classes/signs. `sin_cos.ska` separately consumes 440 component records,
+checking both fields against matching MPFR enclosures instead of comparing to
+separate source calls or assuming an exact rounded identity. Angle conversion
+consumes 880 exact one-multiply compositions using independently certified factors.
+
+Context cases cover single argument evaluation, aggregate function values, inline
+copy/assignment/transport/field/static storage, optional control effects, managed
+cleanup, live components across calls, nested conversions and effectful lookalikes.
+Replacement-library cases preserve changed scalar/paired/conversion bodies and
+changed public bit-helper effects. The three invalid-leaf cases cover private,
+wrong-type and manufactured trig declarations.
+
+Emit `trigonometry_probe.ska` under either profile. Its dynamic scalar function
+must contain three checked runtime calls. Inspect `std::math::sin_cos` for two
+scalar calls and ordinary inline construction, without allocation or a C paired
+symbol. Each `std::math::to_radians`/`to_degrees` body must contain one `mulsd`,
+no other floating arithmetic and no runtime/wrapper/helper call in the canonical
+library. The source probe callers themselves keep ordinary calls to compositions.
+The [qualification record](../oracles/standard_math/TRIGONOMETRY_QUALIFICATION.md)
+owns native observations, paired certificates and factor provenance.

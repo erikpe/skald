@@ -1167,3 +1167,33 @@ fn root_magnitude_and_power_stay_executable_with_constant_operands() {
         }
     }
 }
+
+#[test]
+fn trigonometry_stays_executable_for_all_constant_classes() {
+    for operation in [
+        MirUnaryOperation::SinF64,
+        MirUnaryOperation::CosF64,
+        MirUnaryOperation::TanF64,
+    ] {
+        for bits in [
+            0,
+            0x8000000000000000,
+            1,
+            0x3ff921fb54442d18,
+            0x7fefffffffffffff,
+            0x7ff0000000000000,
+            0x7ff0000000000001,
+        ] {
+            assert_eq!(
+                evaluate_rvalue(
+                    &MirRvalueKind::Unary {
+                        operation,
+                        operand: value(0)
+                    },
+                    |_| Some(PrimitiveConstant::F64Bits(bits))
+                ),
+                PrimitiveEvaluation::Unsupported
+            );
+        }
+    }
+}

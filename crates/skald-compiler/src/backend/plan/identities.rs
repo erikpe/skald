@@ -90,6 +90,10 @@ pub(in crate::backend) enum RuntimeService {
     IoClose,
     MathFma,
     MathCbrt,
+    MathSin,
+    MathCos,
+    MathTan,
+
     MathHypot,
     MathPow,
     MathExp,
