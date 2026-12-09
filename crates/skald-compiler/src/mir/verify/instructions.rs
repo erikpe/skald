@@ -840,6 +840,13 @@ impl Verifier<'_> {
                     self.block_error(function.callable(), block.id, "load result type mismatch");
                 }
             }
+            MirRvalueKind::ScalePow2 { value, exponent } => {
+                if rvalue.ty != MirType::F64 {
+                    self.block_error(function.callable(), block.id, "scaling result must be f64");
+                }
+                self.verify_unary_operand(function, block, *value, MirType::F64, defined);
+                self.verify_unary_operand(function, block, *exponent, MirType::I64, defined);
+            }
             MirRvalueKind::FusedMultiplyAdd { operands } => {
                 if rvalue.ty != MirType::F64 {
                     self.block_error(function.callable(), block.id, "fma result must be f64");

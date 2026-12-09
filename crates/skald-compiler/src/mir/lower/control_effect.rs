@@ -11,6 +11,10 @@ pub(super) fn expression_contains_control_effect(expression: &HirExpression) -> 
         HirExpressionKind::Unary { operand, .. } | HirExpressionKind::Grouped(operand) => {
             expression_contains_control_effect(operand)
         }
+        HirExpressionKind::ScalePow2 { value, exponent } => {
+            expression_contains_control_effect(value)
+                || expression_contains_control_effect(exponent)
+        }
         HirExpressionKind::FusedMultiplyAdd { operands } => {
             operands.iter().any(expression_contains_control_effect)
         }

@@ -278,6 +278,7 @@ pub(in crate::mir) const fn classify_rvalue_kind(kind: &MirRvalueKind) -> MirPro
         | MirRvalueKind::ConstantBool(_)
         | MirRvalueKind::CallableAddress(_)
         | MirRvalueKind::Load(_)
+        | MirRvalueKind::ScalePow2 { .. }
         | MirRvalueKind::FusedMultiplyAdd { .. }
         | MirRvalueKind::Unary { .. }
         | MirRvalueKind::Binary { .. }

@@ -60,6 +60,10 @@ pub enum HirExpressionKind {
         operation: super::HirPrimitiveCast,
         operand: Box<HirExpression>,
     },
+    ScalePow2 {
+        value: Box<HirExpression>,
+        exponent: Box<HirExpression>,
+    },
     FusedMultiplyAdd {
         operands: Box<[HirExpression; 3]>,
     },

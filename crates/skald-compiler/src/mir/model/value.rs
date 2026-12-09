@@ -302,6 +302,10 @@ pub enum MirRvalueKind {
         operation: MirUnaryOperation,
         operand: ValueId,
     },
+    ScalePow2 {
+        value: ValueId,
+        exponent: ValueId,
+    },
     FusedMultiplyAdd {
         operands: [ValueId; 3],
     },

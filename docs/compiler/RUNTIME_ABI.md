@@ -125,6 +125,7 @@ in the cohesive `runtime/src/math.c` owner:
 double ska_rt_math_fma(double x, double y, double z);
 double ska_rt_math_rem_trunc(double x, double y);
 double ska_rt_math_remainder_nearest(double x, double y);
+double ska_rt_math_scale_pow2(double x, int64_t exponent);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -132,7 +133,14 @@ truncated-quotient remainder to C `fmod`, and exact nearest/ties-even-quotient
 remainder to C `remainder`. The remainder adapters preserve dividend zero signs
 and subnormals, return a finite dividend unchanged for an infinite divisor, and
 return numerical NaNs for infinite dividends, zero divisors or NaN inputs.
-They do not form a rounded quotient. All adapters use primitive
+They do not form a rounded quotient. Scaling accepts a full-width signed exponent:
+zeros/infinities retain their signs and NaNs remain numerical NaNs regardless of
+exponent. For other inputs, exponents outside [-2098, 2098] produce signed zero
+or infinity; only the bounded range is narrowed to C `int` and passed to `scalbn`.
+Binary64's magnitude range proves the guards and the bounded conversion is safe
+even for a minimum-width C `int`. `scalbn` supplies final-only rounding and gradual
+underflow. Decomposition uses source bit logic and ordinary inline results, so
+there is no C aggregate return or pointer-output export. All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual
 underflow apply. NaN encodings and hidden host errno/floating status are not source
@@ -140,14 +148,14 @@ APIs. Compiler-known math calls have a checked pure service identity; a same-nam
 source extern does not acquire that identity or its effect contract.
 
 Math compilation adds `-ffp-contract=off -fno-builtin-fma -fno-builtin-fmod
--fno-builtin-remainder`: explicit math calls stay libm calls on the baseline, and
+-fno-builtin-remainder -fno-builtin-scalbn`: explicit math calls stay libm calls on the baseline, and
 ordinary C arithmetic is not contracted.
 The Makefile rejects requested fast/finite-only, zero-sign-discarding, associative,
 reciprocal and unsafe-math optimization flags; the math header also rejects
 incompatible effective compiler macros and non-binary64 `double` formats. These
 checks apply when building rather than cleaning. `build-config.txt` records the
 math compiler options and `-lm`, and changes invalidate the math object/test along
-with the other products. The exact export inventory includes all three adapters
+with the other products. The exact export inventory includes all four adapters
 above.
 
 The target owns its ordered runtime library dependencies. The shared Toolchain

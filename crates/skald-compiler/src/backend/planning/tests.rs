@@ -851,7 +851,7 @@ fn resource_catalog_freezes_generated_metadata_services_and_data_deterministical
             .artifacts()
             .filter(|artifact| matches!(artifact.key, ArtifactId::Runtime(_)))
             .count(),
-        12
+        13
     );
 }
 

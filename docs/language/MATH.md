@@ -1,7 +1,7 @@
 # Standard Scalar Math
 
 Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract,
-sqrt, fma, both remainders and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
+sqrt, fma, both remainders, decomposition/scaling and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
 source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
 `SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
 binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
@@ -9,8 +9,9 @@ is implemented through a private sign-bit-clearing intrinsic.
 `std::f64` classification/sign predicates, adjacent-value navigation and total
 comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
 `max_number`, `clamp`, all five rounding functions, `fract`, native `sqrt` and
-libm-backed `fma`, `rem_trunc` and `remainder_nearest` are implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
-to pure remainder, fma, sqrt, rounding, sign/selection and representation
+`split_exponent` and libm-backed `fma`, `rem_trunc`, `remainder_nearest` and
+`scale_pow2` are implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
+to pure scaling, remainder, fma, sqrt, rounding, sign/selection and representation
 helpers and abs/to_bits/from_bits expand only when their bodies are certified
 primitive forwarders. Ordinary function values and changed-body calls retain their
 existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
@@ -503,6 +504,21 @@ exponent unchecked to C `int`, or form `pow(2.0, exponent)` as an intermediate.
 The native adapter can guard extreme exponents and call a
 [radix-scaling function](https://man7.org/linux/man-pages/man3/scalbn.3.html)
 over a safely narrowed range.
+
+`split_exponent` is implemented with ordinary source bit logic and inline
+`ExponentParts` construction. Normal values replace the exponent field directly;
+subnormals normalize their significand in at most six bounded shift steps.
+It performs no floating arithmetic or C pointer-output call. Its ordinary body
+supports direct calls, function values, copying, transport and static storage.
+
+`scale_pow2` has an ordinary addressable wrapper with certified direct lowering
+to a checked `f64`/`i64` runtime call. The adapter handles zeros and nonfinite
+inputs first. For finite nonzero inputs, exponents above 2098 give signed infinity
+and exponents below -2098 give signed zero. The remaining range fits even a
+minimum-width C `int` and reaches `scalbn` for one final nearest/ties-even rounding.
+The full exponent is tested before narrowing; no power-of-two intermediate is
+materialized. Scaling a finite decomposition's significand by its exponent
+recomposes the original input exactly, including subnormals.
 
 ## Accuracy and reproducibility
 

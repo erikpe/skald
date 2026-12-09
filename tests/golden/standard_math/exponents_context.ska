@@ -1,0 +1,58 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State { static order: i64 = 0; init() {} }
+class Startup {
+    static parts: m::ExponentParts = m::split_exponent(input(1, -8.0));
+    static scaled: f64 = m::scale_pow2(input(2, 1.5), exponent(3, 3));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 4; }
+}
+class Stored {
+    parts: m::ExponentParts;
+    init(ref parts: m::ExponentParts) { self.parts = parts; }
+}
+fn input(digit: i64, value: f64) -> f64 { State.order = State.order * 10 + digit; return value; }
+fn exponent(digit: i64, value: i64) -> i64 { State.order = State.order * 10 + digit; return value; }
+fn optional_exponent() -> i64? { return exponent(2, 3); }
+fn transport(value: m::ExponentParts) -> m::ExponentParts { return value; }
+fn preserve(x: f64, exponent: i64) -> f64 {
+    var live: f64 = x + 1.0;
+    return live + m::scale_pow2(x, exponent) + live;
+}
+public fn scale_pow2(x: f64, exponent: i64) -> f64 { State.order = State.order + 1000; return x; }
+public fn split_exponent(x: f64) -> m::ExponentParts { State.order = State.order + 10000; return m::ExponentParts(x, 0); }
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.parts.significand), f::to_bits(-0.5));
+    assert_eq_i64(Startup.parts.exponent, 4);
+    assert_eq_u64(f::to_bits(Startup.scaled), f::to_bits(12.0));
+    assert_eq_i64(State.order, 123);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::scale_pow2(input(1, 1.5), optional_exponent()!)), f::to_bits(12.0));
+    assert_eq_i64(State.order, 12);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::scale_pow2(Scalar(1.5).value, exponent(2, 3))), f::to_bits(12.0));
+    assert_eq_i64(State.order, 24);
+    State.order = 0;
+    var parts: m::ExponentParts = transport(m::split_exponent(Scalar(-8.0).value));
+    assert_eq_i64(State.order, 4);
+    var copied: m::ExponentParts = m::ExponentParts(copy parts);
+    parts = m::split_exponent(f::from_bits(1u));
+    var stored: Stored = Stored(copied);
+    assert_eq_u64(f::to_bits(stored.parts.significand), f::to_bits(-0.5));
+    assert_eq_i64(stored.parts.exponent, 4);
+    assert_eq_i64(parts.exponent, -1073);
+    assert_eq_u64(f::to_bits(preserve(1.5, 3)), f::to_bits(17.0));
+    assert_eq_u64(f::to_bits(m::scale_pow2(m::scale_pow2(1.5, 3), -3)), f::to_bits(1.5));
+    State.order = 0;
+    assert_eq_u64(f::to_bits(scale_pow2(1.5, 3)), f::to_bits(1.5));
+    parts = split_exponent(-8.0);
+    assert_eq_i64(parts.exponent, 0);
+    assert_eq_i64(State.order, 11000);
+    return 0;
+}

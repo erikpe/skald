@@ -6956,6 +6956,4458 @@
       "policy": "nan",
       "budget": 0,
       "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_000",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0000000000000000"
+      ],
+      "expected": {
+        "significand": "0000000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_001",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0000000000000001"
+      ],
+      "expected": {
+        "significand": "3fe0000000000000",
+        "exponent": -1073
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_002",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0000000000000002"
+      ],
+      "expected": {
+        "significand": "3fe0000000000000",
+        "exponent": -1072
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_003",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0000000000000003"
+      ],
+      "expected": {
+        "significand": "3fe8000000000000",
+        "exponent": -1072
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_004",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0000000000000005"
+      ],
+      "expected": {
+        "significand": "3fe4000000000000",
+        "exponent": -1071
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_005",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "000fffffffffffff"
+      ],
+      "expected": {
+        "significand": "3feffffffffffffe",
+        "exponent": -1022
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_006",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0010000000000000"
+      ],
+      "expected": {
+        "significand": "3fe0000000000000",
+        "exponent": -1021
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_007",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "0010000000000001"
+      ],
+      "expected": {
+        "significand": "3fe0000000000001",
+        "exponent": -1021
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_008",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "3fefffffffffffff"
+      ],
+      "expected": {
+        "significand": "3fefffffffffffff",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_009",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "3ff0000000000000"
+      ],
+      "expected": {
+        "significand": "3fe0000000000000",
+        "exponent": 1
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_010",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "3ff0000000000001"
+      ],
+      "expected": {
+        "significand": "3fe0000000000001",
+        "exponent": 1
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_011",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "7fefffffffffffff"
+      ],
+      "expected": {
+        "significand": "3fefffffffffffff",
+        "exponent": 1024
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_012",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "7ff0000000000000"
+      ],
+      "expected": {
+        "significand": "7ff0000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_013",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "7ff0000000000001"
+      ],
+      "expected": {
+        "significand": "7ff8000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_014",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "7ff8000000000042"
+      ],
+      "expected": {
+        "significand": "7ff8000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_015",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8000000000000000"
+      ],
+      "expected": {
+        "significand": "8000000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_016",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8000000000000001"
+      ],
+      "expected": {
+        "significand": "bfe0000000000000",
+        "exponent": -1073
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_017",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8000000000000002"
+      ],
+      "expected": {
+        "significand": "bfe0000000000000",
+        "exponent": -1072
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_018",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8000000000000003"
+      ],
+      "expected": {
+        "significand": "bfe8000000000000",
+        "exponent": -1072
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_019",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8000000000000005"
+      ],
+      "expected": {
+        "significand": "bfe4000000000000",
+        "exponent": -1071
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_020",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "800fffffffffffff"
+      ],
+      "expected": {
+        "significand": "bfeffffffffffffe",
+        "exponent": -1022
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_021",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8010000000000000"
+      ],
+      "expected": {
+        "significand": "bfe0000000000000",
+        "exponent": -1021
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_022",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "8010000000000001"
+      ],
+      "expected": {
+        "significand": "bfe0000000000001",
+        "exponent": -1021
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_023",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "bfefffffffffffff"
+      ],
+      "expected": {
+        "significand": "bfefffffffffffff",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_024",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "bff0000000000000"
+      ],
+      "expected": {
+        "significand": "bfe0000000000000",
+        "exponent": 1
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_025",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "bff0000000000001"
+      ],
+      "expected": {
+        "significand": "bfe0000000000001",
+        "exponent": 1
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_026",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "ffefffffffffffff"
+      ],
+      "expected": {
+        "significand": "bfefffffffffffff",
+        "exponent": 1024
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_027",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "fff0000000000000"
+      ],
+      "expected": {
+        "significand": "fff0000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_028",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "fff0000000000001"
+      ],
+      "expected": {
+        "significand": "7ff8000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "decompose_029",
+      "identity": "std::math::split_exponent",
+      "inputs": [
+        "fff8000000000042"
+      ],
+      "expected": {
+        "significand": "7ff8000000000000",
+        "exponent": 0
+      },
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_000",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_001",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_002",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_003",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_004",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        -1
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_005",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        0
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_006",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        1
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_007",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        1024
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_008",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_009",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_010",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000000",
+        9223372036854775807
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_011",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_012",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_013",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_014",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_015",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        -1
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_016",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        0
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_017",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        1
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_018",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        1024
+      ],
+      "expected": "3cd0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_019",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        1074
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_020",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_021",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_022",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000001",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_023",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_024",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_025",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_026",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_027",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        -1
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_028",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        0
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_029",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        1
+      ],
+      "expected": "0000000000000004",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_030",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        1024
+      ],
+      "expected": "3ce0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_031",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_032",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_033",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000002",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_034",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_035",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_036",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_037",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_038",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        -1
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_039",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        0
+      ],
+      "expected": "0000000000000003",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_040",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        1
+      ],
+      "expected": "0000000000000006",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_041",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        1024
+      ],
+      "expected": "3ce8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_042",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_043",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_044",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000003",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_045",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_046",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_047",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_048",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_049",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        -1
+      ],
+      "expected": "0000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_050",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        0
+      ],
+      "expected": "0000000000000005",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_051",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        1
+      ],
+      "expected": "000000000000000a",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_052",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        1024
+      ],
+      "expected": "3cf4000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_053",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_054",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_055",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000005",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_056",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0000000000000007",
+        -1
+      ],
+      "expected": "0000000000000004",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_057",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_058",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_059",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_060",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_061",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        -1
+      ],
+      "expected": "0008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_062",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        0
+      ],
+      "expected": "000fffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_063",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        1
+      ],
+      "expected": "001ffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_064",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        1024
+      ],
+      "expected": "400ffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_065",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_066",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_067",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "000fffffffffffff",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_068",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_069",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_070",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_071",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_072",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        -1
+      ],
+      "expected": "0008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_073",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        0
+      ],
+      "expected": "0010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_074",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        1
+      ],
+      "expected": "0020000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_075",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        1024
+      ],
+      "expected": "4010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_076",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_077",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_078",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000000",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_079",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_080",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_081",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_082",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_083",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        -1
+      ],
+      "expected": "0008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_084",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        0
+      ],
+      "expected": "0010000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_085",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        1
+      ],
+      "expected": "0020000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_086",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        1024
+      ],
+      "expected": "4010000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_087",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_088",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_089",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "0010000000000001",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_090",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "001fffffffffffff",
+        -1
+      ],
+      "expected": "0010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_091",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_092",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_093",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_094",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_095",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        -1
+      ],
+      "expected": "3fdfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_096",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        0
+      ],
+      "expected": "3fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_097",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        1
+      ],
+      "expected": "3fffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_098",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        1024
+      ],
+      "expected": "7fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_099",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_100",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_101",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3fefffffffffffff",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_102",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_103",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_104",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_105",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        -1075
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_106",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        -1
+      ],
+      "expected": "3fe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_107",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        0
+      ],
+      "expected": "3ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_108",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        1
+      ],
+      "expected": "4000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_109",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        1024
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_110",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_111",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_112",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000000",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_113",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_114",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_115",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        -2098
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_116",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        -1075
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_117",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        -1
+      ],
+      "expected": "3fe0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_118",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        0
+      ],
+      "expected": "3ff0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_119",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        1
+      ],
+      "expected": "4000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_120",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        1024
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_121",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_122",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_123",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "3ff0000000000001",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_124",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        -9223372036854775808
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_125",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        -2099
+      ],
+      "expected": "0000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_126",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        -2098
+      ],
+      "expected": "0000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_127",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        -1075
+      ],
+      "expected": "3cbfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_128",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        -1
+      ],
+      "expected": "7fdfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_129",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        0
+      ],
+      "expected": "7fefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_130",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        1
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_131",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        1024
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_132",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_133",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_134",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7fefffffffffffff",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_135",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        -9223372036854775808
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_136",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        -2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_137",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        -2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_138",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        -1075
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_139",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        -1
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_140",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        0
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_141",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        1
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_142",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        1024
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_143",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        2098
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_144",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        2099
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_145",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000000",
+        9223372036854775807
+      ],
+      "expected": "7ff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_146",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        -9223372036854775808
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_147",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        -2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_148",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        -2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_149",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        -1075
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_150",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        -1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_151",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        0
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_152",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_153",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        1024
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_154",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_155",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_156",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff0000000000001",
+        9223372036854775807
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_157",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        -9223372036854775808
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_158",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        -2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_159",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        -2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_160",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        -1075
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_161",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        -1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_162",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        0
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_163",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_164",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        1024
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_165",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_166",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_167",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "7ff8000000000042",
+        9223372036854775807
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_168",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_169",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_170",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_171",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_172",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        -1
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_173",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        0
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_174",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        1
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_175",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        1024
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_176",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_177",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_178",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000000",
+        9223372036854775807
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_179",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_180",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_181",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_182",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_183",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        -1
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_184",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        0
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_185",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        1
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_186",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        1024
+      ],
+      "expected": "bcd0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_187",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        1074
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_188",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_189",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_190",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000001",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_191",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_192",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_193",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_194",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_195",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        -1
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_196",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        0
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_197",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        1
+      ],
+      "expected": "8000000000000004",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_198",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        1024
+      ],
+      "expected": "bce0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_199",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_200",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_201",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000002",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_202",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_203",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_204",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_205",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_206",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        -1
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_207",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        0
+      ],
+      "expected": "8000000000000003",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_208",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        1
+      ],
+      "expected": "8000000000000006",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_209",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        1024
+      ],
+      "expected": "bce8000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_210",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_211",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_212",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000003",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_213",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_214",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_215",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_216",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_217",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        -1
+      ],
+      "expected": "8000000000000002",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_218",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        0
+      ],
+      "expected": "8000000000000005",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_219",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        1
+      ],
+      "expected": "800000000000000a",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_220",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        1024
+      ],
+      "expected": "bcf4000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_221",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_222",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_223",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000005",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_224",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8000000000000007",
+        -1
+      ],
+      "expected": "8000000000000004",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_225",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_226",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_227",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_228",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_229",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        -1
+      ],
+      "expected": "8008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_230",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        0
+      ],
+      "expected": "800fffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_231",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        1
+      ],
+      "expected": "801ffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_232",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        1024
+      ],
+      "expected": "c00ffffffffffffe",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_233",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_234",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_235",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "800fffffffffffff",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_236",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_237",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_238",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_239",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_240",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        -1
+      ],
+      "expected": "8008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_241",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        0
+      ],
+      "expected": "8010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_242",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        1
+      ],
+      "expected": "8020000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_243",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        1024
+      ],
+      "expected": "c010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_244",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_245",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_246",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000000",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_247",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_248",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_249",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_250",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_251",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        -1
+      ],
+      "expected": "8008000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_252",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        0
+      ],
+      "expected": "8010000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_253",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        1
+      ],
+      "expected": "8020000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_254",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        1024
+      ],
+      "expected": "c010000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_255",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_256",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_257",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "8010000000000001",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_258",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "801fffffffffffff",
+        -1
+      ],
+      "expected": "8010000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_259",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_260",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_261",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_262",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_263",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        -1
+      ],
+      "expected": "bfdfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_264",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        0
+      ],
+      "expected": "bfefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_265",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        1
+      ],
+      "expected": "bfffffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_266",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        1024
+      ],
+      "expected": "ffefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_267",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_268",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_269",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bfefffffffffffff",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_270",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_271",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_272",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_273",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        -1075
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_274",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        -1
+      ],
+      "expected": "bfe0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_275",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        0
+      ],
+      "expected": "bff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_276",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        1
+      ],
+      "expected": "c000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_277",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        1024
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_278",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_279",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_280",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000000",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_281",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_282",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_283",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        -2098
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_284",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        -1075
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_285",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        -1
+      ],
+      "expected": "bfe0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_286",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        0
+      ],
+      "expected": "bff0000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_287",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        1
+      ],
+      "expected": "c000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_288",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        1024
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_289",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_290",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_291",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "bff0000000000001",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_292",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        -9223372036854775808
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_293",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        -2099
+      ],
+      "expected": "8000000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_294",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        -2098
+      ],
+      "expected": "8000000000000001",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_295",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        -1075
+      ],
+      "expected": "bcbfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_296",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        -1
+      ],
+      "expected": "ffdfffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_297",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        0
+      ],
+      "expected": "ffefffffffffffff",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_298",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        1
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_299",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        1024
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_300",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_301",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_302",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "ffefffffffffffff",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_303",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        -9223372036854775808
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_304",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        -2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_305",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        -2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_306",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        -1075
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_307",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        -1
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_308",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        0
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_309",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        1
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_310",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        1024
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_311",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        2098
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_312",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        2099
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_313",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000000",
+        9223372036854775807
+      ],
+      "expected": "fff0000000000000",
+      "policy": "bits",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_314",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        -9223372036854775808
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_315",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        -2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_316",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        -2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_317",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        -1075
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_318",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        -1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_319",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        0
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_320",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_321",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        1024
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_322",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_323",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_324",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff0000000000001",
+        9223372036854775807
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_325",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        -9223372036854775808
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_326",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        -2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_327",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        -2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_328",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        -1075
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_329",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        -1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_330",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        0
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_331",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        1
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_332",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        1024
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_333",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        2098
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_334",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        2099
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "scale_335",
+      "identity": "std::math::scale_pow2",
+      "inputs": [
+        "fff8000000000042",
+        9223372036854775807
+      ],
+      "expected": "7ff8000000000000",
+      "policy": "nan",
+      "budget": 0,
+      "provenance": "binary64-definition"
     }
   ],
   "mpfr": [

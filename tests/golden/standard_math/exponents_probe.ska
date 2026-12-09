@@ -1,0 +1,10 @@
+import std::math as m;
+from std::f64 import to_bits;
+
+fn scale(x: f64, exponent: i64) -> f64 { return m::scale_pow2(x, exponent); }
+fn split(x: f64) -> m::ExponentParts { return m::split_exponent(x); }
+fn main() -> i64 {
+    var parts: m::ExponentParts = split(1.5);
+    if (to_bits(scale(parts.significand, parts.exponent)) != to_bits(1.5)) { return 1; }
+    return 0;
+}

@@ -43,3 +43,9 @@ public fn remainder_nearest(x: f64, y: f64) -> f64 {
     Effects.calls = Effects.calls + 1000000;
     return _remainder_nearest(x, y);
 }
+
+intrinsic fn _scale_pow2(x: f64, exponent: i64) -> f64;
+public fn scale_pow2(x: f64, exponent: i64) -> f64 {
+    Effects.calls = Effects.calls + 10000000;
+    return _scale_pow2(x, exponent);
+}

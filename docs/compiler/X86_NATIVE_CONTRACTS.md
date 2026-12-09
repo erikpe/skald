@@ -335,12 +335,15 @@ libm call or new runtime ABI is used.
 ## Baseline math adapter calls
 
 FMA uses a checked direct runtime call with three binary64 inputs in XMM0/XMM1/
-XMM2. Each floating remainder uses two inputs in XMM0/XMM1. All return one result
+XMM2. Each floating remainder uses two inputs in XMM0/XMM1. Binary scaling
+uses a binary64 input in XMM0 and a full-width signed integer exponent in RDI.
+All return one result
 in XMM0 and use the ordinary full caller-clobber set, ABI transfer, stack-alignment, live-value preservation and physical call recipes.
 Their closed effects include the call without Skald memory, allocation or reporting.
 No FMA3/AVX capability is assumed or emitted; libm owns its supported-host dispatch.
 Public Skald wrappers remain callable indirectly, while certified direct calls
-reach `ska_rt_math_fma`, `ska_rt_math_rem_trunc` or `ska_rt_math_remainder_nearest`
+reach `ska_rt_math_fma`, `ska_rt_math_rem_trunc`, `ska_rt_math_remainder_nearest`
+or `ska_rt_math_scale_pow2`
 without a public-wrapper call. Remainder calls do not generate floating division,
 quotient rounding, integer conversion or an inline x87 remainder sequence. The
 target's link policy requires libm after the runtime archive. Optional hardware FMA selection is deferred.

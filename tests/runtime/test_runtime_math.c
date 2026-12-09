@@ -4,6 +4,7 @@
 #include <string.h>
 #include "math_reference_cases.h"
 #include "remainder_reference_cases.h"
+#include "scaling_reference_cases.h"
 
 static double from_bits(uint64_t bits) {
     double value;
@@ -35,6 +36,10 @@ int main(void) {
         double y = from_bits(test->y);
         check_result(ska_rt_math_rem_trunc(x, y), test->truncated, test->nan);
         check_result(ska_rt_math_remainder_nearest(x, y), test->nearest, test->nan);
+    }
+    for (size_t i = 0; i < sizeof(scaling_cases) / sizeof(scaling_cases[0]); ++i) {
+        const struct ScalingCase* test = &scaling_cases[i];
+        check_result(ska_rt_math_scale_pow2(from_bits(test->bits), test->exponent), test->expected, test->nan);
     }
     /* Ordinary arithmetic remains a two-rounding operation. */
     volatile double x = from_bits(UINT64_C(0x3ff0000000000001));

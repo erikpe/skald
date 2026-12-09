@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M09 complete; M10 is next.
+Status: in progress; M00–M10 complete; M11 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -109,7 +109,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M07 — Native correctly rounded square root
 - [x] M08 — Strict math runtime/linkage and fused multiply-add
 - [x] M09 — Exact floating remainders
-- [ ] M10 — Binary decomposition and scaling
+- [x] M10 — Binary decomposition and scaling
 - [ ] M11 — Exponentials and logarithms
 - [ ] M12 — Real roots, magnitude and floating powers
 - [ ] M13 — Trigonometry, paired results and angle conversion
@@ -664,12 +664,12 @@ discovery remains; existing post-roadmap discoveries retain their recorded scope
 **Purpose:** deliver exact binary exponent manipulation with an unrestricted
 Skald `i64` exponent and an ordinary inline result.
 
-- [ ] Implement `split_exponent` using exact bit logic and `ExponentParts`;
+- [x] Implement `split_exponent` using exact bit logic and `ExponentParts`;
   fix exponent zero for nonfinite/zero cases as designed.
-- [ ] Implement `scale_pow2` with final-only rounding, correct gradual underflow
+- [x] Implement `scale_pow2` with final-only rounding, correct gradual underflow
   and guards before any native exponent narrowing. Extend adapters only if used.
-- [ ] Use ordinary result construction; expose no C pointer-output or aggregate ABI.
-- [ ] Document exponent conventions, subnormal endpoints and recomposition.
+- [x] Use ordinary result construction; expose no C pointer-output or aggregate ABI.
+- [x] Document exponent conventions, subnormal endpoints and recomposition.
 
 **Tests:** all exponent transitions, minimum subnormal, zero/nonfinite outputs,
 recomposition, halfway underflow cases and both `i64` exponent extremes; inline
@@ -677,6 +677,60 @@ return/copy/static composition and symbol/type checks.
 
 **Exit criteria:** decomposition/scaling satisfy their exact/rounded contracts
 for boundary fixtures without exponent truncation or spurious intermediate overflow.
+
+M10 completion evidence (2026-12-09; task baseline `8fd9da51`; changes
+awaiting manual commit): `split_exponent` uses ordinary source bit logic and
+inline `ExponentParts` construction. Normal inputs replace the exponent field;
+nonzero subnormals normalize in at most six bounded shifts. Zero and nonfinite
+inputs retain their value class/sign with exponent zero. Source-to-observation
+tests cover copying, assignment, transport, fields, statics and aggregate-return
+function values without a decomposition runtime symbol or foreign output pointer.
+
+The private scaling leaf and ordinary public wrapper carry by-value `f64`/`i64`
+parameters and a binary64 result. Scalar-family declaration checks now record
+explicit parameter types; forwarder certification also admits the signed integer
+binding while still requiring unchanged original bindings in order. Dedicated
+HIR/MIR scaling nodes preserve the full exponent and use the shared left-snapshot
+path across exponent control effects. Independent type checking, shared operand
+traversal/use indexing, static/retention analysis and liveness cover both operands.
+Host constant evaluation, algebraic rewriting and floating CSE leave scaling
+executable. The mixed-operand snapshot helper now names its left type explicitly.
+
+The checked pure `MathScalePow2` service uses XMM0 for the value, RDI for the
+full-width exponent and XMM0 for the result, with ordinary full caller clobbers.
+Its C adapter handles zeros/nonfinite inputs first; finite nonzero inputs beyond
++/-2098 produce appropriately signed infinity/zero before any narrowing. Only the
+bounded exponent reaches `scalbn` as a C `int`, providing final-only rounding and
+gradual underflow. Strict builtin-disabling flags, build records, exact exports,
+service dependencies and old-version-9 artifact-preservation tests include the
+new adapter. ABI version 9 and target-owned libm ordering remain unchanged.
+
+Independent rational tooling adds 366 compact records, 13,102 decomposition
+encodings and 25,794 scaling pairs. Decomposition certificates prove normalized
+range, exact reconstruction, exponent limits and recomposition. Scaling fixtures
+cover all output-exponent transitions, underflow ties/carries across normal input
+exponents, both full-width integer extremes, finite guard boundaries, zero signs,
+nonfinite classes and exact recomposition. The C harness consumes 336 compact
+scaling cases. The complete retained reference corpus now contains 973 records.
+Source consumers exercise direct and function-value calls in both MIR profiles
+and with reachability disabled, plus control effects, managed cleanup, changed
+wrappers, effectful lookalikes, nested calls and live values across the adapter.
+
+`make check` passed with 3,324 compiler unit tests and 1,592 golden leaves,
+including 115 math leaves and no stage failures. `make msrv-check`, all 28
+reference checks, runtime build/symbol/strictness checks, documentation and
+whitespace checks pass. Both MIR profiles emit one runtime adapter call in the
+dynamic scaling probe without a public-wrapper call, floating exponent cast or
+power computation. Decomposition emits ordinary inline constructor calls without
+allocation or a native aggregate transfer; existing internal checked-operation
+paths remain. Runtime object inspection confirms the new libm `scalbn` reference.
+
+Living API/compiler/runtime documentation and indexes reflect current behavior.
+No temporary scaffold remains. A general shared integer leading-bit operation
+could replace duplicated word scans in decomposition, big integers and decimal
+parsing; that larger API/checked-native task is recorded in the indexed
+[discoveries](STANDARD_MATH_DISCOVERIES.md) for after math delivery. Earlier
+word-selection and internal-bound discoveries retain their existing scope.
 
 ### M11 — Exponentials and logarithms
 
@@ -949,7 +1003,8 @@ folding or ISA acceleration needs separately measured, contract-preserving work.
 ## Artifact ledger and follow-up discipline
 
 Independent follow-up: [standard math discoveries](STANDARD_MATH_DISCOVERIES.md)
-records checked word selection and internal shift-bound proofs for after this roadmap; current primitive lowering
+records checked word selection, internal shift-bound proofs and shared integer
+leading-bit operations for after this roadmap; current primitive lowering
 remains the validated implementation.
 
 No temporary implementation artifacts exist at roadmap creation. Record new

@@ -1075,3 +1075,23 @@ fn remainders_stay_executable_with_constant_operands() {
         }
     }
 }
+
+#[test]
+fn binary_scaling_stays_executable_even_for_constant_extreme_exponents() {
+    for exponent in [i64::MIN, -1075, 0, 1024, i64::MAX] {
+        assert_eq!(
+            evaluate_rvalue(
+                &MirRvalueKind::ScalePow2 {
+                    value: value(0),
+                    exponent: value(1)
+                },
+                |operand| if operand == value(0) {
+                    Some(PrimitiveConstant::F64Bits(1))
+                } else {
+                    Some(PrimitiveConstant::I64(exponent))
+                }
+            ),
+            PrimitiveEvaluation::Unsupported
+        );
+    }
+}

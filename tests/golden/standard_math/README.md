@@ -143,3 +143,23 @@ contain one `ska_rt_math_rem_trunc` and one `ska_rt_math_remainder_nearest` call
 without public-wrapper calls, floating division, quotient-to-integer conversions
 or inline x87 remainder instructions. Ordinary entry/ABI and unrelated retained
 methods elsewhere in the assembly are outside that probe.
+
+Binary decomposition consumes 13,102 encodings: every normal exponent with both
+signs and zero/minimal/maximal fractions, subnormal leading-bit boundaries,
+nonfinite values and 512 reproducible encodings. Each input checks direct and
+function-value inline results plus exact recomposition with `scale_pow2`.
+Scaling consumes 25,794 pairs covering all output-exponent transitions,
+subnormal ties/carries across input exponents, full-width integer extremes and
+recomposition pairs. Both consumers run under three MIR/pass profiles.
+Context tests cover inline copy/assignment/transport/static storage, argument
+order, optional exponent control effects, managed cleanup, live values across
+scaling, nesting, changed-wrapper effects and ordinary lookalikes. Compile-fail
+cases reject manufactured/private/wrong-type scaling leaves.
+
+Emit `exponents_probe.ska` under either MIR profile. Its dynamic `scale` function
+must use one `ska_rt_math_scale_pow2` call with an unchanged integer exponent,
+without a public-wrapper call, floating exponent cast or power computation.
+The `split` path uses ordinary inline result transport and source bit logic;
+it must not reference a decomposition runtime symbol, C output-pointer ABI or
+Skald allocation service. Unrelated retained methods and entry code elsewhere
+in the assembly are outside these probes.

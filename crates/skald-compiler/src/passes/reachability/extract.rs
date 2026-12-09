@@ -556,6 +556,7 @@ impl<'mir> MirDependencyExtractor<'mir> {
             | crate::mir::MirRvalueKind::ConstantU8(_)
             | crate::mir::MirRvalueKind::ConstantF64Bits(_)
             | crate::mir::MirRvalueKind::ConstantBool(_)
+            | crate::mir::MirRvalueKind::ScalePow2 { .. }
             | crate::mir::MirRvalueKind::FusedMultiplyAdd { .. }
             | crate::mir::MirRvalueKind::Unary { .. }
             | crate::mir::MirRvalueKind::Binary { .. }

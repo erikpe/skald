@@ -71,6 +71,15 @@ impl BodyLowerer<'_> {
             HirExpressionKind::PrimitiveCast { operation, operand } => {
                 self.lower_primitive_cast(expression, *operation, operand)
             }
+            HirExpressionKind::ScalePow2 { value, exponent } => {
+                let (value, exponent) =
+                    self.lower_binary_operands(value, exponent, MirType::F64, expression);
+                Some(self.assign(
+                    MirRvalueKind::ScalePow2 { value, exponent },
+                    MirType::F64,
+                    expression.span,
+                ))
+            }
             HirExpressionKind::FusedMultiplyAdd { operands } => {
                 Some(self.lower_fma(expression, operands))
             }
@@ -269,7 +278,7 @@ impl BodyLowerer<'_> {
         &mut self,
         left: &HirExpression,
         right: &HirExpression,
-        operand_type: MirType,
+        left_type: MirType,
         expression: &HirExpression,
     ) -> (ValueId, ValueId) {
         // This order is semantic: left is fully lowered before right.
@@ -277,7 +286,7 @@ impl BodyLowerer<'_> {
             .lower_expression(left)
             .expect("typed binary operand must produce a value");
         let preserved_left = super::control_effect::expression_contains_control_effect(right)
-            .then(|| self.preserve_scalar(left, operand_type, expression.span));
+            .then(|| self.preserve_scalar(left, left_type, expression.span));
         let right = self
             .lower_expression(right)
             .expect("typed binary operand must produce a value");

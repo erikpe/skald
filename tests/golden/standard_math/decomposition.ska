@@ -1,0 +1,31 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+
+fn check(ref actual: m::ExponentParts, ref significand: Str, exponent: i64) -> unit {
+    if (significand == "nan") { assert_true(f::is_nan(actual.significand)); }
+    else { assert_eq_u64(f::to_bits(actual.significand), significand.to_u64()!); }
+    assert_eq_i64(actual.exponent, exponent);
+}
+fn main() -> i64 {
+    var split: fn(f64) -> m::ExponentParts = m::split_exponent;
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "decomposition-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (index in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[index].split("|");
+        var x: f64 = f::from_bits(fields[0].to_u64()!);
+        var exponent: i64 = fields[2].to_i64()!;
+        var parts: m::ExponentParts = m::split_exponent(x);
+        check(parts, fields[1], exponent);
+        check(split(x), fields[1], exponent);
+        var recomposed: f64 = m::scale_pow2(parts.significand, parts.exponent);
+        if (f::is_nan(x)) { assert_true(f::is_nan(recomposed)); }
+        else { assert_eq_u64(f::to_bits(recomposed), f::to_bits(x)); }
+    }
+    return 0;
+}

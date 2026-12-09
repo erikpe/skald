@@ -79,6 +79,7 @@ fn assert_expression_is_fully_typed(expression: &HirExpression) {
         }
         HirExpressionKind::MathSelection { .. }
         | HirExpressionKind::MathRounding { .. }
+        | HirExpressionKind::ScalePow2 { .. }
         | HirExpressionKind::FusedMultiplyAdd { .. } => {
             panic!("i64 typing helper does not accept floating selection expressions")
         }

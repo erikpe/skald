@@ -54,6 +54,7 @@ impl CallableChecker<'_, '_> {
                 crate::intrinsic::Intrinsic::F64Representation(_)
                 | crate::intrinsic::Intrinsic::MathSelection(_)
                 | crate::intrinsic::Intrinsic::MathRounding(_)
+                | crate::intrinsic::Intrinsic::MathScalePow2
                 | crate::intrinsic::Intrinsic::MathFma
                 | crate::intrinsic::Intrinsic::MathRemTrunc
                 | crate::intrinsic::Intrinsic::MathRemainderNearest => {
@@ -93,6 +94,14 @@ impl CallableChecker<'_, '_> {
                                 HirExpressionKind::MathRounding {
                                     operation,
                                     operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathScalePow2 => {
+                                let [value, exponent]: [HirExpression; 2] =
+                                    operands.try_into().expect("validated scaling arity");
+                                HirExpressionKind::ScalePow2 {
+                                    value: Box::new(value),
+                                    exponent: Box::new(exponent),
                                 }
                             }
                             crate::intrinsic::Intrinsic::MathFma => {

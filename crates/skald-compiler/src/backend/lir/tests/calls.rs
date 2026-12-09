@@ -361,15 +361,21 @@ fn math_runtime_calls_have_exact_binary64_shapes_and_only_call_effect() {
     let entry = entry_block(&mut builder);
     let value = constant(&mut builder, entry, Constant::F64(0x3ff0000000000000));
     let mut results = Vec::new();
+    let exponent = constant(&mut builder, entry, Constant::I64(i64::MAX));
     for (service, arity) in [
+        (RuntimeService::MathScalePow2, 2),
         (RuntimeService::MathFma, 3),
         (RuntimeService::MathRemTrunc, 2),
         (RuntimeService::MathRemainderNearest, 2),
     ] {
+        let mut operands = vec![value; arity];
+        if service == RuntimeService::MathScalePow2 {
+            operands[1] = exponent;
+        }
         let call = runtime_call(
             service,
             signatures[&service],
-            &vec![value; arity],
+            &operands,
             CallAttribution::NonReporting,
         );
         let mut wrong = call.clone();

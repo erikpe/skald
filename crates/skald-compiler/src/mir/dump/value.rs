@@ -152,6 +152,9 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
             output.push_str("load ");
             dump_place(output, place);
         }
+        MirRvalueKind::ScalePow2 { value, exponent } => {
+            let _ = write!(output, "scale_pow2.f64 {}, {}", value, exponent);
+        }
         MirRvalueKind::FusedMultiplyAdd { operands } => {
             let _ = write!(
                 output,

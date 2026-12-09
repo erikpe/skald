@@ -11,7 +11,7 @@ PANIC_OBJECT := $(BUILD_DIR)/panic.o
 IO_OBJECT := $(BUILD_DIR)/io.o
 MATH_OBJECT := $(BUILD_DIR)/math.o
 # Keep primitive adapters as libm calls, even with host ISA flags.
-MATH_CFLAGS := $(RUNTIME_CFLAGS) -ffp-contract=off -fno-builtin-fma -fno-builtin-fmod -fno-builtin-remainder
+MATH_CFLAGS := $(RUNTIME_CFLAGS) -ffp-contract=off -fno-builtin-fma -fno-builtin-fmod -fno-builtin-remainder -fno-builtin-scalbn
 MATH_LDLIBS := -lm
 UNSAFE_MATH_FLAGS := $(filter -ffast-math -Ofast -ffinite-math-only -fno-signed-zeros -fassociative-math -freciprocal-math -funsafe-math-optimizations,$(CFLAGS))
 OBJECTS := $(RUNTIME_OBJECT) $(PANIC_OBJECT) $(IO_OBJECT) $(MATH_OBJECT)
@@ -112,7 +112,7 @@ $(PANIC_NO_ALLOCATION_TEST_BINARY): $(PANIC_NO_ALLOCATION_TEST_SOURCE) $(ARCHIVE
 		-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free \
 		-o $(PANIC_NO_ALLOCATION_TEST_BINARY)
 
-$(MATH_TEST_BINARY): $(MATH_TEST_SOURCE) $(TEST_DIR)/math_reference_cases.h $(TEST_DIR)/remainder_reference_cases.h $(ARCHIVE) include/skald_math.h
+$(MATH_TEST_BINARY): $(MATH_TEST_SOURCE) $(TEST_DIR)/math_reference_cases.h $(TEST_DIR)/remainder_reference_cases.h $(TEST_DIR)/scaling_reference_cases.h $(ARCHIVE) include/skald_math.h
 	$(CC) $(MATH_CFLAGS) $(MATH_TEST_SOURCE) $(ARCHIVE) $(MATH_LDLIBS) -o $(MATH_TEST_BINARY)
 
 test: $(TEST_BINARIES)

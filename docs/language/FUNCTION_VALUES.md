@@ -217,7 +217,7 @@ record is preserved in the
 
 Canonical ordinary math/bit wrappers (`std::math::abs`, `std::f64::to_bits`,
 `std::f64::from_bits`, `std::math::sqrt`, `std::math::fma`, `std::math::rem_trunc`,
-`std::math::remainder_nearest`), the pure math sign/selection and
+`std::math::remainder_nearest`, `std::math::scale_pow2`), the pure math sign/selection and
 rounding/fract functions, and the
 `std::f64` classification/sign, navigation and
 total-comparison functions remain valid function-value targets. Their certified direct
@@ -226,3 +226,7 @@ ordinary callable identity/body and indirect ABI. Intrinsic declarations themsel
 remain excluded, and changing a wrapper body does not bypass its effects.
 `std::math::clamp` is also addressable, with ordinary direct/indirect calls and
 its bound-validation panic effects retained.
+
+`std::math::split_exponent` also supports `fn(f64) -> std::math::ExponentParts`
+through ordinary inline result destinations. Its source body remains an ordinary
+call; no aggregate intrinsic or foreign output-pointer ABI is involved.

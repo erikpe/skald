@@ -147,6 +147,7 @@ const fn fold_kind(kind: &MirRvalueKind) -> Option<PrimitiveFoldKind> {
         | MirRvalueKind::ConstantU8(_)
         | MirRvalueKind::ConstantF64Bits(_)
         | MirRvalueKind::ConstantBool(_)
+        | MirRvalueKind::ScalePow2 { .. }
         | MirRvalueKind::FusedMultiplyAdd { .. }
         | MirRvalueKind::CallableAddress(_)
         | MirRvalueKind::PathCondition(_)

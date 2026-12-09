@@ -321,6 +321,13 @@ impl<'types> HirDumper<'types> {
                     dumper.expression(right);
                 });
             }
+            HirExpressionKind::ScalePow2 { value, exponent } => {
+                self.raw_line("ScalePow2 : f64");
+                self.indented(|dumper| {
+                    dumper.expression(value);
+                    dumper.expression(exponent);
+                });
+            }
             HirExpressionKind::FusedMultiplyAdd { operands } => {
                 self.typed_line("FusedMultiplyAdd", expression);
                 self.indented(|dumper| {

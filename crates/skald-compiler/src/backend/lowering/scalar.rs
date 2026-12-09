@@ -213,6 +213,9 @@ impl<'plan> Lowerer<'plan, '_> {
                     right: self.values[right.index()],
                 },
             },
+            MirRvalueKind::ScalePow2 { value, exponent } => {
+                self.math_call(RuntimeService::MathScalePow2, &[*value, *exponent])?
+            }
             MirRvalueKind::FusedMultiplyAdd { operands } => {
                 self.math_call(RuntimeService::MathFma, operands)?
             }

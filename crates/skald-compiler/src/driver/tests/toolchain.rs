@@ -284,6 +284,7 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_
     assert_eq!(invoke().0, 0);
     let previous = fs::read(&output).unwrap();
     for (name, arguments, expected) in [
+        ("scale_pow2", "1.5, 3", "0x4028000000000000u"),
         ("fma", "2.0, 3.0, 4.0", "0x4024000000000000u"),
         ("rem_trunc", "7.0, 3.0", "0x3ff0000000000000u"),
         ("remainder_nearest", "7.0, 4.0", "0xbff0000000000000u"),

@@ -68,6 +68,24 @@ fn ordinary_use_fixture() -> (MirFunctionDefinition, ValueId, Vec<MirValueUseSit
 
     let (_, instruction) = append_assignment(
         &mut definition,
+        MirRvalueKind::ScalePow2 {
+            value: selected,
+            exponent: selected,
+        },
+        MirType::F64,
+    );
+    for role in [
+        MirScalarValueUse::BinaryLeft,
+        MirScalarValueUse::BinaryRight,
+    ] {
+        expected.push(MirValueUseSite {
+            site: MirLocalIdentitySite::Instruction { block, instruction },
+            role: MirValueUseRole::OrdinaryScalarRvalue(role),
+        });
+    }
+
+    let (_, instruction) = append_assignment(
+        &mut definition,
         MirRvalueKind::FusedMultiplyAdd {
             operands: [selected; 3],
         },

@@ -21,4 +21,7 @@ double ska_rt_math_fma(double x, double y, double z);
 double ska_rt_math_rem_trunc(double x, double y);
 double ska_rt_math_remainder_nearest(double x, double y);
 
+/* Full-width exponent, mathematical scaling with one final rounding. */
+double ska_rt_math_scale_pow2(double x, int64_t exponent);
+
 #endif

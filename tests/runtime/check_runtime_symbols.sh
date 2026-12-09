@@ -20,6 +20,7 @@ ska_rt_io_write
 ska_rt_math_fma
 ska_rt_math_rem_trunc
 ska_rt_math_remainder_nearest
+ska_rt_math_scale_pow2
 ska_rt_panic
 ska_rt_trace_top'
 

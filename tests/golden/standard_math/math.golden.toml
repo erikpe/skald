@@ -465,3 +465,65 @@ source = "spoof_remainder_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "decomposition"
+mode = "run"
+source = "decomposition.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "exact_inline_parts_function_values_and_recomposition"
+stdin = { file = "decomposition_input.txt" }
+
+[[test]]
+name = "scaling"
+mode = "run"
+source = "scaling.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "full_width_exponents_final_rounding_and_function_values"
+stdin = { file = "scaling_input.txt" }
+
+[[test]]
+name = "exponents_context"
+mode = "run"
+source = "exponents_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "inline_transport_copy_statics_snapshots_and_cleanup"
+
+[[test]]
+name = "exponents_probe"
+mode = "run"
+source = "exponents_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "primitive_scaling_call_and_ordinary_inline_decomposition"
+
+[[test]]
+name = "private_scale"
+mode = "compile-fail"
+source = "private_scale.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_scale_exponent"
+mode = "compile-fail"
+source = "wrong_scale_exponent.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "i64"
+
+[[test]]
+name = "spoof_scale_leaf"
+mode = "compile-fail"
+source = "spoof_scale_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

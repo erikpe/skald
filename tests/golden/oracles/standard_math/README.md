@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for independently rounded constants and
   initial scalar numerical cases.
-- `corpus.json` retains 607 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 973 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -137,7 +137,7 @@ exponent/cancellation coverage and use 512 recurrence triples seeded with 808.
 `python3 tests/golden/oracles/standard_math/fma.py` regenerates both the native
 `standard_math/fma_input.txt` and C `tests/runtime/math_reference_cases.h` consumers;
 the general generator also updates them. Ordinary checks compare retained bytes
-and records, plus exact underflow/overflow halfway examples. There are now 25
+and records, plus exact underflow/overflow halfway examples. There are now 28
 reference tests. Both the C runtime harness and native source consumer enforce
 zero-budget bits or numerical NaN classification against these independent data.
 
@@ -155,3 +155,21 @@ normal/subnormal scale; 512 recurrence pairs use seed 909.
 `standard_math/remainders_input.txt` and `tests/runtime/remainder_reference_cases.h`;
 the general generator also updates them. Ordinary checks compare retained records
 and consumer bytes, then C/native execution checks exact bits or numerical NaNs.
+
+`exponents.py` adds 366 compact records, including ordinary `ExponentParts`
+fields and signed integer exponent inputs. Rational logarithm bounds determine
+the normalization exponent, and exact encoding produces the significand.
+Certificates check its range, reconstruction equation, exponent limits and
+bit-exact recomposition for all 13,102 decomposition encodings. Scaling uses the
+exact rational result with one nearest/ties-even rounding. Magnitude bounds avoid
+constructing astronomically large powers for full-width exponents. It uses no
+host floating arithmetic, libm or MPFR, and does not duplicate the runtime's
+universal exponent clamp or source bit-normalization algorithm.
+
+The 25,794 scaling pairs include output-exponent transitions, underflow ties and
+boundary carries for all normal input exponents, and decomposition recomposition.
+The compact C corpus has 336 cases and covers both integer extremes, zeros,
+nonfinite inputs, finite guard boundaries and final-rounding examples.
+`python3 tests/golden/oracles/standard_math/exponents.py` regenerates
+`standard_math/decomposition_input.txt`, `standard_math/scaling_input.txt` and
+`tests/runtime/scaling_reference_cases.h`; the general generator also updates them.

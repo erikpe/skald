@@ -318,3 +318,37 @@ fn remainder_certification_preserves_policy_and_operand_order() {
         }
     }
 }
+
+#[test]
+fn scaling_certification_preserves_the_original_mixed_type_bindings() {
+    use crate::test_support::CANONICAL_MATH_SOURCE;
+    for (body, expected) in [
+        (
+            "return _scale_pow2(x, exponent);",
+            Some(Intrinsic::MathScalePow2),
+        ),
+        ("return _scale_pow2(x, exponent + 1);", None),
+        ("return _scale_pow2(x, 0);", None),
+        ("return _scale_pow2(-x, exponent);", None),
+    ] {
+        let source = CANONICAL_MATH_SOURCE.replace("return _scale_pow2(x, exponent);", body);
+        let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+            "app",
+            &[("app.ska", "import std::math; fn main()->i64{return 0;}")],
+            &[("std/math.ska", &source)],
+        );
+        let resolved = resolve_module_graph(&graph);
+        assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+        let wrapper = resolved
+            .program
+            .declarations
+            .iter()
+            .find(|f| f.name == "scale_pow2")
+            .unwrap();
+        assert_eq!(
+            certified_intrinsic(&resolved.program, wrapper.id),
+            expected,
+            "{body}"
+        );
+    }
+}

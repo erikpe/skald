@@ -1,4 +1,4 @@
-//! Canonical homogeneous binary64 intrinsic-family validation.
+//! Canonical scalar intrinsic-family signature validation.
 
 use super::*;
 
@@ -25,7 +25,11 @@ pub(super) fn validate(
                 module: CanonicalModule::F64,
                 name: op.name(),
                 intrinsic: Intrinsic::F64Representation(op),
-                arity: op.arity(),
+                parameters: if op.arity() == 1 {
+                    &[ResolvedTypeKind::F64]
+                } else {
+                    &[ResolvedTypeKind::F64, ResolvedTypeKind::F64]
+                },
                 result,
             },
         );
@@ -40,7 +44,11 @@ pub(super) fn validate(
                 module: CanonicalModule::Math,
                 name: op.name(),
                 intrinsic: Intrinsic::MathSelection(op),
-                arity: op.arity(),
+                parameters: if op.arity() == 1 {
+                    &[ResolvedTypeKind::F64]
+                } else {
+                    &[ResolvedTypeKind::F64, ResolvedTypeKind::F64]
+                },
                 result: ResolvedTypeKind::F64,
             },
         );
@@ -58,7 +66,7 @@ pub(super) fn validate(
                 module: CanonicalModule::Math,
                 name,
                 intrinsic,
-                arity: 2,
+                parameters: &[ResolvedTypeKind::F64, ResolvedTypeKind::F64],
                 result: ResolvedTypeKind::F64,
             },
         );
@@ -73,7 +81,7 @@ pub(super) fn validate(
                 module: CanonicalModule::Math,
                 name: op.name(),
                 intrinsic: Intrinsic::MathRounding(op),
-                arity: 1,
+                parameters: &[ResolvedTypeKind::F64],
                 result: ResolvedTypeKind::F64,
             },
         );
@@ -87,7 +95,20 @@ pub(super) fn validate(
             module: CanonicalModule::Math,
             name: "sqrt",
             intrinsic: Intrinsic::MathSqrt,
-            arity: 1,
+            parameters: &[ResolvedTypeKind::F64],
+            result: ResolvedTypeKind::F64,
+        },
+    );
+    validate_leaf(
+        modules,
+        declarations,
+        functions,
+        diagnostics,
+        LeafSignature {
+            module: CanonicalModule::Math,
+            name: "scale_pow2",
+            intrinsic: Intrinsic::MathScalePow2,
+            parameters: &[ResolvedTypeKind::F64, ResolvedTypeKind::I64],
             result: ResolvedTypeKind::F64,
         },
     );
@@ -100,7 +121,11 @@ pub(super) fn validate(
             module: CanonicalModule::Math,
             name: "fma",
             intrinsic: Intrinsic::MathFma,
-            arity: 3,
+            parameters: &[
+                ResolvedTypeKind::F64,
+                ResolvedTypeKind::F64,
+                ResolvedTypeKind::F64,
+            ],
             result: ResolvedTypeKind::F64,
         },
     );
@@ -110,7 +135,7 @@ struct LeafSignature {
     module: CanonicalModule,
     name: &'static str,
     intrinsic: Intrinsic,
-    arity: usize,
+    parameters: &'static [ResolvedTypeKind],
     result: ResolvedTypeKind,
 }
 
@@ -149,11 +174,15 @@ fn validate_leaf(
         })
         && declaration.visibility == ResolvedVisibility::Private
         && declaration.return_type.kind == signature.result
-        && declaration.parameters.len() == signature.arity
-        && declaration.parameters.iter().all(|p| {
-            p.binding_mode == ResolvedParameterBindingMode::Value
-                && p.type_syntax.kind == ResolvedTypeKind::F64
-        });
+        && declaration.parameters.len() == signature.parameters.len()
+        && declaration
+            .parameters
+            .iter()
+            .zip(signature.parameters)
+            .all(|(p, expected)| {
+                p.binding_mode == ResolvedParameterBindingMode::Value
+                    && p.type_syntax.kind == *expected
+            });
     if !valid {
         diagnostics.push(
             Diagnostic::error(
@@ -162,7 +191,7 @@ fn validate_leaf(
             )
             .with_primary_label(
                 declaration.span,
-                "expected private by-value f64 operands and the canonical result type",
+                "expected private by-value operands and the canonical parameter/result types",
             ),
         );
     }

@@ -211,6 +211,11 @@ Private binary `std::math::_rem_trunc` and `_remainder_nearest` leaves have
 by-value `f64` operands and results. Their public wrappers preserve distinct exact
 quotient policies through typed binary operations and the same pure runtime
 boundary. They do not add floating `%` syntax or alter signed integer remainder.
+Private `std::math::_scale_pow2(x: f64, exponent: i64) -> f64` has an explicitly
+mixed parameter signature. Certified direct forwarding retains the full `i64`
+exponent through HIR/MIR and the checked runtime call. `split_exponent` instead
+uses ordinary source bit logic and inline result construction; it has no private
+aggregate intrinsic or external output-pointer convention.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

@@ -4337,3 +4337,27 @@ checked runtime-call ABI and full caller-clobber/preservation pipeline apply.
 The runtime delegates to C `fmod` or `remainder`, respectively, without forming a
 rounded floating quotient or checked integer conversion. Integer division and
 remainder keep their separate guarded operations and floor-quotient policy.
+
+## Binary decomposition and full-width scaling
+
+`split_exponent` uses ordinary source bit operations and `ExponentParts` result
+construction. No new aggregate operation or C pointer-output ABI is introduced.
+Normal inputs directly replace the encoded exponent; nonzero subnormals normalize
+in at most six bounded shifts. Zero and nonfinite inputs use exponent zero.
+
+The private scaling leaf has explicit by-value `f64` and `i64` parameters with a
+binary64 result. Scalar-family validation records each parameter's type, rather
+than assuming homogeneous inputs. Certification requires the original bindings
+in order. `ScalePow2` HIR/MIR preserves distinct value/exponent operands; ordinary
+binary snapshot lowering secures the floating value across control effects in
+the exponent. Independent MIR verification requires `f64`, `i64` and `f64` for
+these three positions. Both operands participate in shared rewriting/use indexing,
+static/retention analysis and liveness. Constant evaluation, floating CSE and
+algebraic rewriting leave the operation executable.
+
+The shared math call builder publishes `MathScalePow2` with its exact mixed
+signature and only the call effect. Normal checked ABI transfer, caller clobbers
+and physical verification apply. The adapter receives the original full-width
+exponent, handles special classes/extreme values, then safely narrows only the
+bounded exponent passed to `scalbn`. No floating exponent conversion or rounded
+power intermediate is introduced.

@@ -1,4 +1,4 @@
-from std::f64 import from_bits, is_nan;
+from std::f64 import from_bits, to_bits, is_nan;
 from std::error import panic;
 
 intrinsic fn _abs(value: f64) -> f64;
@@ -149,3 +149,32 @@ intrinsic fn _remainder_nearest(x: f64, y: f64) -> f64;
 
 public fn rem_trunc(x: f64, y: f64) -> f64 { return _rem_trunc(x, y); }
 public fn remainder_nearest(x: f64, y: f64) -> f64 { return _remainder_nearest(x, y); }
+
+// Exact decomposition; the result uses ordinary inline value construction.
+public fn split_exponent(x: f64) -> ExponentParts {
+    var bits: u64 = to_bits(x);
+    var magnitude: u64 = bits & 0x7fffffffffffffffu;
+    var encoded_exponent: u64 = magnitude >> 52u;
+    if (magnitude == 0u || encoded_exponent == 0x7ffu) {
+        return ExponentParts(x, 0);
+    }
+    var fraction: u64 = magnitude & 0xfffffffffffffu;
+    var exponent: i64 = (i64)encoded_exponent - 1022;
+    if (encoded_exponent == 0u) {
+        // Normalize a nonzero subnormal in at most six steps. Each threshold
+        // makes the corresponding shift place the leading bit at or below 52.
+        exponent = -1021;
+        if (fraction < (1u << 21u)) { fraction = fraction << 32u; exponent = exponent - 32; }
+        if (fraction < (1u << 37u)) { fraction = fraction << 16u; exponent = exponent - 16; }
+        if (fraction < (1u << 45u)) { fraction = fraction << 8u; exponent = exponent - 8; }
+        if (fraction < (1u << 49u)) { fraction = fraction << 4u; exponent = exponent - 4; }
+        if (fraction < (1u << 51u)) { fraction = fraction << 2u; exponent = exponent - 2; }
+        if (fraction < (1u << 52u)) { fraction = fraction << 1u; exponent = exponent - 1; }
+    }
+    var significand: u64 = (bits & 0x8000000000000000u) | 0x3fe0000000000000u | (fraction & 0xfffffffffffffu);
+    return ExponentParts(from_bits(significand), exponent);
+}
+
+intrinsic fn _scale_pow2(x: f64, exponent: i64) -> f64;
+
+public fn scale_pow2(x: f64, exponent: i64) -> f64 { return _scale_pow2(x, exponent); }

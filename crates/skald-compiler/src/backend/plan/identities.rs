@@ -89,6 +89,7 @@ pub(in crate::backend) enum RuntimeService {
     IoWrite,
     IoClose,
     MathFma,
+    MathScalePow2,
     MathRemTrunc,
     MathRemainderNearest,
     AbiMarker,

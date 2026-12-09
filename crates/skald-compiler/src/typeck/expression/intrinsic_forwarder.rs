@@ -28,6 +28,7 @@ pub(super) fn certified_intrinsic(
         "sqrt" => ("std::math", Intrinsic::MathSqrt),
         "rem_trunc" => ("std::math", Intrinsic::MathRemTrunc),
         "remainder_nearest" => ("std::math", Intrinsic::MathRemainderNearest),
+        "scale_pow2" => ("std::math", Intrinsic::MathScalePow2),
         "fma" => ("std::math", Intrinsic::MathFma),
         "to_bits" => ("std::f64", Intrinsic::F64ToBits),
         "from_bits" => ("std::f64", Intrinsic::F64FromBits),
@@ -92,7 +93,7 @@ pub(super) fn certified_intrinsic(
             || parameter.type_syntax.kind != target.type_syntax.kind
             || !matches!(
                 parameter.type_syntax.kind,
-                ResolvedTypeKind::F64 | ResolvedTypeKind::U64
+                ResolvedTypeKind::F64 | ResolvedTypeKind::U64 | ResolvedTypeKind::I64
             )
             || !matches!(argument, ResolvedExpression::Binding(binding) if binding.binding == BindingId::Parameter(parameter.id))
         {

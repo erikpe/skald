@@ -12,6 +12,7 @@ pub enum Intrinsic {
     MathAbs,
     MathSqrt,
     MathFma,
+    MathScalePow2,
     MathRemTrunc,
     MathRemainderNearest,
     MathSelection(MathSelection),

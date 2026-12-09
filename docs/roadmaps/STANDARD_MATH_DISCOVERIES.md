@@ -55,3 +55,31 @@ change source shift semantics, or introduce unchecked operations by source spell
 Retain negative tests for unknown/out-of-range counts and corrupted proofs, plus
 nested operand order, managed cleanup, static activation and both MIR profiles.
 Measure checks, carriers/frame traffic and timings before adopting wider changes.
+
+## Shared integer leading-bit operations
+
+Evidence baseline: `8fd9da51` for existing integer/string implementations;
+binary decomposition added by the current math implementation, awaiting commit.
+Priority: low; design after math delivery.
+Likely owners: `std::u64`, scalar intrinsic validation/lowering, checked native
+instruction selection/verification, and owner-local tests.
+
+`std::math::split_exponent` normalizes a subnormal significand with six bounded
+compare/shift steps. Existing `BigInt.bit_length` in `std/std/bigint.ska` and
+`BigUnsigned.bit_length` in `std/std/str/parse_f64.ska` each count a leading limb's
+bits with a repeated right-shift loop. These are three source implementations of
+finding a word's leading bit. They are correct today, but there is no shared
+word-level operation to express the intent or qualify its target mapping once.
+
+A later general-purpose leading-zero/bit-length API could replace these word
+scans while leaving each caller's normalization and multi-limb logic intact.
+Settle the public name, result type, zero behavior and primitive-width policy
+before implementation; do not introduce a math-only unchecked helper or expose
+an instruction's undefined zero case. Any native path must support the baseline
+CPU without assuming LZCNT, and retain the complete typed/verified lowering path.
+
+Bound the first change to the shared word operation and these existing callers.
+Test zero, every leading-bit transition, both width extremes and malformed native
+products. Replay parsing/big-integer behavior and exact decomposition/recomposition
+in both profiles. Measure code size and runtime before claiming an improvement;
+this finding records duplication and an ownership opportunity, not a timing result.

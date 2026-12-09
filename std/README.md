@@ -256,3 +256,11 @@ Both support function values and lower direct calls to one strict libm adapter,
 without first rounding `x / y`. Exact zero keeps the dividend sign; infinite
 dividends and zero divisors yield NaN. These policies are separate from signed
 integer `%`, whose quotient floors. See the [remainder contract](../docs/language/MATH.md#remainders-and-binary-decomposition).
+
+`std::math::split_exponent(x)` returns inline `ExponentParts` with an exact
+significand in `[0.5, 1.0)` in magnitude and a binary exponent. Subnormals are
+normalized; zero and nonfinite values use exponent zero. It uses source bit logic.
+`std::math::scale_pow2(x, exponent)` accepts every `i64` exponent and rounds the
+mathematical scaling once, including gradual underflow. Its direct path uses one
+strict adapter with guards before narrowing to the native scaling operation.
+Both support function values. See the [decomposition/scaling contract](../docs/language/MATH.md#remainders-and-binary-decomposition).

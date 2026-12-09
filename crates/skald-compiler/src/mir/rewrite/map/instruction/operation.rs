@@ -40,6 +40,10 @@ macro_rules! define_core_operation_traversal {
                 MirRvalueKind::Load(place) => {
                     map_place(place, mapper, site, MirPlaceUseContext::OrdinaryRead)
                 }
+                MirRvalueKind::ScalePow2 { value, exponent } => {
+                    map_value_use(mapper, site, MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::BinaryLeft), value)?;
+                    map_value_use(mapper, site, MirValueUseRole::OrdinaryScalarRvalue(MirScalarValueUse::BinaryRight), exponent)
+                }
                 MirRvalueKind::FusedMultiplyAdd { operands } => {
                     for (index, operand) in operands.into_iter().enumerate() {
                         map_value_use(mapper, site,
