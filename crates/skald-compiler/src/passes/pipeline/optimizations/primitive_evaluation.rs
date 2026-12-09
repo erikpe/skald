@@ -127,7 +127,14 @@ fn evaluate_unary(operation: MirUnaryOperation, operand: PrimitiveConstant) -> P
         },
         MirUnaryOperation::NegateF64 => floating::evaluate_negation(operand),
         // Sqrt remains executable; no host-dependent evaluation authority.
-        MirUnaryOperation::SqrtF64 => PrimitiveEvaluation::Unsupported,
+        MirUnaryOperation::SqrtF64
+        | MirUnaryOperation::ExpF64
+        | MirUnaryOperation::Exp2F64
+        | MirUnaryOperation::ExpM1F64
+        | MirUnaryOperation::LnF64
+        | MirUnaryOperation::Log2F64
+        | MirUnaryOperation::Log10F64
+        | MirUnaryOperation::Ln1pF64 => PrimitiveEvaluation::Unsupported,
         MirUnaryOperation::LogicalNotBool => match operand {
             PrimitiveConstant::Bool(value) => constant(PrimitiveConstant::Bool(!value)),
             PrimitiveConstant::I64(_)

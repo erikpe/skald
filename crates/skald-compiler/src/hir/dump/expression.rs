@@ -197,6 +197,14 @@ impl<'types> HirDumper<'types> {
                     HirUnaryOperation::NegateI64 => "NegateI64".to_owned(),
                     HirUnaryOperation::NegateF64 => "NegateF64".to_owned(),
                     HirUnaryOperation::SqrtF64 => "SqrtF64".to_owned(),
+                    HirUnaryOperation::ExpF64 => "ExpF64".to_owned(),
+                    HirUnaryOperation::Exp2F64 => "Exp2F64".to_owned(),
+                    HirUnaryOperation::ExpM1F64 => "ExpM1F64".to_owned(),
+                    HirUnaryOperation::LnF64 => "LnF64".to_owned(),
+                    HirUnaryOperation::Log2F64 => "Log2F64".to_owned(),
+                    HirUnaryOperation::Log10F64 => "Log10F64".to_owned(),
+                    HirUnaryOperation::Ln1pF64 => "Ln1pF64".to_owned(),
+
                     HirUnaryOperation::LogicalNotBool => "LogicalNotBool".to_owned(),
                     HirUnaryOperation::BitwiseComplement(integer) => {
                         format!("BitwiseComplement.{}", integer.name())

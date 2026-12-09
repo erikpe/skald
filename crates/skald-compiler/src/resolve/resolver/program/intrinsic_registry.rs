@@ -103,6 +103,14 @@ pub(super) fn intrinsic_for_declaration(
     name: &str,
 ) -> Option<Intrinsic> {
     let path = modules.get(module)?.module_path();
+    if path == &CanonicalModule::Math.path() {
+        if let Some(operation) = crate::intrinsic::MathExpLog::ALL
+            .into_iter()
+            .find(|op| name.strip_prefix('_') == Some(op.name()))
+        {
+            return Some(Intrinsic::MathExpLog(operation));
+        }
+    }
     if path == &CanonicalModule::F64.path() {
         if let Some(operation) = crate::intrinsic::F64Representation::ALL
             .into_iter()

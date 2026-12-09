@@ -527,3 +527,55 @@ source = "spoof_scale_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "exp_log"
+mode = "run"
+source = "exp_log.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "mpfr_qualification_special_values_and_function_values"
+stdin = { file = "exp_log_input.txt" }
+
+[[test]]
+name = "exp_log_context"
+mode = "run"
+source = "exp_log_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "effects_cleanup_statics_nesting_and_runtime_call_preservation"
+
+[[test]]
+name = "exp_log_probe"
+mode = "run"
+source = "exp_log_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "one_checked_runtime_call_per_dynamic_unary_function"
+
+[[test]]
+name = "private_exp"
+mode = "compile-fail"
+source = "private_exp.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_log_type"
+mode = "compile-fail"
+source = "wrong_log_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_log_leaf"
+mode = "compile-fail"
+source = "spoof_log_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

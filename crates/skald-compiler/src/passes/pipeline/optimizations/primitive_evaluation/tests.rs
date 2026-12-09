@@ -1095,3 +1095,38 @@ fn binary_scaling_stays_executable_even_for_constant_extreme_exponents() {
         );
     }
 }
+
+#[test]
+fn exp_log_functions_remain_executable_for_all_constant_classes() {
+    for operation in [
+        MirUnaryOperation::ExpF64,
+        MirUnaryOperation::Exp2F64,
+        MirUnaryOperation::ExpM1F64,
+        MirUnaryOperation::LnF64,
+        MirUnaryOperation::Log2F64,
+        MirUnaryOperation::Log10F64,
+        MirUnaryOperation::Ln1pF64,
+    ] {
+        for bits in [
+            0,
+            0x8000000000000000,
+            1,
+            0x3ff0000000000000,
+            0xbff0000000000000,
+            0x7fefffffffffffff,
+            0x7ff0000000000000,
+            0x7ff0000000000001,
+        ] {
+            assert_eq!(
+                evaluate_rvalue(
+                    &MirRvalueKind::Unary {
+                        operation,
+                        operand: value(0)
+                    },
+                    |_| Some(PrimitiveConstant::F64Bits(bits))
+                ),
+                PrimitiveEvaluation::Unsupported
+            );
+        }
+    }
+}

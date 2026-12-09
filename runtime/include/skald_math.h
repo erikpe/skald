@@ -24,4 +24,13 @@ double ska_rt_math_remainder_nearest(double x, double y);
 /* Full-width exponent, mathematical scaling with one final rounding. */
 double ska_rt_math_scale_pow2(double x, int64_t exponent);
 
+/* Qualified exponential/logarithmic scalar surface. */
+double ska_rt_math_exp(double x);
+double ska_rt_math_exp2(double x);
+double ska_rt_math_exp_m1(double x);
+double ska_rt_math_ln(double x);
+double ska_rt_math_log2(double x);
+double ska_rt_math_log10(double x);
+double ska_rt_math_ln_1p(double x);
+
 #endif

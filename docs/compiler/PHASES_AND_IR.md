@@ -4361,3 +4361,20 @@ and physical verification apply. The adapter receives the original full-width
 exponent, handles special classes/extreme values, then safely narrows only the
 bounded exponent passed to `scalbn`. No floating exponent conversion or rounded
 power intermediate is introduced.
+
+## Qualified exponential/logarithmic unary operations
+
+The closed `MathExpLog` intrinsic family registers `exp`, `exp2`, `exp_m1`, `ln`,
+`log2`, `log10` and `ln_1p` only in the canonical math module. Each private leaf
+has one by-value binary64 operand and result. Certification requires that exact
+leaf with the original operand binding; changed bodies remain ordinary calls.
+
+Distinct typed HIR/MIR unary operations reuse normal operand evaluation, control
+snapshots, identity traversal, static/retention analysis and independent type
+verification. They remain executable for constant inputs, are not algebraic
+involutions, and remain excluded from floating CSE. Backend lowering publishes
+one non-reporting checked runtime call with its exact scalar signature and only
+the call effect. Normal XMM0 input/output transfer, full caller clobbers and
+physical verification apply; no x87 transcendental recipe or new ISA is used.
+`exp_m1`/`ln_1p` remain distinct through every stage to their `expm1`/`log1p`
+adapters, preserving useful tiny arguments without cancellation compositions.

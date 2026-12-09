@@ -230,3 +230,8 @@ its bound-validation panic effects retained.
 `std::math::split_exponent` also supports `fn(f64) -> std::math::ExponentParts`
 through ordinary inline result destinations. Its source body remains an ordinary
 call; no aggregate intrinsic or foreign output-pointer ABI is involved.
+
+The complete exponential/logarithmic family (`exp`, `exp2`, `exp_m1`, `ln`, `log2`,
+`log10`, `ln_1p`) supports `fn(f64) -> f64`. Certified direct forwarding uses one
+checked runtime call; function values execute the ordinary wrapper body. Changed
+canonical bodies keep their source effects in both forms.

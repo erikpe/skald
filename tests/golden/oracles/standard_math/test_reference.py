@@ -16,14 +16,14 @@ class ReferenceTests(unittest.TestCase):
         self.corpus = load('corpus.json')
 
     def test_retained_corpus(self):
-        self.assertEqual(validate(self.manifest, self.corpus), (90, 973))
+        self.assertEqual(validate(self.manifest, self.corpus), (90, 2221))
         recipe = load('recipes.json')
-        self.assertEqual(len(recipe['exact']) + len(recipe['mpfr']), len(self.corpus['records']))
+        self.assertEqual(len(recipe['exact']) + len(recipe['mpfr']) + len(recipe.get('unary', [])), len(self.corpus['records']))
         actual = {r['id']: r for r in self.corpus['records']}
-        for case in recipe['exact'] + recipe['mpfr']:
+        for case in recipe['exact'] + recipe['mpfr'] + recipe.get('unary', []):
             record = actual[case['id']]
             for key, value in case.items():
-                if key != 'expression':
+                if key not in ('expression', 'operation'):
                     self.assertEqual(record[key], value)
 
     def test_functions_match_frozen_contract(self):

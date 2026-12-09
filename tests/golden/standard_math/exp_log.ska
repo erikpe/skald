@@ -1,0 +1,64 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+
+fn direct(index: i64, x: f64) -> f64 {
+    if (index == 0) { return m::exp(x); }
+    if (index == 1) { return m::exp2(x); }
+    if (index == 2) { return m::exp_m1(x); }
+    if (index == 3) { return m::ln(x); }
+    if (index == 4) { return m::log2(x); }
+    if (index == 5) { return m::log10(x); }
+    return m::ln_1p(x);
+}
+fn indirect(index: i64, x: f64) -> f64 {
+    var operation: fn(f64) -> f64 = m::exp;
+    if (index == 1) { operation = m::exp2; }
+    if (index == 2) { operation = m::exp_m1; }
+    if (index == 3) { operation = m::ln; }
+    if (index == 4) { operation = m::log2; }
+    if (index == 5) { operation = m::log10; }
+    if (index == 6) { operation = m::ln_1p; }
+    return operation(x);
+}
+fn check(actual: f64, ref expected_text: Str, budget: u64) -> unit {
+    if (expected_text == "nan") { assert_true(f::is_nan(actual)); return; }
+    var expected: u64 = expected_text.to_u64()!;
+    var bits: u64 = f::to_bits(actual);
+    var magnitude: u64 = expected & 0x7fffffffffffffffu;
+    if (budget == 0u || magnitude == 0u || magnitude == 0x7ff0000000000000u) {
+        assert_eq_u64(bits, expected);
+        return;
+    }
+    assert_true(f::is_finite(actual) && !f::is_zero(actual));
+    assert_eq_u64(bits >> 63u, expected >> 63u);
+    var distance: u64 = bits - expected;
+    if (bits < expected) { distance = expected - bits; }
+    assert_true(distance <= budget);
+}
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "exp-log-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (row in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[row].split("|");
+        var index: i64 = fields[0].to_i64()!;
+        var x: f64 = f::from_bits(fields[1].to_u64()!);
+        var budget: u64 = fields[3].to_u64()!;
+        check(direct(index, x), fields[2], budget);
+        check(indirect(index, x), fields[2], budget);
+    }
+    var tiny: f64 = f::from_bits(0x3c90000000000000u);
+    assert_eq_u64(f::to_bits(1.0 + tiny), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::exp(tiny) - 1.0), 0u);
+    assert_eq_u64(f::to_bits(m::ln(1.0 + tiny)), 0u);
+    assert_eq_u64(f::to_bits(m::exp_m1(tiny)), f::to_bits(tiny));
+    assert_eq_u64(f::to_bits(m::ln_1p(tiny)), f::to_bits(tiny));
+    assert_eq_u64(f::to_bits(m::exp_m1(-tiny)), f::to_bits(-tiny));
+    assert_eq_u64(f::to_bits(m::ln_1p(-tiny)), f::to_bits(-tiny));
+    return 0;
+}

@@ -178,3 +178,25 @@ public fn split_exponent(x: f64) -> ExponentParts {
 intrinsic fn _scale_pow2(x: f64, exponent: i64) -> f64;
 
 public fn scale_pow2(x: f64, exponent: i64) -> f64 { return _scale_pow2(x, exponent); }
+
+// Qualified exponential/logarithmic operations; small-argument helpers stay distinct.
+intrinsic fn _exp(x: f64) -> f64;
+public fn exp(x: f64) -> f64 { return _exp(x); }
+
+intrinsic fn _exp2(x: f64) -> f64;
+public fn exp2(x: f64) -> f64 { return _exp2(x); }
+
+intrinsic fn _exp_m1(x: f64) -> f64;
+public fn exp_m1(x: f64) -> f64 { return _exp_m1(x); }
+
+intrinsic fn _ln(x: f64) -> f64;
+public fn ln(x: f64) -> f64 { return _ln(x); }
+
+intrinsic fn _log2(x: f64) -> f64;
+public fn log2(x: f64) -> f64 { return _log2(x); }
+
+intrinsic fn _log10(x: f64) -> f64;
+public fn log10(x: f64) -> f64 { return _log10(x); }
+
+intrinsic fn _ln_1p(x: f64) -> f64;
+public fn ln_1p(x: f64) -> f64 { return _ln_1p(x); }

@@ -1,0 +1,1 @@
+import std::math; fn main()->i64 {var x:f64=std::math::ln_1p(1);return 0;}

@@ -1,10 +1,13 @@
 #include "skald_math.h"
 #include <assert.h>
 #include <stdint.h>
+#include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 #include "math_reference_cases.h"
 #include "remainder_reference_cases.h"
 #include "scaling_reference_cases.h"
+#include "exp_log_reference_cases.h"
 
 static double from_bits(uint64_t bits) {
     double value;
@@ -24,7 +27,26 @@ static void check_result(double actual, uint64_t expected, int nan) {
         assert(bits == expected);
     }
 }
-int main(void) {
+static void check_qualified_result(uint64_t actual, const struct ExpLogCase* test) {
+    uint64_t expected = test->expected;
+    if (test->nan || test->budget == 0) {
+        check_result(from_bits(actual), expected, test->nan);
+        return;
+    }
+    uint64_t magnitude = expected & UINT64_C(0x7fffffffffffffff);
+    if (magnitude == 0 || magnitude == UINT64_C(0x7ff0000000000000)) {
+        assert(actual == expected);
+        return;
+    }
+    uint64_t actual_magnitude = actual & UINT64_C(0x7fffffffffffffff);
+    assert(actual_magnitude != 0 && actual_magnitude < UINT64_C(0x7ff0000000000000));
+    assert((actual >> 63) == (expected >> 63));
+    uint64_t distance = actual > expected ? actual - expected : expected - actual;
+    assert(distance <= test->budget);
+}
+int main(int argc, char** argv) {
+    int observe = argc == 2 && strcmp(argv[1], "--observe-exp-log") == 0;
+    assert(argc == 1 || observe);
     for (size_t i = 0; i < sizeof(fma_cases) / sizeof(fma_cases[0]); ++i) {
         const struct FmaCase* test = &fma_cases[i];
         check_result(ska_rt_math_fma(from_bits(test->x), from_bits(test->y), from_bits(test->z)),
@@ -40,6 +62,12 @@ int main(void) {
     for (size_t i = 0; i < sizeof(scaling_cases) / sizeof(scaling_cases[0]); ++i) {
         const struct ScalingCase* test = &scaling_cases[i];
         check_result(ska_rt_math_scale_pow2(from_bits(test->bits), test->exponent), test->expected, test->nan);
+    }
+    for (size_t i = 0; i < sizeof(exp_log_cases) / sizeof(exp_log_cases[0]); ++i) {
+        const struct ExpLogCase* test = &exp_log_cases[i];
+        uint64_t actual = to_bits(test->function(from_bits(test->input)));
+        check_qualified_result(actual, test);
+        if (observe) { printf("%zu|%016" PRIx64 "\n", i, actual); }
     }
     /* Ordinary arithmetic remains a two-rounding operation. */
     volatile double x = from_bits(UINT64_C(0x3ff0000000000001));

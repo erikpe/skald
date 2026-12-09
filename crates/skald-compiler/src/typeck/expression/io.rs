@@ -53,6 +53,7 @@ impl CallableChecker<'_, '_> {
             | Intrinsic::MathRemTrunc
             | Intrinsic::MathRemainderNearest
             | Intrinsic::MathScalePow2
+            | Intrinsic::MathExpLog(_)
             | Intrinsic::MathFma
             | Intrinsic::MathSqrt
             | Intrinsic::MathAbs => {

@@ -7,9 +7,9 @@ These oracle fixtures define expectations independently of the library implement
   types and four fields, with exact signatures, numerical category and roadmap
   owner. Integer limit constants include their exact values.
 - `recipes.json` is the independently reviewable input set: binary64-definition
-  cases plus positive MPFR expressions for independently rounded constants and
-  initial scalar numerical cases.
-- `corpus.json` retains 973 cases, including all floating constants, signed-zero,
+  cases plus positive MPFR expressions for constants and a separate whitelist of
+  flat signed unary calls for exponential/logarithmic qualification.
+- `corpus.json` retains 2,221 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -31,6 +31,8 @@ host's loader path, then run:
 
 ```sh
 python3 tests/golden/oracles/standard_math/generate.py
+make runtime-test
+python3 tests/golden/oracles/standard_math/qualify_exp_log.py
 make math-reference-test
 ```
 
@@ -137,7 +139,7 @@ exponent/cancellation coverage and use 512 recurrence triples seeded with 808.
 `python3 tests/golden/oracles/standard_math/fma.py` regenerates both the native
 `standard_math/fma_input.txt` and C `tests/runtime/math_reference_cases.h` consumers;
 the general generator also updates them. Ordinary checks compare retained bytes
-and records, plus exact underflow/overflow halfway examples. There are now 28
+and records, plus exact underflow/overflow halfway examples. There are now 32
 reference tests. Both the C runtime harness and native source consumer enforce
 zero-budget bits or numerical NaN classification against these independent data.
 
@@ -173,3 +175,25 @@ nonfinite inputs, finite guard boundaries and final-rounding examples.
 `python3 tests/golden/oracles/standard_math/exponents.py` regenerates
 `standard_math/decomposition_input.txt`, `standard_math/scaling_input.txt` and
 `tests/runtime/scaling_reference_cases.h`; the general generator also updates them.
+
+The exponential/logarithmic family adds 1,248 records (135 definition cases and
+1,113 directed MPFR enclosures) from deterministic `exp_log.py` recipes. Inputs
+include signed zero/nonfinite classes, tiny nonzero arguments, one/pole neighbors,
+normal/subnormal values, exp overflow/underflow threshold neighbors, exp2 exponent
+transitions and 64 reproducible samples per function (seed 1111).
+
+The generator's separate `certify_unary` interface accepts only the seven named
+MPFR primitives with exact finite binary64 operands, including negative values.
+It rounds directed results directly to binary64 with the same convergence gate.
+It does not loosen the nested positive-expression grammar or assume monotonicity
+for expressions with signed results. Special-value fixtures stay definition-based.
+Corpus generation uses the canonical exact/expression/unary recipe order.
+
+The generated `exp_log_input.txt` and `exp_log_reference_cases.h` carry policy and
+budget to source/C consumers. `test_exp_log.py` checks recipes, consumer bytes,
+certificates, signed-domain admission rules and corrupt qualification evidence
+without loading MPFR or invoking a compiler. The [qualification record](EXP_LOG_QUALIFICATION.md)
+links all retained observations and documents native capture and replay. Capture
+uses the built C harness's `--observe-exp-log` mode and never uses host Python
+transcendentals as an oracle. Its digest covers only this family's records, so
+adding unrelated families does not invalidate existing evidence.

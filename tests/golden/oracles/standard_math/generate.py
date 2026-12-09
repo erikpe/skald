@@ -72,7 +72,7 @@ class Oracle:
         self.lib.mpfr_get_version.argtypes = []
         self.lib.mpfr_get_version.restype = C.c_char_p
         self.version = self.lib.mpfr_get_version().decode()
-        for name in ('const_pi', 'exp', 'log', 'log2', 'log10', 'sqrt', 'sin', 'cos', 'tan', 'cbrt', 'erf', 'erfc'):
+        for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'cbrt', 'erf', 'erfc'):
             fn = getattr(self.lib, 'mpfr_' + name)
             fn.argtypes = [ptr, C.c_int] if name == 'const_pi' else [ptr, ptr, C.c_int]
         for name in ('div', 'mul'):
@@ -103,14 +103,44 @@ class Oracle:
             for child in children:
                 self.lib.mpfr_clear(C.byref(child))
 
+    def evaluate_unary(self, operation, input_bits, precision, rounding):
+        # A flat call has an exactly representable operand, so directed rounding
+        # does not need the positive-expression interval rules used by constants.
+        from reference import bits
+        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p'}:
+            raise ValueError('unsupported unary MPFR operation')
+        value = bits(input_bits)
+        if (value & 0x7fffffffffffffff) >= 0x7ff0000000000000:
+            raise ValueError('unary MPFR input must be finite')
+        operand, result = Number(), Number()
+        self.lib.mpfr_init2(C.byref(operand), precision)
+        self.lib.mpfr_init2(C.byref(result), precision)
+        try:
+            self.lib.mpfr_set_d(C.byref(operand), struct.unpack('>d', bytes.fromhex(input_bits))[0], 0)
+            getattr(self.lib, 'mpfr_' + operation)(C.byref(result), C.byref(operand), rounding)
+            return result
+        except BaseException:
+            self.lib.mpfr_clear(C.byref(result))
+            raise
+        finally:
+            self.lib.mpfr_clear(C.byref(operand))
+
+    def certify_unary(self, operation, input_bits):
+        return self._certify(lambda precision, rounding:
+                             self.evaluate_unary(operation, input_bits, precision, rounding))
+
     def certify(self, expression):
+        return self._certify(lambda precision, rounding:
+                             self.evaluate(expression, precision, rounding))
+
+    def _certify(self, evaluate):
         # MPFR_RNDU=2, MPFR_RNDD=3. Conversion with MPFR_RNDN=0
         # rounds each endpoint directly to binary64, including subnormals.
         for precision in (128, 256, 512, 1024, 2048, 4096):
             endpoints = []
             try:
                 for rounding in (3, 2):
-                    endpoints.append(self.evaluate(expression, precision, rounding))
+                    endpoints.append(evaluate(precision, rounding))
                 lower, upper = [encoding(self.lib.mpfr_get_d(C.byref(x), 0)) for x in endpoints]
             finally:
                 for endpoint in endpoints:
@@ -135,6 +165,12 @@ def generate():
         records.append({**{k: v for k, v in case.items() if k != 'expression'},
                         'expected': certificate['lower_bits'], 'certificate': certificate,
                         'provenance': 'mpfr-directed-enclosure'})
+    for case in recipe.get('unary', []):
+        operation = case['operation']
+        certificate = oracle.certify_unary(operation, case['inputs'][0])
+        records.append({**{k: v for k, v in case.items() if k != 'operation'},
+                        'expected': certificate['lower_bits'], 'certificate': certificate,
+                        'provenance': 'mpfr-directed-enclosure'})
     corpus = {'schema': 1, 'oracle': {'library': 'MPFR', 'version': oracle.version,
               'rounding': 'nearest-ties-even binary64 conversion of directed endpoints'}, 'records': records}
     validate(load('manifest.json'), corpus)
@@ -149,6 +185,8 @@ def generate():
     write_square_root_sweep()
     write_fma_consumers()
     write_exponent_consumers()
+    from exp_log import write_consumers as write_exp_log_consumers
+    write_exp_log_consumers(corpus)
     write_remainder_consumers()
 
 

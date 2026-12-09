@@ -167,6 +167,14 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
                 MirUnaryOperation::NegateI64 => "neg.i64".to_owned(),
                 MirUnaryOperation::NegateF64 => "neg.f64".to_owned(),
                 MirUnaryOperation::SqrtF64 => "sqrt.f64".to_owned(),
+                MirUnaryOperation::ExpF64 => "exp.f64".to_owned(),
+                MirUnaryOperation::Exp2F64 => "exp2.f64".to_owned(),
+                MirUnaryOperation::ExpM1F64 => "exp_m1.f64".to_owned(),
+                MirUnaryOperation::LnF64 => "ln.f64".to_owned(),
+                MirUnaryOperation::Log2F64 => "log2.f64".to_owned(),
+                MirUnaryOperation::Log10F64 => "log10.f64".to_owned(),
+                MirUnaryOperation::Ln1pF64 => "ln_1p.f64".to_owned(),
+
                 MirUnaryOperation::LogicalNotBool => "not.bool".to_owned(),
                 MirUnaryOperation::BitwiseComplement(integer) => {
                     format!("not.{}", integer.name())

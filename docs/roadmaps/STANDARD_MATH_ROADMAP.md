@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M10 complete; M11 is next.
+Status: in progress; M00–M11 complete; M12 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -110,7 +110,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M08 — Strict math runtime/linkage and fused multiply-add
 - [x] M09 — Exact floating remainders
 - [x] M10 — Binary decomposition and scaling
-- [ ] M11 — Exponentials and logarithms
+- [x] M11 — Exponentials and logarithms
 - [ ] M12 — Real roots, magnitude and floating powers
 - [ ] M13 — Trigonometry, paired results and angle conversion
 - [ ] M14 — Inverse trigonometry and branch cuts
@@ -737,11 +737,11 @@ word-selection and internal-bound discoveries retain their existing scope.
 **Purpose:** deliver the complete exponential/logarithmic family with the
 accurate small-argument operations included from the start.
 
-- [ ] Add `exp`, `exp2`, `exp_m1`, `ln`, `log2`, `log10` and `ln_1p` through
+- [x] Add `exp`, `exp2`, `exp_m1`, `ln`, `log2`, `log10` and `ln_1p` through
   qualified scalar adapters and the established pure leaf/wrapper path.
-- [ ] Add independent family fixtures, domain/pole/zero cases and retained
+- [x] Add independent family fixtures, domain/pole/zero cases and retained
   accuracy observations using the frozen four-step corpus threshold.
-- [ ] Extend exact symbol inventories, public coverage and source documentation;
+- [x] Extend exact symbol inventories, public coverage and source documentation;
   do not add natural-log aliases or naive helper substitutions.
 
 **Tests:** tiny inputs lost by `1+x` or `exp(x)-1`, endpoints, final overflow/
@@ -749,6 +749,69 @@ underflow, domain NaNs, both profiles, direct/function-value calls and C linkage
 
 **Exit criteria:** every family entry is usable and qualified against independent
 data, with no undocumented domain panic or changed helper accuracy contract.
+
+M11 completion evidence (2026-12-09; task baseline `dd69e48b`; changes
+awaiting manual commit): the complete `exp`, `exp2`, `exp_m1`, `ln`, `log2`,
+`log10` and `ln_1p` family uses private canonical scalar leaves and ordinary
+addressable wrappers. A closed family identity validates exact by-value binary64
+signatures and certifies only unchanged forwarding bodies. Distinct HIR/MIR
+unary operations reuse ordinary operand evaluation, control snapshots, identity
+traversal, static/retention analysis and independent type checking. Host folding,
+algebraic involution elimination and floating CSE leave these operations executable.
+
+Every direct operation publishes one non-reporting checked runtime call with a
+binary64 argument/result, only the call effect and full caller-clobber handling.
+Independent LIR/selected tests cover all eleven math adapters' signatures, narrowed
+effects, ABI bindings and clobbers. Strict C adapters call `exp`, `exp2`, `expm1`,
+`log`, `log2`, `log10` and `log1p`; small-argument helpers remain distinct rather
+than using cancellation compositions. No natural-log alias, numerical-domain
+panic, host-status API, inline x87 approximation or new ISA requirement is added.
+ABI version 9, ordered libm linkage and exact export/service inventories extend
+additively to the seven implemented adapters.
+
+MPFR 4.2.1 generated 1,113 directed enclosures, all converging at 128 bits, alongside
+135 definition-based special cases. The new flat signed-unary generator has an
+explicit operation whitelist and exact finite operands; it shares the convergence
+engine without relaxing the earlier positive nested-expression rules. Special
+values remain bit/definition-based. The 1,248 new cases include tiny arguments,
+pole/domain neighbors, exp overflow/underflow threshold neighbors, exp2 exponent
+transitions, normal/subnormal inputs and 64 deterministic samples per function.
+Every previous reference value is unchanged; regenerated corpus ordering follows
+the exact/expression/unary recipes. The full corpus now contains 2,221 records.
+
+The retained [family qualification](../../tests/golden/oracles/standard_math/EXP_LOG_QUALIFICATION.md)
+records all C-adapter observations, a family-only data digest, per-function worst
+errors and exact host/libc/compiler/flags provenance. On the recorded glibc 2.39 /
+GCC 13.3 host the worst finite errors are one adjacent-value step for `exp`,
+`exp_m1`, `log10`, `ln_1p`, and zero for `exp2`, `ln`, `log2`, with no classification,
+sign or accuracy failures. The frozen acceptance bound remains four steps.
+Dependency-free checks reject stale/corrupt certificates, consumers and qualification
+observations. Ordinary C/native consumers recheck the same policies without MPFR.
+
+Source goldens exercise all cases through direct and function-value calls in both
+MIR profiles and with reachability disabled. Context cases cover statics, every
+function's managed cleanup, optional control effects, argument order, nested calls,
+live values across successive calls, changed canonical bodies and an effectful
+lookalike. Explicit tiny-argument checks reject naive `exp(x)-1`/`ln(1+x)` helpers.
+Malformed/private/spoofed leaves and corrupted unary types are rejected.
+
+`make check` passed with 3,328 compiler unit tests and 1,603 golden leaves,
+including 126 math leaves and no stage failures. `make msrv-check`, all 32
+reference checks, runtime build/symbol/strictness checks, documentation and
+whitespace checks pass. Both MIR profiles emit exactly seven runtime calls in
+the dynamic family probe, one per function, with no public-wrapper/allocator
+calls or x87 transcendental sequence. Runtime object inspection confirms the
+seven dedicated native library references.
+
+Small maintenance changes derive builtin-disabling flags from one explicit
+native-function list, share MPFR enclosure convergence, and capture replayable
+qualification without a Python host-math oracle. The pre-math version-9 compatibility
+fixture now compiles one source referencing all adapters rather than recompiling
+once per adapter. Its final focused replay passed and verified all eleven missing
+symbols, continued old-program compatibility and prior-artifact preservation.
+Living contracts and indexes reflect current availability. No temporary scaffold
+or new independent discovery remains; existing post-roadmap findings retain their
+recorded scope. Committing remains manual.
 
 ### M12 — Real roots, magnitude and floating powers
 

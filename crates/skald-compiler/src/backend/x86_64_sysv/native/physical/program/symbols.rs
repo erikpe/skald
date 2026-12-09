@@ -210,6 +210,13 @@ fn runtime_symbol(service: crate::backend::plan::RuntimeService) -> &'static str
         MathRemTrunc => "ska_rt_math_rem_trunc",
         MathRemainderNearest => "ska_rt_math_remainder_nearest",
         MathScalePow2 => "ska_rt_math_scale_pow2",
+        MathExp => "ska_rt_math_exp",
+        MathExp2 => "ska_rt_math_exp2",
+        MathExpM1 => "ska_rt_math_exp_m1",
+        MathLn => "ska_rt_math_ln",
+        MathLog2 => "ska_rt_math_log2",
+        MathLog10 => "ska_rt_math_log10",
+        MathLn1p => "ska_rt_math_ln_1p",
         MathFma => "ska_rt_math_fma",
         AbiMarker => crate::backend::RUNTIME_ABI_MARKER_SYMBOL,
     }

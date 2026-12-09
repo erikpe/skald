@@ -264,3 +264,12 @@ normalized; zero and nonfinite values use exponent zero. It uses source bit logi
 mathematical scaling once, including gradual underflow. Its direct path uses one
 strict adapter with guards before narrowing to the native scaling operation.
 Both support function values. See the [decomposition/scaling contract](../docs/language/MATH.md#remainders-and-binary-decomposition).
+
+`std::math::exp`, `exp2`, `exp_m1`, `ln`, `log2`, `log10` and `ln_1p` provide the
+complete exponential/logarithmic family. The `exp_m1`/`ln_1p` operations retain
+small arguments that naive subtraction/addition compositions lose. All support
+ordinary function values and certified direct calls to strict scalar libm
+adapters. Numerical poles/domains/overflow yield the specified infinity/NaN/zero
+results without a language panic. Finite results follow the four-step independent
+qualification policy; see the [numerical contract](../docs/language/MATH.md#exponentials-logarithms-and-real-powers)
+and [retained qualification](../tests/golden/oracles/standard_math/EXP_LOG_QUALIFICATION.md).

@@ -53,6 +53,7 @@ mod integer_division;
 mod interfaces;
 mod intrinsics;
 mod iteration;
+mod math_exp_log;
 mod math_exponents;
 mod math_fma;
 mod math_remainders;

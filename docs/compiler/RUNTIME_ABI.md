@@ -126,6 +126,13 @@ double ska_rt_math_fma(double x, double y, double z);
 double ska_rt_math_rem_trunc(double x, double y);
 double ska_rt_math_remainder_nearest(double x, double y);
 double ska_rt_math_scale_pow2(double x, int64_t exponent);
+double ska_rt_math_exp(double x);
+double ska_rt_math_exp2(double x);
+double ska_rt_math_exp_m1(double x);
+double ska_rt_math_ln(double x);
+double ska_rt_math_log2(double x);
+double ska_rt_math_log10(double x);
+double ska_rt_math_ln_1p(double x);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -140,23 +147,27 @@ or infinity; only the bounded range is narrowed to C `int` and passed to `scalbn
 Binary64's magnitude range proves the guards and the bounded conversion is safe
 even for a minimum-width C `int`. `scalbn` supplies final-only rounding and gradual
 underflow. Decomposition uses source bit logic and ordinary inline results, so
-there is no C aggregate return or pointer-output export. All adapters use primitive
+there is no C aggregate return or pointer-output export. Exponential/logarithmic adapters call C `exp`, `exp2`, `expm1`, `log`, `log2`,
+`log10` and `log1p`, respectively. Domain/pole/overflow behavior follows the
+[source numerical contract](../language/MATH.md#exponentials-logarithms-and-real-powers),
+without a source-visible error code or numerical-domain report. The small-argument
+operations use their dedicated libm functions. All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual
 underflow apply. NaN encodings and hidden host errno/floating status are not source
 APIs. Compiler-known math calls have a checked pure service identity; a same-named
 source extern does not acquire that identity or its effect contract.
 
-Math compilation adds `-ffp-contract=off -fno-builtin-fma -fno-builtin-fmod
--fno-builtin-remainder -fno-builtin-scalbn`: explicit math calls stay libm calls on the baseline, and
-ordinary C arithmetic is not contracted.
+`MATH_LIBM_FUNCTIONS` owns the explicit native-function list in the runtime
+Makefile. Math compilation disables each listed function's builtin expansion
+with `-fno-builtin-<name>` and adds `-ffp-contract=off`. Explicit math calls stay
+libm calls on the baseline, and ordinary C arithmetic is not contracted.
 The Makefile rejects requested fast/finite-only, zero-sign-discarding, associative,
 reciprocal and unsafe-math optimization flags; the math header also rejects
 incompatible effective compiler macros and non-binary64 `double` formats. These
 checks apply when building rather than cleaning. `build-config.txt` records the
 math compiler options and `-lm`, and changes invalidate the math object/test along
-with the other products. The exact export inventory includes all four adapters
-above.
+with the other products. The exact export inventory includes every adapter declared above.
 
 The target owns its ordered runtime library dependencies. The shared Toolchain
 links assembly, then the runtime archive, then `-lm`; the CLI and golden runner

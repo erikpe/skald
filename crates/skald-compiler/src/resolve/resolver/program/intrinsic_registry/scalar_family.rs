@@ -71,6 +71,21 @@ pub(super) fn validate(
             },
         );
     }
+    for op in crate::intrinsic::MathExpLog::ALL {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name: op.name(),
+                intrinsic: Intrinsic::MathExpLog(op),
+                parameters: &[ResolvedTypeKind::F64],
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
     for op in MathRounding::ALL {
         validate_leaf(
             modules,

@@ -1,0 +1,7 @@
+import std::math as m;
+from std::f64 import is_finite;
+
+fn probe(x: f64) -> f64 {
+    return m::exp(x) + m::exp2(x) + m::exp_m1(x) + m::ln(x) + m::log2(x) + m::log10(x) + m::ln_1p(x);
+}
+fn main() -> i64 { if (is_finite(probe(1.0))) { return 0; } return 1; }

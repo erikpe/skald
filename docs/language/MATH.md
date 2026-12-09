@@ -1,20 +1,16 @@
 # Standard Scalar Math
 
-Status: **constants, inline result classes, abs, sign/selection/clamp, rounding/fract,
-sqrt, fma, both remainders, decomposition/scaling and representation helpers implemented; remaining numerical functions remain frozen**. This document owns the accepted
-source API and numerical contract. `std::math::Constants`, `std::f64::Limits`,
-`SinCos` and `ExponentParts` execute through ordinary source constructs. Existing
-binary64 arithmetic, bit conversion and boxing remain implemented. `std::math::abs`
-is implemented through a private sign-bit-clearing intrinsic.
-`std::f64` classification/sign predicates, adjacent-value navigation and total
-comparison are implemented. `copysign`, `signum`, `min`, `max`, `min_number`,
-`max_number`, `clamp`, all five rounding functions, `fract`, native `sqrt` and
-`split_exponent` and libm-backed `fma`, `rem_trunc`, `remainder_nearest` and
-`scale_pow2` are implemented in `std::math`. Other numerical functions remain unavailable. Canonical direct calls
-to pure scaling, remainder, fma, sqrt, rounding, sign/selection and representation
-helpers and abs/to_bits/from_bits expand only when their bodies are certified
-primitive forwarders. Ordinary function values and changed-body calls retain their
-existing semantics and costs. `clamp` keeps its ordinary body and panic effects.
+Status: **partially implemented; remaining numerical API frozen**. This document
+owns the accepted source API and numerical contract. Constants, inline result
+classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
+fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
+family are implemented. Other numerical families remain unavailable.
+
+`std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
+source statics and inline values. Functions remain addressable through ordinary
+function values. Canonical direct calls bypass public wrappers only when their
+bodies are certified primitive forwarders; changed bodies retain their ordinary
+semantics and costs. `clamp` and source bit decomposition keep ordinary bodies.
 
 The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
 boundaries and rationale; the [roadmap](../roadmaps/STANDARD_MATH_ROADMAP.md) owns
@@ -358,6 +354,19 @@ nonzero input, and positive infinity for positive infinity. `ln(1.0)` is
 positive zero. `ln_1p` preserves signed zero, maps -1.0 to negative infinity,
 values below -1.0 to NaN and positive infinity to positive infinity. It must
 work on a tiny nonzero argument even when `1.0 + x` rounds to 1.0.
+
+The implemented exponential/logarithmic functions use strict scalar adapters:
+`exp`/`exp2` call their C counterparts, `exp_m1` calls `expm1`, `ln` calls `log`,
+`log2`/`log10` call their C counterparts, and `ln_1p` calls `log1p`. Small-argument
+helpers are distinct operations, never subtraction/addition compositions. No
+natural-log alias is added. Direct calls use one checked runtime path; function
+values retain the ordinary wrapper. Numerical domain/pole/overflow results do not
+panic or expose host errno/floating status. Constant inputs remain executable.
+
+Finite results are qualified under the four-step policy below; special-value
+classes and specified zero signs remain exact requirements. The retained
+[family qualification](../../tests/golden/oracles/standard_math/EXP_LOG_QUALIFICATION.md)
+records independent MPFR inputs, observed errors and host/compiler/libm provenance.
 
 For `pow`, apply these ordered rules:
 

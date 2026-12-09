@@ -214,7 +214,15 @@ fn expression_key(
     match *kind {
         MirRvalueKind::Unary { operation, operand } => {
             let family = match operation {
-                MirUnaryOperation::NegateF64 | MirUnaryOperation::SqrtF64 => return None,
+                MirUnaryOperation::NegateF64
+                | MirUnaryOperation::SqrtF64
+                | MirUnaryOperation::ExpF64
+                | MirUnaryOperation::Exp2F64
+                | MirUnaryOperation::ExpM1F64
+                | MirUnaryOperation::LnF64
+                | MirUnaryOperation::Log2F64
+                | MirUnaryOperation::Log10F64
+                | MirUnaryOperation::Ln1pF64 => return None,
                 MirUnaryOperation::LogicalNotBool => LocalCseOperationFamily::BooleanUnary,
                 MirUnaryOperation::NegateI64 | MirUnaryOperation::BitwiseComplement(_) => {
                     LocalCseOperationFamily::IntegerUnary
@@ -480,7 +488,16 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
         MirRvalueKind::ScalePow2 { .. }
         | MirRvalueKind::FusedMultiplyAdd { .. }
         | MirRvalueKind::Unary {
-            operation: MirUnaryOperation::NegateF64 | MirUnaryOperation::SqrtF64,
+            operation:
+                MirUnaryOperation::NegateF64
+                | MirUnaryOperation::SqrtF64
+                | MirUnaryOperation::ExpF64
+                | MirUnaryOperation::Exp2F64
+                | MirUnaryOperation::ExpM1F64
+                | MirUnaryOperation::LnF64
+                | MirUnaryOperation::Log2F64
+                | MirUnaryOperation::Log10F64
+                | MirUnaryOperation::Ln1pF64,
             ..
         }
         | MirRvalueKind::Binary {

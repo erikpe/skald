@@ -364,6 +364,13 @@ fn math_runtime_calls_have_exact_binary64_shapes_and_only_call_effect() {
     let exponent = constant(&mut builder, entry, Constant::I64(i64::MAX));
     for (service, arity) in [
         (RuntimeService::MathScalePow2, 2),
+        (RuntimeService::MathExp, 1),
+        (RuntimeService::MathExp2, 1),
+        (RuntimeService::MathExpM1, 1),
+        (RuntimeService::MathLn, 1),
+        (RuntimeService::MathLog2, 1),
+        (RuntimeService::MathLog10, 1),
+        (RuntimeService::MathLn1p, 1),
         (RuntimeService::MathFma, 3),
         (RuntimeService::MathRemTrunc, 2),
         (RuntimeService::MathRemainderNearest, 2),

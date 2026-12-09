@@ -1,7 +1,7 @@
 //! Direct calls, method calls, and argument binding.
 
 use super::*;
-use crate::hir::HirBinaryOperation;
+use crate::hir::{HirBinaryOperation, HirUnaryOperation};
 use crate::{
     hir::{
         HirAccess, HirCallArgument, HirCopyArgument, HirExpressionKind, HirInterfaceCallTarget,
@@ -55,6 +55,7 @@ impl CallableChecker<'_, '_> {
                 | crate::intrinsic::Intrinsic::MathSelection(_)
                 | crate::intrinsic::Intrinsic::MathRounding(_)
                 | crate::intrinsic::Intrinsic::MathScalePow2
+                | crate::intrinsic::Intrinsic::MathExpLog(_)
                 | crate::intrinsic::Intrinsic::MathFma
                 | crate::intrinsic::Intrinsic::MathRemTrunc
                 | crate::intrinsic::Intrinsic::MathRemainderNearest => {
@@ -93,6 +94,36 @@ impl CallableChecker<'_, '_> {
                                 debug_assert!(operands.next().is_none());
                                 HirExpressionKind::MathRounding {
                                     operation,
+                                    operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathExpLog(operation) => {
+                                let [operand]: [HirExpression; 1] =
+                                    operands.try_into().expect("validated unary math arity");
+                                HirExpressionKind::Unary {
+                                    operation: match operation {
+                                        crate::intrinsic::MathExpLog::Exp => {
+                                            HirUnaryOperation::ExpF64
+                                        }
+                                        crate::intrinsic::MathExpLog::Exp2 => {
+                                            HirUnaryOperation::Exp2F64
+                                        }
+                                        crate::intrinsic::MathExpLog::ExpM1 => {
+                                            HirUnaryOperation::ExpM1F64
+                                        }
+                                        crate::intrinsic::MathExpLog::Ln => {
+                                            HirUnaryOperation::LnF64
+                                        }
+                                        crate::intrinsic::MathExpLog::Log2 => {
+                                            HirUnaryOperation::Log2F64
+                                        }
+                                        crate::intrinsic::MathExpLog::Log10 => {
+                                            HirUnaryOperation::Log10F64
+                                        }
+                                        crate::intrinsic::MathExpLog::Ln1p => {
+                                            HirUnaryOperation::Ln1pF64
+                                        }
+                                    },
                                     operand: Box::new(operand),
                                 }
                             }

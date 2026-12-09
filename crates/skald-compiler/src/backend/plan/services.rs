@@ -31,6 +31,13 @@ pub(in crate::backend) fn service_signature(service: RuntimeService) -> Signatur
             (&[F64, F64], ReturnShape::Scalar(F64))
         }
         RuntimeService::MathScalePow2 => (&[F64, I64], ReturnShape::Scalar(F64)),
+        RuntimeService::MathExp
+        | RuntimeService::MathExp2
+        | RuntimeService::MathExpM1
+        | RuntimeService::MathLn
+        | RuntimeService::MathLog2
+        | RuntimeService::MathLog10
+        | RuntimeService::MathLn1p => (&[F64], ReturnShape::Scalar(F64)),
         RuntimeService::MathFma => (&[F64, F64, F64], ReturnShape::Scalar(F64)),
         RuntimeService::AbiMarker => (&[], ReturnShape::Unit),
     };
@@ -76,7 +83,14 @@ pub(in crate::backend) fn service_effects<O: Copy + Ord>(service: RuntimeService
         RuntimeService::IoStandardHandle | RuntimeService::IoClose => {
             Effects::new([Call, HardTrap])
         }
-        RuntimeService::MathScalePow2
+        RuntimeService::MathExp
+        | RuntimeService::MathExp2
+        | RuntimeService::MathExpM1
+        | RuntimeService::MathLn
+        | RuntimeService::MathLog2
+        | RuntimeService::MathLog10
+        | RuntimeService::MathLn1p
+        | RuntimeService::MathScalePow2
         | RuntimeService::MathFma
         | RuntimeService::MathRemTrunc
         | RuntimeService::MathRemainderNearest

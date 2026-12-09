@@ -341,6 +341,14 @@ pub enum HirUnaryOperation {
     NegateI64,
     NegateF64,
     SqrtF64,
+    ExpF64,
+    Exp2F64,
+    ExpM1F64,
+    LnF64,
+    Log2F64,
+    Log10F64,
+    Ln1pF64,
+
     LogicalNotBool,
     BitwiseComplement(HirIntegerType),
 }
@@ -349,7 +357,15 @@ impl HirUnaryOperation {
     pub const fn operand_type(self) -> Type {
         match self {
             Self::NegateI64 => Type::I64,
-            Self::NegateF64 | Self::SqrtF64 => Type::F64,
+            Self::NegateF64
+            | Self::SqrtF64
+            | Self::ExpF64
+            | Self::Exp2F64
+            | Self::ExpM1F64
+            | Self::LnF64
+            | Self::Log2F64
+            | Self::Log10F64
+            | Self::Ln1pF64 => Type::F64,
             Self::LogicalNotBool => Type::Bool,
             Self::BitwiseComplement(integer) => integer.operand_type(),
         }

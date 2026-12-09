@@ -283,39 +283,43 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_
     };
     assert_eq!(invoke().0, 0);
     let previous = fs::read(&output).unwrap();
-    for (name, arguments, expected) in [
+    let cases = [
+        ("exp", "0.0", "0x3ff0000000000000u"),
+        ("exp2", "0.0", "0x3ff0000000000000u"),
+        ("exp_m1", "0.0", "0u"),
+        ("ln", "1.0", "0u"),
+        ("log2", "1.0", "0u"),
+        ("log10", "1.0", "0u"),
+        ("ln_1p", "0.0", "0u"),
         ("scale_pow2", "1.5, 3", "0x4028000000000000u"),
         ("fma", "2.0, 3.0, 4.0", "0x4024000000000000u"),
         ("rem_trunc", "7.0, 3.0", "0x3ff0000000000000u"),
         ("remainder_nearest", "7.0, 4.0", "0xbff0000000000000u"),
-    ] {
-        fs::write(
-            &source,
-            format!(
-                r#"import std::math;
-import std::f64;
-fn main() -> i64 {{
-    if (std::f64::to_bits(std::math::{name}({arguments})) == {expected}) {{
-        return 0;
-    }}
-    return 1;
-}}"#
-            ),
-        )
-        .unwrap();
-        let (status, stdout, stderr) = invoke();
-        assert_eq!(status, EXIT_COMPILE_ERROR);
-        assert!(stdout.is_empty());
-        let message = String::from_utf8(stderr).unwrap();
+    ];
+    // Compile one program using every additive adapter. This keeps coverage
+    // independent of the growing library's number of compiler invocations.
+    let mut program = String::from("import std::math; import std::f64; fn main()->i64 {\n");
+    for (name, arguments, expected) in cases {
+        program.push_str(&format!(
+            "if (std::f64::to_bits(std::math::{name}({arguments})) != {expected}) {{ return 1; }}\n"
+        ));
+    }
+    program.push_str("return 0; }\n");
+    fs::write(&source, program).unwrap();
+    let (status, stdout, stderr) = invoke();
+    assert_eq!(status, EXIT_COMPILE_ERROR);
+    assert!(stdout.is_empty());
+    let message = String::from_utf8(stderr).unwrap();
+    for (name, _, _) in cases {
         assert!(
             message.contains(&format!("ska_rt_math_{name}")),
             "{message}"
         );
-        assert!(
-            !message.contains("undefined reference to `ska_rt_abi_v9"),
-            "{message}"
-        );
-        assert_eq!(fs::read(&output).unwrap(), previous);
-        assert!(temporary_artifacts(directory.path()).is_empty());
     }
+    assert!(
+        !message.contains("undefined reference to `ska_rt_abi_v9"),
+        "{message}"
+    );
+    assert_eq!(fs::read(&output).unwrap(), previous);
+    assert!(temporary_artifacts(directory.path()).is_empty());
 }

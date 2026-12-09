@@ -216,6 +216,11 @@ mixed parameter signature. Certified direct forwarding retains the full `i64`
 exponent through HIR/MIR and the checked runtime call. `split_exponent` instead
 uses ordinary source bit logic and inline result construction; it has no private
 aggregate intrinsic or external output-pointer convention.
+The seven exponential/logarithmic private leaves have exact by-value
+`f64 -> f64` signatures. A closed family identity chooses a distinct typed unary
+operation for each function; wrapper certification accepts only the corresponding
+leaf and unchanged original operand. Their checked pure runtime calls do not give
+same-named user functions or arbitrary externs purity.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

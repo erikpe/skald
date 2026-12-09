@@ -180,6 +180,14 @@ impl BodyLowerer<'_> {
                     HirUnaryOperation::NegateI64 => MirUnaryOperation::NegateI64,
                     HirUnaryOperation::NegateF64 => MirUnaryOperation::NegateF64,
                     HirUnaryOperation::SqrtF64 => MirUnaryOperation::SqrtF64,
+                    HirUnaryOperation::ExpF64 => MirUnaryOperation::ExpF64,
+                    HirUnaryOperation::Exp2F64 => MirUnaryOperation::Exp2F64,
+                    HirUnaryOperation::ExpM1F64 => MirUnaryOperation::ExpM1F64,
+                    HirUnaryOperation::LnF64 => MirUnaryOperation::LnF64,
+                    HirUnaryOperation::Log2F64 => MirUnaryOperation::Log2F64,
+                    HirUnaryOperation::Log10F64 => MirUnaryOperation::Log10F64,
+                    HirUnaryOperation::Ln1pF64 => MirUnaryOperation::Ln1pF64,
+
                     HirUnaryOperation::LogicalNotBool => MirUnaryOperation::LogicalNotBool,
                     HirUnaryOperation::BitwiseComplement(integer) => {
                         MirUnaryOperation::BitwiseComplement(lower_integer_type(integer))

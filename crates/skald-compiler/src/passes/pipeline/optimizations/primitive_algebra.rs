@@ -265,7 +265,14 @@ fn unary_replacement(
             MirUnaryOperation::BitwiseComplement(outer),
             MirUnaryOperation::BitwiseComplement(inner),
         ) => outer == inner,
-        (MirUnaryOperation::SqrtF64, _)
+        (MirUnaryOperation::ExpF64, _)
+        | (MirUnaryOperation::Exp2F64, _)
+        | (MirUnaryOperation::ExpM1F64, _)
+        | (MirUnaryOperation::LnF64, _)
+        | (MirUnaryOperation::Log2F64, _)
+        | (MirUnaryOperation::Log10F64, _)
+        | (MirUnaryOperation::Ln1pF64, _)
+        | (MirUnaryOperation::SqrtF64, _)
         | (MirUnaryOperation::NegateF64, _)
         | (_, MirUnaryOperation::NegateF64)
         | (MirUnaryOperation::NegateI64, _)

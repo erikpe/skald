@@ -192,9 +192,30 @@ impl<'plan> Lowerer<'plan, '_> {
                 address: self.address(block, condition.activation)?,
                 representation: self.representation(condition.activation)?,
             },
-            MirRvalueKind::Unary { operation, operand } => Operation::Unary {
-                operation: unary(*operation),
-                value: self.values[operand.index()],
+            MirRvalueKind::Unary { operation, operand } => match operation {
+                MirUnaryOperation::ExpF64 => {
+                    self.math_call(RuntimeService::MathExp, &[*operand])?
+                }
+                MirUnaryOperation::Exp2F64 => {
+                    self.math_call(RuntimeService::MathExp2, &[*operand])?
+                }
+                MirUnaryOperation::ExpM1F64 => {
+                    self.math_call(RuntimeService::MathExpM1, &[*operand])?
+                }
+                MirUnaryOperation::LnF64 => self.math_call(RuntimeService::MathLn, &[*operand])?,
+                MirUnaryOperation::Log2F64 => {
+                    self.math_call(RuntimeService::MathLog2, &[*operand])?
+                }
+                MirUnaryOperation::Log10F64 => {
+                    self.math_call(RuntimeService::MathLog10, &[*operand])?
+                }
+                MirUnaryOperation::Ln1pF64 => {
+                    self.math_call(RuntimeService::MathLn1p, &[*operand])?
+                }
+                _ => Operation::Unary {
+                    operation: unary(*operation)?,
+                    value: self.values[operand.index()],
+                },
             },
             MirRvalueKind::Binary {
                 operation,
@@ -239,13 +260,20 @@ impl<'plan> Lowerer<'plan, '_> {
     }
 }
 
-fn unary(operation: MirUnaryOperation) -> UnaryOperation {
-    match operation {
+fn unary(operation: MirUnaryOperation) -> Result<UnaryOperation, LowerError> {
+    Ok(match operation {
         MirUnaryOperation::NegateI64 | MirUnaryOperation::NegateF64 => UnaryOperation::Negate,
         MirUnaryOperation::LogicalNotBool => UnaryOperation::LogicalNot,
         MirUnaryOperation::SqrtF64 => UnaryOperation::SquareRoot,
         MirUnaryOperation::BitwiseComplement(_) => UnaryOperation::Complement,
-    }
+        MirUnaryOperation::ExpF64
+        | MirUnaryOperation::Exp2F64
+        | MirUnaryOperation::ExpM1F64
+        | MirUnaryOperation::LnF64
+        | MirUnaryOperation::Log2F64
+        | MirUnaryOperation::Log10F64
+        | MirUnaryOperation::Ln1pF64 => return Err(PlanError::InvalidDomain.into()),
+    })
 }
 fn binary(operation: MirBinaryOperation) -> Result<BinaryOperation, LowerError> {
     Ok(match operation {

@@ -17,6 +17,7 @@ pub enum Intrinsic {
     MathRemainderNearest,
     MathSelection(MathSelection),
     MathRounding(MathRounding),
+    MathExpLog(MathExpLog),
     F64Representation(F64Representation),
     F64ToBits,
     F64FromBits,
@@ -148,6 +149,40 @@ impl MathRounding {
             Self::RoundTiesEven => "round_ties_even",
             Self::RoundTiesAway => "round_ties_away",
             Self::Fract => "fract",
+        }
+    }
+}
+
+/// Qualified exponential/logarithmic functions with scalar binary64 signatures.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum MathExpLog {
+    Exp,
+    Exp2,
+    ExpM1,
+    Ln,
+    Log2,
+    Log10,
+    Ln1p,
+}
+impl MathExpLog {
+    pub const ALL: [Self; 7] = [
+        Self::Exp,
+        Self::Exp2,
+        Self::ExpM1,
+        Self::Ln,
+        Self::Log2,
+        Self::Log10,
+        Self::Ln1p,
+    ];
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Exp => "exp",
+            Self::Exp2 => "exp2",
+            Self::ExpM1 => "exp_m1",
+            Self::Ln => "ln",
+            Self::Log2 => "log2",
+            Self::Log10 => "log10",
+            Self::Ln1p => "ln_1p",
         }
     }
 }

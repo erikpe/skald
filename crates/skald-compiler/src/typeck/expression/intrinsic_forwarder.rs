@@ -33,7 +33,12 @@ pub(super) fn certified_intrinsic(
         "to_bits" => ("std::f64", Intrinsic::F64ToBits),
         "from_bits" => ("std::f64", Intrinsic::F64FromBits),
         name => {
-            if let Some(op) = crate::intrinsic::MathSelection::ALL
+            if let Some(op) = crate::intrinsic::MathExpLog::ALL
+                .into_iter()
+                .find(|op| op.name() == name)
+            {
+                ("std::math", Intrinsic::MathExpLog(op))
+            } else if let Some(op) = crate::intrinsic::MathSelection::ALL
                 .into_iter()
                 .find(|op| op.name() == name)
             {

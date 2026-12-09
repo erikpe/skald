@@ -163,3 +163,20 @@ The `split` path uses ordinary inline result transport and source bit logic;
 it must not reference a decomposition runtime symbol, C output-pointer ABI or
 Skald allocation service. Unrelated retained methods and entry code elsewhere
 in the assembly are outside these probes.
+
+Exponential/logarithmic cases consume 1,248 independent records for all seven
+functions: 135 definition-based special cases and 1,113 directed-MPFR cases.
+The consumer checks direct and function-value calls in three profiles. Exact
+classes/zero signs precede the four-step finite comparison; wrong NaNs,
+infinities, signs or zero underflows cannot pass by distance. Tiny-argument
+examples explicitly distinguish `exp_m1`/`ln_1p` from naive compositions.
+Context cases cover statics, optional control effects, managed cleanup for every
+function, argument order, nested functions, live values across consecutive calls,
+changed canonical wrappers and an effectful lookalike. Compile-fail cases reject
+manufactured/private/wrong-type leaves.
+
+Emit `exp_log_probe.ska` under either MIR profile. Its dynamic `probe` must have
+one prefixed runtime call per family function, without public-wrapper calls,
+allocations or inline x87 transcendental approximations. The [qualification record](../oracles/standard_math/EXP_LOG_QUALIFICATION.md)
+owns C-adapter observations, provenance and replay commands; source consumers
+independently enforce the same frozen bounds through the checked compiler path.

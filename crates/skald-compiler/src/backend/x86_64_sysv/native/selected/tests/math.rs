@@ -8,7 +8,7 @@ use crate::backend::{
 #[test]
 fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
     let fixture = crate::test_support::lower_standard_library_source_to_complete_final_mir_with_sources(
-        "import std::math; fn fused(x:f64,y:f64,z:f64)->f64{return std::math::scale_pow2(x,3)+std::math::fma(x,y,z)+std::math::rem_trunc(x,y)+std::math::remainder_nearest(x,y);} fn main()->i64{var value:f64=fused(2.0,3.0,4.0);return 0;}");
+        "import std::math; fn fused(x:f64,y:f64,z:f64)->f64{return std::math::exp(x)+std::math::exp2(x)+std::math::exp_m1(x)+std::math::ln(x)+std::math::log2(x)+std::math::log10(x)+std::math::ln_1p(x)+std::math::scale_pow2(x,3)+std::math::fma(x,y,z)+std::math::rem_trunc(x,y)+std::math::remainder_nearest(x,y);} fn main()->i64{var value:f64=fused(2.0,3.0,4.0);return 0;}");
     let mut found = std::collections::BTreeSet::new();
     for_fixture(&fixture, |context, lower| {
         let body = select(context, lower).unwrap();
@@ -23,6 +23,13 @@ fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
                                 | RuntimeService::MathRemTrunc
                                 | RuntimeService::MathRemainderNearest
                                 | RuntimeService::MathScalePow2
+                                | RuntimeService::MathExp
+                                | RuntimeService::MathExp2
+                                | RuntimeService::MathExpM1
+                                | RuntimeService::MathLn
+                                | RuntimeService::MathLog2
+                                | RuntimeService::MathLog10
+                                | RuntimeService::MathLn1p
                         ))
                     ) {
                         let CallTarget::Direct(ArtifactId::Runtime(service)) = call.target else {
@@ -31,8 +38,15 @@ fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
                         found.insert(service);
                         let arity = if service == RuntimeService::MathFma {
                             3
-                        } else {
+                        } else if matches!(
+                            service,
+                            RuntimeService::MathScalePow2
+                                | RuntimeService::MathRemTrunc
+                                | RuntimeService::MathRemainderNearest
+                        ) {
                             2
+                        } else {
+                            1
                         };
                         assert_eq!(call.attribution, CallAttribution::NonReporting);
                         assert_eq!(call.inputs.len(), arity);
@@ -82,6 +96,13 @@ fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
         found,
         [
             RuntimeService::MathScalePow2,
+            RuntimeService::MathExp,
+            RuntimeService::MathExp2,
+            RuntimeService::MathExpM1,
+            RuntimeService::MathLn,
+            RuntimeService::MathLog2,
+            RuntimeService::MathLog10,
+            RuntimeService::MathLn1p,
             RuntimeService::MathFma,
             RuntimeService::MathRemTrunc,
             RuntimeService::MathRemainderNearest
