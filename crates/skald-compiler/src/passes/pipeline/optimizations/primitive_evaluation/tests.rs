@@ -1130,3 +1130,40 @@ fn exp_log_functions_remain_executable_for_all_constant_classes() {
         }
     }
 }
+
+#[test]
+fn root_magnitude_and_power_stay_executable_with_constant_operands() {
+    for bits in [
+        0,
+        0x8000000000000000,
+        1,
+        0xc020000000000000,
+        0x7fefffffffffffff,
+        0x7ff0000000000000,
+        0x7ff0000000000001,
+    ] {
+        assert_eq!(
+            evaluate_rvalue(
+                &MirRvalueKind::Unary {
+                    operation: MirUnaryOperation::CbrtF64,
+                    operand: value(0)
+                },
+                |_| Some(PrimitiveConstant::F64Bits(bits))
+            ),
+            PrimitiveEvaluation::Unsupported
+        );
+        for operation in [MirBinaryOperation::HypotF64, MirBinaryOperation::PowF64] {
+            assert_eq!(
+                evaluate_rvalue(
+                    &MirRvalueKind::Binary {
+                        operation,
+                        left: value(0),
+                        right: value(1)
+                    },
+                    |_| Some(PrimitiveConstant::F64Bits(bits))
+                ),
+                PrimitiveEvaluation::Unsupported
+            );
+        }
+    }
+}

@@ -4,6 +4,7 @@ from std::io import read_stdin;
 from std::str import Str;
 from std::vec import Vec;
 from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from qualified_checks import check_number;
 
 fn direct(index: i64, x: f64) -> f64 {
     if (index == 0) { return m::exp(x); }
@@ -24,21 +25,6 @@ fn indirect(index: i64, x: f64) -> f64 {
     if (index == 6) { operation = m::ln_1p; }
     return operation(x);
 }
-fn check(actual: f64, ref expected_text: Str, budget: u64) -> unit {
-    if (expected_text == "nan") { assert_true(f::is_nan(actual)); return; }
-    var expected: u64 = expected_text.to_u64()!;
-    var bits: u64 = f::to_bits(actual);
-    var magnitude: u64 = expected & 0x7fffffffffffffffu;
-    if (budget == 0u || magnitude == 0u || magnitude == 0x7ff0000000000000u) {
-        assert_eq_u64(bits, expected);
-        return;
-    }
-    assert_true(f::is_finite(actual) && !f::is_zero(actual));
-    assert_eq_u64(bits >> 63u, expected >> 63u);
-    var distance: u64 = bits - expected;
-    if (bits < expected) { distance = expected - bits; }
-    assert_true(distance <= budget);
-}
 fn main() -> i64 {
     var rows: Vec<Str> = read_stdin().splitlines();
     var header: Vec<Str> = rows[0].split("|");
@@ -49,8 +35,8 @@ fn main() -> i64 {
         var index: i64 = fields[0].to_i64()!;
         var x: f64 = f::from_bits(fields[1].to_u64()!);
         var budget: u64 = fields[3].to_u64()!;
-        check(direct(index, x), fields[2], budget);
-        check(indirect(index, x), fields[2], budget);
+        check_number(direct(index, x), fields[2], budget);
+        check_number(indirect(index, x), fields[2], budget);
     }
     var tiny: f64 = f::from_bits(0x3c90000000000000u);
     assert_eq_u64(f::to_bits(1.0 + tiny), f::to_bits(1.0));

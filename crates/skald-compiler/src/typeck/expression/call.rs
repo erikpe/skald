@@ -56,6 +56,9 @@ impl CallableChecker<'_, '_> {
                 | crate::intrinsic::Intrinsic::MathRounding(_)
                 | crate::intrinsic::Intrinsic::MathScalePow2
                 | crate::intrinsic::Intrinsic::MathExpLog(_)
+                | crate::intrinsic::Intrinsic::MathCbrt
+                | crate::intrinsic::Intrinsic::MathHypot
+                | crate::intrinsic::Intrinsic::MathPow
                 | crate::intrinsic::Intrinsic::MathFma
                 | crate::intrinsic::Intrinsic::MathRemTrunc
                 | crate::intrinsic::Intrinsic::MathRemainderNearest => {
@@ -125,6 +128,30 @@ impl CallableChecker<'_, '_> {
                                         }
                                     },
                                     operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathCbrt => {
+                                let [operand]: [HirExpression; 1] =
+                                    operands.try_into().expect("validated cube-root arity");
+                                HirExpressionKind::Unary {
+                                    operation: HirUnaryOperation::CbrtF64,
+                                    operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathHypot
+                            | crate::intrinsic::Intrinsic::MathPow => {
+                                let [left, right]: [HirExpression; 2] =
+                                    operands.try_into().expect("validated binary math arity");
+                                HirExpressionKind::Binary {
+                                    operation: if intrinsic
+                                        == crate::intrinsic::Intrinsic::MathHypot
+                                    {
+                                        HirBinaryOperation::HypotF64
+                                    } else {
+                                        HirBinaryOperation::PowF64
+                                    },
+                                    left: Box::new(left),
+                                    right: Box::new(right),
                                 }
                             }
                             crate::intrinsic::Intrinsic::MathScalePow2 => {

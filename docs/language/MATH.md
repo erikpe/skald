@@ -4,7 +4,8 @@ Status: **partially implemented; remaining numerical API frozen**. This document
 owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
-family are implemented. Other numerical families remain unavailable.
+family, real cube root, safe magnitude and floating real power are implemented.
+Other numerical families remain unavailable.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
 source statics and inline values. Functions remain addressable through ordinary
@@ -314,13 +315,16 @@ negative-domain values return NaN rather than panicking. Constant inputs remain
 executable native square roots rather than using a host constant folder.
 
 `cbrt` is the real cube root, including
-negative inputs, and preserves signed zero and signed infinity.
+negative inputs, and preserves signed zero and signed infinity. Its implemented
+scalar adapter uses C `cbrt`, including the negative real domain.
 
 `hypot` returns a nonnegative result, positive zero for two zeros, and positive
 infinity if either argument is infinite, **including an infinite/NaN pair**.
 Otherwise any NaN produces NaN. For finite inputs it must avoid overflow or
 underflow caused solely by forming intermediate squares; legitimate final
-overflow and gradual underflow remain possible.
+overflow and gradual underflow remain possible. The implemented adapter resolves
+infinity/NaN precedence before calling C `hypot`, with an explicit positive-zero
+result for two zero inputs. It does not compose squares and square root.
 
 `fma` rounds the exact real product-plus-sum once to binary64. It must not be
 expanded to two rounded operations. Finite product cancellation can therefore
@@ -385,6 +389,23 @@ Odd/integral tests inspect the `f64` value without checked integer conversion;
 representable integers of magnitude at least `2^53` are even. The
 [native power interface](https://man7.org/linux/man-pages/man3/pow.3.html)
 is an adapter reference; Skald owns these API choices.
+
+The implemented `pow` adapter applies the ordered cases above before native
+finite evaluation. A private bit classifier determines integral/odd exponents
+without converting them to integers: values with magnitude below one are
+nonintegral after zero is handled; values at least `2^53` are even; remaining
+finite encodings use their significand bits. Native `pow` receives a positive
+base magnitude, and the adapter applies the specified odd-negative-base sign to
+finite, zero and infinity results. This keeps domain decisions and signed
+underflow/overflow explicit without replacing native real-power evaluation.
+
+`cbrt`, `hypot` and `pow` are ordinary addressable functions with certified direct
+lowering to one checked runtime adapter each. They add no power operator or
+integer exponent conversion. `sqrt` retains its existing native correctly rounded
+implementation. Finite qualification limits are four adjacent-value steps for
+`cbrt`/`hypot` and eight for `pow`, with zero signs and special classes checked
+separately. The [retained family qualification](../../tests/golden/oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
+owns observations, independent data and supported-host provenance.
 
 `powi` preserves all 64 exponent bits. Its initial value contract is a specified
 composition of existing binary64 operations, not a correctly rounded real power:

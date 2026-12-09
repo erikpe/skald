@@ -91,3 +91,10 @@ public fn ln_1p(x: f64) -> f64 {
     Effects.calls = Effects.calls + 1;
     return _ln_1p(x);
 }
+
+intrinsic fn _cbrt(x: f64) -> f64;
+public fn cbrt(x: f64) -> f64 { Effects.calls = Effects.calls + 1; return _cbrt(x); }
+intrinsic fn _hypot(x: f64, y: f64) -> f64;
+public fn hypot(x: f64, y: f64) -> f64 { Effects.calls = Effects.calls + 1; return _hypot(x, y); }
+intrinsic fn _pow(base: f64, exponent: f64) -> f64;
+public fn pow(base: f64, exponent: f64) -> f64 { Effects.calls = Effects.calls + 1; return _pow(base, exponent); }

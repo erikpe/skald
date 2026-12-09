@@ -75,7 +75,7 @@ class Oracle:
         for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'cbrt', 'erf', 'erfc'):
             fn = getattr(self.lib, 'mpfr_' + name)
             fn.argtypes = [ptr, C.c_int] if name == 'const_pi' else [ptr, ptr, C.c_int]
-        for name in ('div', 'mul'):
+        for name in ('div', 'mul', 'hypot', 'pow'):
             getattr(self.lib, 'mpfr_' + name).argtypes = [ptr, ptr, ptr, C.c_int]
 
     def evaluate(self, expression, precision, rounding):
@@ -104,30 +104,47 @@ class Oracle:
                 self.lib.mpfr_clear(C.byref(child))
 
     def evaluate_unary(self, operation, input_bits, precision, rounding):
-        # A flat call has an exactly representable operand, so directed rounding
-        # does not need the positive-expression interval rules used by constants.
-        from reference import bits
-        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p'}:
+        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt'}:
             raise ValueError('unsupported unary MPFR operation')
-        value = bits(input_bits)
-        if (value & 0x7fffffffffffffff) >= 0x7ff0000000000000:
-            raise ValueError('unary MPFR input must be finite')
-        operand, result = Number(), Number()
-        self.lib.mpfr_init2(C.byref(operand), precision)
+        return self._evaluate_flat(operation, [input_bits], precision, rounding)
+
+    def evaluate_binary(self, operation, input_bits, precision, rounding):
+        if operation not in {'hypot', 'pow'} or len(input_bits) != 2:
+            raise ValueError('unsupported binary MPFR operation/arity')
+        return self._evaluate_flat(operation, input_bits, precision, rounding)
+
+    def _evaluate_flat(self, operation, input_bits, precision, rounding):
+        # Flat primitives receive exact finite operands; signed results need
+        # no nested-expression monotonicity assumptions or rounded children.
+        from reference import bits
+        for value in input_bits:
+            if (bits(value) & 0x7fffffffffffffff) >= 0x7ff0000000000000:
+                raise ValueError('flat MPFR inputs must be finite')
+        result = Number()
         self.lib.mpfr_init2(C.byref(result), precision)
+        operands = []
         try:
-            self.lib.mpfr_set_d(C.byref(operand), struct.unpack('>d', bytes.fromhex(input_bits))[0], 0)
-            getattr(self.lib, 'mpfr_' + operation)(C.byref(result), C.byref(operand), rounding)
+            for value in input_bits:
+                operand = Number()
+                self.lib.mpfr_init2(C.byref(operand), precision)
+                operands.append(operand)
+                self.lib.mpfr_set_d(C.byref(operand), struct.unpack('>d', bytes.fromhex(value))[0], 0)
+            getattr(self.lib, 'mpfr_' + operation)(C.byref(result), *[C.byref(x) for x in operands], rounding)
             return result
         except BaseException:
             self.lib.mpfr_clear(C.byref(result))
             raise
         finally:
-            self.lib.mpfr_clear(C.byref(operand))
+            for operand in operands:
+                self.lib.mpfr_clear(C.byref(operand))
 
     def certify_unary(self, operation, input_bits):
         return self._certify(lambda precision, rounding:
                              self.evaluate_unary(operation, input_bits, precision, rounding))
+
+    def certify_binary(self, operation, input_bits):
+        return self._certify(lambda precision, rounding:
+                             self.evaluate_binary(operation, input_bits, precision, rounding))
 
     def certify(self, expression):
         return self._certify(lambda precision, rounding:
@@ -171,6 +188,11 @@ def generate():
         records.append({**{k: v for k, v in case.items() if k != 'operation'},
                         'expected': certificate['lower_bits'], 'certificate': certificate,
                         'provenance': 'mpfr-directed-enclosure'})
+    for case in recipe.get('binary', []):
+        certificate = oracle.certify_binary(case['operation'], case['inputs'])
+        records.append({**{k: v for k, v in case.items() if k != 'operation'},
+                        'expected': certificate['lower_bits'], 'certificate': certificate,
+                        'provenance': 'mpfr-directed-enclosure'})
     corpus = {'schema': 1, 'oracle': {'library': 'MPFR', 'version': oracle.version,
               'rounding': 'nearest-ties-even binary64 conversion of directed endpoints'}, 'records': records}
     validate(load('manifest.json'), corpus)
@@ -187,6 +209,8 @@ def generate():
     write_exponent_consumers()
     from exp_log import write_consumers as write_exp_log_consumers
     write_exp_log_consumers(corpus)
+    from roots_power import write_consumers as write_roots_power_consumers
+    write_roots_power_consumers(corpus)
     write_remainder_consumers()
 
 

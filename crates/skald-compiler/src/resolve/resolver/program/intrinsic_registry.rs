@@ -27,6 +27,21 @@ struct RegistryEntry {
 const REGISTRY: &[RegistryEntry] = &[
     RegistryEntry {
         module: CanonicalModule::Math,
+        name: "_pow",
+        intrinsic: Intrinsic::MathPow,
+    },
+    RegistryEntry {
+        module: CanonicalModule::Math,
+        name: "_hypot",
+        intrinsic: Intrinsic::MathHypot,
+    },
+    RegistryEntry {
+        module: CanonicalModule::Math,
+        name: "_cbrt",
+        intrinsic: Intrinsic::MathCbrt,
+    },
+    RegistryEntry {
+        module: CanonicalModule::Math,
         name: "_scale_pow2",
         intrinsic: Intrinsic::MathScalePow2,
     },

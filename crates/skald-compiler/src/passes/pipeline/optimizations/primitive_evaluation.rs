@@ -127,7 +127,8 @@ fn evaluate_unary(operation: MirUnaryOperation, operand: PrimitiveConstant) -> P
         },
         MirUnaryOperation::NegateF64 => floating::evaluate_negation(operand),
         // Sqrt remains executable; no host-dependent evaluation authority.
-        MirUnaryOperation::SqrtF64
+        MirUnaryOperation::CbrtF64
+        | MirUnaryOperation::SqrtF64
         | MirUnaryOperation::ExpF64
         | MirUnaryOperation::Exp2F64
         | MirUnaryOperation::ExpM1F64
@@ -194,9 +195,10 @@ fn evaluate_binary(
         | MirBinaryOperation::MultiplyF64
         | MirBinaryOperation::DivideF64 => floating::evaluate_binary(operation, left, right),
         // Qualified runtime operations remain executable, never host-folded.
-        MirBinaryOperation::RemTruncF64 | MirBinaryOperation::RemainderNearestF64 => {
-            PrimitiveEvaluation::Unsupported
-        }
+        MirBinaryOperation::HypotF64
+        | MirBinaryOperation::PowF64
+        | MirBinaryOperation::RemTruncF64
+        | MirBinaryOperation::RemainderNearestF64 => PrimitiveEvaluation::Unsupported,
         MirBinaryOperation::IntegerBitwise { operation, operand } => {
             evaluate_bitwise(operation, operand, left, right)
         }

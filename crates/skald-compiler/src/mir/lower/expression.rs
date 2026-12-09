@@ -179,6 +179,7 @@ impl BodyLowerer<'_> {
                 operation: match operation {
                     HirUnaryOperation::NegateI64 => MirUnaryOperation::NegateI64,
                     HirUnaryOperation::NegateF64 => MirUnaryOperation::NegateF64,
+                    HirUnaryOperation::CbrtF64 => MirUnaryOperation::CbrtF64,
                     HirUnaryOperation::SqrtF64 => MirUnaryOperation::SqrtF64,
                     HirUnaryOperation::ExpF64 => MirUnaryOperation::ExpF64,
                     HirUnaryOperation::Exp2F64 => MirUnaryOperation::Exp2F64,
@@ -228,6 +229,8 @@ impl BodyLowerer<'_> {
                     HirBinaryOperation::AddF64 => MirBinaryOperation::AddF64,
                     HirBinaryOperation::SubtractF64 => MirBinaryOperation::SubtractF64,
                     HirBinaryOperation::MultiplyF64 => MirBinaryOperation::MultiplyF64,
+                    HirBinaryOperation::HypotF64 => MirBinaryOperation::HypotF64,
+                    HirBinaryOperation::PowF64 => MirBinaryOperation::PowF64,
                     HirBinaryOperation::DivideF64 => MirBinaryOperation::DivideF64,
                     HirBinaryOperation::RemTruncF64 => MirBinaryOperation::RemTruncF64,
                     HirBinaryOperation::RemainderNearestF64 => {

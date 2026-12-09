@@ -1,5 +1,6 @@
 #include "skald_math.h"
 #include <math.h>
+#include <string.h>
 
 double ska_rt_math_fma(double x, double y, double z) {
     return fma(x, y, z);
@@ -55,4 +56,75 @@ double ska_rt_math_log10(double x) {
 
 double ska_rt_math_ln_1p(double x) {
     return log1p(x);
+}
+
+double ska_rt_math_cbrt(double x) {
+    if (x == 0.0 || isinf(x)) {
+        return x;
+    }
+    return cbrt(x);
+}
+
+double ska_rt_math_hypot(double x, double y) {
+    /* Infinity takes precedence over every NaN, including signaling encodings. */
+    if (isinf(x) || isinf(y)) {
+        return INFINITY;
+    }
+    if (isnan(x) || isnan(y)) {
+        return NAN;
+    }
+    if (x == 0.0 && y == 0.0) {
+        return 0.0;
+    }
+    return hypot(x, y);
+}
+
+enum IntegerParity { NOT_INTEGER, EVEN_INTEGER, ODD_INTEGER };
+
+/* The caller has established a finite nonzero exponent. Inspecting its bits
+   avoids lossy integer casts, including at and beyond the 2^53 parity boundary. */
+static enum IntegerParity integer_parity(double exponent) {
+    uint64_t bits;
+    memcpy(&bits, &exponent, sizeof(bits));
+    unsigned biased = (unsigned)((bits >> 52) & UINT64_C(0x7ff));
+    if (biased < 1023) {
+        return NOT_INTEGER;
+    }
+    if (biased >= 1076) {
+        return EVEN_INTEGER;
+    }
+    unsigned shift = 1075 - biased; /* 0..52, before either shift below. */
+    uint64_t significand = (bits & UINT64_C(0x000fffffffffffff)) | (UINT64_C(1) << 52);
+    if ((significand & ((UINT64_C(1) << shift) - 1)) != 0) {
+        return NOT_INTEGER;
+    }
+    return ((significand >> shift) & 1) != 0 ? ODD_INTEGER : EVEN_INTEGER;
+}
+
+double ska_rt_math_pow(double base, double exponent) {
+    if (exponent == 0.0 || base == 1.0) {
+        return 1.0;
+    }
+    if (base == -1.0 && isinf(exponent)) {
+        return 1.0;
+    }
+    if (isnan(base) || isnan(exponent)) {
+        return NAN;
+    }
+    double magnitude = fabs(base);
+    if (isinf(exponent)) {
+        return (magnitude > 1.0) == (exponent > 0.0) ? INFINITY : 0.0;
+    }
+    enum IntegerParity parity = signbit(base) ? integer_parity(exponent) : EVEN_INTEGER;
+    int negative = signbit(base) && parity == ODD_INTEGER;
+    if (base == 0.0 || isinf(base)) {
+        int infinite = isinf(base) ? exponent > 0.0 : exponent < 0.0;
+        return copysign(infinite ? INFINITY : 0.0, negative ? -1.0 : 1.0);
+    }
+    if (base < 0.0 && parity == NOT_INTEGER) {
+        return NAN;
+    }
+    /* A positive native base leaves domain/parity decisions with this adapter
+       and gives signed finite underflow/overflow the same explicit sign rule. */
+    return copysign(pow(magnitude, exponent), negative ? -1.0 : 1.0);
 }

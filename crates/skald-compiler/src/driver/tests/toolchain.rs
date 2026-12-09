@@ -284,6 +284,9 @@ fn pre_math_version_9_archive_accepts_old_code_and_rejects_missing_math_without_
     assert_eq!(invoke().0, 0);
     let previous = fs::read(&output).unwrap();
     let cases = [
+        ("cbrt", "8.0", "0x4000000000000000u"),
+        ("hypot", "3.0, 4.0", "0x4014000000000000u"),
+        ("pow", "2.0, 3.0", "0x4020000000000000u"),
         ("exp", "0.0", "0x3ff0000000000000u"),
         ("exp2", "0.0", "0x3ff0000000000000u"),
         ("exp_m1", "0.0", "0u"),

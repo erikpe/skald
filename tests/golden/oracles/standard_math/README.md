@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 2,221 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 4,698 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -33,6 +33,7 @@ host's loader path, then run:
 python3 tests/golden/oracles/standard_math/generate.py
 make runtime-test
 python3 tests/golden/oracles/standard_math/qualify_exp_log.py
+python3 tests/golden/oracles/standard_math/qualify_roots_power.py
 make math-reference-test
 ```
 
@@ -139,7 +140,7 @@ exponent/cancellation coverage and use 512 recurrence triples seeded with 808.
 `python3 tests/golden/oracles/standard_math/fma.py` regenerates both the native
 `standard_math/fma_input.txt` and C `tests/runtime/math_reference_cases.h` consumers;
 the general generator also updates them. Ordinary checks compare retained bytes
-and records, plus exact underflow/overflow halfway examples. There are now 32
+and records, plus exact underflow/overflow halfway examples. There are now 36
 reference tests. Both the C runtime harness and native source consumer enforce
 zero-budget bits or numerical NaN classification against these independent data.
 
@@ -197,3 +198,28 @@ links all retained observations and documents native capture and replay. Capture
 uses the built C harness's `--observe-exp-log` mode and never uses host Python
 transcendentals as an oracle. Its digest covers only this family's records, so
 adding unrelated families does not invalidate existing evidence.
+
+`roots_power.py` adds 2,477 records: 1,006 definition cases and 1,471 directed MPFR
+cases. Its consumer also replays the foundation's original cube-root record,
+for 2,478 observations. Mathematical rational decoding classifies integral/odd
+power exponents independently of the runtime's bit-field algorithm. The matrix
+covers every ordered special-case category, both zero/infinity signs, signaling/
+quiet NaNs, nonintegral exponents, parity at/beyond `2^53` and the last fractional
+values below `2^52`. Real cube roots cover both signs over broad exponent ranges;
+hypot covers large/tiny scales, legitimate final overflow, gradual underflow and
+infinity-over-NaN precedence. Each function adds 64 deterministic samples (seed 1212).
+
+Flat MPFR admission adds signed `cbrt` and exact finite two-operand `hypot`/`pow`
+primitives. Both operands are exact; directed rounding therefore needs no nested
+interval monotonicity assumption. The common enclosure engine rejects unresolved
+results. Retained binary recipes carry explicit operations and inputs, and ordinary
+checks load no MPFR library. The earlier positive-expression grammar stays closed.
+
+`qualification.py` owns shared digests, observations, provenance and per-function
+acceptance for both families. The power limit is eight steps while cbrt/hypot stay
+at four; corrupt-record tests prove these limits remain distinct. The C harness
+shares its classification/distance checker and exposes `--observe-roots-power` for
+explicit capture. [Family evidence](ROOTS_POWER_QUALIFICATION.md) links all retained
+results, flags and replay instructions. Adding unrelated families leaves existing
+family digests valid. Native consumers enforce the same data/policies through
+both profiles, function values and the normal runtime/link pipeline.

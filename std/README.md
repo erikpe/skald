@@ -273,3 +273,12 @@ adapters. Numerical poles/domains/overflow yield the specified infinity/NaN/zero
 results without a language panic. Finite results follow the four-step independent
 qualification policy; see the [numerical contract](../docs/language/MATH.md#exponentials-logarithms-and-real-powers)
 and [retained qualification](../tests/golden/oracles/standard_math/EXP_LOG_QUALIFICATION.md).
+
+`std::math::cbrt` returns the real cube root, including negative values.
+`hypot(x, y)` computes a nonnegative magnitude without premature square overflow/
+underflow and gives infinity precedence over NaN. Floating `pow(base, exponent)`
+implements the ordered identity/domain/sign rules, including large integer parity
+and signed underflow/overflow, without an integer exponent cast. All three support
+function values and certified direct scalar calls. The finite qualification limits
+are four steps for cbrt/hypot and eight for pow; [family evidence](../tests/golden/oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
+records the independent corpus and observations. No power operator is added.

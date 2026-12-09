@@ -86,6 +86,33 @@ pub(super) fn validate(
             },
         );
     }
+    for (name, intrinsic, parameters) in [
+        ("cbrt", Intrinsic::MathCbrt, &[ResolvedTypeKind::F64][..]),
+        (
+            "hypot",
+            Intrinsic::MathHypot,
+            &[ResolvedTypeKind::F64, ResolvedTypeKind::F64][..],
+        ),
+        (
+            "pow",
+            Intrinsic::MathPow,
+            &[ResolvedTypeKind::F64, ResolvedTypeKind::F64][..],
+        ),
+    ] {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name,
+                intrinsic,
+                parameters,
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
     for op in MathRounding::ALL {
         validate_leaf(
             modules,

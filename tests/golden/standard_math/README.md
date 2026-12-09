@@ -180,3 +180,21 @@ one prefixed runtime call per family function, without public-wrapper calls,
 allocations or inline x87 transcendental approximations. The [qualification record](../oracles/standard_math/EXP_LOG_QUALIFICATION.md)
 owns C-adapter observations, provenance and replay commands; source consumers
 independently enforce the same frozen bounds through the checked compiler path.
+
+Real-root/magnitude/power tests consume 2,478 independent cases, including the
+foundation's original cube-root input. All three functions execute through direct
+and function-value calls in three profiles. Cases cover negative real cube roots,
+large/tiny scaled magnitudes, all signed infinity/NaN precedence pairs, ordered
+power identities/domains, nonintegral exponents, parity around `2^52`/`2^53`,
+signed zero/infinity results and final underflow/overflow. The shared spec-owned
+`cases/qualified_checks.ska` enforces exact classification/sign rules before
+finite distance checks for both this family and exponentials/logarithms.
+
+Context cases cover static activation, optional later-operand control effects,
+source snapshots, managed cleanup, nested operations, live values across calls,
+changed canonical bodies and an effectful power lookalike. Negative cases reject
+manufactured/private/wrong-type leaves. Emit `roots_power_probe.ska` in either MIR
+profile: its dynamic function must contain one runtime call per operation, with
+no public-wrapper/allocator call, integer exponent conversion, square composition
+or inline x87 power approximation. The [family qualification](../oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
+owns native observations and reproducible commands.

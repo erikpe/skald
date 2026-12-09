@@ -33,4 +33,9 @@ double ska_rt_math_log2(double x);
 double ska_rt_math_log10(double x);
 double ska_rt_math_ln_1p(double x);
 
+/* Real root, scaled magnitude and ordered floating-power special cases. */
+double ska_rt_math_cbrt(double x);
+double ska_rt_math_hypot(double x, double y);
+double ska_rt_math_pow(double base, double exponent);
+
 #endif

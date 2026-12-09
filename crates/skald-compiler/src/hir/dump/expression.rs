@@ -196,6 +196,7 @@ impl<'types> HirDumper<'types> {
                 let operation = match operation {
                     HirUnaryOperation::NegateI64 => "NegateI64".to_owned(),
                     HirUnaryOperation::NegateF64 => "NegateF64".to_owned(),
+                    HirUnaryOperation::CbrtF64 => "CbrtF64".to_owned(),
                     HirUnaryOperation::SqrtF64 => "SqrtF64".to_owned(),
                     HirUnaryOperation::ExpF64 => "ExpF64".to_owned(),
                     HirUnaryOperation::Exp2F64 => "Exp2F64".to_owned(),
@@ -231,6 +232,8 @@ impl<'types> HirDumper<'types> {
                     HirBinaryOperation::AddF64 => "AddF64".to_owned(),
                     HirBinaryOperation::SubtractF64 => "SubtractF64".to_owned(),
                     HirBinaryOperation::MultiplyF64 => "MultiplyF64".to_owned(),
+                    HirBinaryOperation::HypotF64 => "HypotF64".to_owned(),
+                    HirBinaryOperation::PowF64 => "PowF64".to_owned(),
                     HirBinaryOperation::DivideF64 => "DivideF64".to_owned(),
                     HirBinaryOperation::RemTruncF64 => "RemTruncF64".to_owned(),
                     HirBinaryOperation::RemainderNearestF64 => "RemainderNearestF64".to_owned(),

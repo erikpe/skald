@@ -91,5 +91,21 @@ fn main() -> i64 {
     result = ln_1p_value(0.0);
     if (floating::to_bits(result) != 0u) { return 39; }
     if (math::Effects.calls != 22222237) { return 40; }
+    var cbrt_value: fn(f64) -> f64 = math::cbrt;
+    result = math::cbrt(8.0);
+    if (floating::to_bits(result) != 0x4000000000000000u) { return 41; }
+    result = cbrt_value(8.0);
+    if (floating::to_bits(result) != 0x4000000000000000u) { return 42; }
+    var hypot_value: fn(f64, f64) -> f64 = math::hypot;
+    result = math::hypot(3.0, 4.0);
+    if (floating::to_bits(result) != 0x4014000000000000u) { return 43; }
+    result = hypot_value(3.0, 4.0);
+    if (floating::to_bits(result) != 0x4014000000000000u) { return 44; }
+    var pow_value: fn(f64, f64) -> f64 = math::pow;
+    result = math::pow(2.0, 3.0);
+    if (floating::to_bits(result) != 0x4020000000000000u) { return 45; }
+    result = pow_value(2.0, 3.0);
+    if (floating::to_bits(result) != 0x4020000000000000u) { return 46; }
+    if (math::Effects.calls != 22222243) { return 47; }
     return 0;
 }

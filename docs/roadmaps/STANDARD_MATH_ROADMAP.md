@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M11 complete; M12 is next.
+Status: in progress; M00–M12 complete; M13 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -111,7 +111,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M09 — Exact floating remainders
 - [x] M10 — Binary decomposition and scaling
 - [x] M11 — Exponentials and logarithms
-- [ ] M12 — Real roots, magnitude and floating powers
+- [x] M12 — Real roots, magnitude and floating powers
 - [ ] M13 — Trigonometry, paired results and angle conversion
 - [ ] M14 — Inverse trigonometry and branch cuts
 - [ ] M15 — Hyperbolic and inverse hyperbolic functions
@@ -818,12 +818,12 @@ recorded scope. Committing remains manual.
 **Purpose:** implement real-power/magnitude semantics including their nontrivial
 special-case ordering and scaling requirements.
 
-- [ ] Add `cbrt`, `hypot` and `pow` through qualified adapters and ordinary wrappers.
-- [ ] Cover negative real cube roots, hypot's infinity-over-NaN rule, and every
+- [x] Add `cbrt`, `hypot` and `pow` through qualified adapters and ordinary wrappers.
+- [x] Cover negative real cube roots, hypot's infinity-over-NaN rule, and every
   ordered pow special case, including odd/integral classification without casts.
-- [ ] Retain independent accuracy evidence: four steps for cbrt/hypot and eight
+- [x] Retain independent accuracy evidence: four steps for cbrt/hypot and eight
   for real pow on the agreed corpus, with classification/sign checks separate.
-- [ ] Update exports and public documentation without replacing sqrt or adding
+- [x] Update exports and public documentation without replacing sqrt or adding
   a power operator.
 
 **Tests:** premature-square overflow/underflow cases, NaN/infinity combinations,
@@ -832,6 +832,75 @@ and zero results; direct/indirect calls and exact/qualified fixture replay.
 
 **Exit criteria:** roots/magnitude/power conform to the frozen real-valued API;
 no integer exponent cast or textbook hypot replacement hides exceptional cases.
+
+M12 completion evidence (2026-12-09; task baseline `3164910a`; changes
+awaiting manual commit): private `cbrt`, `hypot` and `pow` leaves have exact scalar
+signatures and ordinary addressable wrappers. Distinct HIR/MIR unary/binary
+operations reuse operand evaluation, left snapshots across later control effects,
+identity traversal, static/retention analysis and independent type/result checks.
+Canonical forwarders require the exact leaf and original bindings in order;
+changed bodies keep their source effects. Constant folding, involution elimination
+and floating CSE leave the operations executable. Existing sqrt and operator
+syntax remain unchanged.
+
+Each operation publishes one non-reporting checked runtime call with its exact
+binary64 signature, only the call effect and full caller-clobber handling. The
+shared LIR/selected tests cover all fourteen math adapters' signatures, effects,
+ABI bindings and clobbers. Strict native adapters preserve cbrt zero/infinity
+signs, resolve hypot infinity before any NaN and use native scaled hypot rather
+than squares. Pow implements every ordered identity/NaN/infinite-exponent/zero/
+infinite-base/negative-domain rule before native evaluation. Its finite exponent
+parity classifier inspects binary64 fields with bounded integer shifts and no
+floating-to-integer cast; representable integers at/beyond `2^53` are even.
+Native pow receives a positive base magnitude and the adapter applies the odd
+negative-base sign, including for final signed zero/infinity results.
+
+Independent recipes add 2,477 cases: 1,006 definition records and 1,471 MPFR
+directed enclosures, all converging at 128 bits. The new family consumer also
+retains the original foundation cube-root case, for 2,478 observations. Inputs
+cover negative/subnormal cube roots, huge/tiny/unbalanced magnitudes, legitimate
+final range loss, every signed infinity/NaN precedence category, all ordered
+power special cases, nonintegral exponents, the last fractional values below
+`2^52`, parity around `2^53`, signed underflow/overflow and 64 deterministic
+samples per function. Reference parity uses exact rational integrality rather
+than duplicating the runtime bit classifier. Every prior reference record is
+unchanged; the complete corpus now contains 4,698 records.
+
+The retained [family qualification](../../tests/golden/oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
+owns every C-adapter observation, its family digest and exact supported-host/
+libc/compiler/build provenance. On the recorded glibc 2.39 / GCC 13.3 host,
+worst finite errors are three adjacent-value steps for cbrt, zero for hypot and
+one for pow, with no classification, sign or accuracy failures. The frozen limits
+remain four/four/eight. Shared dependency-free qualification checks prove that
+the eight-step power allowance does not weaken four-step families. The flat MPFR
+interface admits only explicit unary/binary primitives with exact finite operands;
+positive nested-expression rules and the enclosure convergence gate stay intact.
+
+Source goldens replay all observations through direct and function-value calls
+in both MIR profiles and with reachability disabled. Context cases cover statics,
+later-operand optional control effects, managed cleanup, left snapshots, nesting,
+live values across calls, changed canonical bodies and an effectful lookalike.
+Explicit examples reject naive magnitude squares and exercise signed power
+underflow. Malformed/private/spoofed leaves and corrupted operand/result types
+are rejected. ABI version 9, target-owned libm ordering, strict build records,
+exact exports and pre-math archive compatibility/artifact preservation extend
+additively to all fourteen implemented adapters.
+
+`make check` passed with 3,332 compiler unit tests and 1,614 golden leaves,
+including 137 math leaves and no stage failures. `make msrv-check`, all 36
+reference checks, runtime build/symbol/strictness checks, documentation and
+whitespace checks pass. Both MIR profiles emit exactly three runtime calls in
+the dynamic family probe, without wrapper/allocator calls, integer exponent
+conversions, square composition or x87 approximations. Runtime object inspection
+confirms native cbrt/hypot/pow references and no floating-to-integer conversion.
+
+Small maintenance changes share numerical source-consumer checks, C distance/
+classification checks, native qualification capture/replay and exact-operand MPFR
+evaluation between the delivered families. Existing exponential/logarithmic
+observations remain valid under their unchanged family digest; unused extraction
+bridges were removed. Living contracts, qualification records and indexes reflect
+current behavior. No temporary scaffold or new independent discovery remains;
+existing post-roadmap findings retain their scope. Committing remains manual.
 
 ### M13 — Trigonometry, paired results and angle conversion
 

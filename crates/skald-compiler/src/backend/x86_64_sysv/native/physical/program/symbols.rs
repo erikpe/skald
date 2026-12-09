@@ -217,6 +217,9 @@ fn runtime_symbol(service: crate::backend::plan::RuntimeService) -> &'static str
         MathLog2 => "ska_rt_math_log2",
         MathLog10 => "ska_rt_math_log10",
         MathLn1p => "ska_rt_math_ln_1p",
+        MathCbrt => "ska_rt_math_cbrt",
+        MathHypot => "ska_rt_math_hypot",
+        MathPow => "ska_rt_math_pow",
         MathFma => "ska_rt_math_fma",
         AbiMarker => crate::backend::RUNTIME_ABI_MARKER_SYMBOL,
     }

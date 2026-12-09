@@ -98,7 +98,7 @@ pub(in crate::backend) fn runtime_declarations(
     facts: &mut PlanFacts,
 ) -> std::collections::BTreeMap<RuntimeService, SignatureId> {
     use ScalarType::*;
-    let cases: [(RuntimeService, &[ScalarType], ReturnShape); 20] = [
+    let cases: [(RuntimeService, &[ScalarType], ReturnShape); 23] = [
         (
             RuntimeService::Allocate,
             &[U64],
@@ -158,6 +158,17 @@ pub(in crate::backend) fn runtime_declarations(
         (RuntimeService::MathLog2, &[F64], ReturnShape::Scalar(F64)),
         (RuntimeService::MathLog10, &[F64], ReturnShape::Scalar(F64)),
         (RuntimeService::MathLn1p, &[F64], ReturnShape::Scalar(F64)),
+        (RuntimeService::MathCbrt, &[F64], ReturnShape::Scalar(F64)),
+        (
+            RuntimeService::MathHypot,
+            &[F64, F64],
+            ReturnShape::Scalar(F64),
+        ),
+        (
+            RuntimeService::MathPow,
+            &[F64, F64],
+            ReturnShape::Scalar(F64),
+        ),
         (RuntimeService::AbiMarker, &[], ReturnShape::Unit),
     ];
     cases

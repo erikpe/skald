@@ -57,6 +57,7 @@ mod math_exp_log;
 mod math_exponents;
 mod math_fma;
 mod math_remainders;
+mod math_roots_power;
 mod math_rounding;
 mod math_selection;
 mod math_sqrt;

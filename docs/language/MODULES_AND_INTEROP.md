@@ -221,6 +221,11 @@ The seven exponential/logarithmic private leaves have exact by-value
 operation for each function; wrapper certification accepts only the corresponding
 leaf and unchanged original operand. Their checked pure runtime calls do not give
 same-named user functions or arbitrary externs purity.
+Private `std::math::_cbrt`, `_hypot` and `_pow` declarations have exact scalar
+binary64 signatures with one or two by-value operands. Their distinct typed
+unary/binary operations lower to checked pure runtime calls, retaining original
+binding order. They do not add a foreign aggregate ABI, integer exponent cast or
+power operator; numerical domains remain executable NaN results.
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

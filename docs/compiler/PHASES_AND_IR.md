@@ -4378,3 +4378,22 @@ the call effect. Normal XMM0 input/output transfer, full caller clobbers and
 physical verification apply; no x87 transcendental recipe or new ISA is used.
 `exp_m1`/`ln_1p` remain distinct through every stage to their `expm1`/`log1p`
 adapters, preserving useful tiny arguments without cancellation compositions.
+
+## Real root, magnitude and floating-power operations
+
+The private canonical `cbrt` leaf produces `CbrtF64` HIR/MIR unary operations;
+`hypot` and `pow` produce distinct `HypotF64`/`PowF64` binary operations. Exact
+scalar signatures, certified original operand bindings, ordinary left-to-right
+snapshots and independent operand/result checking apply. Traversal, liveness,
+static/retention analysis and effect discovery reuse the unary/binary owners.
+Constant evaluation, involution elimination and floating CSE leave the operations
+executable. No integer cast or textbook square/power composition is introduced.
+
+Each operation publishes one non-reporting pure runtime call with its exact
+signature and full caller-clobber handling. The adapters own hypot's infinity-over-
+NaN precedence and pow's ordered NaN/identity/infinity/zero/domain cases. A finite
+nonzero exponent's integer parity is determined from binary64 fields, guarding
+all shifts before use; large representable integers are even. Native power sees
+a positive base magnitude and the specified sign is applied afterwards, including
+finite underflow/overflow. The independent corpus uses rational integer/parity
+classification rather than duplicating that runtime bit classifier.

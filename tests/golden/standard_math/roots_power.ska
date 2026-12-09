@@ -1,0 +1,48 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from qualified_checks import check_number;
+
+fn direct(index: i64, x: f64, y: f64) -> f64 {
+    if (index == 0) { return m::cbrt(x); }
+    if (index == 1) { return m::hypot(x, y); }
+    return m::pow(x, y);
+}
+fn indirect(index: i64, x: f64, y: f64) -> f64 {
+    if (index == 0) { var root: fn(f64) -> f64 = m::cbrt; return root(x); }
+    var operation: fn(f64, f64) -> f64 = m::hypot;
+    if (index == 2) { operation = m::pow; }
+    return operation(x, y);
+}
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "roots-power-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (row in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[row].split("|");
+        var index: i64 = fields[0].to_i64()!;
+        var x: f64 = f::from_bits(fields[1].to_u64()!);
+        var y: f64 = f::from_bits(fields[2].to_u64()!);
+        var budget: u64 = fields[4].to_u64()!;
+        check_number(direct(index, x, y), fields[3], budget);
+        check_number(indirect(index, x, y), fields[3], budget);
+    }
+    assert_eq_u64(f::to_bits(m::cbrt(-8.0)), f::to_bits(-2.0));
+    var huge: f64 = f::from_bits(0x7e70000000000000u);
+    var tiny: f64 = f::from_bits(0x0170000000000000u);
+    assert_true(f::is_infinite(huge * huge));
+    assert_eq_u64(f::to_bits(tiny * tiny), 0u);
+    assert_true(f::is_finite(m::hypot(huge, huge)));
+    assert_true(m::hypot(tiny, tiny) > 0.0);
+    assert_eq_u64(f::to_bits(m::hypot(f::Limits.nan, f::Limits.neg_infinity)), f::to_bits(f::Limits.infinity));
+    assert_eq_u64(f::to_bits(m::pow(f::Limits.nan, 0.0)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::pow(1.0, f::Limits.nan)), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::pow(-1.0, f::Limits.infinity)), f::to_bits(1.0));
+    assert_true(f::is_nan(m::pow(-2.0, 0.5)));
+    assert_eq_u64(f::to_bits(m::pow(-2.0, -1075.0)), 0x8000000000000000u);
+    return 0;
+}

@@ -13,7 +13,7 @@ class ExpLogTests(unittest.TestCase):
         exact, unary = recipes()
         recipe, corpus = load('recipes.json'), load('corpus.json')
         self.assertEqual([r for r in recipe['exact'] if r['id'].startswith('exp_log_')], exact)
-        self.assertEqual(recipe['unary'], unary)
+        self.assertEqual([r for r in recipe['unary'] if r['id'].startswith('exp_log_')], unary)
         self.assertEqual(len(records(corpus)), 1248)
         for case in records(corpus):
             handled, output = special(case['identity'].split('::')[-1], int(case['inputs'][0], 16))

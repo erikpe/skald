@@ -215,6 +215,7 @@ fn expression_key(
         MirRvalueKind::Unary { operation, operand } => {
             let family = match operation {
                 MirUnaryOperation::NegateF64
+                | MirUnaryOperation::CbrtF64
                 | MirUnaryOperation::SqrtF64
                 | MirUnaryOperation::ExpF64
                 | MirUnaryOperation::Exp2F64
@@ -248,6 +249,8 @@ fn expression_key(
                     | MirBinaryOperation::SubtractF64
                     | MirBinaryOperation::MultiplyF64
                     | MirBinaryOperation::DivideF64
+                    | MirBinaryOperation::HypotF64
+                    | MirBinaryOperation::PowF64
                     | MirBinaryOperation::RemTruncF64
                     | MirBinaryOperation::RemainderNearestF64
             ) {
@@ -490,6 +493,7 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
         | MirRvalueKind::Unary {
             operation:
                 MirUnaryOperation::NegateF64
+                | MirUnaryOperation::CbrtF64
                 | MirUnaryOperation::SqrtF64
                 | MirUnaryOperation::ExpF64
                 | MirUnaryOperation::Exp2F64
@@ -506,6 +510,8 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
                 | MirBinaryOperation::SubtractF64
                 | MirBinaryOperation::MultiplyF64
                 | MirBinaryOperation::DivideF64
+                | MirBinaryOperation::HypotF64
+                | MirBinaryOperation::PowF64
                 | MirBinaryOperation::RemTruncF64
                 | MirBinaryOperation::RemainderNearestF64,
             ..

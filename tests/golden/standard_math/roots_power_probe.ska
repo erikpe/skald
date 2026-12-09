@@ -1,0 +1,5 @@
+import std::math as m;
+from std::f64 import to_bits;
+
+fn probe(x: f64, y: f64) -> f64 { return m::cbrt(x) + m::hypot(x, y) + m::pow(x, y); }
+fn main() -> i64 { if (to_bits(probe(8.0, 0.0)) == to_bits(11.0)) { return 0; } return 1; }

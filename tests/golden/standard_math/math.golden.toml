@@ -530,6 +530,7 @@ inline = "intrinsic"
 
 [[test]]
 name = "exp_log"
+compiler_args = ["--module-root", "cases"]
 mode = "run"
 source = "exp_log.ska"
 variants = ["default", "optimization-none", "reachability-disabled"]
@@ -576,6 +577,59 @@ inline = "f64"
 name = "spoof_log_leaf"
 mode = "compile-fail"
 source = "spoof_log_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"
+
+[[test]]
+name = "roots_power"
+mode = "run"
+source = "roots_power.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "mpfr_qualification_ordered_special_cases_and_function_values"
+stdin = { file = "roots_power_input.txt" }
+
+[[test]]
+name = "roots_power_context"
+mode = "run"
+source = "roots_power_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "operand_snapshots_cleanup_statics_nesting_and_call_preservation"
+
+[[test]]
+name = "roots_power_probe"
+mode = "run"
+source = "roots_power_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "one_checked_runtime_call_per_dynamic_operation"
+
+[[test]]
+name = "private_power"
+mode = "compile-fail"
+source = "private_power.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_power_type"
+mode = "compile-fail"
+source = "wrong_power_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_hypot_leaf"
+mode = "compile-fail"
+source = "spoof_hypot_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"

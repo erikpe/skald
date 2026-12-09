@@ -170,6 +170,8 @@ fn binary_replacement(
         | MirBinaryOperation::SubtractF64
         | MirBinaryOperation::MultiplyF64
         | MirBinaryOperation::DivideF64
+        | MirBinaryOperation::HypotF64
+        | MirBinaryOperation::PowF64
         | MirBinaryOperation::RemTruncF64
         | MirBinaryOperation::RemainderNearestF64 => None,
     }
@@ -272,6 +274,7 @@ fn unary_replacement(
         | (MirUnaryOperation::Log2F64, _)
         | (MirUnaryOperation::Log10F64, _)
         | (MirUnaryOperation::Ln1pF64, _)
+        | (MirUnaryOperation::CbrtF64, _)
         | (MirUnaryOperation::SqrtF64, _)
         | (MirUnaryOperation::NegateF64, _)
         | (_, MirUnaryOperation::NegateF64)

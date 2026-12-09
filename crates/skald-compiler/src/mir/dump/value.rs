@@ -166,6 +166,7 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
             let operation = match operation {
                 MirUnaryOperation::NegateI64 => "neg.i64".to_owned(),
                 MirUnaryOperation::NegateF64 => "neg.f64".to_owned(),
+                MirUnaryOperation::CbrtF64 => "cbrt.f64".to_owned(),
                 MirUnaryOperation::SqrtF64 => "sqrt.f64".to_owned(),
                 MirUnaryOperation::ExpF64 => "exp.f64".to_owned(),
                 MirUnaryOperation::Exp2F64 => "exp2.f64".to_owned(),
@@ -200,6 +201,8 @@ pub(super) fn dump_rvalue(output: &mut String, rvalue: &MirRvalue) {
                 MirBinaryOperation::AddF64 => "add.f64".to_owned(),
                 MirBinaryOperation::SubtractF64 => "sub.f64".to_owned(),
                 MirBinaryOperation::MultiplyF64 => "mul.f64".to_owned(),
+                MirBinaryOperation::HypotF64 => "hypot.f64".to_owned(),
+                MirBinaryOperation::PowF64 => "pow.f64".to_owned(),
                 MirBinaryOperation::DivideF64 => "div.f64".to_owned(),
                 MirBinaryOperation::RemTruncF64 => "rem_trunc.f64".to_owned(),
                 MirBinaryOperation::RemainderNearestF64 => "remainder_nearest.f64".to_owned(),

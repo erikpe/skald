@@ -193,6 +193,9 @@ impl<'plan> Lowerer<'plan, '_> {
                 representation: self.representation(condition.activation)?,
             },
             MirRvalueKind::Unary { operation, operand } => match operation {
+                MirUnaryOperation::CbrtF64 => {
+                    self.math_call(RuntimeService::MathCbrt, &[*operand])?
+                }
                 MirUnaryOperation::ExpF64 => {
                     self.math_call(RuntimeService::MathExp, &[*operand])?
                 }
@@ -222,6 +225,12 @@ impl<'plan> Lowerer<'plan, '_> {
                 left,
                 right,
             } => match operation {
+                MirBinaryOperation::HypotF64 => {
+                    self.math_call(RuntimeService::MathHypot, &[*left, *right])?
+                }
+                MirBinaryOperation::PowF64 => {
+                    self.math_call(RuntimeService::MathPow, &[*left, *right])?
+                }
                 MirBinaryOperation::RemTruncF64 => {
                     self.math_call(RuntimeService::MathRemTrunc, &[*left, *right])?
                 }
@@ -266,7 +275,8 @@ fn unary(operation: MirUnaryOperation) -> Result<UnaryOperation, LowerError> {
         MirUnaryOperation::LogicalNotBool => UnaryOperation::LogicalNot,
         MirUnaryOperation::SqrtF64 => UnaryOperation::SquareRoot,
         MirUnaryOperation::BitwiseComplement(_) => UnaryOperation::Complement,
-        MirUnaryOperation::ExpF64
+        MirUnaryOperation::CbrtF64
+        | MirUnaryOperation::ExpF64
         | MirUnaryOperation::Exp2F64
         | MirUnaryOperation::ExpM1F64
         | MirUnaryOperation::LnF64
@@ -290,9 +300,10 @@ fn binary(operation: MirBinaryOperation) -> Result<BinaryOperation, LowerError> 
         | MirBinaryOperation::MultiplyU8
         | MirBinaryOperation::MultiplyF64 => BinaryOperation::Multiply,
         MirBinaryOperation::DivideF64 => BinaryOperation::FloatDivide,
-        MirBinaryOperation::RemTruncF64 | MirBinaryOperation::RemainderNearestF64 => {
-            return Err(PlanError::InvalidDomain.into())
-        }
+        MirBinaryOperation::HypotF64
+        | MirBinaryOperation::PowF64
+        | MirBinaryOperation::RemTruncF64
+        | MirBinaryOperation::RemainderNearestF64 => return Err(PlanError::InvalidDomain.into()),
         MirBinaryOperation::IntegerBitwise { operation, .. } => match operation {
             MirIntegerBitwiseOperation::And => BinaryOperation::And,
             MirIntegerBitwiseOperation::Or => BinaryOperation::Or,

@@ -389,3 +389,50 @@ fn exp_log_certification_requires_each_exact_leaf_and_original_operand() {
         }
     }
 }
+
+#[test]
+fn root_magnitude_and_power_forwarders_require_their_exact_leaf_and_binding_order() {
+    use crate::test_support::CANONICAL_MATH_SOURCE;
+    for (name, original, changed, intrinsic) in [
+        (
+            "cbrt",
+            "return _cbrt(x);",
+            "return _sqrt(x);",
+            Intrinsic::MathCbrt,
+        ),
+        (
+            "hypot",
+            "return _hypot(x, y);",
+            "return _hypot(y, x);",
+            Intrinsic::MathHypot,
+        ),
+        (
+            "pow",
+            "return _pow(base, exponent);",
+            "return _pow(exponent, base);",
+            Intrinsic::MathPow,
+        ),
+    ] {
+        for (body, expected) in [(original, Some(intrinsic)), (changed, None)] {
+            let source = CANONICAL_MATH_SOURCE.replace(original, body);
+            let (_workspace, graph) = load_module_sources_with_standard_library_overrides(
+                "app",
+                &[("app.ska", "import std::math; fn main()->i64{return 0;}")],
+                &[("std/math.ska", &source)],
+            );
+            let resolved = resolve_module_graph(&graph);
+            assert!(!resolved.has_errors(), "{:?}", resolved.diagnostics);
+            let wrapper = resolved
+                .program
+                .declarations
+                .iter()
+                .find(|f| f.name == name)
+                .unwrap();
+            assert_eq!(
+                certified_intrinsic(&resolved.program, wrapper.id),
+                expected,
+                "{name}: {body}"
+            );
+        }
+    }
+}

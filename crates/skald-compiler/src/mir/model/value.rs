@@ -373,6 +373,7 @@ pub enum MirUnaryOperation {
     NegateI64,
     NegateF64,
     SqrtF64,
+    CbrtF64,
     ExpF64,
     Exp2F64,
     ExpM1F64,
@@ -391,6 +392,7 @@ impl MirUnaryOperation {
             Self::NegateI64 => MirType::I64,
             Self::NegateF64
             | Self::SqrtF64
+            | Self::CbrtF64
             | Self::ExpF64
             | Self::Exp2F64
             | Self::ExpM1F64
@@ -423,6 +425,8 @@ pub enum MirBinaryOperation {
     SubtractF64,
     MultiplyF64,
     DivideF64,
+    HypotF64,
+    PowF64,
     RemTruncF64,
     RemainderNearestF64,
     IntegerBitwise {
@@ -441,6 +445,8 @@ impl MirBinaryOperation {
             | Self::SubtractF64
             | Self::MultiplyF64
             | Self::DivideF64
+            | Self::HypotF64
+            | Self::PowF64
             | Self::RemTruncF64
             | Self::RemainderNearestF64 => MirType::F64,
             Self::IntegerBitwise { operand, .. } => operand.operand_type(),

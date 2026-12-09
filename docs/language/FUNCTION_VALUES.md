@@ -235,3 +235,7 @@ The complete exponential/logarithmic family (`exp`, `exp2`, `exp_m1`, `ln`, `log
 `log10`, `ln_1p`) supports `fn(f64) -> f64`. Certified direct forwarding uses one
 checked runtime call; function values execute the ordinary wrapper body. Changed
 canonical bodies keep their source effects in both forms.
+
+`std::math::cbrt` supports `fn(f64) -> f64`; `hypot` and floating `pow` support
+`fn(f64, f64) -> f64`. Both direct and function-value calls preserve the specified
+special-case ordering. Only unchanged canonical forwarders bypass public bodies.

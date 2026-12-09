@@ -1,0 +1,20 @@
+// Shared source-observation policy for retained independent numerical fixtures.
+import std::f64 as f;
+from std::str import Str;
+from std::test import assert_eq_u64, assert_true;
+
+public fn check_number(actual: f64, ref expected_text: Str, budget: u64) -> unit {
+    if (expected_text == "nan") { assert_true(f::is_nan(actual)); return; }
+    var expected: u64 = expected_text.to_u64()!;
+    var bits: u64 = f::to_bits(actual);
+    var magnitude: u64 = expected & 0x7fffffffffffffffu;
+    if (budget == 0u || magnitude == 0u || magnitude == 0x7ff0000000000000u) {
+        assert_eq_u64(bits, expected);
+        return;
+    }
+    assert_true(f::is_finite(actual) && !f::is_zero(actual));
+    assert_eq_u64(bits >> 63u, expected >> 63u);
+    var distance: u64 = bits - expected;
+    if (bits < expected) { distance = expected - bits; }
+    assert_true(distance <= budget);
+}

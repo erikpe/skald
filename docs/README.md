@@ -208,6 +208,6 @@ a CI configuration.
 
 The frozen [standard scalar math contract](language/MATH.md) defines the accepted
 math API and numerical policies; constants, inline result classes, `abs`,
-sign/selection/clamp, rounding/fract, native sqrt, fused multiply-add, exact floating remainders, binary decomposition/scaling, exponentials/logarithms and binary64 representation
+sign/selection/clamp, rounding/fract, native sqrt, fused multiply-add, exact floating remainders, binary decomposition/scaling, exponentials/logarithms, real roots/magnitude/power and binary64 representation
 helpers are implemented. Other
 numerical functions remain pending.

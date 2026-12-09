@@ -133,6 +133,9 @@ double ska_rt_math_ln(double x);
 double ska_rt_math_log2(double x);
 double ska_rt_math_log10(double x);
 double ska_rt_math_ln_1p(double x);
+double ska_rt_math_cbrt(double x);
+double ska_rt_math_hypot(double x, double y);
+double ska_rt_math_pow(double base, double exponent);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -151,7 +154,18 @@ there is no C aggregate return or pointer-output export. Exponential/logarithmic
 `log10` and `log1p`, respectively. Domain/pole/overflow behavior follows the
 [source numerical contract](../language/MATH.md#exponentials-logarithms-and-real-powers),
 without a source-visible error code or numerical-domain report. The small-argument
-operations use their dedicated libm functions. All adapters use primitive
+operations use their dedicated libm functions. Cube root uses C `cbrt`, preserving
+signed zero/infinity. The magnitude adapter handles infinity before NaN, then
+uses C `hypot` to avoid premature intermediate square overflow/underflow.
+
+Floating power resolves zero-exponent/+1 identities, -1/infinite-exponent
+identity, NaNs, infinite exponents, zero/infinite bases and negative finite domains
+in the specified order. A private finite-exponent classifier uses `memcpy` into
+`uint64_t`, bounded exponent/significand shifts and no floating-to-integer cast.
+Values at least `2^53` are even; remaining integer parity controls the result sign.
+C `pow` evaluates the positive magnitude and the adapter applies that sign,
+including for final zero/infinity results. These helpers are private to the C
+math owner and add no exported bit-classification ABI. All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual
 underflow apply. NaN encodings and hidden host errno/floating status are not source
