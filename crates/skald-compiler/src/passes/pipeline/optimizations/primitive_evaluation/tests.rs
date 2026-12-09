@@ -1171,6 +1171,9 @@ fn root_magnitude_and_power_stay_executable_with_constant_operands() {
 #[test]
 fn trigonometry_stays_executable_for_all_constant_classes() {
     for operation in [
+        MirUnaryOperation::AsinF64,
+        MirUnaryOperation::AcosF64,
+        MirUnaryOperation::AtanF64,
         MirUnaryOperation::SinF64,
         MirUnaryOperation::CosF64,
         MirUnaryOperation::TanF64,
@@ -1195,5 +1198,30 @@ fn trigonometry_stays_executable_for_all_constant_classes() {
                 PrimitiveEvaluation::Unsupported
             );
         }
+    }
+}
+
+#[test]
+fn atan2_stays_executable_for_branch_cuts_and_ordinary_values() {
+    for bits in [
+        0,
+        0x8000000000000000,
+        1,
+        0x3ff0000000000000,
+        0x7fefffffffffffff,
+        0x7ff0000000000000,
+        0x7ff0000000000001,
+    ] {
+        assert_eq!(
+            evaluate_rvalue(
+                &MirRvalueKind::Binary {
+                    operation: MirBinaryOperation::Atan2F64,
+                    left: value(0),
+                    right: value(1),
+                },
+                |_| Some(PrimitiveConstant::F64Bits(bits))
+            ),
+            PrimitiveEvaluation::Unsupported
+        );
     }
 }

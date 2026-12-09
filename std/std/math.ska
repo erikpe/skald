@@ -222,3 +222,13 @@ public fn sin_cos(x: f64) -> SinCos { return SinCos(sin(x), cos(x)); }
 // Independently rounded mathematical pi/180 and 180/pi; exactly one multiply.
 public fn to_radians(x: f64) -> f64 { return x * from_bits(0x3f91df46a2529d39u); }
 public fn to_degrees(x: f64) -> f64 { return x * from_bits(0x404ca5dc1a63c1f8u); }
+
+// Principal inverse angles in radians; atan2 takes y before x.
+intrinsic fn _asin(x: f64) -> f64;
+public fn asin(x: f64) -> f64 { return _asin(x); }
+intrinsic fn _acos(x: f64) -> f64;
+public fn acos(x: f64) -> f64 { return _acos(x); }
+intrinsic fn _atan(x: f64) -> f64;
+public fn atan(x: f64) -> f64 { return _atan(x); }
+intrinsic fn _atan2(y: f64, x: f64) -> f64;
+public fn atan2(y: f64, x: f64) -> f64 { return _atan2(y, x); }

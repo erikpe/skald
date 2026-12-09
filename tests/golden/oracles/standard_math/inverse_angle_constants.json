@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "oracle": {
+    "library": "MPFR",
+    "version": "4.2.1",
+    "rounding": "nearest-ties-even binary64 conversion of directed endpoints"
+  },
+  "angles": {
+    "pi": {
+      "expression": [
+        "pi"
+      ],
+      "expected": "400921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "400921fb54442d18",
+        "upper_bits": "400921fb54442d18"
+      }
+    },
+    "half_pi": {
+      "expression": [
+        "div",
+        [
+          "pi"
+        ],
+        "4000000000000000"
+      ],
+      "expected": "3ff921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3ff921fb54442d18",
+        "upper_bits": "3ff921fb54442d18"
+      }
+    },
+    "quarter_pi": {
+      "expression": [
+        "div",
+        [
+          "pi"
+        ],
+        "4010000000000000"
+      ],
+      "expected": "3fe921fb54442d18",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "3fe921fb54442d18",
+        "upper_bits": "3fe921fb54442d18"
+      }
+    },
+    "three_quarter_pi": {
+      "expression": [
+        "mul",
+        [
+          "pi"
+        ],
+        "3fe8000000000000"
+      ],
+      "expected": "4002d97c7f3321d2",
+      "certificate": {
+        "precision": 128,
+        "lower_bits": "4002d97c7f3321d2",
+        "upper_bits": "4002d97c7f3321d2"
+      }
+    }
+  }
+}

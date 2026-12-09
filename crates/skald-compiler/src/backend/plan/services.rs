@@ -27,12 +27,16 @@ pub(in crate::backend) fn service_signature(service: RuntimeService) -> Signatur
             (&[I64, DataAddress, U64], ReturnShape::Scalar(I64))
         }
         RuntimeService::IoClose => (&[I64], ReturnShape::Scalar(I64)),
-        RuntimeService::MathHypot
+        RuntimeService::MathAtan2
+        | RuntimeService::MathHypot
         | RuntimeService::MathPow
         | RuntimeService::MathRemTrunc
         | RuntimeService::MathRemainderNearest => (&[F64, F64], ReturnShape::Scalar(F64)),
         RuntimeService::MathScalePow2 => (&[F64, I64], ReturnShape::Scalar(F64)),
-        RuntimeService::MathSin
+        RuntimeService::MathAsin
+        | RuntimeService::MathAcos
+        | RuntimeService::MathAtan
+        | RuntimeService::MathSin
         | RuntimeService::MathCos
         | RuntimeService::MathTan
         | RuntimeService::MathCbrt
@@ -88,8 +92,12 @@ pub(in crate::backend) fn service_effects<O: Copy + Ord>(service: RuntimeService
         RuntimeService::IoStandardHandle | RuntimeService::IoClose => {
             Effects::new([Call, HardTrap])
         }
-        RuntimeService::MathHypot
+        RuntimeService::MathAtan2
+        | RuntimeService::MathHypot
         | RuntimeService::MathPow
+        | RuntimeService::MathAsin
+        | RuntimeService::MathAcos
+        | RuntimeService::MathAtan
         | RuntimeService::MathSin
         | RuntimeService::MathCos
         | RuntimeService::MathTan

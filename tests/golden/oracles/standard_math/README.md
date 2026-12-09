@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 7,338 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 10,614 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -254,3 +254,21 @@ record and component/factor data. Native capture uses `--observe-trigonometry`
 through the shared qualification owner and leaves earlier family digests valid.
 The ordinary C and source gates replay all frozen four-step and exact composition
 policies. There is no C `sincos` dependency or source-to-source oracle.
+
+`inverse_angles.py` adds 3,276 records for asin/acos/atan/atan2. Bit definitions
+own domains, zero signs, endpoints and every signed zero/infinity quadrant;
+flat exact-finite MPFR primitives own the remaining mathematical targets.
+Inputs include endpoint neighbors, dyadic samples across [-1,1], broad exponents,
+unbalanced atan2 ratios in both orders, signaling/quiet NaNs and deterministic
+samples (seed 1414). No native libm result supplies an expectation.
+`inverse_angle_constants.json` independently certifies mathematical pi, pi/2,
+pi/4 and 3*pi/4; regeneration rejects changes to the chosen adapter constants.
+
+The C harness and source consumer independently enforce principal ranges and
+atan2 result signs in addition to the four-step/classification checks. Native
+capture uses `--observe-inverse-angles`; `qualify_inverse_angles.py` layers
+range replay over the shared qualification machinery. A negative replay test
+rejects a one-step escape above atan's upper endpoint even though the accuracy
+budget alone would accept it. [Family evidence](INVERSE_ANGLES_QUALIFICATION.md)
+retains observations, provenance and replay instructions. Earlier family digests
+remain valid; ordinary retained-data checks do not load MPFR.

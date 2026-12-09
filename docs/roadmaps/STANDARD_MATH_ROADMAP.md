@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M13 complete; M14 is next.
+Status: in progress; M00–M14 complete; M15 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -113,7 +113,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M11 — Exponentials and logarithms
 - [x] M12 — Real roots, magnitude and floating powers
 - [x] M13 — Trigonometry, paired results and angle conversion
-- [ ] M14 — Inverse trigonometry and branch cuts
+- [x] M14 — Inverse trigonometry and branch cuts
 - [ ] M15 — Hyperbolic and inverse hyperbolic functions
 - [ ] M16 — Error functions and complementary tails
 - [ ] M17 — Specified integer exponentiation
@@ -998,10 +998,10 @@ findings retain their recorded scope. Committing remains manual.
 
 **Purpose:** make principal ranges and signed branch-cut behavior explicit.
 
-- [ ] Add `asin`, `acos`, `atan` and `atan2(y,x)` through qualified adapters.
-- [ ] Normalize only where required for frozen special angular constants and
+- [x] Add `asin`, `acos`, `atan` and `atan2(y,x)` through qualified adapters.
+- [x] Normalize only where required for frozen special angular constants and
   zero signs; preserve argument order and principal ranges.
-- [ ] Add complete sign/quadrant/domain fixtures and family qualification;
+- [x] Add complete sign/quadrant/domain fixtures and family qualification;
   update exports and inverse-angle documentation.
 
 **Tests:** every signed-zero/infinity atan2 quadrant, endpoints and adjacent
@@ -1010,6 +1010,57 @@ range cases and direct/function-value argument order.
 
 **Exit criteria:** no branch-cut result or argument-order choice is delegated
 implicitly to an unchecked native convention.
+
+M14 completion evidence (2026-12-09; task baseline `cb0a7bb1`, committed
+M13; current changes awaiting manual commit): four private scalar leaves have
+exact by-value signatures, distinct typed unary/binary HIR/MIR operations and
+ordinary addressable public wrappers. Atan2 retains y as its left/first operand
+and x as its right/second operand. Existing evaluation snapshots, verification,
+identity traversal, static/retention analysis and liveness apply. Forwarder
+certification requires the matching leaf and each original binding in order;
+changed bodies retain ordinary effects. Constant evaluation, floating CSE and
+algebraic rewriting leave the native operations executable.
+
+Strict C adapters own NaN precedence, domains, signed zeros, asin/acos endpoints,
+atan infinities and every atan2 zero/infinity axis and quadrant. Frozen angular
+results use independently nearest-rounded mathematical pi, pi/2, pi/4 and
+3*pi/4, with separately retained directed certificates. Ordinary finite inputs
+call the corresponding libm function; atan2 receives both operands directly.
+There is no intermediate division, general range clamping or rounded-pi
+composition. Checked runtime calls retain scalar ABI types, only the call effect
+and full caller-clobber handling. Exact exports, strict builtin-disable flags,
+build dependencies and pre-math version-9 compatibility/artifact-preservation
+tests extend additively to all twenty-one adapters; ABI version 9 is unchanged.
+
+Independent recipes add 3,276 records: 2,678 directed MPFR enclosures and 598
+bit-definition cases. All 7,338 earlier records are unchanged, and earlier family
+digests still validate. The complete reference corpus contains 10,614 records.
+The [inverse-angle qualification](../../tests/golden/oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md)
+retains all native observations, host/libc/compiler/flags provenance, exact
+angular constants and separate principal-range/sign replay. On the recorded
+glibc 2.39 / GCC 13.3 host, worst finite error is zero steps for asin/atan and
+one step for acos/atan2, with no classification, sign, accuracy or range failures.
+The four-step limit is unchanged. A replay regression rejects an atan result one
+step beyond its upper endpoint despite satisfying the accuracy budget.
+
+Source consumers check the complete family through direct and function-value
+calls in both MIR profiles and with reachability disabled. Context cases cover
+y-before-x evaluation, optional later-operand control flow, static initialization,
+managed temporary cleanup, nesting, live values across native calls and effectful
+lookalikes. Replacement-provider tests preserve changed wrapper effects in both
+call forms. Malformed/private/spoofed leaves and corrupted unary/result/both
+binary operand types are rejected. Emitted probes in both MIR profiles contain
+exactly four adapter calls with no wrapper/allocator call, intermediate division,
+integer conversion or x87 approximation. Runtime object inspection retains all
+four intended libm references. Shared classification/distance checks are reused;
+range replay remains specific to inverse angles. No temporary scaffold or new
+independent discovery remains; existing deferred findings retain their scope.
+
+Validation: `make check` passed with 3,341 compiler unit tests and 1,642 golden
+leaves, including 165 math leaves and no stage failures or cancellations.
+`make msrv-check`, all 44 reference-tool tests, strict runtime build/export
+checks, documentation validation, formatting and whitespace checks pass.
+Committing remains manual; M15 is next.
 
 ### M15 — Hyperbolic and inverse hyperbolic functions
 

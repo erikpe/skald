@@ -231,6 +231,14 @@ signatures and distinct typed unary operations. Ordinary `sin_cos` composes the
 public scalar functions and constructs `SinCos` inline; angle conversions use
 one ordinary multiplication by fixed factor bits. These compositions introduce
 no new aggregate intrinsic, foreign pointer-output ABI or primitive method lookup.
+
+Private `std::math::_asin`, `_acos` and `_atan` use exact by-value `f64 -> f64`
+signatures; `_atan2(y: f64, x: f64) -> f64` preserves that binding order through
+a typed binary operation and checked pure runtime call. Only these canonical
+leaves gain intrinsic semantics. Public inverse-angle wrappers are ordinary,
+addressable functions; direct certification requires their exact leaf and
+unchanged original bindings, including y before x.
+
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

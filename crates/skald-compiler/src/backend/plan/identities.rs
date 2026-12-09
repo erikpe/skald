@@ -93,6 +93,10 @@ pub(in crate::backend) enum RuntimeService {
     MathSin,
     MathCos,
     MathTan,
+    MathAsin,
+    MathAcos,
+    MathAtan,
+    MathAtan2,
 
     MathHypot,
     MathPow,

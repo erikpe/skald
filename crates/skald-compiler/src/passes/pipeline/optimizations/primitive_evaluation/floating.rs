@@ -32,7 +32,8 @@ pub(super) fn evaluate_binary(
         MirBinaryOperation::SubtractF64 => left.subtract(right),
         MirBinaryOperation::MultiplyF64 => left.multiply(right),
         MirBinaryOperation::DivideF64 => left.divide(right),
-        MirBinaryOperation::HypotF64
+        MirBinaryOperation::Atan2F64
+        | MirBinaryOperation::HypotF64
         | MirBinaryOperation::PowF64
         | MirBinaryOperation::RemTruncF64
         | MirBinaryOperation::RemainderNearestF64

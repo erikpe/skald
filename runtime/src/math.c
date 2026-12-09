@@ -158,3 +158,72 @@ double ska_rt_math_tan(double x) {
     }
     return tan(x);
 }
+
+/* Independently nearest-rounded mathematical angles, not arithmetic on an
+   already rounded pi. Hexadecimal literals specify the exact binary64 values. */
+static const double math_pi = 0x1.921fb54442d18p+1;
+static const double math_half_pi = 0x1.921fb54442d18p+0;
+static const double math_quarter_pi = 0x1.921fb54442d18p-1;
+static const double math_three_quarter_pi = 0x1.2d97c7f3321d2p+1;
+
+double ska_rt_math_asin(double x) {
+    if (isnan(x) || fabs(x) > 1.0) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return x;
+    }
+    if (fabs(x) == 1.0) {
+        return copysign(math_half_pi, x);
+    }
+    return asin(x);
+}
+
+double ska_rt_math_acos(double x) {
+    if (isnan(x) || fabs(x) > 1.0) {
+        return NAN;
+    }
+    if (x == 1.0) {
+        return 0.0;
+    }
+    if (x == -1.0) {
+        return math_pi;
+    }
+    return acos(x);
+}
+
+double ska_rt_math_atan(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return x;
+    }
+    if (isinf(x)) {
+        return copysign(math_half_pi, x);
+    }
+    return atan(x);
+}
+
+double ska_rt_math_atan2(double y, double x) {
+    if (isnan(y) || isnan(x)) {
+        return NAN;
+    }
+    if (y == 0.0) {
+        return signbit(x) ? copysign(math_pi, y) : y;
+    }
+    if (x == 0.0) {
+        return copysign(math_half_pi, y);
+    }
+    if (isinf(y)) {
+        double angle = math_half_pi;
+        if (isinf(x)) {
+            angle = signbit(x) ? math_three_quarter_pi : math_quarter_pi;
+        }
+        return copysign(angle, y);
+    }
+    if (isinf(x)) {
+        return copysign(signbit(x) ? math_pi : 0.0, y);
+    }
+    return atan2(y, x);
+}

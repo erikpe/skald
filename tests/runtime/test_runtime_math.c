@@ -10,6 +10,7 @@
 #include "exp_log_reference_cases.h"
 #include "roots_power_reference_cases.h"
 #include "trigonometry_reference_cases.h"
+#include "inverse_angles_reference_cases.h"
 
 static double from_bits(uint64_t bits) {
     double value;
@@ -49,7 +50,8 @@ int main(int argc, char** argv) {
     int observe = argc == 2 && strcmp(argv[1], "--observe-exp-log") == 0;
     int observe_roots_power = argc == 2 && strcmp(argv[1], "--observe-roots-power") == 0;
     int observe_trigonometry = argc == 2 && strcmp(argv[1], "--observe-trigonometry") == 0;
-    assert(argc == 1 || observe || observe_roots_power || observe_trigonometry);
+    int observe_inverse_angles = argc == 2 && strcmp(argv[1], "--observe-inverse-angles") == 0;
+    assert(argc == 1 || observe || observe_roots_power || observe_trigonometry || observe_inverse_angles);
     for (size_t i = 0; i < sizeof(fma_cases) / sizeof(fma_cases[0]); ++i) {
         const struct FmaCase* test = &fma_cases[i];
         check_result(ska_rt_math_fma(from_bits(test->x), from_bits(test->y), from_bits(test->z)),
@@ -85,6 +87,21 @@ int main(int argc, char** argv) {
         uint64_t actual = to_bits(test->function(from_bits(test->input)));
         check_qualified_result(actual, test->expected, test->budget, test->nan);
         if (observe_trigonometry) { printf("%zu|%016" PRIx64 "\n", i, actual); }
+    }
+    for (size_t i = 0; i < sizeof(inverse_angles_cases) / sizeof(inverse_angles_cases[0]); ++i) {
+        const struct InverseAnglesCase* test = &inverse_angles_cases[i];
+        double first = from_bits(test->first);
+        double second = from_bits(test->second);
+        double result = test->unary != NULL ? test->unary(first) : test->binary(first, second);
+        uint64_t actual = to_bits(result);
+        check_qualified_result(actual, test->expected, test->budget, test->nan);
+        if (!test->nan) {
+            double bound = from_bits(test->operation == 1 || test->operation == 3
+                ? UINT64_C(0x400921fb54442d18) : UINT64_C(0x3ff921fb54442d18));
+            assert(result <= bound && result >= (test->operation == 1 ? 0.0 : -bound));
+            if (test->operation == 3) { assert((actual >> 63) == (test->first >> 63)); }
+        }
+        if (observe_inverse_angles) { printf("%zu|%016" PRIx64 "\n", i, actual); }
     }
     /* Ordinary arithmetic remains a two-rounding operation. */
     volatile double x = from_bits(UINT64_C(0x3ff0000000000001));

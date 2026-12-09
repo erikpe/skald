@@ -223,3 +223,22 @@ no other floating arithmetic and no runtime/wrapper/helper call in the canonical
 library. The source probe callers themselves keep ordinary calls to compositions.
 The [qualification record](../oracles/standard_math/TRIGONOMETRY_QUALIFICATION.md)
 owns native observations, paired certificates and factor provenance.
+
+Inverse trigonometry consumes 3,276 independent records (2,678 directed MPFR
+cases and 598 definition cases) for asin/acos/atan/atan2. Direct/function-value
+calls run in three profiles. Endpoint/domain neighbors, signed zeros/infinities,
+all atan2 quadrants, NaN precedence, broad finite exponents and unbalanced ratios
+exercise four-step accuracy and exact special cases. Principal ranges and atan2
+result signs are checked separately, including underflowed signed zeros.
+Context and replacement-provider cases retain argument order, optional later
+control flow, static initialization, managed cleanup, live values across calls
+and ordinary wrapper/lookalike effects. Negative cases cover private, wrong-type
+and manufactured leaves.
+
+Emit `inverse_angles_probe.ska` under either profile. Its dynamic scalar function
+must contain exactly one call to each of `ska_rt_math_asin`, `_acos`, `_atan` and
+`_atan2`, with no public-wrapper/allocator call, intermediate division, integer
+conversion or inline x87 approximation. Atan2 receives y in XMM0 and x in XMM1.
+The [qualification record](../oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md)
+owns native observations, independently certified angular constants and range
+replay alongside the common classification/distance checker.

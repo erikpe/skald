@@ -139,6 +139,10 @@ double ska_rt_math_pow(double base, double exponent);
 double ska_rt_math_sin(double x);
 double ska_rt_math_cos(double x);
 double ska_rt_math_tan(double x);
+double ska_rt_math_asin(double x);
+double ska_rt_math_acos(double x);
+double ska_rt_math_atan(double x);
+double ska_rt_math_atan2(double y, double x);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -173,7 +177,14 @@ adapters preserve sine/tangent zero signs, return one for cosine of either zero,
 return numerical NaN for nonfinite inputs, and call C `sin`/`cos`/`tan` for finite
 range reduction. There is no `sincos` dependency or paired C export: source code
 constructs inline `SinCos` from two scalar calls. Angle conversions are ordinary
-source multiplications with no runtime export. All adapters use primitive
+source multiplications with no runtime export. Inverse-angle adapters explicitly
+classify NaNs/domains and preserve zero signs. They normalize asin/acos endpoints,
+atan infinities and every zero/infinity atan2 quadrant using independently rounded
+binary64 pi (`400921fb54442d18`), pi/2 (`3ff921fb54442d18`), pi/4
+(`3fe921fb54442d18`) and 3*pi/4 (`4002d97c7f3321d2`). Ordinary finite cases
+call C asin/acos/atan/atan2; atan2 receives y then x without an intermediate ratio.
+Separate principal-range/sign checks accompany finite four-step qualification.
+All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual
 underflow apply. NaN encodings and hidden host errno/floating status are not source

@@ -5,7 +5,7 @@ owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
 family, real cube root, safe magnitude, floating real power, forward trigonometry,
-paired sine/cosine and angle conversions are implemented.
+paired sine/cosine, angle conversions and inverse trigonometry are implemented.
 Other numerical families remain unavailable.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
@@ -441,10 +441,12 @@ and neighbors of rounded angular constants. No x87 approximation sequence is use
 
 `asin` has range `[-pi/2, pi/2]`, preserves signed zero and rejects values
 outside `[-1,1]` with NaN. `acos` has range `[0,pi]`, maps +1 to positive zero
-and -1 to rounded pi, and rejects values outside that interval. `atan` preserves
-signed zero and maps either infinity to signed rounded pi/2.
+and -1 to rounded pi, and rejects inputs outside `[-1,1]`. `atan` has range
+`[-pi/2, pi/2]`, preserves signed zero and maps either infinity to signed rounded pi/2.
+Range endpoints here are the independently rounded binary64 angular constants.
 
-`atan2(y,x)` uses signs to choose the quadrant. Its branch cuts are explicit:
+`atan2(y,x)` uses signs to choose the quadrant in `[-pi, pi]`, with result sign
+matching `y` (including zero). Its branch cuts are explicit:
 
 | Inputs | Result |
 | --- | --- |
@@ -462,6 +464,17 @@ Special angular results use independently nearest-rounded mathematical
 constants. The [native atan2 interface](https://man7.org/linux/man-pages/man3/atan2.3.html)
 supports this argument order and branch-cut model; adapter tests must cover all
 sign combinations rather than just ordinary quadrants.
+
+All four inverse functions are implemented through strict scalar adapters.
+`asin` endpoints, `acos` endpoints, `atan` infinities and all zero/infinity
+`atan2` axes and quadrants are normalized explicitly, with NaN precedence.
+Ordinary finite inputs use the corresponding libm function; `atan2` receives
+`y` then `x` directly, without dividing first. There is no general clamping or
+rounded-pi composition. Certified direct and ordinary function-value calls
+preserve argument evaluation order and changed wrapper effects.
+The [inverse-angle qualification](../../tests/golden/oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md)
+retains four-step finite evidence, independently rounded pi, pi/2, pi/4 and
+3*pi/4 certificates, and separate principal-range/sign checks.
 
 `sin_cos` has the corresponding sine/cosine contracts for each field. It need
 not be bit-identical to two separate libm calls, nor satisfy a rounded

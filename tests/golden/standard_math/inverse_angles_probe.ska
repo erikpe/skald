@@ -1,0 +1,4 @@
+import std::math as m;
+from std::f64 import to_bits;
+fn scalar(y: f64, x: f64) -> f64 { return m::asin(y) + m::acos(x) + m::atan(y) + m::atan2(y, x); }
+fn main() -> i64 { if (to_bits(scalar(0.0, 1.0)) != 0u) { return 1; } return 0; }

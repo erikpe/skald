@@ -132,6 +132,30 @@ pub(super) fn validate(
             },
         );
     }
+    for (name, intrinsic, parameters) in [
+        ("asin", Intrinsic::MathAsin, &[ResolvedTypeKind::F64][..]),
+        ("acos", Intrinsic::MathAcos, &[ResolvedTypeKind::F64][..]),
+        ("atan", Intrinsic::MathAtan, &[ResolvedTypeKind::F64][..]),
+        (
+            "atan2",
+            Intrinsic::MathAtan2,
+            &[ResolvedTypeKind::F64, ResolvedTypeKind::F64][..],
+        ),
+    ] {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name,
+                intrinsic,
+                parameters,
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
     for op in MathRounding::ALL {
         validate_leaf(
             modules,

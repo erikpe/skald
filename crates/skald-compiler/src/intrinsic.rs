@@ -16,6 +16,10 @@ pub enum Intrinsic {
     MathSin,
     MathCos,
     MathTan,
+    MathAsin,
+    MathAcos,
+    MathAtan,
+    MathAtan2,
 
     MathHypot,
     MathPow,

@@ -293,3 +293,10 @@ adapter. The [angular contract](../docs/language/MATH.md#trigonometry-inverse-fu
 and [qualification evidence](../tests/golden/oracles/standard_math/TRIGONOMETRY_QUALIFICATION.md)
 cover special signs/classes, huge range reduction, component accuracy and exact
 conversion composition. Rounded pi is not treated as an exact trigonometric root.
+
+`std::math::asin`, `acos`, `atan` and `atan2(y, x)` return principal angles in
+radians. Strict adapters own domains, signed zeros, endpoint angles and all
+zero/infinity branch cuts. Finite inputs use the corresponding qualified libm
+operation without a preliminary ratio. Direct and function-value calls preserve
+source argument order and wrapper effects. See the [angular contract](../docs/language/MATH.md#trigonometry-inverse-functions-and-angle-units)
+and [retained inverse-angle evidence](../tests/golden/oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md).

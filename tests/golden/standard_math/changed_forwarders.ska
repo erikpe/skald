@@ -142,5 +142,26 @@ fn main() -> i64 {
     if (floating::to_bits(result) != 0x8000000000000000u) { return 61; }
     if (floating::Effects.calls != conversion_before + 8) { return 63; }
     if (math::Effects.calls != 22222277) { return 62; }
+    var asin_value: fn(f64) -> f64 = math::asin;
+    result = math::asin(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 64; }
+    result = asin_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 65; }
+    var acos_value: fn(f64) -> f64 = math::acos;
+    result = math::acos(1.0);
+    if (floating::to_bits(result) != 0u) { return 66; }
+    result = acos_value(1.0);
+    if (floating::to_bits(result) != 0u) { return 67; }
+    var atan_value: fn(f64) -> f64 = math::atan;
+    result = math::atan(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 68; }
+    result = atan_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 69; }
+    var atan2_value: fn(f64, f64) -> f64 = math::atan2;
+    result = math::atan2(-0.0, -1.0);
+    if (floating::to_bits(result) != 0xc00921fb54442d18u) { return 70; }
+    result = atan2_value(-0.0, -1.0);
+    if (floating::to_bits(result) != 0xc00921fb54442d18u) { return 71; }
+    if (math::Effects.calls != 22222285) { return 72; }
     return 0;
 }

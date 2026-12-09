@@ -245,3 +245,9 @@ special-case ordering. Only unchanged canonical forwarders bypass public bodies.
 inline result destinations. Scalar trig forwarders can bypass unchanged public
 bodies. The paired function and conversion compositions keep ordinary bodies and
 calls, preserving custom wrapper/helper effects and single argument evaluation.
+
+`std::math::asin`, `acos` and `atan` support `fn(f64) -> f64`; `atan2` supports
+`fn(f64, f64) -> f64`, with y evaluated before x. Both forms retain the domains,
+principal ranges and signed branch cuts in the [angular contract](MATH.md#trigonometry-inverse-functions-and-angle-units).
+Only unchanged canonical forwarding bodies bypass public calls; modified bodies
+retain their effects in direct and function-value calls.

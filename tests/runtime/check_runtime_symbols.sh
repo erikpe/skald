@@ -17,6 +17,10 @@ ska_rt_io_open
 ska_rt_io_read
 ska_rt_io_standard_handle
 ska_rt_io_write
+ska_rt_math_acos
+ska_rt_math_asin
+ska_rt_math_atan
+ska_rt_math_atan2
 ska_rt_math_cbrt
 ska_rt_math_cos
 ska_rt_math_exp

@@ -72,10 +72,10 @@ class Oracle:
         self.lib.mpfr_get_version.argtypes = []
         self.lib.mpfr_get_version.restype = C.c_char_p
         self.version = self.lib.mpfr_get_version().decode()
-        for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'cbrt', 'erf', 'erfc'):
+        for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'cbrt', 'erf', 'erfc'):
             fn = getattr(self.lib, 'mpfr_' + name)
             fn.argtypes = [ptr, C.c_int] if name == 'const_pi' else [ptr, ptr, C.c_int]
-        for name in ('div', 'mul', 'hypot', 'pow'):
+        for name in ('div', 'mul', 'hypot', 'pow', 'atan2'):
             getattr(self.lib, 'mpfr_' + name).argtypes = [ptr, ptr, ptr, C.c_int]
 
     def evaluate(self, expression, precision, rounding):
@@ -104,12 +104,12 @@ class Oracle:
                 self.lib.mpfr_clear(C.byref(child))
 
     def evaluate_unary(self, operation, input_bits, precision, rounding):
-        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan'}:
+        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan'}:
             raise ValueError('unsupported unary MPFR operation')
         return self._evaluate_flat(operation, [input_bits], precision, rounding)
 
     def evaluate_binary(self, operation, input_bits, precision, rounding):
-        if operation not in {'hypot', 'pow'} or len(input_bits) != 2:
+        if operation not in {'hypot', 'pow', 'atan2'} or len(input_bits) != 2:
             raise ValueError('unsupported binary MPFR operation/arity')
         return self._evaluate_flat(operation, input_bits, precision, rounding)
 
@@ -227,6 +227,15 @@ def generate():
         factors[name] = dict(expression=factor['expression'], expected=certificate['lower_bits'], certificate=certificate)
     (ROOT / 'angle_factors.json').write_text(json.dumps(dict(schema=1, oracle=corpus['oracle'], factors=factors), indent=2) + '\n')
     write_trigonometry_consumers(corpus)
+    from inverse_angles import ANGLES, write_consumers as write_inverse_angle_consumers
+    angles = {}
+    for name, angle in ANGLES.items():
+        certificate = oracle.certify(angle['expression'])
+        if certificate['lower_bits'] != f'{angle["bits"]:016x}':
+            raise ValueError('angular constant requires source/design review')
+        angles[name] = dict(expression=angle['expression'], expected=certificate['lower_bits'], certificate=certificate)
+    (ROOT / 'inverse_angle_constants.json').write_text(json.dumps(dict(schema=1, oracle=corpus['oracle'], angles=angles), indent=2) + '\n')
+    write_inverse_angle_consumers(corpus)
     write_remainder_consumers()
 
 

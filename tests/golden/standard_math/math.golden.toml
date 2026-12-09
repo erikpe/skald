@@ -708,3 +708,56 @@ source = "spoof_trig_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "inverse_angles"
+mode = "run"
+source = "inverse_angles.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "mpfr_domains_branch_cuts_principal_ranges_and_function_values"
+stdin = { file = "inverse_angles_input.txt" }
+
+[[test]]
+name = "inverse_angles_context"
+mode = "run"
+source = "inverse_angles_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "evaluation_order_cleanup_and_checked_calls"
+
+[[test]]
+name = "inverse_angles_probe"
+mode = "run"
+source = "inverse_angles_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "evaluation_order_cleanup_and_checked_calls"
+
+[[test]]
+name = "private_inverse_angle"
+mode = "compile-fail"
+source = "private_inverse_angle.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_inverse_angle_type"
+mode = "compile-fail"
+source = "wrong_inverse_angle_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_inverse_angle_leaf"
+mode = "compile-fail"
+source = "spoof_inverse_angle_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

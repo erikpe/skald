@@ -193,6 +193,16 @@ impl<'plan> Lowerer<'plan, '_> {
                 representation: self.representation(condition.activation)?,
             },
             MirRvalueKind::Unary { operation, operand } => match operation {
+                MirUnaryOperation::AsinF64 => {
+                    self.math_call(RuntimeService::MathAsin, &[*operand])?
+                }
+                MirUnaryOperation::AcosF64 => {
+                    self.math_call(RuntimeService::MathAcos, &[*operand])?
+                }
+                MirUnaryOperation::AtanF64 => {
+                    self.math_call(RuntimeService::MathAtan, &[*operand])?
+                }
+
                 MirUnaryOperation::SinF64 => {
                     self.math_call(RuntimeService::MathSin, &[*operand])?
                 }
@@ -235,6 +245,9 @@ impl<'plan> Lowerer<'plan, '_> {
                 left,
                 right,
             } => match operation {
+                MirBinaryOperation::Atan2F64 => {
+                    self.math_call(RuntimeService::MathAtan2, &[*left, *right])?
+                }
                 MirBinaryOperation::HypotF64 => {
                     self.math_call(RuntimeService::MathHypot, &[*left, *right])?
                 }
@@ -285,7 +298,10 @@ fn unary(operation: MirUnaryOperation) -> Result<UnaryOperation, LowerError> {
         MirUnaryOperation::LogicalNotBool => UnaryOperation::LogicalNot,
         MirUnaryOperation::SqrtF64 => UnaryOperation::SquareRoot,
         MirUnaryOperation::BitwiseComplement(_) => UnaryOperation::Complement,
-        MirUnaryOperation::SinF64
+        MirUnaryOperation::AsinF64
+        | MirUnaryOperation::AcosF64
+        | MirUnaryOperation::AtanF64
+        | MirUnaryOperation::SinF64
         | MirUnaryOperation::CosF64
         | MirUnaryOperation::TanF64
         | MirUnaryOperation::CbrtF64
@@ -313,7 +329,8 @@ fn binary(operation: MirBinaryOperation) -> Result<BinaryOperation, LowerError> 
         | MirBinaryOperation::MultiplyU8
         | MirBinaryOperation::MultiplyF64 => BinaryOperation::Multiply,
         MirBinaryOperation::DivideF64 => BinaryOperation::FloatDivide,
-        MirBinaryOperation::HypotF64
+        MirBinaryOperation::Atan2F64
+        | MirBinaryOperation::HypotF64
         | MirBinaryOperation::PowF64
         | MirBinaryOperation::RemTruncF64
         | MirBinaryOperation::RemainderNearestF64 => return Err(PlanError::InvalidDomain.into()),

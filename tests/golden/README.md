@@ -264,3 +264,10 @@ Passing run sandboxes are deleted unless `--keep-all-artifacts` is selected.
 Build products and failed or incompletely prepared sandboxes remain under
 `build/golden/` and are identified in failure reports. These artifacts are
 disposable.
+
+The standard math source consumers replay independent retained data through
+direct and function-value calls in both MIR profiles and with reachability
+disabled. Inverse-angle cases separately check principal ranges and atan2 sign
+conventions, with context cases for argument order, static initialization and
+managed cleanup. See the [math oracle workflow](oracles/standard_math/README.md)
+for generation and supported-host qualification capture.

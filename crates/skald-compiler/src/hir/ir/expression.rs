@@ -343,6 +343,9 @@ pub enum HirUnaryOperation {
     SqrtF64,
     CbrtF64,
     SinF64,
+    AsinF64,
+    AcosF64,
+    AtanF64,
     CosF64,
     TanF64,
 
@@ -366,6 +369,9 @@ impl HirUnaryOperation {
             | Self::SqrtF64
             | Self::CbrtF64
             | Self::SinF64
+            | Self::AsinF64
+            | Self::AcosF64
+            | Self::AtanF64
             | Self::CosF64
             | Self::TanF64
             | Self::ExpF64
@@ -493,6 +499,7 @@ pub enum HirBinaryOperation {
     MultiplyF64,
     DivideF64,
     HypotF64,
+    Atan2F64,
     PowF64,
     RemTruncF64,
     RemainderNearestF64,
@@ -513,6 +520,7 @@ impl HirBinaryOperation {
             | Self::MultiplyF64
             | Self::DivideF64
             | Self::HypotF64
+            | Self::Atan2F64
             | Self::PowF64
             | Self::RemTruncF64
             | Self::RemainderNearestF64 => Type::F64,

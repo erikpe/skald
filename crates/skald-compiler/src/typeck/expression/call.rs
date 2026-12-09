@@ -56,6 +56,10 @@ impl CallableChecker<'_, '_> {
                 | crate::intrinsic::Intrinsic::MathRounding(_)
                 | crate::intrinsic::Intrinsic::MathScalePow2
                 | crate::intrinsic::Intrinsic::MathExpLog(_)
+                | crate::intrinsic::Intrinsic::MathAsin
+                | crate::intrinsic::Intrinsic::MathAcos
+                | crate::intrinsic::Intrinsic::MathAtan
+                | crate::intrinsic::Intrinsic::MathAtan2
                 | crate::intrinsic::Intrinsic::MathSin
                 | crate::intrinsic::Intrinsic::MathCos
                 | crate::intrinsic::Intrinsic::MathTan
@@ -131,6 +135,37 @@ impl CallableChecker<'_, '_> {
                                         }
                                     },
                                     operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathAsin
+                            | crate::intrinsic::Intrinsic::MathAcos
+                            | crate::intrinsic::Intrinsic::MathAtan => {
+                                let [operand]: [HirExpression; 1] =
+                                    operands.try_into().expect("validated inverse-angle arity");
+                                let operation = match intrinsic {
+                                    crate::intrinsic::Intrinsic::MathAsin => {
+                                        HirUnaryOperation::AsinF64
+                                    }
+                                    crate::intrinsic::Intrinsic::MathAcos => {
+                                        HirUnaryOperation::AcosF64
+                                    }
+                                    crate::intrinsic::Intrinsic::MathAtan => {
+                                        HirUnaryOperation::AtanF64
+                                    }
+                                    _ => unreachable!("matched inverse-angle family"),
+                                };
+                                HirExpressionKind::Unary {
+                                    operation,
+                                    operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathAtan2 => {
+                                let [y, x]: [HirExpression; 2] =
+                                    operands.try_into().expect("validated atan2 arity");
+                                HirExpressionKind::Binary {
+                                    operation: HirBinaryOperation::Atan2F64,
+                                    left: Box::new(y),
+                                    right: Box::new(x),
                                 }
                             }
                             crate::intrinsic::Intrinsic::MathSin

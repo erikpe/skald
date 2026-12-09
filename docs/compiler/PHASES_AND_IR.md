@@ -4422,3 +4422,20 @@ reassociation with rounded pi, division or host-libm call is introduced. Exact
 primitive multiplication/bit-reinterpretation rules apply; changing public helper
 bodies preserves their ordinary effects. Both profiles retain one multiply in
 each conversion body without extending forwarder certification to compositions.
+
+## Inverse trigonometry and branch cuts
+
+Canonical inverse-angle leaves lower to `AsinF64`, `AcosF64` and `AtanF64`
+unary operations, and binary `Atan2F64` with y as the left operand and x as the
+right operand. Existing operand/result verification, evaluation snapshots,
+identity traversal, static/retention analysis and liveness apply independently
+to both arguments. Constant evaluation and floating CSE leave the operations
+executable. Exact forwarder certification requires the matching leaf and each
+original binding in order; changed source bodies remain ordinary calls.
+
+Checked pure scalar runtime calls retain ordinary caller-clobber/ABI handling.
+Adapters own numerical domains, zeros, nonfinite branch cuts and independently
+rounded angular endpoints; finite libm evaluation does not introduce a ratio,
+integer conversion or foreign aggregate. The [math contract](../language/MATH.md#trigonometry-inverse-functions-and-angle-units)
+and [qualification evidence](../../tests/golden/oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md)
+own principal ranges, four-step budgets and retained observations.

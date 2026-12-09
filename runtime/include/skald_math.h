@@ -43,4 +43,10 @@ double ska_rt_math_sin(double x);
 double ska_rt_math_cos(double x);
 double ska_rt_math_tan(double x);
 
+/* Principal inverse angles and ordered signed-zero/infinity branch cuts. */
+double ska_rt_math_asin(double x);
+double ska_rt_math_acos(double x);
+double ska_rt_math_atan(double x);
+double ska_rt_math_atan2(double y, double x);
+
 #endif
