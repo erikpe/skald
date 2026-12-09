@@ -86,6 +86,21 @@ pub(super) fn validate(
             },
         );
     }
+    for op in crate::intrinsic::MathHyperbolic::ALL {
+        validate_leaf(
+            modules,
+            declarations,
+            functions,
+            diagnostics,
+            LeafSignature {
+                module: CanonicalModule::Math,
+                name: op.name(),
+                intrinsic: Intrinsic::MathHyperbolic(op),
+                parameters: &[ResolvedTypeKind::F64],
+                result: ResolvedTypeKind::F64,
+            },
+        );
+    }
     for (name, intrinsic, parameters) in [
         ("cbrt", Intrinsic::MathCbrt, &[ResolvedTypeKind::F64][..]),
         (

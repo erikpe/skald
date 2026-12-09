@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M14 complete; M15 is next.
+Status: in progress; M00–M15 complete; M16 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -114,7 +114,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M12 — Real roots, magnitude and floating powers
 - [x] M13 — Trigonometry, paired results and angle conversion
 - [x] M14 — Inverse trigonometry and branch cuts
-- [ ] M15 — Hyperbolic and inverse hyperbolic functions
+- [x] M15 — Hyperbolic and inverse hyperbolic functions
 - [ ] M16 — Error functions and complementary tails
 - [ ] M17 — Specified integer exponentiation
 - [ ] M18 — Complete numerical qualification and composition audit
@@ -1067,17 +1067,68 @@ Committing remains manual; M15 is next.
 **Purpose:** round out general elementary math with stable real-domain
 hyperbolic operations.
 
-- [ ] Add `sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` through qualified
+- [x] Add `sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` through qualified
   adapters with explicit zeros, poles, infinities and domain handling.
-- [ ] Include large finite inverse inputs that reject unsafe intermediate
+- [x] Include large finite inverse inputs that reject unsafe intermediate
   squaring, plus tiny arguments and near-domain-boundary cases.
-- [ ] Extend exports, four-step family qualification and living documentation.
+- [x] Extend exports, four-step family qualification and living documentation.
 
 **Tests:** independent finite fixtures, odd/even behavior samples, signed zeros,
 atanh +/-1 and adjacent inputs, acosh at/below 1, huge asinh/acosh, and normal links.
 
 **Exit criteria:** all six functions meet the frozen domains and corpus threshold
 without replacing stable libm algorithms with unsafe compositions.
+
+M15 completion evidence (2026-12-09; task baseline `e814edee`, committed
+M14; current changes awaiting manual commit): the closed `MathHyperbolic` family
+reuses the established exponential/logarithmic registration and signature pattern.
+Six private by-value binary64 leaves lower to distinct typed unary HIR/MIR
+operations and ordinary addressable wrappers. Exact forwarder certification
+requires each matching leaf and unchanged original operand; modified bodies keep
+ordinary effects. Existing evaluation, snapshots, identity traversal, static/
+retention analysis, liveness and independent type verification apply. Primitive
+evaluation, algebraic rewriting and floating CSE leave the operations executable.
+
+Strict scalar C adapters explicitly own zeros, infinities, domains, poles and
+NaN propagation. Ordinary finite inputs use the corresponding native stable
+algorithm without exp/log composition or intermediate squaring. Legitimate
+sinh/cosh overflow remains a numerical infinity; huge finite asinh/acosh inputs
+remain finite. Checked runtime calls retain binary64 signatures, only the call
+effect and full caller-clobber handling. Exact exports, required builtin-disable
+flags, header dependencies and pre-math version-9 compatibility/artifact-preservation
+tests extend additively to all 27 math adapters; ABI version 9 is unchanged.
+The growing runtime-test header prerequisites are wrapped for maintainability.
+
+Independent recipes add 3,778 records: 3,087 directed MPFR enclosures and 691
+bit-definition cases. All 10,614 earlier records are unchanged, earlier family
+digests still validate, and the complete corpus contains 14,392 records. The
+[hyperbolic qualification](../../tests/golden/oracles/standard_math/HYPERBOLIC_QUALIFICATION.md)
+retains native observations and exact host/libc/compiler/flags provenance. On the
+recorded glibc 2.39 / GCC 13.3 host, worst finite error is two adjacent binary64
+steps for tanh and one for the other five functions, without classification,
+sign, accuracy or range failures. The frozen four-step limit is unchanged.
+Separate cosh/tanh/acosh range checks reject one-step escapes that the accuracy
+budget alone would accept. Ordinary retained-data checks do not load MPFR.
+
+The complete family executes through direct and function-value calls in both
+MIR profiles and with reachability disabled. Cases cover signed special values,
+dyadic odd/even targets, subnormals, tiny inputs, pole/domain neighbors, saturation,
+overflow and huge finite inverse inputs. Context cases cover statics, optional
+argument control flow, single evaluation, managed temporary cleanup, nesting,
+live values across calls and effectful lookalikes. Changed wrappers retain effects
+in both call forms. Malformed/private/spoofed leaves and corrupted operand/result
+types are rejected. Emitted probes in both profiles contain exactly six intended
+adapter calls, without public-wrapper/allocator calls, squaring, division,
+conversion or x87 composition; runtime object inspection retains all six libm
+references. Shared qualification/classification machinery is reused and range
+replay stays family-specific. No temporary scaffold or new independent discovery
+remains; existing deferred findings retain their scope.
+
+Validation: `make check` passed with 3,345 compiler unit tests and 1,653 golden
+leaves, including 176 math leaves and no stage failures or cancellations.
+`make msrv-check`, all 48 reference-tool tests, strict runtime build/export
+checks, documentation validation, formatting and whitespace checks pass.
+Committing remains manual; M16 is next.
 
 ### M16 — Error functions and complementary tails
 

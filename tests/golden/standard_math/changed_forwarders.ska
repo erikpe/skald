@@ -163,5 +163,36 @@ fn main() -> i64 {
     result = atan2_value(-0.0, -1.0);
     if (floating::to_bits(result) != 0xc00921fb54442d18u) { return 71; }
     if (math::Effects.calls != 22222285) { return 72; }
+    var sinh_value: fn(f64) -> f64 = math::sinh;
+    result = math::sinh(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 73; }
+    result = sinh_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 74; }
+    var cosh_value: fn(f64) -> f64 = math::cosh;
+    result = math::cosh(0.0);
+    if (floating::to_bits(result) != 0x3ff0000000000000u) { return 75; }
+    result = cosh_value(0.0);
+    if (floating::to_bits(result) != 0x3ff0000000000000u) { return 76; }
+    var tanh_value: fn(f64) -> f64 = math::tanh;
+    result = math::tanh(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 77; }
+    result = tanh_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 78; }
+    var asinh_value: fn(f64) -> f64 = math::asinh;
+    result = math::asinh(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 79; }
+    result = asinh_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 80; }
+    var acosh_value: fn(f64) -> f64 = math::acosh;
+    result = math::acosh(1.0);
+    if (floating::to_bits(result) != 0u) { return 81; }
+    result = acosh_value(1.0);
+    if (floating::to_bits(result) != 0u) { return 82; }
+    var atanh_value: fn(f64) -> f64 = math::atanh;
+    result = math::atanh(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 83; }
+    result = atanh_value(-0.0);
+    if (floating::to_bits(result) != 0x8000000000000000u) { return 84; }
+    if (math::Effects.calls != 22222297) { return 85; }
     return 0;
 }

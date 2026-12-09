@@ -72,7 +72,7 @@ class Oracle:
         self.lib.mpfr_get_version.argtypes = []
         self.lib.mpfr_get_version.restype = C.c_char_p
         self.version = self.lib.mpfr_get_version().decode()
-        for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'cbrt', 'erf', 'erfc'):
+        for name in ('const_pi', 'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'cbrt', 'erf', 'erfc'):
             fn = getattr(self.lib, 'mpfr_' + name)
             fn.argtypes = [ptr, C.c_int] if name == 'const_pi' else [ptr, ptr, C.c_int]
         for name in ('div', 'mul', 'hypot', 'pow', 'atan2'):
@@ -104,7 +104,7 @@ class Oracle:
                 self.lib.mpfr_clear(C.byref(child))
 
     def evaluate_unary(self, operation, input_bits, precision, rounding):
-        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan'}:
+        if operation not in {'exp', 'exp2', 'expm1', 'log', 'log2', 'log10', 'log1p', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'}:
             raise ValueError('unsupported unary MPFR operation')
         return self._evaluate_flat(operation, [input_bits], precision, rounding)
 
@@ -236,6 +236,8 @@ def generate():
         angles[name] = dict(expression=angle['expression'], expected=certificate['lower_bits'], certificate=certificate)
     (ROOT / 'inverse_angle_constants.json').write_text(json.dumps(dict(schema=1, oracle=corpus['oracle'], angles=angles), indent=2) + '\n')
     write_inverse_angle_consumers(corpus)
+    from hyperbolic import write_consumers as write_hyperbolic_consumers
+    write_hyperbolic_consumers(corpus)
     write_remainder_consumers()
 
 

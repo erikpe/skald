@@ -239,6 +239,13 @@ leaves gain intrinsic semantics. Public inverse-angle wrappers are ordinary,
 addressable functions; direct certification requires their exact leaf and
 unchanged original bindings, including y before x.
 
+Private `std::math::_sinh`, `_cosh`, `_tanh`, `_asinh`, `_acosh` and `_atanh`
+have exact by-value `f64 -> f64` signatures. A closed hyperbolic identity family
+selects distinct typed unary operations and checked pure runtime calls. Public
+wrappers stay ordinary addressable functions; certification requires the exact
+matching leaf and unchanged original operand. Same-spelled user functions and
+arbitrary externs acquire no intrinsic or purity semantics.
+
 Panic, binary64 bit/representation operations, pure math leaves and the five I/O operations form one closed
 registry keyed by exact module path and declaration name. Calls become
 dedicated typed operations before executable IR; the declarations do not

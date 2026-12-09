@@ -48,6 +48,11 @@ pub(super) fn certified_intrinsic(
                 .find(|op| op.name() == name)
             {
                 ("std::math", Intrinsic::MathExpLog(op))
+            } else if let Some(op) = crate::intrinsic::MathHyperbolic::ALL
+                .into_iter()
+                .find(|op| op.name() == name)
+            {
+                ("std::math", Intrinsic::MathHyperbolic(op))
             } else if let Some(op) = crate::intrinsic::MathSelection::ALL
                 .into_iter()
                 .find(|op| op.name() == name)

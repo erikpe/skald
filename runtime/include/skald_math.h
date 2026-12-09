@@ -49,4 +49,12 @@ double ska_rt_math_acos(double x);
 double ska_rt_math_atan(double x);
 double ska_rt_math_atan2(double y, double x);
 
+/* Qualified real hyperbolic functions with explicit special cases. */
+double ska_rt_math_sinh(double x);
+double ska_rt_math_cosh(double x);
+double ska_rt_math_tanh(double x);
+double ska_rt_math_asinh(double x);
+double ska_rt_math_acosh(double x);
+double ska_rt_math_atanh(double x);
+
 #endif

@@ -40,7 +40,8 @@ The focused executables are:
 - `test_runtime_panic_no_allocation.c` link-wraps the heap operations and
   verifies that rendering a valid trace never calls one;
 - `test_runtime_math.c` checks independent math fixtures and qualified finite
-  results, including inverse-angle principal ranges and signed branch cuts.
+  results, including inverse-angle principal ranges/branch cuts and hyperbolic domains,
+  poles, tiny/huge finite inputs and result ranges.
   Explicit observation modes support the [retained numerical evidence](../golden/oracles/standard_math/README.md).
 
 The allocation-failure, I/O, and panic harnesses share only the small system

@@ -4439,3 +4439,23 @@ rounded angular endpoints; finite libm evaluation does not introduce a ratio,
 integer conversion or foreign aggregate. The [math contract](../language/MATH.md#trigonometry-inverse-functions-and-angle-units)
 and [qualification evidence](../../tests/golden/oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md)
 own principal ranges, four-step budgets and retained observations.
+
+## Hyperbolic and inverse hyperbolic functions
+
+A closed `MathHyperbolic` identity family registers six exact private by-value
+`f64 -> f64` leaves. Canonical matching and independent declaration validation
+retain their existing boundaries. Exact forwarding requires the matching leaf
+and original operand; changed wrappers remain ordinary functions with effects.
+Type checking publishes distinct `SinhF64`, `CoshF64`, `TanhF64`, `AsinhF64`,
+`AcoshF64` and `AtanhF64` unary operations. Existing operand/result verification,
+evaluation snapshots, identity traversal, static/retention analysis and liveness
+apply. Primitive evaluation, algebraic rewriting and floating CSE leave the
+operations executable.
+
+Checked pure scalar runtime services use the existing binary64 call signature,
+call-only effects and full caller-clobber handling. Adapters own numerical
+special cases and use the native stable finite algorithms. No intermediate
+squaring, exp/log composition or new aggregate ABI is introduced. The [math
+contract](../language/MATH.md#hyperbolic-and-error-functions) and [qualification
+evidence](../../tests/golden/oracles/standard_math/HYPERBOLIC_QUALIFICATION.md)
+own domains, finite budgets, ranges and retained observations.

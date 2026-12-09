@@ -199,6 +199,24 @@ impl<'plan> Lowerer<'plan, '_> {
                 MirUnaryOperation::AcosF64 => {
                     self.math_call(RuntimeService::MathAcos, &[*operand])?
                 }
+                MirUnaryOperation::SinhF64 => {
+                    self.math_call(RuntimeService::MathSinh, &[*operand])?
+                }
+                MirUnaryOperation::CoshF64 => {
+                    self.math_call(RuntimeService::MathCosh, &[*operand])?
+                }
+                MirUnaryOperation::TanhF64 => {
+                    self.math_call(RuntimeService::MathTanh, &[*operand])?
+                }
+                MirUnaryOperation::AsinhF64 => {
+                    self.math_call(RuntimeService::MathAsinh, &[*operand])?
+                }
+                MirUnaryOperation::AcoshF64 => {
+                    self.math_call(RuntimeService::MathAcosh, &[*operand])?
+                }
+                MirUnaryOperation::AtanhF64 => {
+                    self.math_call(RuntimeService::MathAtanh, &[*operand])?
+                }
                 MirUnaryOperation::AtanF64 => {
                     self.math_call(RuntimeService::MathAtan, &[*operand])?
                 }
@@ -301,6 +319,12 @@ fn unary(operation: MirUnaryOperation) -> Result<UnaryOperation, LowerError> {
         MirUnaryOperation::AsinF64
         | MirUnaryOperation::AcosF64
         | MirUnaryOperation::AtanF64
+        | MirUnaryOperation::SinhF64
+        | MirUnaryOperation::CoshF64
+        | MirUnaryOperation::TanhF64
+        | MirUnaryOperation::AsinhF64
+        | MirUnaryOperation::AcoshF64
+        | MirUnaryOperation::AtanhF64
         | MirUnaryOperation::SinF64
         | MirUnaryOperation::CosF64
         | MirUnaryOperation::TanF64

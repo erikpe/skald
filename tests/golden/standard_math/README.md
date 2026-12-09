@@ -242,3 +242,21 @@ conversion or inline x87 approximation. Atan2 receives y in XMM0 and x in XMM1.
 The [qualification record](../oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md)
 owns native observations, independently certified angular constants and range
 replay alongside the common classification/distance checker.
+
+Hyperbolic tests consume 3,778 independent cases (3,087 directed MPFR and 691
+bit-definition records) through direct and function-value calls in three profiles.
+Both signs, dyadic odd/even samples, subnormals, tiny inputs, pole/domain neighbors,
+finite saturation/overflow and huge inverse inputs enforce four-step finite
+qualification and exact specified classes/signs. Separate checks retain
+cosh >= 1, tanh in [-1,1] and acosh >= 0. Context cases cover statics, optional
+control effects, single evaluation, managed cleanup, nesting, live values across
+native calls, changed wrappers and ordinary lookalikes. Negative cases reject
+manufactured, private and wrong-type leaves.
+
+Emit `hyperbolic_probe.ska` under either profile. Its dynamic scalar function
+must contain exactly one call to each of `ska_rt_math_sinh`, `_cosh`, `_tanh`,
+`_asinh`, `_acosh` and `_atanh`, with no public-wrapper/allocator call, intermediate
+squaring, exp/log composition, conversion or x87 approximation. The [family
+qualification](../oracles/standard_math/HYPERBOLIC_QUALIFICATION.md) owns native
+observations and capture commands; the ordinary gates use retained independent
+expectations without loading MPFR.

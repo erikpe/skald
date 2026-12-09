@@ -77,7 +77,7 @@ run_build "$cc_two" "$changed_flags"
 assert_invocations 12 3
 grep -Fqx "cc=$cc_two" "$build_directory/build-config.txt"
 
-grep -Fqx "math_cflags=$changed_flags -std=c11 -Wall -Wextra -Werror -Iinclude -ffp-contract=off -fno-builtin-asin -fno-builtin-acos -fno-builtin-atan -fno-builtin-atan2 -fno-builtin-sin -fno-builtin-cos -fno-builtin-tan -fno-builtin-cbrt -fno-builtin-hypot -fno-builtin-pow -fno-builtin-fma -fno-builtin-fmod -fno-builtin-remainder -fno-builtin-scalbn -fno-builtin-exp -fno-builtin-exp2 -fno-builtin-expm1 -fno-builtin-log -fno-builtin-log2 -fno-builtin-log10 -fno-builtin-log1p" \
+grep -Fqx "math_cflags=$changed_flags -std=c11 -Wall -Wextra -Werror -Iinclude -ffp-contract=off -fno-builtin-sinh -fno-builtin-cosh -fno-builtin-tanh -fno-builtin-asinh -fno-builtin-acosh -fno-builtin-atanh -fno-builtin-asin -fno-builtin-acos -fno-builtin-atan -fno-builtin-atan2 -fno-builtin-sin -fno-builtin-cos -fno-builtin-tan -fno-builtin-cbrt -fno-builtin-hypot -fno-builtin-pow -fno-builtin-fma -fno-builtin-fmod -fno-builtin-remainder -fno-builtin-scalbn -fno-builtin-exp -fno-builtin-exp2 -fno-builtin-expm1 -fno-builtin-log -fno-builtin-log2 -fno-builtin-log10 -fno-builtin-log1p" \
     "$build_directory/build-config.txt"
 grep -Fqx 'math_ldlibs=-lm' "$build_directory/build-config.txt"
 

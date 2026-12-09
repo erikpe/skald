@@ -143,6 +143,12 @@ double ska_rt_math_asin(double x);
 double ska_rt_math_acos(double x);
 double ska_rt_math_atan(double x);
 double ska_rt_math_atan2(double y, double x);
+double ska_rt_math_sinh(double x);
+double ska_rt_math_cosh(double x);
+double ska_rt_math_tanh(double x);
+double ska_rt_math_asinh(double x);
+double ska_rt_math_acosh(double x);
+double ska_rt_math_atanh(double x);
 ```
 
 The adapters delegate single-rounding product-plus-sum to C `fma`, exact
@@ -184,6 +190,13 @@ binary64 pi (`400921fb54442d18`), pi/2 (`3ff921fb54442d18`), pi/4
 (`3fe921fb54442d18`) and 3*pi/4 (`4002d97c7f3321d2`). Ordinary finite cases
 call C asin/acos/atan/atan2; atan2 receives y then x without an intermediate ratio.
 Separate principal-range/sign checks accompany finite four-step qualification.
+Hyperbolic adapters explicitly propagate NaNs, retain the odd-function zero
+signs, return cosh's positive one/positive infinity and tanh's signed one at
+infinity, reject acosh below one, return positive zero at acosh(1), and distinguish
+atanh's signed-infinity poles at +/-1 from its NaN domain outside [-1,1]. Each
+ordinary finite input uses its corresponding C sinh/cosh/tanh/asinh/acosh/atanh
+algorithm, without an exp/log or squaring composition. Tiny results, legitimate
+final overflow and huge finite inverse arguments follow the qualified contract.
 All adapters use primitive
 binary64 values only, with no Skald owner, aggregate result, allocation, report or
 numerical-domain panic. The existing nearest/ties-even environment and gradual

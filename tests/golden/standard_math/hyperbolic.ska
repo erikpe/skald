@@ -1,0 +1,61 @@
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_i64, assert_eq_u64, assert_true;
+from qualified_checks import check_number;
+
+fn direct(index: i64, x: f64) -> f64 {
+    if (index == 0) { return m::sinh(x); }
+    if (index == 1) { return m::cosh(x); }
+    if (index == 2) { return m::tanh(x); }
+    if (index == 3) { return m::asinh(x); }
+    if (index == 4) { return m::acosh(x); }
+    return m::atanh(x);
+}
+fn indirect(index: i64, x: f64) -> f64 {
+    var operation: fn(f64) -> f64 = m::sinh;
+    if (index == 1) { operation = m::cosh; }
+    if (index == 2) { operation = m::tanh; }
+    if (index == 3) { operation = m::asinh; }
+    if (index == 4) { operation = m::acosh; }
+    if (index == 5) { operation = m::atanh; }
+    return operation(x);
+}
+fn check_range(index: i64, result: f64) -> unit {
+    if (f::is_nan(result)) { return; }
+    if (index == 1) { assert_true(result >= 1.0); }
+    if (index == 2) { assert_true(result >= -1.0 && result <= 1.0); }
+    if (index == 4) { assert_true(result >= 0.0); }
+}
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "hyperbolic-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (row in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[row].split("|");
+        var index: i64 = fields[0].to_i64()!;
+        var x: f64 = f::from_bits(fields[1].to_u64()!);
+        var budget: u64 = fields[3].to_u64()!;
+        var a: f64 = direct(index, x);
+        var b: f64 = indirect(index, x);
+        check_number(a, fields[2], budget);
+        check_number(b, fields[2], budget);
+        check_range(index, a);
+        check_range(index, b);
+    }
+    var huge: f64 = f::from_bits(0x7fefffffffffffffu);
+    assert_true(f::is_infinite(huge * huge));
+    assert_true(f::is_finite(m::asinh(huge)));
+    assert_true(f::is_finite(m::asinh(-huge)));
+    assert_true(f::is_finite(m::acosh(huge)));
+    var tiny: f64 = f::from_bits(1u);
+    assert_eq_u64(f::to_bits(tiny * tiny), 0u);
+    assert_eq_u64(f::to_bits(m::sinh(tiny)), 1u);
+    assert_eq_u64(f::to_bits(m::tanh(tiny)), 1u);
+    assert_eq_u64(f::to_bits(m::asinh(tiny)), 1u);
+    assert_eq_u64(f::to_bits(m::atanh(tiny)), 1u);
+    return 0;
+}

@@ -29,6 +29,7 @@ pub enum Intrinsic {
     MathSelection(MathSelection),
     MathRounding(MathRounding),
     MathExpLog(MathExpLog),
+    MathHyperbolic(MathHyperbolic),
     F64Representation(F64Representation),
     F64ToBits,
     F64FromBits,
@@ -194,6 +195,37 @@ impl MathExpLog {
             Self::Log2 => "log2",
             Self::Log10 => "log10",
             Self::Ln1p => "ln_1p",
+        }
+    }
+}
+
+/// Qualified hyperbolic functions with scalar binary64 signatures.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum MathHyperbolic {
+    Sinh,
+    Cosh,
+    Tanh,
+    Asinh,
+    Acosh,
+    Atanh,
+}
+impl MathHyperbolic {
+    pub const ALL: [Self; 6] = [
+        Self::Sinh,
+        Self::Cosh,
+        Self::Tanh,
+        Self::Asinh,
+        Self::Acosh,
+        Self::Atanh,
+    ];
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Sinh => "sinh",
+            Self::Cosh => "cosh",
+            Self::Tanh => "tanh",
+            Self::Asinh => "asinh",
+            Self::Acosh => "acosh",
+            Self::Atanh => "atanh",
         }
     }
 }

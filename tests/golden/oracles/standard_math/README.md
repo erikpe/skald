@@ -9,7 +9,7 @@ These oracle fixtures define expectations independently of the library implement
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 10,614 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 14,392 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
   Family tasks must extend this initial set with their hard cases. It is not a
   complete numerical qualification corpus or an exhaustive accuracy guarantee.
@@ -272,3 +272,21 @@ rejects a one-step escape above atan's upper endpoint even though the accuracy
 budget alone would accept it. [Family evidence](INVERSE_ANGLES_QUALIFICATION.md)
 retains observations, provenance and replay instructions. Earlier family digests
 remain valid; ordinary retained-data checks do not load MPFR.
+
+`hyperbolic.py` adds 3,778 records: 3,087 directed MPFR enclosures and 691
+bit-definition cases. All six functions cover both signs, exact zeros/nonfinite
+rules, acosh's domain, atanh's poles and their encoding neighbors, subnormal/tiny
+inputs, broad exponents and deterministic samples (seed 1515). Finite fixtures
+cover sinh/cosh overflow neighborhoods, tanh saturation, dyadic odd/even samples
+and huge asinh/acosh inputs whose intermediate square would overflow. The flat
+MPFR whitelist admits the six scalar operations on exact finite input encodings;
+the positive nested-expression grammar is unchanged.
+
+The C and source consumers share existing classification/distance checks, with
+separate hyperbolic range checks for cosh, tanh and acosh. Capture uses
+`--observe-hyperbolic`; `qualify_hyperbolic.py` layers range replay over the
+common qualification owner. Negative replay cases reject one-step escapes
+below cosh's minimum or above tanh's maximum despite meeting the accuracy budget.
+The [family evidence](HYPERBOLIC_QUALIFICATION.md) retains exact flags, provenance,
+observations and replay instructions. Earlier records and family digests remain
+valid; ordinary checks load no MPFR and never compute expectations with libm.

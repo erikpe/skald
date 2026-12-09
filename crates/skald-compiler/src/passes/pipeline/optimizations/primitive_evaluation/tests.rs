@@ -1225,3 +1225,36 @@ fn atan2_stays_executable_for_branch_cuts_and_ordinary_values() {
         );
     }
 }
+
+#[test]
+fn hyperbolic_functions_stay_executable_for_all_constant_classes() {
+    for operation in [
+        MirUnaryOperation::SinhF64,
+        MirUnaryOperation::CoshF64,
+        MirUnaryOperation::TanhF64,
+        MirUnaryOperation::AsinhF64,
+        MirUnaryOperation::AcoshF64,
+        MirUnaryOperation::AtanhF64,
+    ] {
+        for bits in [
+            0,
+            0x8000000000000000,
+            1,
+            0x3ff921fb54442d18,
+            0x7fefffffffffffff,
+            0x7ff0000000000000,
+            0x7ff0000000000001,
+        ] {
+            assert_eq!(
+                evaluate_rvalue(
+                    &MirRvalueKind::Unary {
+                        operation,
+                        operand: value(0)
+                    },
+                    |_| Some(PrimitiveConstant::F64Bits(bits))
+                ),
+                PrimitiveEvaluation::Unsupported
+            );
+        }
+    }
+}

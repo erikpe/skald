@@ -5,7 +5,8 @@ owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
 family, real cube root, safe magnitude, floating real power, forward trigonometry,
-paired sine/cosine, angle conversions and inverse trigonometry are implemented.
+paired sine/cosine, angle conversions, inverse trigonometry and the complete
+hyperbolic/inverse hyperbolic family are implemented.
 Other numerical families remain unavailable.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
@@ -510,7 +511,21 @@ maps either zero to 1.0 and either infinity to positive infinity.
 `acosh` returns NaN below 1.0, positive zero at 1.0 and positive infinity at
 positive infinity. `atanh` preserves signed zero, returns signed infinity at
 +/-1.0 and NaN outside `[-1,1]`. Large finite `asinh`/`acosh` inputs must not
-overflow merely because an intermediate square would overflow.
+overflow merely because an intermediate square would overflow. All six functions
+propagate NaN. Tanh stays in `[-1,1]`, cosh is at least 1, and valid acosh results
+are nonnegative.
+
+All six hyperbolic functions are implemented through strict scalar libm adapters.
+Adapters explicitly own the zero, pole, infinity and domain cases above. Ordinary
+finite inputs use the corresponding native algorithm, including stable tiny-input
+and large-inverse evaluation. They are not compositions of exp/log and squaring.
+Legitimate sinh/cosh overflow remains a numerical infinity, without a language
+panic. Certified direct calls use one checked runtime path; ordinary function
+values and changed public wrapper effects retain their source semantics.
+The [hyperbolic qualification](../../tests/golden/oracles/standard_math/HYPERBOLIC_QUALIFICATION.md)
+retains four-step finite evidence and separate range checks. It covers both signs,
+subnormals, near-pole/domain inputs, saturation, overflow and huge finite inverse
+inputs; it does not promise universal correct rounding or shared last bits.
 
 `erf` preserves signed zero and maps signed infinities to +/-1.0. `erfc` maps
 either zero to 1.0, negative infinity to 2.0 and positive infinity to positive

@@ -251,3 +251,9 @@ calls, preserving custom wrapper/helper effects and single argument evaluation.
 principal ranges and signed branch cuts in the [angular contract](MATH.md#trigonometry-inverse-functions-and-angle-units).
 Only unchanged canonical forwarding bodies bypass public calls; modified bodies
 retain their effects in direct and function-value calls.
+
+The complete hyperbolic family (`sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`)
+supports `fn(f64) -> f64`. Both call forms preserve the [hyperbolic numerical
+contract](MATH.md#hyperbolic-and-error-functions), including signed zeros,
+infinities, poles and domain NaNs. Certified direct calls bypass only unchanged
+public forwarding bodies; modified bodies retain their source effects.

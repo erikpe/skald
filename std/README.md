@@ -300,3 +300,10 @@ zero/infinity branch cuts. Finite inputs use the corresponding qualified libm
 operation without a preliminary ratio. Direct and function-value calls preserve
 source argument order and wrapper effects. See the [angular contract](../docs/language/MATH.md#trigonometry-inverse-functions-and-angle-units)
 and [retained inverse-angle evidence](../tests/golden/oracles/standard_math/INVERSE_ANGLES_QUALIFICATION.md).
+
+`std::math::sinh`, `cosh`, `tanh`, `asinh`, `acosh` and `atanh` provide the complete
+real hyperbolic family. Strict scalar adapters explicitly handle zeros,
+infinities, domains and poles; ordinary finite inputs use stable libm algorithms
+for tiny arguments and huge inverse inputs. Both direct and function-value calls
+are supported. See the [hyperbolic contract](../docs/language/MATH.md#hyperbolic-and-error-functions)
+and [retained qualification](../tests/golden/oracles/standard_math/HYPERBOLIC_QUALIFICATION.md).

@@ -8,7 +8,7 @@ use crate::backend::{
 #[test]
 fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
     let fixture = crate::test_support::lower_standard_library_source_to_complete_final_mir_with_sources(
-        "import std::math; fn fused(x:f64,y:f64,z:f64)->f64{return std::math::asin(x)+std::math::acos(x)+std::math::atan(x)+std::math::atan2(y,x)+std::math::sin(x)+std::math::cos(x)+std::math::tan(x)+std::math::cbrt(x)+std::math::hypot(x,y)+std::math::pow(x,y)+std::math::exp(x)+std::math::exp2(x)+std::math::exp_m1(x)+std::math::ln(x)+std::math::log2(x)+std::math::log10(x)+std::math::ln_1p(x)+std::math::scale_pow2(x,3)+std::math::fma(x,y,z)+std::math::rem_trunc(x,y)+std::math::remainder_nearest(x,y);} fn main()->i64{var value:f64=fused(2.0,3.0,4.0);return 0;}");
+        "import std::math; fn fused(x:f64,y:f64,z:f64)->f64{return std::math::sinh(x)+std::math::cosh(x)+std::math::tanh(x)+std::math::asinh(x)+std::math::acosh(x)+std::math::atanh(x)+std::math::asin(x)+std::math::acos(x)+std::math::atan(x)+std::math::atan2(y,x)+std::math::sin(x)+std::math::cos(x)+std::math::tan(x)+std::math::cbrt(x)+std::math::hypot(x,y)+std::math::pow(x,y)+std::math::exp(x)+std::math::exp2(x)+std::math::exp_m1(x)+std::math::ln(x)+std::math::log2(x)+std::math::log10(x)+std::math::ln_1p(x)+std::math::scale_pow2(x,3)+std::math::fma(x,y,z)+std::math::rem_trunc(x,y)+std::math::remainder_nearest(x,y);} fn main()->i64{var value:f64=fused(2.0,3.0,4.0);return 0;}");
     let mut found = std::collections::BTreeSet::new();
     for_fixture(&fixture, |context, lower| {
         let body = select(context, lower).unwrap();
@@ -25,6 +25,12 @@ fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
                                 | RuntimeService::MathAsin
                                 | RuntimeService::MathAcos
                                 | RuntimeService::MathAtan
+                                | RuntimeService::MathSinh
+                                | RuntimeService::MathCosh
+                                | RuntimeService::MathTanh
+                                | RuntimeService::MathAsinh
+                                | RuntimeService::MathAcosh
+                                | RuntimeService::MathAtanh
                                 | RuntimeService::MathAtan2
                                 | RuntimeService::MathSin
                                 | RuntimeService::MathCos
@@ -119,6 +125,12 @@ fn math_adapters_use_checked_runtime_call_abis_and_full_caller_clobbers() {
             RuntimeService::MathAsin,
             RuntimeService::MathAcos,
             RuntimeService::MathAtan,
+            RuntimeService::MathSinh,
+            RuntimeService::MathCosh,
+            RuntimeService::MathTanh,
+            RuntimeService::MathAsinh,
+            RuntimeService::MathAcosh,
+            RuntimeService::MathAtanh,
             RuntimeService::MathAtan2,
             RuntimeService::MathSin,
             RuntimeService::MathCos,

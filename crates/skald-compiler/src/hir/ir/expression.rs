@@ -346,6 +346,13 @@ pub enum HirUnaryOperation {
     AsinF64,
     AcosF64,
     AtanF64,
+    SinhF64,
+    CoshF64,
+    TanhF64,
+    AsinhF64,
+    AcoshF64,
+    AtanhF64,
+
     CosF64,
     TanF64,
 
@@ -372,6 +379,12 @@ impl HirUnaryOperation {
             | Self::AsinF64
             | Self::AcosF64
             | Self::AtanF64
+            | Self::SinhF64
+            | Self::CoshF64
+            | Self::TanhF64
+            | Self::AsinhF64
+            | Self::AcoshF64
+            | Self::AtanhF64
             | Self::CosF64
             | Self::TanF64
             | Self::ExpF64

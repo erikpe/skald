@@ -11,6 +11,7 @@
 #include "roots_power_reference_cases.h"
 #include "trigonometry_reference_cases.h"
 #include "inverse_angles_reference_cases.h"
+#include "hyperbolic_reference_cases.h"
 
 static double from_bits(uint64_t bits) {
     double value;
@@ -51,7 +52,8 @@ int main(int argc, char** argv) {
     int observe_roots_power = argc == 2 && strcmp(argv[1], "--observe-roots-power") == 0;
     int observe_trigonometry = argc == 2 && strcmp(argv[1], "--observe-trigonometry") == 0;
     int observe_inverse_angles = argc == 2 && strcmp(argv[1], "--observe-inverse-angles") == 0;
-    assert(argc == 1 || observe || observe_roots_power || observe_trigonometry || observe_inverse_angles);
+    int observe_hyperbolic = argc == 2 && strcmp(argv[1], "--observe-hyperbolic") == 0;
+    assert(argc == 1 || observe || observe_roots_power || observe_trigonometry || observe_inverse_angles || observe_hyperbolic);
     for (size_t i = 0; i < sizeof(fma_cases) / sizeof(fma_cases[0]); ++i) {
         const struct FmaCase* test = &fma_cases[i];
         check_result(ska_rt_math_fma(from_bits(test->x), from_bits(test->y), from_bits(test->z)),
@@ -102,6 +104,18 @@ int main(int argc, char** argv) {
             if (test->operation == 3) { assert((actual >> 63) == (test->first >> 63)); }
         }
         if (observe_inverse_angles) { printf("%zu|%016" PRIx64 "\n", i, actual); }
+    }
+    for (size_t i = 0; i < sizeof(hyperbolic_cases) / sizeof(hyperbolic_cases[0]); ++i) {
+        const struct HyperbolicCase* test = &hyperbolic_cases[i];
+        double result = test->function(from_bits(test->input));
+        uint64_t actual = to_bits(result);
+        check_qualified_result(actual, test->expected, test->budget, test->nan);
+        if (!test->nan) {
+            if (test->operation == HYPERBOLIC_COSH) { assert(result >= 1.0); }
+            if (test->operation == HYPERBOLIC_TANH) { assert(result >= -1.0 && result <= 1.0); }
+            if (test->operation == HYPERBOLIC_ACOSH) { assert(result >= 0.0); }
+        }
+        if (observe_hyperbolic) { printf("%zu|%016" PRIx64 "\n", i, actual); }
     }
     /* Ordinary arithmetic remains a two-rounding operation. */
     volatile double x = from_bits(UINT64_C(0x3ff0000000000001));

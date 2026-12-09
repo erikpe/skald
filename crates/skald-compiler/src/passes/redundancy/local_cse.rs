@@ -218,6 +218,12 @@ fn expression_key(
                 | MirUnaryOperation::AsinF64
                 | MirUnaryOperation::AcosF64
                 | MirUnaryOperation::AtanF64
+                | MirUnaryOperation::SinhF64
+                | MirUnaryOperation::CoshF64
+                | MirUnaryOperation::TanhF64
+                | MirUnaryOperation::AsinhF64
+                | MirUnaryOperation::AcoshF64
+                | MirUnaryOperation::AtanhF64
                 | MirUnaryOperation::SinF64
                 | MirUnaryOperation::CosF64
                 | MirUnaryOperation::TanF64
@@ -503,6 +509,12 @@ fn excluded_rvalue(kind: &MirRvalueKind) -> LocalCseExcludedFamily {
                 | MirUnaryOperation::AsinF64
                 | MirUnaryOperation::AcosF64
                 | MirUnaryOperation::AtanF64
+                | MirUnaryOperation::SinhF64
+                | MirUnaryOperation::CoshF64
+                | MirUnaryOperation::TanhF64
+                | MirUnaryOperation::AsinhF64
+                | MirUnaryOperation::AcoshF64
+                | MirUnaryOperation::AtanhF64
                 | MirUnaryOperation::SinF64
                 | MirUnaryOperation::CosF64
                 | MirUnaryOperation::TanF64

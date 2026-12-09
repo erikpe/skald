@@ -761,3 +761,56 @@ source = "spoof_inverse_angle_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "hyperbolic"
+mode = "run"
+source = "hyperbolic.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "mpfr_tiny_poles_domains_saturation_overflow_and_huge_inverses"
+stdin = { file = "hyperbolic_input.txt" }
+
+[[test]]
+name = "hyperbolic_context"
+mode = "run"
+source = "hyperbolic_context.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "evaluation_order_statics_cleanup_and_checked_calls"
+
+[[test]]
+name = "hyperbolic_probe"
+mode = "run"
+source = "hyperbolic_probe.ska"
+variants = ["default", "optimization-none"]
+
+[[test.run]]
+name = "evaluation_order_statics_cleanup_and_checked_calls"
+
+[[test]]
+name = "private_hyperbolic"
+mode = "compile-fail"
+source = "private_hyperbolic.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "private"
+
+[[test]]
+name = "wrong_hyperbolic_type"
+mode = "compile-fail"
+source = "wrong_hyperbolic_type.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "f64"
+
+[[test]]
+name = "spoof_hyperbolic_leaf"
+mode = "compile-fail"
+source = "spoof_hyperbolic_leaf.ska"
+[test.expect.stderr]
+match = "contains"
+inline = "intrinsic"

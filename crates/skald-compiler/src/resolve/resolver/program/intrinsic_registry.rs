@@ -154,6 +154,13 @@ pub(super) fn intrinsic_for_declaration(
 ) -> Option<Intrinsic> {
     let path = modules.get(module)?.module_path();
     if path == &CanonicalModule::Math.path() {
+        if let Some(operation) = crate::intrinsic::MathHyperbolic::ALL
+            .into_iter()
+            .find(|op| name.strip_prefix('_') == Some(op.name()))
+        {
+            return Some(Intrinsic::MathHyperbolic(operation));
+        }
+
         if let Some(operation) = crate::intrinsic::MathExpLog::ALL
             .into_iter()
             .find(|op| name.strip_prefix('_') == Some(op.name()))

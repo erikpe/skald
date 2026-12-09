@@ -16,7 +16,7 @@ class ReferenceTests(unittest.TestCase):
         self.corpus = load('corpus.json')
 
     def test_retained_corpus(self):
-        self.assertEqual(validate(self.manifest, self.corpus), (90, 10614))
+        self.assertEqual(validate(self.manifest, self.corpus), (90, 14392))
         recipe = load('recipes.json')
         self.assertEqual(len(recipe['exact']) + len(recipe['mpfr']) + len(recipe.get('unary', [])) + len(recipe.get('binary', [])) + len(recipe.get('paired', [])), len(self.corpus['records']))
         actual = {r['id']: r for r in self.corpus['records']}

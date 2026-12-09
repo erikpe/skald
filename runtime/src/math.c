@@ -227,3 +227,77 @@ double ska_rt_math_atan2(double y, double x) {
     }
     return atan2(y, x);
 }
+
+/* Use the native stable algorithms for finite arguments, including tiny inputs
+   and inverse inputs whose intermediate square would overflow. */
+double ska_rt_math_sinh(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0 || isinf(x)) {
+        return x;
+    }
+    return sinh(x);
+}
+
+double ska_rt_math_cosh(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return 1.0;
+    }
+    if (isinf(x)) {
+        return INFINITY;
+    }
+    return cosh(x);
+}
+
+double ska_rt_math_tanh(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return x;
+    }
+    if (isinf(x)) {
+        return copysign(1.0, x);
+    }
+    return tanh(x);
+}
+
+double ska_rt_math_asinh(double x) {
+    if (isnan(x)) {
+        return NAN;
+    }
+    if (x == 0.0 || isinf(x)) {
+        return x;
+    }
+    return asinh(x);
+}
+
+double ska_rt_math_acosh(double x) {
+    if (isnan(x) || x < 1.0) {
+        return NAN;
+    }
+    if (x == 1.0) {
+        return 0.0;
+    }
+    if (isinf(x)) {
+        return INFINITY;
+    }
+    return acosh(x);
+}
+
+double ska_rt_math_atanh(double x) {
+    if (isnan(x) || fabs(x) > 1.0) {
+        return NAN;
+    }
+    if (x == 0.0) {
+        return x;
+    }
+    if (fabs(x) == 1.0) {
+        return copysign(INFINITY, x);
+    }
+    return atanh(x);
+}

@@ -232,3 +232,17 @@ intrinsic fn _atan(x: f64) -> f64;
 public fn atan(x: f64) -> f64 { return _atan(x); }
 intrinsic fn _atan2(y: f64, x: f64) -> f64;
 public fn atan2(y: f64, x: f64) -> f64 { return _atan2(y, x); }
+
+// Stable real-domain hyperbolic functions and their inverses.
+intrinsic fn _sinh(x: f64) -> f64;
+public fn sinh(x: f64) -> f64 { return _sinh(x); }
+intrinsic fn _cosh(x: f64) -> f64;
+public fn cosh(x: f64) -> f64 { return _cosh(x); }
+intrinsic fn _tanh(x: f64) -> f64;
+public fn tanh(x: f64) -> f64 { return _tanh(x); }
+intrinsic fn _asinh(x: f64) -> f64;
+public fn asinh(x: f64) -> f64 { return _asinh(x); }
+intrinsic fn _acosh(x: f64) -> f64;
+public fn acosh(x: f64) -> f64 { return _acosh(x); }
+intrinsic fn _atanh(x: f64) -> f64;
+public fn atanh(x: f64) -> f64 { return _atanh(x); }

@@ -56,6 +56,7 @@ impl CallableChecker<'_, '_> {
                 | crate::intrinsic::Intrinsic::MathRounding(_)
                 | crate::intrinsic::Intrinsic::MathScalePow2
                 | crate::intrinsic::Intrinsic::MathExpLog(_)
+                | crate::intrinsic::Intrinsic::MathHyperbolic(_)
                 | crate::intrinsic::Intrinsic::MathAsin
                 | crate::intrinsic::Intrinsic::MathAcos
                 | crate::intrinsic::Intrinsic::MathAtan
@@ -104,6 +105,33 @@ impl CallableChecker<'_, '_> {
                                 debug_assert!(operands.next().is_none());
                                 HirExpressionKind::MathRounding {
                                     operation,
+                                    operand: Box::new(operand),
+                                }
+                            }
+                            crate::intrinsic::Intrinsic::MathHyperbolic(operation) => {
+                                let [operand]: [HirExpression; 1] =
+                                    operands.try_into().expect("validated hyperbolic arity");
+                                HirExpressionKind::Unary {
+                                    operation: match operation {
+                                        crate::intrinsic::MathHyperbolic::Sinh => {
+                                            HirUnaryOperation::SinhF64
+                                        }
+                                        crate::intrinsic::MathHyperbolic::Cosh => {
+                                            HirUnaryOperation::CoshF64
+                                        }
+                                        crate::intrinsic::MathHyperbolic::Tanh => {
+                                            HirUnaryOperation::TanhF64
+                                        }
+                                        crate::intrinsic::MathHyperbolic::Asinh => {
+                                            HirUnaryOperation::AsinhF64
+                                        }
+                                        crate::intrinsic::MathHyperbolic::Acosh => {
+                                            HirUnaryOperation::AcoshF64
+                                        }
+                                        crate::intrinsic::MathHyperbolic::Atanh => {
+                                            HirUnaryOperation::AtanhF64
+                                        }
+                                    },
                                     operand: Box::new(operand),
                                 }
                             }
