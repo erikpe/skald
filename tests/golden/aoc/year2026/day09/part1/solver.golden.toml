@@ -1,0 +1,51 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "290521\n" } }
+
+[[test.run]]
+name = "undamaged_example"
+stdin = { inline = "F-7\n|#|\nL-J\n" }
+expect = { stdout = { inline = "50104\n" } }
+
+[[test.run]]
+name = "larger_example"
+stdin = { file = "test2_input.txt" }
+expect = { stdout = { inline = "1853455\n" } }
+
+[[test.run]]
+name = "fully_deducible_loop"
+stdin = { inline = "..\n..\n" }
+expect = { stdout = { inline = "20060\n" } }
+
+[[test.run]]
+name = "ambiguous_traces_are_not_counted"
+stdin = { inline = "....\n....\n....\n....\n" }
+expect = { stdout = { inline = "60108\n" } }
+
+[[test.run]]
+name = "separate_loops"
+stdin = { inline = "..#..\n..#..\n" }
+expect = { stdout = { inline = "148120\n" } }
+
+[[test.run]]
+name = "only_obstructions"
+stdin = { inline = "###\n###\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "rectangular_position_factors"
+stdin = { file = "rectangular_input.txt" }
+expect = { stdout = { inline = "144013\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "7917584989\n" } }

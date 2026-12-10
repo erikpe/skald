@@ -1,0 +1,29 @@
+from std::str import Str;
+from std::test import assert_eq_u8;
+from std::vec import Vec;
+import .::solver;
+
+fn compare(ref seed: Str) -> unit {
+    var letters: Vec<u8> = Vec<u8>();
+    for (letter in seed) {
+        letters.push(letter);
+    }
+    var step: i64 = 1;
+    while (letters.len() < 4096u) {
+        for (index in 0 .. step) {
+            letters.push(letters[2 * step - 2 - index]);
+        }
+        step = step + 1;
+    }
+    // Check every position, including both sides of every append boundary.
+    for (index in 0 .. (i64) letters.len()) {
+        assert_eq_u8(solver::letter_at(seed, index), letters[index]);
+    }
+}
+
+fn main() -> i64 {
+    compare("ab");
+    compare("abcde");
+    compare("rqfdhsgw");
+    return 0;
+}

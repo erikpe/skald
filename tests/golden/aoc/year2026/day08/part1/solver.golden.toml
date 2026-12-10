@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "Seed: abcde\nPassword start: 60\nPassword length: 8\n" }
+expect = { stdout = { inline = "dceacbed\n" } }
+
+[[test.run]]
+name = "entire_seed"
+stdin = { inline = "Seed: abcde\nPassword start: 1\nPassword length: 5\n" }
+expect = { stdout = { inline = "abcde\n" } }
+
+[[test.run]]
+name = "inside_seed"
+stdin = { inline = "Seed: abcde\nPassword start: 2\nPassword length: 3\n" }
+expect = { stdout = { inline = "bcd\n" } }
+
+[[test.run]]
+name = "crosses_seed_and_append_boundaries"
+stdin = { inline = "Seed: abcde\nPassword start: 5\nPassword length: 4\n" }
+expect = { stdout = { inline = "eacb\n" } }
+
+[[test.run]]
+name = "exact_step_end"
+stdin = { inline = "Seed: abcde\nPassword start: 7\nPassword length: 2\n" }
+expect = { stdout = { inline = "cb\n" } }
+
+[[test.run]]
+name = "first_appended_letter"
+stdin = { inline = "Seed: abcde\nPassword start: 6\nPassword length: 1\n" }
+expect = { stdout = { inline = "a\n" } }
+
+[[test.run]]
+name = "two_letter_seed"
+stdin = { inline = "Seed: ab\nPassword start: 1\nPassword length: 20\n" }
+expect = { stdout = { inline = "abaabbaaabbaaaabbbba\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "fhdfgshdrwgshqhd\n" } }

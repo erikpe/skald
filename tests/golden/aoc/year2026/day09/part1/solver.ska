@@ -1,0 +1,113 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Traces {
+    final static symbols: Str = "#|-F7LJ";
+    // Direction bits are north=1, east=2, south=4, west=8.
+    final static edges: i64[] = i64[]{0, 5, 10, 6, 12, 3, 9};
+    final static times: i64[] = i64[]{0, 2, 3, 5, 7, 11, 13};
+    private init() {}
+}
+
+fn possibilities(tile: u8) -> i64 {
+    for (shape in 0 .. 7) {
+        if (tile == Traces.symbols[shape]) {
+            return 1 << (u64) shape;
+        }
+    }
+    return 126; // A damaged tile can be any of the six trace shapes.
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var stride: i64 = width + 2;
+    // Padding acts as an obstruction, so traces cannot leave the board.
+    var domains: i64[] = i64[]((u64) (stride * (height + 2)); index => 1);
+    var queued: bool[] = bool[](domains.len());
+    var queue: Vec<i64> = Vec<i64>();
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            var position: i64 = (y + 1) * stride + x + 1;
+            domains[position] = possibilities(rows[y][x]);
+            if (domains[position] != 1) {
+                queue.push(position);
+                queued[position] = true;
+            }
+        }
+    }
+
+    // Cache the directions permitted by any shape and required by every shape
+    // in each possible domain. Partial deductions can constrain neighbors too.
+    var possible_edges: i64[] = i64[](128u);
+    var required_edges: i64[] = i64[](128u);
+    for (domain in 1 .. 128) {
+        var required: i64 = 15;
+        for (shape in 0 .. 7) {
+            if ((domain & (1 << (u64) shape)) != 0) {
+                possible_edges[domain] = possible_edges[domain] | Traces.edges[shape];
+                required = required & Traces.edges[shape];
+            }
+        }
+        required_edges[domain] = required;
+    }
+    var offsets: i64[] = i64[]{-stride, 1, stride, -1};
+    var directions: i64[] = i64[]{1, 2, 4, 8};
+    var opposite: i64[] = i64[]{4, 8, 1, 2};
+    var head: i64 = 0;
+    while (head < (i64) queue.len()) {
+        var position: i64 = queue[head];
+        head = head + 1;
+        queued[position] = false;
+        var allowed: i64 = 0;
+        var required: i64 = 0;
+        for (direction in 0 .. 4) {
+            var neighbor: i64 = domains[position + offsets[direction]];
+            if ((possible_edges[neighbor] & opposite[direction]) != 0) {
+                allowed = allowed | directions[direction];
+            }
+            if ((required_edges[neighbor] & opposite[direction]) != 0) {
+                required = required | directions[direction];
+            }
+        }
+        var remaining: i64 = 0;
+        for (shape in 1 .. 7) {
+            var candidate: i64 = 1 << (u64) shape;
+            var edges: i64 = Traces.edges[shape];
+            if ((domains[position] & candidate) != 0
+                && (edges & allowed) == edges && (edges & required) == required) {
+                remaining = remaining | candidate;
+            }
+        }
+        if (remaining != domains[position]) {
+            domains[position] = remaining;
+            for (direction in 0 .. 4) {
+                var next: i64 = position + offsets[direction];
+                if (domains[next] != 1 && !queued[next]) {
+                    queue.push(next);
+                    queued[next] = true;
+                }
+            }
+        }
+    }
+
+    var total: i64 = 0;
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            var domain: i64 = domains[(y + 1) * stride + x + 1];
+            for (shape in 1 .. 7) {
+                if (domain == (1 << (u64) shape)) {
+                    total = total + Traces.times[shape] * (1 + y + 1000 * x);
+                }
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

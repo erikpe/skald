@@ -1,0 +1,236 @@
+from std::error import panic;
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Traces {
+    final static directions: i64[] = i64[]{1, 2, 4, 8};
+    final static opposite: i64[] = i64[]{4, 8, 1, 2};
+    final static symbols: Str = "#|-F7LJ";
+    // Direction bits are north=1, east=2, south=4, west=8.
+    final static edges: i64[] = i64[]{0, 5, 10, 6, 12, 3, 9};
+    final static times: i64[] = i64[]{0, 2, 3, 5, 7, 11, 13};
+    private init() {}
+}
+
+fn possibilities(tile: u8) -> i64 {
+    for (shape in 0 .. 7) {
+        if (tile == Traces.symbols[shape]) {
+            return 1 << (u64) shape;
+        }
+    }
+    return 126; // A damaged tile can be any of the six trace shapes.
+}
+
+fn propagate(mut ref domains: i64[], ref cells: Vec<i64>, ref offsets: i64[],
+    ref possible: i64[], ref required: i64[]) -> bool {
+    var queue: Vec<i64> = cells;
+    var queued: bool[] = bool[](domains.len());
+    for (cell in cells) { queued[cell] = true; }
+    var head: i64 = 0;
+    while (head < (i64) queue.len()) {
+        var cell: i64 = queue[head];
+        head = head + 1;
+        queued[cell] = false;
+        var allowed: i64 = 0;
+        var must: i64 = 0;
+        for (direction in 0 .. 4) {
+            var neighbor: i64 = domains[cell + offsets[direction]];
+            if ((possible[neighbor] & Traces.opposite[direction]) != 0) {
+                allowed = allowed | Traces.directions[direction];
+            }
+            if ((required[neighbor] & Traces.opposite[direction]) != 0) {
+                must = must | Traces.directions[direction];
+            }
+        }
+        var remaining: i64 = 0;
+        for (shape in 1 .. 7) {
+            var candidate: i64 = 1 << (u64) shape;
+            var edges: i64 = Traces.edges[shape];
+            if ((domains[cell] & candidate) != 0
+                && (edges & allowed) == edges && (edges & must) == must) {
+                remaining = remaining | candidate;
+            }
+        }
+        if (remaining == 0) { return false; }
+        if (remaining != domains[cell]) {
+            domains[cell] = remaining;
+            for (direction in 0 .. 4) {
+                var next: i64 = cell + offsets[direction];
+                if (domains[next] != 1 && !queued[next]) {
+                    queue.push(next);
+                    queued[next] = true;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+fn root(mut ref parent: i64[], cell: i64) -> i64 {
+    var current: i64 = cell;
+    while (parent[current] != current) {
+        parent[current] = parent[parent[current]];
+        current = parent[current];
+    }
+    return current;
+}
+
+fn join(mut ref parent: i64[], mut ref sizes: i64[], first: i64, second: i64) -> unit {
+    var a: i64 = root(parent, first);
+    var b: i64 = root(parent, second);
+    if (a == b) { return; }
+    if (sizes[a] < sizes[b]) {
+        var swap: i64 = a;
+        a = b;
+        b = swap;
+    }
+    parent[b] = a;
+    sizes[a] = sizes[a] + sizes[b];
+}
+
+// Returns -1 for a contradiction, 0 for no change, or 1 for new deductions.
+fn prevent_small_loops(mut ref domains: i64[], ref cells: Vec<i64>,
+    ref offsets: i64[], ref required: i64[]) -> i64 {
+    var parent: i64[] = i64[](domains.len(); index => index);
+    var sizes: i64[] = i64[](domains.len(); index => 1);
+    for (cell in cells) {
+        // Joining east and south counts each forced connection once.
+        for (direction in 1 .. 3) {
+            if ((required[domains[cell]] & Traces.directions[direction]) != 0) {
+                join(parent, sizes, cell, cell + offsets[direction]);
+            }
+        }
+    }
+    var open: bool[] = bool[](domains.len());
+    for (cell in cells) {
+        var domain: i64 = domains[cell];
+        if ((domain & (domain - 1)) != 0) {
+            open[root(parent, cell)] = true;
+        }
+    }
+    var count: i64 = (i64) cells.len();
+    for (cell in cells) {
+        var component: i64 = root(parent, cell);
+        if (!open[component] && sizes[component] < count) { return -1; }
+    }
+
+    var changed: i64 = 0;
+    for (cell in cells) {
+        var component: i64 = root(parent, cell);
+        var domain: i64 = domains[cell];
+        var remaining: i64 = domain;
+        for (shape in 1 .. 7) {
+            var candidate: i64 = 1 << (u64) shape;
+            if ((domain & candidate) == 0) { continue; }
+            var first: i64 = -1;
+            var second: i64 = -1;
+            var closes: bool = false;
+            for (direction in 0 .. 4) {
+                var bit: i64 = Traces.directions[direction];
+                if ((Traces.edges[shape] & bit) == 0) { continue; }
+                var neighbor: i64 = root(parent, cell + offsets[direction]);
+                if (first < 0) { first = neighbor; } else { second = neighbor; }
+                // An optional edge cannot close an existing path too early.
+                if ((required[domain] & bit) == 0 && neighbor == component
+                    && sizes[component] < count) {
+                    closes = true;
+                }
+            }
+            // An isolated cell cannot join both ends of a smaller path either.
+            if (required[domain] == 0 && first == second && sizes[first] + 1 < count) {
+                closes = true;
+            }
+            if (closes) { remaining = remaining ^ candidate; }
+        }
+        if (remaining == 0) { return -1; }
+        if (remaining != domain) {
+            domains[cell] = remaining;
+            changed = 1;
+        }
+    }
+    return changed;
+}
+
+public fn repair(mut ref domains: i64[], ref cells: Vec<i64>, ref offsets: i64[],
+    ref possible: i64[], ref required: i64[]) -> bool {
+    while (true) {
+        if (!propagate(domains, cells, offsets, possible, required)) { return false; }
+        var changed: i64 = prevent_small_loops(domains, cells, offsets, required);
+        if (changed < 0) { return false; }
+        if (changed == 0) { break; }
+    }
+    var chosen: i64 = -1;
+    var fewest: i64 = 7;
+    for (cell in cells) {
+        var options: i64 = 0;
+        for (shape in 1 .. 7) {
+            if ((domains[cell] & (1 << (u64) shape)) != 0) { options = options + 1; }
+        }
+        if (options > 1 && options < fewest) {
+            chosen = cell;
+            fewest = options;
+        }
+    }
+    if (chosen < 0) { return true; }
+    for (shape in 1 .. 7) {
+        var candidate: i64 = 1 << (u64) shape;
+        if ((domains[chosen] & candidate) != 0) {
+            var trial: i64[] = i64[](domains.len(); index => domains[index]);
+            trial[chosen] = candidate;
+            if (repair(trial, cells, offsets, possible, required)) {
+                domains[:] = trial;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+public fn solve(input: Str) -> Str {
+    var rows: Vec<Str> = input.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var stride: i64 = width + 2;
+    var domains: i64[] = i64[]((u64) (stride * (height + 2)); index => 1);
+    var cells: Vec<i64> = Vec<i64>();
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            var cell: i64 = (y + 1) * stride + x + 1;
+            domains[cell] = possibilities(rows[y][x]);
+            if (domains[cell] != 1) { cells.push(cell); }
+        }
+    }
+    var possible: i64[] = i64[](128u);
+    var required: i64[] = i64[](128u);
+    for (domain in 1 .. 128) {
+        var must: i64 = 15;
+        for (shape in 0 .. 7) {
+            if ((domain & (1 << (u64) shape)) != 0) {
+                possible[domain] = possible[domain] | Traces.edges[shape];
+                must = must & Traces.edges[shape];
+            }
+        }
+        required[domain] = must;
+    }
+    var offsets: i64[] = i64[]{-stride, 1, stride, -1};
+    if (!repair(domains, cells, offsets, possible, required)) {
+        panic("no single-circuit repair");
+    }
+    var total: i64 = 0;
+    for (cell in cells) {
+        var y: i64 = cell / stride - 1;
+        var x: i64 = cell % stride - 1;
+        for (shape in 1 .. 7) {
+            if (domains[cell] == (1 << (u64) shape)) {
+                total = total + Traces.times[shape] * (1 + y + 1000 * x);
+            }
+        }
+    }
+    return Str.from_i64(total);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

@@ -1,0 +1,49 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "662985\n" } }
+
+[[test.run]]
+name = "larger_example"
+stdin = { file = "test2_input.txt" }
+expect = { stdout = { inline = "2663193\n" } }
+
+[[test.run]]
+name = "undamaged_loop"
+stdin = { inline = "F-7\n|#|\nL-J\n" }
+expect = { stdout = { inline = "50104\n" } }
+
+[[test.run]]
+name = "smallest_loop"
+stdin = { inline = "..\n..\n" }
+expect = { stdout = { inline = "20060\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "8683480323\n" } }
+
+[[test]]
+name = "circuit_checks"
+mode = "run"
+source = "circuit_checks.ska"
+compiler_args = ["--module-root", "."]
+[[test.run]]
+name = "backtracking_and_disconnected_cycles"
+expect = { stdout = { inline = "" } }
+
+[[test]]
+name = "circuit_checks_unoptimized"
+mode = "run"
+source = "circuit_checks.ska"
+compiler_args = ["--module-root", ".", "--mir-optimization", "none"]
+[[test.run]]
+name = "backtracking_and_disconnected_cycles"
+expect = { stdout = { inline = "" } }

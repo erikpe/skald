@@ -1,0 +1,66 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "11424\n" } }
+
+[[test.run]]
+name = "single_robot"
+stdin = { inline = "@..S\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "shared_corridor_chain"
+stdin = { inline = "@@@SSS\n" }
+expect = { stdout = { inline = "3\n" } }
+
+[[test.run]]
+name = "extra_shelters"
+stdin = { inline = "@S.S\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "example_region_1"
+stdin = { file = "region1_input.txt" }
+expect = { stdout = { inline = "21\n" } }
+
+[[test.run]]
+name = "example_region_2"
+stdin = { file = "region2_input.txt" }
+expect = { stdout = { inline = "16\n" } }
+
+[[test.run]]
+name = "example_region_3"
+stdin = { file = "region3_input.txt" }
+expect = { stdout = { inline = "34\n" } }
+
+[[test.run]]
+name = "leftward_blocking_chain"
+stdin = { inline = "SS@@#\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "vertical_blocking_chain"
+stdin = { inline = "@\n@\nS\nS\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "shelters_do_not_absorb_robots"
+stdin = { inline = "S.S.\n@.#.\n#@..\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "four_independent_corridors"
+stdin = { inline = "@S#@.S#@..S#@...S\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "725529600\n" } }

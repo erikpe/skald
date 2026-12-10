@@ -1,0 +1,41 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "48384\n" } }
+
+[[test.run]]
+name = "shared_corridor_and_blocking_robots"
+stdin = { inline = "@@@SSS\n" }
+expect = { stdout = { inline = "9\n" } }
+
+[[test.run]]
+name = "nearest_available_shelter_is_not_optimal"
+stdin = { inline = "S..@S.@\n" }
+expect = { stdout = { inline = "5\n" } }
+
+[[test.run]]
+name = "extra_shelters"
+stdin = { inline = "@S.S\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "crystal_detour"
+stdin = { inline = "@#S\n...\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "product_of_regions"
+stdin = { inline = "@S\n\n@#S\n...\n" }
+expect = { stdout = { inline = "4\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "36480204800\n" } }

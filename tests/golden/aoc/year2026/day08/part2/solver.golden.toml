@@ -1,0 +1,40 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { inline = "Seed: abcde\nPassword start: 60\nPassword length: 8\n" }
+expect = { stdout = { inline = "edebcaac\n" } }
+
+[[test.run]]
+name = "first_adjusted_position"
+stdin = { inline = "Seed: abcde\nPassword start: 1\nPassword length: 12\n" }
+expect = { stdout = { inline = "cdebcaedeacc\n" } }
+
+[[test.run]]
+name = "two_letter_seed"
+stdin = { inline = "Seed: ab\nPassword start: 1\nPassword length: 16\n" }
+expect = { stdout = { inline = "aabbaaaabbabbaab\n" } }
+
+[[test.run]]
+name = "later_adjusted_position"
+stdin = { inline = "Seed: abcde\nPassword start: 1000001\nPassword length: 12\n" }
+expect = { stdout = { inline = "debcaaccdebc\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "frwhsgfdqfrwgsdh\n" } }
+
+[[test]]
+name = "inverse_matches_direct_generation"
+mode = "run"
+source = "reference_checks.ska"
+compiler_args = ["--module-root", "."]
+[[test.run]]
+name = "all_positions_in_three_generated_prefixes"
+expect = { stdout = { inline = "" } }

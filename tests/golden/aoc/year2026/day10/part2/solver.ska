@@ -1,0 +1,292 @@
+from std::error import panic;
+from std::io import println_str, read_stdin;
+from std::map import Map;
+from std::sort import Sort;
+from std::str import Str;
+from std::vec import Vec;
+
+class Maze {
+    moves: i64[];
+    predecessors: i64[];
+    counts: i64[];
+    goal: i64;
+    init(size: u64, goal: i64) {
+        self.moves = i64[](size * 4u);
+        self.predecessors = i64[](size * 8u);
+        self.counts = i64[](size * 4u);
+        self.goal = goal;
+    }
+}
+
+class Pattern {
+    first: i64;
+    second: i64;
+    third: i64;
+    first_size: i64;
+    second_size: i64;
+    distance: i64[];
+    init(first: i64, second: i64, third: i64, first_size: i64,
+        second_size: i64, distance: i64[]) {
+        self.first = first;
+        self.second = second;
+        self.third = third;
+        self.first_size = first_size;
+        self.second_size = second_size;
+        self.distance = distance;
+    }
+}
+
+fn state_key(ref positions: i64[]) -> Str {
+    var bytes: u8[] = u8[](positions.len() * 8u);
+    for (index in 0 .. (i64) positions.len()) {
+        for (byte in 0 .. 8) {
+            bytes[index * 8 + byte] = (u8) ((positions[index] >> (u64) (byte * 8)) & 255);
+        }
+    }
+    return Str.from_bytes(bytes);
+}
+
+fn make_maze(ref positions: Vec<i64>, ref ids: i64[], ref offsets: i64[], goal: i64) -> Maze {
+    var maze: Maze = Maze(positions.len(), goal);
+    for (position in 0 .. (i64) positions.len()) {
+        for (direction in 0 .. 4) {
+            var next: i64 = ids[positions[position] + offsets[direction]];
+            if (next < 0) { next = position; }
+            maze.moves[position * 4 + direction] = next;
+            var slot: i64 = next * 4 + direction;
+            // A directional move has at most two predecessors: the adjacent
+            // tile behind it, and itself when the forward move is blocked.
+            maze.predecessors[slot * 2 + maze.counts[slot]] = position;
+            maze.counts[slot] = maze.counts[slot] + 1;
+        }
+    }
+    return maze;
+}
+
+fn dummy_maze() -> Maze {
+    var maze: Maze = Maze(1u, 0);
+    for (direction in 0 .. 4) { maze.counts[direction] = 1; }
+    return maze;
+}
+
+fn make_pattern(ref mazes: Maze[], first: i64, second: i64, third: i64) -> Pattern {
+    var a_size: i64 = (i64) mazes[first].counts.len() / 4;
+    var b_size: i64 = (i64) mazes[second].counts.len() / 4;
+    var c_size: i64 = (i64) mazes[third].counts.len() / 4;
+    var size: u64 = (u64) (a_size * b_size * c_size);
+    var distance: i64[] = i64[](size; index => -1);
+    var queue: i64[] = i64[](size);
+    var goal: i64 = mazes[first].goal + a_size * (mazes[second].goal + b_size * mazes[third].goal);
+    queue[0] = goal;
+    distance[goal] = 0;
+    var head: i64 = 0;
+    var tail: i64 = 1;
+    while (head < tail) {
+        var state: i64 = queue[head];
+        head = head + 1;
+        var a: i64 = state % a_size;
+        var b: i64 = state / a_size % b_size;
+        var c: i64 = state / (a_size * b_size);
+        for (direction in 0 .. 4) {
+            var a_slot: i64 = a * 4 + direction;
+            var b_slot: i64 = b * 4 + direction;
+            var c_slot: i64 = c * 4 + direction;
+            for (ai in 0 .. mazes[first].counts[a_slot]) {
+                var pa: i64 = mazes[first].predecessors[a_slot * 2 + ai];
+                for (bi in 0 .. mazes[second].counts[b_slot]) {
+                    var pb: i64 = mazes[second].predecessors[b_slot * 2 + bi];
+                    for (ci in 0 .. mazes[third].counts[c_slot]) {
+                        var pc: i64 = mazes[third].predecessors[c_slot * 2 + ci];
+                        var previous: i64 = pa + a_size * (pb + b_size * pc);
+                        if (distance[previous] < 0) {
+                            distance[previous] = distance[state] + 1;
+                            queue[tail] = previous;
+                            tail = tail + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return Pattern(first, second, third, a_size, b_size, distance);
+}
+
+fn lower_bound(ref positions: i64[], ref patterns: Pattern[]) -> i64 {
+    var bound: i64 = 0;
+    for (index in 0 .. (i64) patterns.len()) {
+        var key: i64 = positions[patterns[index].first] + patterns[index].first_size
+            * (positions[patterns[index].second] + patterns[index].second_size
+                * positions[patterns[index].third]);
+        var distance: i64 = patterns[index].distance[key];
+        if (distance < 0) { return -1; }
+        if (distance > bound) { bound = distance; }
+    }
+    return bound;
+}
+
+fn search(ref positions: i64[], depth: i64, limit: i64, ref mazes: Maze[],
+    ref patterns: Pattern[], mut ref seen: Map<Str, i64>) -> bool {
+    var bound: i64 = lower_bound(positions, patterns);
+    if (bound < 0 || depth + bound > limit) { return false; }
+    if (bound == 0) { return true; }
+    var key: Str = state_key(positions);
+    if (seen.contains(key) && seen[key] <= depth) { return false; }
+    seen[key] = depth;
+    for (direction in 0 .. 4) {
+        var next: i64[] = i64[](positions.len(); robot => mazes[robot].moves[positions[robot] * 4 + direction]);
+        var moved: bool = false;
+        for (robot in 0 .. (i64) positions.len()) {
+            if (next[robot] != positions[robot]) { moved = true; }
+        }
+        if (moved && search(next, depth + 1, limit, mazes, patterns, seen)) { return true; }
+    }
+    return false;
+}
+
+fn independent_mazes(ref mazes: Maze[], count: i64) -> i64 {
+    // Dummy stationary robots let one-, two-, and three-robot groups use the
+    // same reverse BFS. For those groups the single table is the exact answer.
+    var patterns: Vec<Pattern> = Vec<Pattern>();
+    for (first in 0 .. (i64) mazes.len() - 2) {
+        for (second in first + 1 .. (i64) mazes.len() - 1) {
+            for (third in second + 1 .. (i64) mazes.len()) {
+                patterns.push(make_pattern(mazes, first, second, third));
+            }
+        }
+    }
+    // Native array indexing borrows fields without copying a whole table.
+    var tables: Pattern[] = patterns.to_array();
+    patterns.clear();
+    if (count <= 3) { return tables[0].distance[0]; }
+    var start: i64[] = i64[](mazes.len());
+    var limit: i64 = lower_bound(start, tables);
+    var seen: Map<Str, i64> = Map<Str, i64>();
+    while (!search(start, 0, limit, mazes, tables, seen)) {
+        limit = limit + 1;
+        seen.clear();
+    }
+    return limit;
+}
+
+class State {
+    positions: i64[];
+    distance: i64;
+    init(positions: i64[], distance: i64) {
+        self.positions = positions;
+        self.distance = distance;
+    }
+}
+
+fn joint_bfs(ref starts: Vec<i64>, ref walkable: bool[], ref shelters: bool[],
+    ref offsets: i64[]) -> i64 {
+    var initial: i64[] = starts.to_array();
+    Sort<i64>.array(initial);
+    var queue: Vec<State> = Vec<State>();
+    queue.push(State(initial, 0));
+    var seen: Map<Str, bool> = Map<Str, bool>();
+    seen[state_key(initial)] = true;
+    var head: i64 = 0;
+    while (head < (i64) queue.len()) {
+        var positions: i64[] = i64[](starts.len(); robot => queue[head].positions[robot]);
+        var distance: i64 = queue[head].distance;
+        head = head + 1;
+        var safe: bool = true;
+        for (robot in 0 .. (i64) positions.len()) {
+            if (!shelters[positions[robot]]) { safe = false; }
+        }
+        if (safe) { return distance; }
+        for (direction in 0 .. 4) {
+            var next: i64[] = i64[](positions.len(); robot => positions[robot]);
+            var occupied: bool[] = bool[](walkable.len());
+            for (robot in 0 .. (i64) positions.len()) { occupied[positions[robot]] = true; }
+            // Frontmost robots move first. A blocked front robot also blocks
+            // every robot behind it; an advancing chain moves simultaneously.
+            for (rank in 0 .. (i64) positions.len()) {
+                var robot: i64 = rank;
+                if (offsets[direction] > 0) { robot = (i64) positions.len() - 1 - rank; }
+                var position: i64 = positions[robot];
+                var target: i64 = position + offsets[direction];
+                if (walkable[target] && !occupied[target]) {
+                    occupied[position] = false;
+                    occupied[target] = true;
+                    next[robot] = target;
+                }
+            }
+            Sort<i64>.array(next);
+            var key: Str = state_key(next);
+            if (!seen.contains(key)) {
+                seen[key] = true;
+                queue.push(State(next, distance + 1));
+            }
+        }
+    }
+    panic("no broadcast route to shelters");
+}
+
+fn minimum_instructions(ref region: Str) -> i64 {
+    var rows: Vec<Str> = region.splitlines();
+    var height: i64 = (i64) rows.len();
+    var width: i64 = (i64) rows[0].len();
+    var stride: i64 = width + 2;
+    var walkable: bool[] = bool[]((u64) (stride * (height + 2)));
+    var shelters: bool[] = bool[](walkable.len());
+    var robots: Vec<i64> = Vec<i64>();
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            var position: i64 = (y + 1) * stride + x + 1;
+            var tile: u8 = rows[y][x];
+            walkable[position] = tile != '#';
+            shelters[position] = tile == 'S';
+            if (tile == '@') { robots.push(position); }
+        }
+    }
+    var offsets: i64[] = i64[]{-stride, 1, stride, -1};
+    var mazes: Vec<Maze> = Vec<Maze>();
+    for (robot in 0 .. (i64) robots.len()) {
+        var ids: i64[] = i64[](walkable.len(); index => -1);
+        var positions: Vec<i64> = Vec<i64>();
+        positions.push(robots[robot]);
+        ids[robots[robot]] = 0;
+        var head: i64 = 0;
+        var goal: i64 = -1;
+        var goal_count: i64 = 0;
+        while (head < (i64) positions.len()) {
+            var position: i64 = positions[head];
+            if (shelters[position]) { goal = head; goal_count = goal_count + 1; }
+            head = head + 1;
+            for (direction in 0 .. 4) {
+                var next: i64 = position + offsets[direction];
+                if (walkable[next] && ids[next] < 0) {
+                    ids[next] = (i64) positions.len();
+                    positions.push(next);
+                }
+            }
+        }
+        var robot_count: i64 = 0;
+        for (other in 0 .. (i64) robots.len()) {
+            if (ids[robots[other]] >= 0) { robot_count = robot_count + 1; }
+        }
+        if (robot_count != 1 || goal_count != 1) {
+            return joint_bfs(robots, walkable, shelters, offsets);
+        }
+        mazes.push(make_maze(positions, ids, offsets, goal));
+    }
+    if (robots.is_empty()) { return 0; }
+    while (mazes.len() < 3u) { mazes.push(dummy_maze()); }
+    var tables: Maze[] = mazes.to_array();
+    mazes.clear();
+    return independent_mazes(tables, (i64) robots.len());
+}
+
+public fn solve(input: Str) -> Str {
+    var product: i64 = 1;
+    for (region in input.strip().split("\n\n")) {
+        product = product * minimum_instructions(region);
+    }
+    return Str.from_i64(product);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

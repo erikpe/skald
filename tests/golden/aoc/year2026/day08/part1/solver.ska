@@ -1,0 +1,30 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var seed: Str = lines[0][6:];
+    var start: i64 = lines[1][16:].to_i64()! - 1;
+    var length: i64 = lines[2][17:].to_i64()!;
+    var letters: Vec<u8> = Vec<u8>();
+    for (letter in seed) {
+        letters.push(letter);
+    }
+
+    var step: i64 = 1;
+    while ((i64) letters.len() < start + length) {
+        // Step N copies zero-based positions N-1 through 2N-2 in reverse.
+        for (index in 0 .. step) {
+            letters.push(letters[2 * step - 2 - index]);
+        }
+        step = step + 1;
+    }
+    var password: u8[] = u8[]((u64) length; index => letters[start + index]);
+    return Str.from_bytes(password);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

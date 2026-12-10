@@ -1,0 +1,122 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Routes {
+    final static infinity: i64 = 1000000000000000;
+    private init() {}
+}
+
+// Hungarian assignment: rows are robots, columns are shelters. Extra shelters
+// can remain unused; unreachable pairs have an effectively infinite cost.
+fn minimum_assignment(ref costs: i64[][]) -> i64 {
+    var rows: i64 = (i64) costs.len();
+    if (rows == 0) { return 0; }
+    var columns: i64 = (i64) costs[0].len();
+    var row_potential: i64[] = i64[]((u64) (rows + 1));
+    var column_potential: i64[] = i64[]((u64) (columns + 1));
+    var matched: i64[] = i64[]((u64) (columns + 1));
+    var previous: i64[] = i64[]((u64) (columns + 1));
+    for (row in 1 .. rows + 1) {
+        matched[0] = row;
+        var column: i64 = 0;
+        var best: i64[] = i64[]((u64) (columns + 1); index => Routes.infinity);
+        var used: bool[] = bool[]((u64) (columns + 1));
+        while (true) {
+            used[column] = true;
+            var current: i64 = matched[column];
+            var delta: i64 = Routes.infinity;
+            var next: i64 = 0;
+            for (candidate in 1 .. columns + 1) {
+                if (used[candidate]) { continue; }
+                var reduced: i64 = costs[current - 1][candidate - 1]
+                    - row_potential[current] - column_potential[candidate];
+                if (reduced < best[candidate]) {
+                    best[candidate] = reduced;
+                    previous[candidate] = column;
+                }
+                if (best[candidate] < delta) {
+                    delta = best[candidate];
+                    next = candidate;
+                }
+            }
+            for (candidate in 0 .. columns + 1) {
+                if (used[candidate]) {
+                    row_potential[matched[candidate]] = row_potential[matched[candidate]] + delta;
+                    column_potential[candidate] = column_potential[candidate] - delta;
+                } else {
+                    best[candidate] = best[candidate] - delta;
+                }
+            }
+            column = next;
+            if (matched[column] == 0) { break; }
+        }
+        // Reverse the augmenting path to extend the matching by one robot.
+        while (column != 0) {
+            var next: i64 = previous[column];
+            matched[column] = matched[next];
+            column = next;
+        }
+    }
+    return -column_potential[0];
+}
+
+fn minimum_instructions(ref region: Str) -> i64 {
+    var lines: Vec<Str> = region.splitlines();
+    var height: i64 = (i64) lines.len();
+    var width: i64 = (i64) lines[0].len();
+    var stride: i64 = width + 2;
+    var walkable: bool[] = bool[]((u64) (stride * (height + 2)));
+    var robots: Vec<i64> = Vec<i64>();
+    var shelters: Vec<i64> = Vec<i64>();
+    for (y in 0 .. height) {
+        for (x in 0 .. width) {
+            var position: i64 = (y + 1) * stride + x + 1;
+            var tile: u8 = lines[y][x];
+            walkable[position] = tile != '#';
+            if (tile == '@') { robots.push(position); }
+            if (tile == 'S') { shelters.push(position); }
+        }
+    }
+    var costs: i64[][] = i64[][](robots.len(); index => i64[](shelters.len()));
+    var offsets: i64[] = i64[]{-stride, 1, stride, -1};
+    var queue: i64[] = i64[](walkable.len());
+    for (robot in 0 .. (i64) robots.len()) {
+        var distance: i64[] = i64[](walkable.len(); index => -1);
+        var head: i64 = 0;
+        var tail: i64 = 1;
+        queue[0] = robots[robot];
+        distance[robots[robot]] = 0;
+        while (head < tail) {
+            var position: i64 = queue[head];
+            head = head + 1;
+            for (direction in 0 .. 4) {
+                var next: i64 = position + offsets[direction];
+                if (walkable[next] && distance[next] < 0) {
+                    distance[next] = distance[position] + 1;
+                    queue[tail] = next;
+                    tail = tail + 1;
+                }
+            }
+        }
+        for (shelter in 0 .. (i64) shelters.len()) {
+            var steps: i64 = distance[shelters[shelter]];
+            if (steps < 0) { steps = Routes.infinity; }
+            costs[robot][shelter] = steps;
+        }
+    }
+    return minimum_assignment(costs);
+}
+
+public fn solve(input: Str) -> Str {
+    var product: i64 = 1;
+    for (region in input.strip().split("\n\n")) {
+        product = product * minimum_instructions(region);
+    }
+    return Str.from_i64(product);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

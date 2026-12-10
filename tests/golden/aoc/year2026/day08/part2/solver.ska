@@ -1,0 +1,44 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+// Positions are zero-based, including positions inside the original seed.
+public fn letter_at(ref seed: Str, index: i64) -> u8 {
+    var position: i64 = index;
+    var seed_length: i64 = (i64) seed.len();
+    while (position >= seed_length) {
+        var offset: i64 = position - seed_length;
+        // Step N ends at exclusive position seed_length + N(N+1)/2.
+        var low: i64 = 1;
+        var high: i64 = 1;
+        while (high * (high + 1) / 2 <= offset) {
+            high = high * 2;
+        }
+        while (low < high) {
+            var middle: i64 = low + (high - low) / 2;
+            if (middle * (middle + 1) / 2 > offset) {
+                high = middle;
+            } else {
+                low = middle + 1;
+            }
+        }
+        // The appended block reverses source positions N-1 through 2N-2.
+        var block_offset: i64 = offset - low * (low - 1) / 2;
+        position = 2 * low - 2 - block_offset;
+    }
+    return seed[position];
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var seed: Str = lines[0][6:];
+    var start: i64 = lines[1][16:].to_i64()! + 100000000000000 - 1;
+    var length: i64 = lines[2][17:].to_i64()!;
+    var password: u8[] = u8[]((u64) length; index => letter_at(seed, start + index));
+    return Str.from_bytes(password);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

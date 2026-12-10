@@ -1,0 +1,93 @@
+from std::test import assert_eq_i64, assert_true, assert_false;
+from std::vec import Vec;
+import .::solver;
+
+fn check(split: bool) -> unit {
+    // Four-by-four interior, with an obstruction border.
+    var stride: i64 = 6;
+    var domains: i64[] = i64[](36u; index => 1);
+    var cells: Vec<i64> = Vec<i64>();
+    for (y in 1 .. 5) {
+        for (x in 1 .. 5) {
+            var cell: i64 = y * stride + x;
+            domains[cell] = 126;
+            cells.push(cell);
+        }
+    }
+    if (split) {
+        // Four individually valid circuits cannot become a single circuit.
+        for (y in 1 .. 5) {
+            for (x in 1 .. 5) {
+                var shape: i64 = 3;
+                if (y % 2 == 1) {
+                    if (x % 2 == 0) { shape = 4; }
+                } else {
+                    shape = 5;
+                    if (x % 2 == 0) { shape = 6; }
+                }
+                domains[y * stride + x] = 1 << (u64) shape;
+            }
+        }
+    }
+    var edges: i64[] = i64[]{0, 5, 10, 6, 12, 3, 9};
+    var possible: i64[] = i64[](128u);
+    var required: i64[] = i64[](128u);
+    for (domain in 1 .. 128) {
+        var must: i64 = 15;
+        for (shape in 0 .. 7) {
+            if ((domain & (1 << (u64) shape)) != 0) {
+                possible[domain] = possible[domain] | edges[shape];
+                must = must & edges[shape];
+            }
+        }
+        required[domain] = must;
+    }
+    var offsets: i64[] = i64[]{-stride, 1, stride, -1};
+    var repaired: bool = solver::repair(domains, cells, offsets, possible, required);
+    if (split) {
+        assert_false(repaired);
+        return;
+    }
+    assert_true(repaired);
+    var bits: i64[] = i64[]{1, 2, 4, 8};
+    var reverse: i64[] = i64[]{4, 8, 1, 2};
+    var connections: i64[] = i64[](domains.len());
+    for (cell in cells) {
+        var matched: i64 = 0;
+        for (shape in 1 .. 7) {
+            if (domains[cell] == (1 << (u64) shape)) {
+                connections[cell] = edges[shape];
+                matched = matched + 1;
+            }
+        }
+        assert_eq_i64(matched, 1);
+    }
+    // Verify the answer by walking the circuit, independent of union-find.
+    var seen: bool[] = bool[](domains.len());
+    var current: i64 = cells[0];
+    var previous: i64 = -1;
+    var visited: i64 = 0;
+    while (!seen[current]) {
+        seen[current] = true;
+        visited = visited + 1;
+        var next: i64 = -1;
+        for (direction in 0 .. 4) {
+            if ((connections[current] & bits[direction]) != 0) {
+                var neighbor: i64 = current + offsets[direction];
+                assert_true((connections[neighbor] & reverse[direction]) != 0);
+                if (neighbor != previous) { next = neighbor; }
+            }
+        }
+        assert_true(next >= 0);
+        previous = current;
+        current = next;
+    }
+    assert_eq_i64(current, cells[0]);
+    assert_eq_i64(visited, (i64) cells.len());
+}
+
+fn main() -> i64 {
+    check(false);
+    check(true);
+    return 0;
+}
