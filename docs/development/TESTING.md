@@ -1828,3 +1828,19 @@ exact-reverse shutdown, profile parity, emitted slots/helpers/artifacts, and
 representative decimal-parsing table retention. Inactive initializer bodies
 remain covered by ordinary syntax-through-preliminary-MIR error suites; an
 inactive explicit initializer does not receive a warning.
+
+## Scalar math efficiency evidence
+
+`make math-benchmark-check` runs focused assembly/protocol tests and replays the
+[retained scalar math records](../../tests/measurements/standard_math/README.md)
+without native execution or timing work. It is included in `make test` and
+`make check`. `make measurement-support-test` additionally tests the shared
+measurement/build-identity helpers and other measurement tools.
+
+`make math-benchmark` is opt-in. It compares strict C and both MIR profiles on
+consumed dynamic loops, dependent chains and mixed kernels, records assembly,
+code sizes, allocations and repeated timings, and checks traced/untraced direct
+lowering. The [benchmark procedure](../../tests/benchmarks/standard_math/README.md)
+owns flags, inputs, reproduction and interpretation. Matching same-libm C
+checksums establishes workload equivalence; independent reference/golden tests
+own numerical correctness. Timing ratios are observations, not ordinary gates.

@@ -198,7 +198,8 @@ def runtime_artifact_identity(archive: str | Path | None = None) -> dict[str, ob
         configuration[name] = value
 
     expected = {"format", "cc", "ar", "cflags"}
-    if set(configuration) != expected or configuration["format"] != "1":
+    math_fields = {"math_cflags", "math_ldlibs"}
+    if set(configuration) not in (expected, expected | math_fields) or configuration["format"] != "1":
         raise MeasurementFailure(
             f"unsupported runtime build configuration in {configuration_path}"
         )
@@ -211,6 +212,7 @@ def runtime_artifact_identity(archive: str | Path | None = None) -> dict[str, ob
             "cc": configuration["cc"],
             "ar": configuration["ar"],
             "cflags": configuration["cflags"],
+            **{name: configuration[name] for name in sorted(math_fields) if name in configuration},
         },
     }
 

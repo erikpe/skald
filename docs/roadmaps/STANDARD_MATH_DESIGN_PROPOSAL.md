@@ -4,14 +4,16 @@ Status: accepted and frozen on 2026-12-07; implementation is in progress.
 Assessment baseline: Skald `27383e9c`, inspected on 2026-12-07.
 Accepted design revision: `0dfb3978`, with the freeze recorded in this change.
 Delivery: [standard math implementation roadmap](STANDARD_MATH_ROADMAP.md).
-Next step: measure emitted code and performance; conformance fixtures, constants,
+Next step: cumulative review, cleanup and closure; conformance fixtures, constants,
 inline results, abs, certified forwarders, binary64 representation helpers,
 sign/selection/clamp, rounding/fract, native square root, strict runtime/FMA,
 exact floating remainders, binary decomposition/scaling, exponentials/logarithms,
 real roots/magnitude/power, forward angles/pairs/conversions, inverse angles/branch
 cuts, the hyperbolic family, error functions/complementary tails and specified
 integer power are complete. The complete numerical inventory and cross-family
-compositions have been audited; measured performance and cumulative closure remain.
+compositions have been audited. Emitted-code/performance acceptance passes with
+[retained costs and follow-ups](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md);
+cumulative closure remains.
 
 The public surface, numerical policies, accuracy classes and implementation
 boundaries below are settled for implementation. Changes to these decisions
@@ -315,8 +317,9 @@ already establish scalar libm ABI feasibility; they do not qualify this design's
 accuracy, breadth, intrinsic lowering or normal linker integration.
 
 The [implementation roadmap](STANDARD_MATH_ROADMAP.md) divides delivery into
-PR-sized tasks, owns the baseline and artifact ledger, and defines qualification,
-performance and cumulative closure gates. No Traci work is a prerequisite.
+PR-sized tasks, owns the baseline and artifact ledger, and defines numerical
+and efficiency acceptance plus the cumulative closure gate. Measured costs
+remain in the retained efficiency record. No Traci work is a prerequisite.
 
 The accepted review decisions are the propagating `min`/`max` policy, two
 named rounding policies, zero-preserving signum, invalid-bound clamp panic,

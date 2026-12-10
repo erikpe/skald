@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M18 complete; M19 is next.
+Status: in progress; M00–M19 complete; M20 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -118,7 +118,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M16 — Error functions and complementary tails
 - [x] M17 — Specified integer exponentiation
 - [x] M18 — Complete numerical qualification and composition audit
-- [ ] M19 — Emitted-code and performance acceptance
+- [x] M19 — Emitted-code and performance acceptance
 - [ ] M20 — Cumulative review, cleanup and closure
 
 ## PR-sized implementation sequence
@@ -1373,17 +1373,17 @@ M19/M20 work; existing discoveries keep their boundaries. Committing stays manua
 
 **Purpose:** verify the frozen efficiency expectations using final interfaces.
 
-- [ ] Add opt-in `make math-benchmark` over dynamic-input loops, dependent chains
+- [x] Add opt-in `make math-benchmark` over dynamic-input loops, dependent chains
   and mixed kernels with consumed results; compare against an equivalently strict
   C reference on the same host and retained input set.
-- [ ] Record assembly, call counts, Skald allocations, code size and repeated
+- [x] Record assembly, call counts, Skald allocations, code size and repeated
   timing observations under `tests/measurements/standard_math/`; index the record.
-- [ ] Require call-free direct abs/sign/classification/sqrt paths, no scalar or
+- [x] Require call-free direct abs/sign/classification/sqrt paths, no scalar or
   paired-result Skald heap allocation, and one runtime path per direct scalar
   libm call. Separate expected indirect-call overhead from direct lowering.
-- [ ] Fix bounded violations in their owning code; split substantial compiler
+- [x] Fix bounded violations in their owning code; split substantial compiler
   optimization work into an explicit task or separate discoveries record.
-- [ ] Document observed costs and numerical equivalence before timing conclusions.
+- [x] Document observed costs and numerical equivalence before timing conclusions.
   Add no fast-math flags, broad inliner dependency or unsupported ISA requirement.
 
 **Tests:** replay math correctness, inspect native code in both profiles, run the
@@ -1393,6 +1393,38 @@ opt-in benchmark repeatedly and verify consumed dynamic data prevents dead work.
 costs are reviewable. The frozen design sets no universal C/Skald timing ratio;
 unexplained material overhead must be attributed and resolved or explicitly
 recorded for review rather than hidden by an invented pass threshold.
+
+M19 completion evidence (2026-12-10; task baseline `8401f7c9`, committed M18):
+`make math-benchmark` owns eight dynamic/chain/mixed kernels, consumed bit
+checksums and strict scalar C comparison. Two retained captures each contain
+144 pre-timing validation rows and 720 repeated observations over three seeds,
+both MIR profiles, zero/full iteration controls and alternating product order.
+[Retained efficiency evidence](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md)
+owns provenance, original/bridged/C/probe assembly, call/mnemonic/stack counts,
+code sizes, allocations, numerical agreement, raw timings and their limits.
+
+All 12 cheap/classification probes are call-free and all 29 direct runtime
+probes have exactly one native path in both profiles, with tracing enabled and
+omitted. Both inline result classes' transitive construction/cleanup are free
+of Skald allocation sites. All measured kernels allocate zero Skald objects;
+each executable passes a separately allocating counter control. Indirect sine
+retains its function-value call and ordinary wrapper. Material frame/carrier,
+checked shift/selection and inline constructor/finalizer costs are explicitly
+attributed and bounded in the discoveries record; no universal timing ratio is
+invented and no library/compiler numerical or lowering contract changed.
+
+The shared measurement build-identity reader now preserves the strict math
+configuration as well as legacy records, rejecting partial configurations.
+`make math-benchmark-check` adds offline structural/integrity/corruption tests
+and retained-record replay to the ordinary gate; fresh timings remain opt-in.
+`make check` passed: 3,349 compiler unit tests, 1,691 golden leaves (including
+214 math leaves), no stage failures/cancellations, runtime/build/export checks,
+all 60 math reference-tool tests and seven efficiency-tool tests.
+`make measurement-support-test` passed all 85 tests. Documentation links,
+source/harness capture hashes and whitespace checks pass. No Rust target,
+manifest or supported syntax changed. The benchmark-only bridge/allocation
+instrumentation has permanent validation ownership and a ledger retention
+criterion. Cumulative review/cleanup/closure remains M20; committing stays manual.
 
 ### M20 — Cumulative review, cleanup and closure
 
@@ -1467,10 +1499,10 @@ make runtime-test
 make docs-check
 ```
 
-`make math-reference-test` is introduced by M00; `make math-benchmark` by M19.
-Neither target is claimed available in this planning change. Pure source/data
-tasks need only affected gates; compiler/runtime changes require their owner
-tests and applicable supported-toolchain checks. Before marking a PR-sized
+`make math-reference-test` was introduced by M00; `make math-benchmark` and
+offline `make math-benchmark-check` by M19. The offline replay joins `make check`;
+fresh timings remain opt-in. Pure source/data tasks need only affected gates;
+compiler/runtime changes require their owner tests and applicable supported-toolchain checks. Before marking a PR-sized
 implementation task complete, run the documented full `make check` gate;
 also run `make msrv-check` when Rust targets/manifests/supported syntax are
 affected. Do not rerun extended unrelated benchmarks without new evidence.
@@ -1490,9 +1522,9 @@ folding or ISA acceleration needs separately measured, contract-preserving work.
 ## Artifact ledger and follow-up discipline
 
 Independent follow-up: [standard math discoveries](STANDARD_MATH_DISCOVERIES.md)
-records checked word selection, internal shift-bound proofs and shared integer
-leading-bit operations for after this roadmap; current primitive lowering
-remains the validated implementation.
+records checked word selection, internal shift-bound proofs, shared integer
+leading-bit operations, primitive frame traffic and trivial inline cleanup for
+after this roadmap; current primitive lowering remains the validated implementation.
 
 No temporary implementation artifacts exist at roadmap creation. Record new
 transitions before their introducing task completes; use this ledger for bridges,
@@ -1501,6 +1533,7 @@ duplicate paths, provisional checks, instrumentation, stubs and lint allowances.
 | Artifact / symbol | Introducing task / commit | Removal or review task | Final disposition |
 | --- | --- | --- | --- |
 | None at planning baseline | Freeze/roadmap change | M20 verifies absence | No implementation artifacts introduced |
+| Benchmark-only assembly aliases/entry rename and allocation wrapper | M19; task baseline `8401f7c9` | M20 audits retention | Permanent validation machinery: only generated benchmark binaries use it; retain while instruction preservation, allocation controls and offline evidence replay remain checked |
 
 M02's ordinary public wrapper is permanent, not disposable scaffolding; M03
 removed direct-call overhead while preserving its function-value body. Reference

@@ -6,7 +6,7 @@ GOLDEN_RELEASE_RUNNER := target/release/skald-golden
 GOLDEN_RELEASE_COMPILER := target/release/skac
 CLEANUP_BASELINE_ARGS ?=
 
-.PHONY: help fmt runtime fmt-check build-check lint docs-check static-check \
+.PHONY: math-benchmark math-benchmark-check help fmt runtime fmt-check build-check lint docs-check static-check \
 	workspace-test compiler-test binary64-test cli-test docs-test golden-runner-test \
 	mir-measure-test measurement-support-test math-reference-test golden-tools \
 	golden-release-tools golden-expectations-test golden-test \
@@ -55,6 +55,8 @@ help:
 	@echo "  make bigint-reference-check Verify the committed Python-integer reference corpus"
 	@echo "  make bigint-benchmark Measure bigint operations with matched setup baselines"
 	@echo "  make range-loop-benchmark Compare fused ranges with matched while loops"
+	@echo "  make math-benchmark-check Replay retained math efficiency evidence (no timings)"
+	@echo "  make math-benchmark   Measure strict C/Skald scalar math and inspect emitted paths"
 	@echo "  make cleanup-baseline Capture the repository cleanup measurement baseline"
 	@echo "  make mir-redundancy-measure Measure the reviewed final-MIR redundancy corpus"
 	@echo "  make msrv-check       Type-check every Rust target with the declared MSRV"
@@ -92,7 +94,7 @@ docs-check:
 # Ordinary behavioral suites included in test. Cargo discovers workspace
 # members from the manifest so newly added Rust crates join the complete gate
 # without another manually maintained package list.
-test-core: workspace-test runtime-test math-reference-test
+test-core: workspace-test runtime-test math-reference-test math-benchmark-check
 
 test: test-core golden-test
 
@@ -157,6 +159,12 @@ bigint-reference-check:
 
 bigint-benchmark: runtime golden-tools
 	python3 scripts/measure_bigint.py --compiler $(GOLDEN_COMPILER)
+
+math-benchmark-check:
+	python3 -m unittest discover -s scripts/tests -p 'test_standard_math_measurements.py'
+
+math-benchmark: runtime golden-tools
+	python3 scripts/measure_standard_math.py --compiler $(GOLDEN_COMPILER) $(MATH_BENCHMARK_ARGS)
 
 range-loop-benchmark: runtime golden-tools
 	python3 scripts/measure_range_loops.py --compiler $(GOLDEN_COMPILER) --require-target

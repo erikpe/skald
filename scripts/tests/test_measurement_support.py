@@ -86,6 +86,21 @@ class MeasurementSupportTests(unittest.TestCase):
                 },
             )
 
+    def test_runtime_artifact_identity_preserves_strict_math_configuration(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            archive = directory / "libskald_runtime.a"
+            archive.write_bytes(b"runtime")
+            record = directory / "build-config.txt"
+            base = "format=1\ncc=cc\nar=ar\ncflags=-O2\n"
+            record.write_text(base + "math_cflags=-O2 -ffp-contract=off\nmath_ldlibs=-lm\n")
+            actual = runtime_artifact_identity(archive)["configuration"]
+            self.assertEqual(actual["math_cflags"], "-O2 -ffp-contract=off")
+            self.assertEqual(actual["math_ldlibs"], "-lm")
+            record.write_text(base + "math_cflags=-O2 -ffp-contract=off\n")
+            with self.assertRaises(MeasurementFailure):
+                runtime_artifact_identity(archive)
+
     def test_runtime_artifact_identity_rejects_incomplete_configuration(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

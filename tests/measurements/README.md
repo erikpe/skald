@@ -46,3 +46,8 @@ and separate compiler-owned trace recipe and allocator-transfer counts.
 [`panic_runtime_trace/compact_ct04_b2fd506d/`](panic_runtime_trace/compact_ct04_b2fd506d/README.md)
 retains the compact direct-cell endpoint, including repeated enabled/omitted
 samples, exact focused instruction deltas, size changes, and build provenance.
+
+[`standard_math/`](standard_math/README.md) retains strict C/Skald scalar math
+acceptance evidence, both MIR profiles, code/call/allocation facts and repeated
+consumed-result timings. `make math-benchmark-check` replays it offline in the
+ordinary test gate; fresh timing capture is opt-in.

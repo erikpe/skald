@@ -1,0 +1,93 @@
+import std::math as m;
+import std::f64 as f;
+fn probe_abs(x: f64) -> f64 { return m::abs(x); }
+fn probe_copysign(x: f64, sign: f64) -> f64 { return m::copysign(x, sign); }
+fn probe_signum(x: f64) -> f64 { return m::signum(x); }
+fn probe_sqrt(x: f64) -> f64 { return m::sqrt(x); }
+fn probe_is_nan(x: f64) -> bool { return f::is_nan(x); }
+fn probe_is_infinite(x: f64) -> bool { return f::is_infinite(x); }
+fn probe_is_finite(x: f64) -> bool { return f::is_finite(x); }
+fn probe_is_normal(x: f64) -> bool { return f::is_normal(x); }
+fn probe_is_subnormal(x: f64) -> bool { return f::is_subnormal(x); }
+fn probe_is_zero(x: f64) -> bool { return f::is_zero(x); }
+fn probe_is_sign_negative(x: f64) -> bool { return f::is_sign_negative(x); }
+fn probe_is_sign_positive(x: f64) -> bool { return f::is_sign_positive(x); }
+fn probe_cbrt(x: f64) -> f64 { return m::cbrt(x); }
+fn probe_hypot(x: f64, y: f64) -> f64 { return m::hypot(x, y); }
+fn probe_pow(base: f64, exponent: f64) -> f64 { return m::pow(base, exponent); }
+fn probe_exp(x: f64) -> f64 { return m::exp(x); }
+fn probe_exp2(x: f64) -> f64 { return m::exp2(x); }
+fn probe_exp_m1(x: f64) -> f64 { return m::exp_m1(x); }
+fn probe_ln(x: f64) -> f64 { return m::ln(x); }
+fn probe_log2(x: f64) -> f64 { return m::log2(x); }
+fn probe_log10(x: f64) -> f64 { return m::log10(x); }
+fn probe_ln_1p(x: f64) -> f64 { return m::ln_1p(x); }
+fn probe_sin(x: f64) -> f64 { return m::sin(x); }
+fn probe_cos(x: f64) -> f64 { return m::cos(x); }
+fn probe_tan(x: f64) -> f64 { return m::tan(x); }
+fn probe_asin(x: f64) -> f64 { return m::asin(x); }
+fn probe_acos(x: f64) -> f64 { return m::acos(x); }
+fn probe_atan(x: f64) -> f64 { return m::atan(x); }
+fn probe_atan2(y: f64, x: f64) -> f64 { return m::atan2(y, x); }
+fn probe_sinh(x: f64) -> f64 { return m::sinh(x); }
+fn probe_cosh(x: f64) -> f64 { return m::cosh(x); }
+fn probe_tanh(x: f64) -> f64 { return m::tanh(x); }
+fn probe_asinh(x: f64) -> f64 { return m::asinh(x); }
+fn probe_acosh(x: f64) -> f64 { return m::acosh(x); }
+fn probe_atanh(x: f64) -> f64 { return m::atanh(x); }
+fn probe_fma(x: f64, y: f64, z: f64) -> f64 { return m::fma(x, y, z); }
+fn probe_rem_trunc(x: f64, y: f64) -> f64 { return m::rem_trunc(x, y); }
+fn probe_remainder_nearest(x: f64, y: f64) -> f64 { return m::remainder_nearest(x, y); }
+fn probe_scale_pow2(x: f64, exponent: i64) -> f64 { return m::scale_pow2(x, exponent); }
+fn probe_erf(x: f64) -> f64 { return m::erf(x); }
+fn probe_erfc(x: f64) -> f64 { return m::erfc(x); }
+fn probe_pair(x: f64) -> m::SinCos { return m::sin_cos(x); }
+fn probe_parts(x: f64) -> m::ExponentParts { return m::split_exponent(x); }
+fn main() -> i64 {
+    var checksum: u64 = 0u;
+    checksum = checksum ^ f::to_bits(probe_abs(1.0));
+    checksum = checksum ^ f::to_bits(probe_copysign(1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_signum(1.0));
+    checksum = checksum ^ f::to_bits(probe_sqrt(1.0));
+    if (probe_is_nan(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_infinite(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_finite(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_normal(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_subnormal(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_zero(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_sign_negative(1.0)) { checksum = checksum + 1u; }
+    if (probe_is_sign_positive(1.0)) { checksum = checksum + 1u; }
+    checksum = checksum ^ f::to_bits(probe_cbrt(1.0));
+    checksum = checksum ^ f::to_bits(probe_hypot(1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_pow(1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_exp(1.0));
+    checksum = checksum ^ f::to_bits(probe_exp2(1.0));
+    checksum = checksum ^ f::to_bits(probe_exp_m1(1.0));
+    checksum = checksum ^ f::to_bits(probe_ln(1.0));
+    checksum = checksum ^ f::to_bits(probe_log2(1.0));
+    checksum = checksum ^ f::to_bits(probe_log10(1.0));
+    checksum = checksum ^ f::to_bits(probe_ln_1p(1.0));
+    checksum = checksum ^ f::to_bits(probe_sin(1.0));
+    checksum = checksum ^ f::to_bits(probe_cos(1.0));
+    checksum = checksum ^ f::to_bits(probe_tan(1.0));
+    checksum = checksum ^ f::to_bits(probe_asin(1.0));
+    checksum = checksum ^ f::to_bits(probe_acos(1.0));
+    checksum = checksum ^ f::to_bits(probe_atan(1.0));
+    checksum = checksum ^ f::to_bits(probe_atan2(1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_sinh(1.0));
+    checksum = checksum ^ f::to_bits(probe_cosh(1.0));
+    checksum = checksum ^ f::to_bits(probe_tanh(1.0));
+    checksum = checksum ^ f::to_bits(probe_asinh(1.0));
+    checksum = checksum ^ f::to_bits(probe_acosh(1.0));
+    checksum = checksum ^ f::to_bits(probe_atanh(1.0));
+    checksum = checksum ^ f::to_bits(probe_fma(1.0, 1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_rem_trunc(1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_remainder_nearest(1.0, 1.0));
+    checksum = checksum ^ f::to_bits(probe_scale_pow2(1.0, 1));
+    checksum = checksum ^ f::to_bits(probe_erf(1.0));
+    checksum = checksum ^ f::to_bits(probe_erfc(1.0));
+    var pair: m::SinCos = probe_pair(1.0);
+    var parts: m::ExponentParts = probe_parts(1.0);
+    checksum = checksum ^ f::to_bits(parts.significand) ^ (u64)parts.exponent;
+    return (i64)(checksum ^ f::to_bits(pair.sine) ^ f::to_bits(pair.cosine));
+}

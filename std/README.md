@@ -327,4 +327,6 @@ The complete frozen scalar API has [per-entry numerical qualification](../tests/
 for direct/function-value calls in both MIR profiles and with reachability
 disabled. The retained inventory includes all constants and inline result fields;
 range checks and exact composition rules remain separate from real-power error.
-Measured performance acceptance and cumulative roadmap closure remain pending.
+[Emitted-code/performance acceptance](../tests/measurements/standard_math/efficiency_8401f7c9/README.md)
+passes the structural requirements and records observed costs and compiler
+follow-ups. Cumulative roadmap closure remains pending.

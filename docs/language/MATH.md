@@ -1,6 +1,6 @@
 # Standard Scalar Math
 
-Status: **public scalar API implemented and numerically audited; performance and closure pending**. This document
+Status: **public scalar API implemented; numerical and structural efficiency checks pass; closure pending**. This document
 owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
@@ -8,8 +8,10 @@ family, real cube root, safe magnitude, floating real power, forward trigonometr
 paired sine/cosine, angle conversions, inverse trigonometry, the complete
 hyperbolic/inverse hyperbolic family and both error functions are implemented.
 `powi` is implemented as an ordinary source composition. The complete numerical/
-composition audit passes; performance acceptance and cumulative closure remain
-tracked by the roadmap.
+composition audit and structural efficiency checks pass.
+[Retained measurements](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md)
+record observed costs and compiler follow-ups; cumulative closure remains tracked
+by the roadmap.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
 source statics and inline values. Functions remain addressable through ordinary

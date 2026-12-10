@@ -1,0 +1,107 @@
+import std::math as m;
+import std::f64 as f;
+
+fn baseline(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        checksum = (checksum * 33u) ^ (f::to_bits(x));
+    }
+    return checksum;
+}
+
+fn cheap(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        var value: f64 = m::copysign(m::sqrt(m::abs(x)), m::signum(x));
+        if (!f::is_finite(x)) { value = x; }
+        checksum = (checksum * 33u) ^ (f::to_bits(value));
+    }
+    return checksum;
+}
+
+fn sin_direct(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        checksum = (checksum * 33u) ^ (f::to_bits(m::sin(x)));
+    }
+    return checksum;
+}
+
+fn sin_indirect(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    var operation: fn(f64) -> f64 = m::sin;
+    if ((seed & 1u) != 0u) { operation = m::cos; }
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        checksum = (checksum * 33u) ^ (f::to_bits(operation(x)));
+    }
+    return checksum;
+}
+
+fn sin_chain(iterations: i64, seed: u64) -> u64 {
+    var checksum: u64 = seed;
+    var x: f64 = f::from_bits(seed);
+    for (index in 0 .. iterations) {
+        x = m::sin(x);
+        checksum = (checksum * 33u) ^ (f::to_bits(x));
+    }
+    return checksum;
+}
+
+fn pair(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        var value: m::SinCos = m::sin_cos(x);
+        checksum = (checksum * 33u) ^ (f::to_bits(value.sine) ^ f::to_bits(value.cosine));
+    }
+    return checksum;
+}
+
+fn mixed(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        checksum = (checksum * 33u) ^ (f::to_bits(m::fma(m::sin(x), m::cos(x), m::hypot(x, m::sqrt(m::abs(x))))));
+    }
+    return checksum;
+}
+
+fn powi(iterations: i64, seed: u64) -> u64 {
+    var state: u64 = seed;
+    var checksum: u64 = seed;
+    for (index in 0 .. iterations) {
+        state = state * 6364136223846793005u + 1442695040888963407u;
+        var x: f64 = f::from_bits(seed ^ (state & 0x000fffffffffffffu));
+        checksum = (checksum * 33u) ^ (f::to_bits(m::powi(x, (i64)(seed & 7u) - 3)));
+    }
+    return checksum;
+}
+
+fn main() -> i64 {
+    var result: u64 = 0u;
+    result = result ^ baseline(1, 0x3ff0000000000000u);
+    result = result ^ cheap(1, 0x3ff0000000000000u);
+    result = result ^ sin_direct(1, 0x3ff0000000000000u);
+    result = result ^ sin_indirect(1, 0x3ff0000000000000u);
+    result = result ^ sin_chain(1, 0x3ff0000000000000u);
+    result = result ^ pair(1, 0x3ff0000000000000u);
+    result = result ^ mixed(1, 0x3ff0000000000000u);
+    result = result ^ powi(1, 0x3ff0000000000000u);
+    return (i64)result;
+}

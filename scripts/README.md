@@ -130,3 +130,10 @@ artifact identities, and native allocation-call observations. Run
 `make bigint-benchmark`; see [BigInt measurements](../docs/development/BIGINT_MEASUREMENTS.md)
 for the exact protocol, retained data, and limitations. These scripts use the
 existing measurement-support helpers and have no timing gates.
+
+`measure_standard_math.py` owns opt-in strict C/Skald scalar math measurements
+through `make math-benchmark`. Assembly inspection and offline replay live in
+`standard_math_measurements/`; unit tests and retained-record replay run through
+`make math-benchmark-check` (included in `make check`). See the
+[owned benchmark procedure](../tests/benchmarks/standard_math/README.md) for
+inputs, flags, the benchmark-only integer ABI bridge and measurement limits.

@@ -67,7 +67,7 @@ retain its exact sequence/exponent-extreme tests.
 ## Shared integer leading-bit operations
 
 Evidence baseline: `8fd9da51` for existing integer/string implementations;
-binary decomposition added by the current math implementation, awaiting commit.
+binary decomposition committed in `dd69e48b`.
 Priority: low; design after math delivery.
 Likely owners: `std::u64`, scalar intrinsic validation/lowering, checked native
 instruction selection/verification, and owner-local tests.
@@ -91,3 +91,58 @@ Test zero, every leading-bit transition, both width extremes and malformed nativ
 products. Replay parsing/big-integer behavior and exact decomposition/recomposition
 in both profiles. Measure code size and runtime before claiming an improvement;
 this finding records duplication and an ownership opportunity, not a timing result.
+
+## Primitive loop and frame traffic
+
+Evidence baseline: `8401f7c9`, captured 2026-12-10; see the
+[retained scalar math measurements](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md).
+Priority: medium; investigate after math delivery.
+Likely owners: MIR scalar/carrier promotion, LIR storage planning and checked
+register-allocation/transfer verification.
+
+The dynamic generator/checksum baseline contains no math calls or allocations,
+yet emits 48 instructions and 24 explicit stack operands versus C's 23 and zero;
+it measures about 2.8 times C across the retained inputs/captures. The call-free
+cheap-operation loop retains 30 stack operands and checked word selection, and
+measures about 3.1 times C. This is general scalar-loop evidence, not a reason to
+change math semantics. Counts include frame/transfer code and are static, not
+executed memory-access totals; timings do not isolate each cost.
+
+Bound a later investigation to promoting demonstrably unaliased primitive loop
+carriers and avoiding redundant scalar transfers. Inspect MIR, storage plans,
+register lifetimes and physical transfers before selecting an optimization.
+Preserve aliasing, call clobbers, failure/cleanup order, static activation and
+loop backedge verification; retain negative alias/control cases and both MIR
+profiles. Compare the same baseline, dependent chain and mixed kernels before
+claiming a speedup. Do not introduce math-specific storage exemptions or a broad
+inliner as a prerequisite.
+
+The same capture strengthens the existing shift-proof finding: `powi` has 84
+instructions, 31 explicit stack operands and an unreachable shift-range panic
+path, versus the strict C helper's 21 instructions, zero stack operands and zero
+calls. The small negative-exponent workload measures 5.28–5.45 times C. Ordinary
+call/loop/carrier work contributes alongside the redundant check; these timings
+do not isolate the check's cost. Keep the specified reciprocal-first arithmetic
+sequence while addressing general carrier and shift-proof ownership.
+
+## Trivial inline result cleanup
+
+Evidence baseline: `8401f7c9`, same retained scalar math captures.
+Priority: medium; investigate after math delivery.
+Likely owners: class destruction/triviality analysis, MIR cleanup planning and
+checked call/ownership lowering.
+
+A loop consuming `SinCos` calls the ordinary `sin_cos` body and an empty inline
+class finalizer on each iteration. The callee also calls the ordinary constructor;
+Skald's destination result ABI differs from C's register pair return. The pair
+loop measures 1.46–1.60 times C, while transitive inspection and an independently
+controlled allocation counter establish zero Skald heap allocation. Ordinary
+cleanup/constructor/transfer costs remain visible even for two primitive fields.
+
+Bound the first follow-up to proving and suppressing trivial inline destruction
+through normal checked cleanup ownership. Require recursive field/triviality
+proofs and negative tests for custom finalizers, managed/nested fields, optional
+values, early returns and failures. Preserve value lifetimes, evaluation order
+and both MIR profiles. Measure call sites, code bytes and the retained pair loop
+before adoption. Constructor inlining and aggregate ABI redesign are separate
+questions; neither should be smuggled into a math-only special case.
