@@ -322,3 +322,9 @@ Negative exponents take the reciprocal before squaring. It supports ordinary
 function values and introduces no runtime power symbol. [Composition evidence](../tests/golden/oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md)
 separates exact sequence checks from real-power error, which has no uniform small
 ULP bound and can include different final classes at extreme exponents.
+
+The complete frozen scalar API has [per-entry numerical qualification](../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+for direct/function-value calls in both MIR profiles and with reachability
+disabled. The retained inventory includes all constants and inline result fields;
+range checks and exact composition rules remain separate from real-power error.
+Measured performance acceptance and cumulative roadmap closure remain pending.

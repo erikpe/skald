@@ -1,0 +1,1019 @@
+// Generated from the frozen inventory; see the math oracle README.
+import std::math as m;
+import std::f64 as f;
+from std::io import read_stdin, write_stdout;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_true, assert_eq_i64;
+from qualified_checks import check_number;
+
+fn observe(index: i64, ref fields: Vec<Str>, indirect: bool) -> Str {
+    if (index == 0) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_0(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 1) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_1(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 2) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_2(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 3) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_3(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 4) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_4(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 5) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_5(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 6) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_6(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 7) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var a2: f64 = f::from_bits(fields[3].to_u64()!);
+        var result: f64 = call_7(a0, a1, a2, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 8) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_8(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 9) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_9(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 10) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_10(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 11) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_11(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 12) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_12(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 13) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_13(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 14) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_14(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 15) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_15(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 16) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_16(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 17) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_17(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 18) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: i64 = fields[2].to_i64()!;
+        var result: f64 = call_18(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 19) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_19(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 20) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_20(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 21) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_21(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 22) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_22(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 23) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_23(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 24) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_24(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 25) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_25(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 26) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_26(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 27) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_27(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 28) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_28(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 29) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_29(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 30) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_30(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 31) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_31(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 32) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_32(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 33) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: m::SinCos = call_33(a0, indirect);
+        check_number(result.sine, fields[4], fields[6].to_u64()!);
+        check_number(result.cosine, fields[5], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result.sine)).concat(",").concat(Str.from_u64(f::to_bits(result.cosine)));
+    }
+    if (index == 34) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_34(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 35) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_35(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 36) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_36(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 37) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_37(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 38) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_38(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 39) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_39(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 40) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_40(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 41) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_41(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 42) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var a2: f64 = f::from_bits(fields[3].to_u64()!);
+        var result: f64 = call_42(a0, a1, a2, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 43) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_43(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 44) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: f64 = call_44(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 45) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: m::ExponentParts = call_45(a0, indirect);
+        check_number(result.significand, fields[4], fields[6].to_u64()!);
+        assert_eq_i64(result.exponent, fields[5].to_i64()!);
+        return Str.from_u64(f::to_bits(result.significand)).concat(",").concat(Str.from_i64(result.exponent));
+    }
+    if (index == 46) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: i64 = fields[2].to_i64()!;
+        var result: f64 = call_46(a0, a1, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 47) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_47(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 48) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_48(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 49) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_49(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 50) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_50(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 51) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_51(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 52) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_52(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 53) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_53(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 54) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_54(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 55) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_55(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 56) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: bool = call_56(a0, indirect);
+        var text: Str = Str.from_bool(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 57) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_57(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 58) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var result: f64 = call_58(a0, indirect);
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 59) {
+        var a0: f64 = f::from_bits(fields[1].to_u64()!);
+        var a1: f64 = f::from_bits(fields[2].to_u64()!);
+        var result: i64 = call_59(a0, a1, indirect);
+        var text: Str = Str.from_i64(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 60) {
+        var result: f64 = m::Constants.pi;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 61) {
+        var result: f64 = m::Constants.tau;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 62) {
+        var result: f64 = m::Constants.half_pi;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 63) {
+        var result: f64 = m::Constants.quarter_pi;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 64) {
+        var result: f64 = m::Constants.inv_pi;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 65) {
+        var result: f64 = m::Constants.e;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 66) {
+        var result: f64 = m::Constants.ln_2;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 67) {
+        var result: f64 = m::Constants.ln_10;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 68) {
+        var result: f64 = m::Constants.log2_e;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 69) {
+        var result: f64 = m::Constants.log10_e;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 70) {
+        var result: f64 = m::Constants.sqrt_2;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 71) {
+        var result: f64 = m::Constants.inv_sqrt_2;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 72) {
+        var result: f64 = f::Limits.max_finite;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 73) {
+        var result: f64 = f::Limits.min_finite;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 74) {
+        var result: f64 = f::Limits.min_positive_normal;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 75) {
+        var result: f64 = f::Limits.min_positive_subnormal;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 76) {
+        var result: f64 = f::Limits.epsilon;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 77) {
+        var result: f64 = f::Limits.infinity;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 78) {
+        var result: f64 = f::Limits.neg_infinity;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 79) {
+        var result: f64 = f::Limits.nan;
+        check_number(result, fields[4], fields[6].to_u64()!);
+        return Str.from_u64(f::to_bits(result));
+    }
+    if (index == 80) {
+        var result: u64 = f::Limits.radix;
+        var text: Str = Str.from_u64(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 81) {
+        var result: u64 = f::Limits.significand_bits;
+        var text: Str = Str.from_u64(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 82) {
+        var result: i64 = f::Limits.min_normal_exponent;
+        var text: Str = Str.from_i64(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    if (index == 83) {
+        var result: i64 = f::Limits.max_normal_exponent;
+        var text: Str = Str.from_i64(result);
+        assert_true(text == fields[4]);
+        return text;
+    }
+    assert_true(false);
+    return "";
+}
+
+fn main() -> i64 {
+    var rows: Vec<Str> = read_stdin().splitlines();
+    var header: Vec<Str> = rows[0].split("|");
+    assert_true(header[0] == "complete-math-reference-v1");
+    assert_eq_i64((i64)rows.len() - 1, header[1].to_i64()!);
+    for (row in 1 .. (i64)rows.len()) {
+        var fields: Vec<Str> = rows[row].split("|");
+        var direct: Str = observe(fields[0].to_i64()!, fields, false);
+        var indirect: Str = observe(fields[0].to_i64()!, fields, true);
+        if (header[2] == "observe") { write_stdout(Str.from_i64(row - 1).concat("|").concat(direct).concat("|").concat(indirect).concat("\n")); }
+    }
+    return 0;
+}
+fn call_0(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::abs;
+        return operation(a0);
+    }
+    return m::abs(a0);
+}
+
+fn call_1(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::copysign;
+        return operation(a0, a1);
+    }
+    return m::copysign(a0, a1);
+}
+
+fn call_2(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::signum;
+        return operation(a0);
+    }
+    return m::signum(a0);
+}
+
+fn call_3(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::min;
+        return operation(a0, a1);
+    }
+    return m::min(a0, a1);
+}
+
+fn call_4(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::max;
+        return operation(a0, a1);
+    }
+    return m::max(a0, a1);
+}
+
+fn call_5(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::min_number;
+        return operation(a0, a1);
+    }
+    return m::min_number(a0, a1);
+}
+
+fn call_6(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::max_number;
+        return operation(a0, a1);
+    }
+    return m::max_number(a0, a1);
+}
+
+fn call_7(a0: f64, a1: f64, a2: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64, f64) -> f64 = m::clamp;
+        return operation(a0, a1, a2);
+    }
+    return m::clamp(a0, a1, a2);
+}
+
+fn call_8(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::floor;
+        return operation(a0);
+    }
+    return m::floor(a0);
+}
+
+fn call_9(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::ceil;
+        return operation(a0);
+    }
+    return m::ceil(a0);
+}
+
+fn call_10(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::trunc;
+        return operation(a0);
+    }
+    return m::trunc(a0);
+}
+
+fn call_11(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::round_ties_even;
+        return operation(a0);
+    }
+    return m::round_ties_even(a0);
+}
+
+fn call_12(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::round_ties_away;
+        return operation(a0);
+    }
+    return m::round_ties_away(a0);
+}
+
+fn call_13(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::fract;
+        return operation(a0);
+    }
+    return m::fract(a0);
+}
+
+fn call_14(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::sqrt;
+        return operation(a0);
+    }
+    return m::sqrt(a0);
+}
+
+fn call_15(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::cbrt;
+        return operation(a0);
+    }
+    return m::cbrt(a0);
+}
+
+fn call_16(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::hypot;
+        return operation(a0, a1);
+    }
+    return m::hypot(a0, a1);
+}
+
+fn call_17(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::pow;
+        return operation(a0, a1);
+    }
+    return m::pow(a0, a1);
+}
+
+fn call_18(a0: f64, a1: i64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, i64) -> f64 = m::powi;
+        return operation(a0, a1);
+    }
+    return m::powi(a0, a1);
+}
+
+fn call_19(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::exp;
+        return operation(a0);
+    }
+    return m::exp(a0);
+}
+
+fn call_20(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::exp2;
+        return operation(a0);
+    }
+    return m::exp2(a0);
+}
+
+fn call_21(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::exp_m1;
+        return operation(a0);
+    }
+    return m::exp_m1(a0);
+}
+
+fn call_22(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::ln;
+        return operation(a0);
+    }
+    return m::ln(a0);
+}
+
+fn call_23(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::log2;
+        return operation(a0);
+    }
+    return m::log2(a0);
+}
+
+fn call_24(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::log10;
+        return operation(a0);
+    }
+    return m::log10(a0);
+}
+
+fn call_25(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::ln_1p;
+        return operation(a0);
+    }
+    return m::ln_1p(a0);
+}
+
+fn call_26(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::sin;
+        return operation(a0);
+    }
+    return m::sin(a0);
+}
+
+fn call_27(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::cos;
+        return operation(a0);
+    }
+    return m::cos(a0);
+}
+
+fn call_28(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::tan;
+        return operation(a0);
+    }
+    return m::tan(a0);
+}
+
+fn call_29(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::asin;
+        return operation(a0);
+    }
+    return m::asin(a0);
+}
+
+fn call_30(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::acos;
+        return operation(a0);
+    }
+    return m::acos(a0);
+}
+
+fn call_31(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::atan;
+        return operation(a0);
+    }
+    return m::atan(a0);
+}
+
+fn call_32(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::atan2;
+        return operation(a0, a1);
+    }
+    return m::atan2(a0, a1);
+}
+
+fn call_33(a0: f64, indirect: bool) -> m::SinCos {
+    if (indirect) {
+        var operation: fn(f64) -> m::SinCos = m::sin_cos;
+        return operation(a0);
+    }
+    return m::sin_cos(a0);
+}
+
+fn call_34(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::to_radians;
+        return operation(a0);
+    }
+    return m::to_radians(a0);
+}
+
+fn call_35(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::to_degrees;
+        return operation(a0);
+    }
+    return m::to_degrees(a0);
+}
+
+fn call_36(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::sinh;
+        return operation(a0);
+    }
+    return m::sinh(a0);
+}
+
+fn call_37(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::cosh;
+        return operation(a0);
+    }
+    return m::cosh(a0);
+}
+
+fn call_38(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::tanh;
+        return operation(a0);
+    }
+    return m::tanh(a0);
+}
+
+fn call_39(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::asinh;
+        return operation(a0);
+    }
+    return m::asinh(a0);
+}
+
+fn call_40(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::acosh;
+        return operation(a0);
+    }
+    return m::acosh(a0);
+}
+
+fn call_41(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::atanh;
+        return operation(a0);
+    }
+    return m::atanh(a0);
+}
+
+fn call_42(a0: f64, a1: f64, a2: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64, f64) -> f64 = m::fma;
+        return operation(a0, a1, a2);
+    }
+    return m::fma(a0, a1, a2);
+}
+
+fn call_43(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::rem_trunc;
+        return operation(a0, a1);
+    }
+    return m::rem_trunc(a0, a1);
+}
+
+fn call_44(a0: f64, a1: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> f64 = m::remainder_nearest;
+        return operation(a0, a1);
+    }
+    return m::remainder_nearest(a0, a1);
+}
+
+fn call_45(a0: f64, indirect: bool) -> m::ExponentParts {
+    if (indirect) {
+        var operation: fn(f64) -> m::ExponentParts = m::split_exponent;
+        return operation(a0);
+    }
+    return m::split_exponent(a0);
+}
+
+fn call_46(a0: f64, a1: i64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64, i64) -> f64 = m::scale_pow2;
+        return operation(a0, a1);
+    }
+    return m::scale_pow2(a0, a1);
+}
+
+fn call_47(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::erf;
+        return operation(a0);
+    }
+    return m::erf(a0);
+}
+
+fn call_48(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = m::erfc;
+        return operation(a0);
+    }
+    return m::erfc(a0);
+}
+
+fn call_49(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_nan;
+        return operation(a0);
+    }
+    return f::is_nan(a0);
+}
+
+fn call_50(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_infinite;
+        return operation(a0);
+    }
+    return f::is_infinite(a0);
+}
+
+fn call_51(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_finite;
+        return operation(a0);
+    }
+    return f::is_finite(a0);
+}
+
+fn call_52(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_normal;
+        return operation(a0);
+    }
+    return f::is_normal(a0);
+}
+
+fn call_53(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_subnormal;
+        return operation(a0);
+    }
+    return f::is_subnormal(a0);
+}
+
+fn call_54(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_zero;
+        return operation(a0);
+    }
+    return f::is_zero(a0);
+}
+
+fn call_55(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_sign_negative;
+        return operation(a0);
+    }
+    return f::is_sign_negative(a0);
+}
+
+fn call_56(a0: f64, indirect: bool) -> bool {
+    if (indirect) {
+        var operation: fn(f64) -> bool = f::is_sign_positive;
+        return operation(a0);
+    }
+    return f::is_sign_positive(a0);
+}
+
+fn call_57(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = f::next_up;
+        return operation(a0);
+    }
+    return f::next_up(a0);
+}
+
+fn call_58(a0: f64, indirect: bool) -> f64 {
+    if (indirect) {
+        var operation: fn(f64) -> f64 = f::next_down;
+        return operation(a0);
+    }
+    return f::next_down(a0);
+}
+
+fn call_59(a0: f64, a1: f64, indirect: bool) -> i64 {
+    if (indirect) {
+        var operation: fn(f64, f64) -> i64 = f::total_cmp;
+        return operation(a0, a1);
+    }
+    return f::total_cmp(a0, a1);
+}
+

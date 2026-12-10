@@ -92111,6 +92111,42 @@
       "provenance": "binary64-definition"
     },
     {
+      "id": "limit_radix",
+      "identity": "std::f64::Limits.radix",
+      "inputs": [],
+      "expected": 2,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_significand_bits",
+      "identity": "std::f64::Limits.significand_bits",
+      "inputs": [],
+      "expected": 53,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_min_normal_exponent",
+      "identity": "std::f64::Limits.min_normal_exponent",
+      "inputs": [],
+      "expected": -1022,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
+      "id": "limit_max_normal_exponent",
+      "identity": "std::f64::Limits.max_normal_exponent",
+      "inputs": [],
+      "expected": 1023,
+      "policy": "exact",
+      "budget": 0,
+      "provenance": "binary64-definition"
+    },
+    {
       "id": "constant_pi",
       "identity": "std::math::Constants.pi",
       "inputs": [],

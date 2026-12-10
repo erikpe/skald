@@ -298,3 +298,24 @@ checked-shift publication for constant count one remains allowed. [Composition
 evidence](../oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md) owns separate
 MPFR real-power comparisons; these observations do not set an accuracy budget
 for the specified binary64 sequence.
+
+The generated `complete_corpus.ska`/input pair replays all 21,694 common records
+through every frozen function signature and all constants, using direct and
+function-value calls in three profiles. It adds the four integer limit records
+that previously appeared only in generated constant assertions. The layout
+results program separately covers both inline constructors and every field.
+`compositions.ska` uses frozen exact special cases and exact primitive operations
+across families, without inventing a composed approximation budget. Static
+initializers, optional/nested arguments, inline/function-value transport, managed
+cleanup, live values and successful casts share the checked pipeline. The three
+`composition_cast` runs let numerical NaN/infinity values flow through native or
+source/inline operations before their explicit integer cast triggers the existing
+cast panic. Existing detailed trace goldens retain attribution coverage.
+
+The [complete audit](../oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md) reports
+per-entry errors and exact checks with shared target/compiler/libc/flag provenance.
+Capture/replay code deduplicates identical streams across six call-form/profile
+runs while preserving each run's binding and summary. Corruption tests reject
+missing runs/layouts, signature/export drift, stale evidence, rewritten summaries
+and even self-consistently rehashed numerical/range failures. Ordinary reference
+checks load neither MPFR nor a compiler. Source goldens execute current code.

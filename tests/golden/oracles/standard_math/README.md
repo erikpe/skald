@@ -3,16 +3,16 @@
 This non-discovered oracle directory supports the frozen [math contract](../../../../docs/language/MATH.md).
 These oracle fixtures define expectations independently of the library implementation.
 
-- `manifest.json` inventories 60 proposed functions, 24 constants, two result
+- `manifest.json` inventories 60 frozen implemented functions, 24 constants, two result
   types and four fields, with exact signatures, numerical category and roadmap
   owner. Integer limit constants include their exact values.
 - `recipes.json` is the independently reviewable input set: binary64-definition
   cases plus positive MPFR expressions for constants and a separate whitelist of
   flat signed unary calls for exponential/logarithmic qualification.
-- `corpus.json` retains 21,690 cases, including all floating constants, signed-zero,
+- `corpus.json` retains 21,694 cases, including all floating constants, signed-zero,
   signaling-NaN and subnormal abs cases, and initial elementary-function inputs.
-  Family tasks must extend this initial set with their hard cases. It is not a
-  complete numerical qualification corpus or an exhaustive accuracy guarantee.
+  All functions now have complete-corpus native replay plus their owning broad
+  sweeps. This remains sampled evidence, not an exhaustive accuracy guarantee.
 - `reference.py` validates data, typed inputs/results, provenance and acceptance
   policies. It compares binary64 representations before considering distance,
   distinguishing wrong classes, signs, zeros and unexpected NaNs.
@@ -35,6 +35,11 @@ make runtime-test
 python3 tests/golden/oracles/standard_math/qualify_exp_log.py
 python3 tests/golden/oracles/standard_math/qualify_roots_power.py
 python3 tests/golden/oracles/standard_math/qualify_trigonometry.py
+python3 tests/golden/oracles/standard_math/qualify_inverse_angles.py
+python3 tests/golden/oracles/standard_math/qualify_hyperbolic.py
+python3 tests/golden/oracles/standard_math/qualify_error_functions.py
+make golden-tools
+python3 tests/golden/oracles/standard_math/audit_qualification.py
 make math-reference-test
 ```
 
@@ -343,3 +348,21 @@ no real-power ULP acceptance threshold or rejection of differing final classes.
 The [composition evidence](POWI_COMPOSITION_EVIDENCE.md) records the observed
 error and exact sequence validation separately. No new runtime export or native
 observation harness is needed for this ordinary composition.
+
+`audit_inventory.py` reconciles all 90 frozen entries, 56 private leaves (including
+legacy bit-conversion leaves) and 29 runtime exports. It generates an explicitly
+typed complete-corpus consumer and input with 21,694 records. Four added integer
+limit records close missing common-corpus coverage; all earlier records remain
+unchanged. Existing f64 bit-conversion functions/BoxF64 precede the frozen additions.
+The separately executed results program covers constructors and final fields.
+
+`audit_qualification.py` captures all three profiles and both call forms against
+those independent expectations, plus successful layout executions. The [complete
+per-entry table](COMPLETE_NUMERICAL_AUDIT.md) and [observation record](complete_qualification.json)
+retain exact source/corpus digests, host/compiler/libc/flags, deduplicated streams,
+profile/form bindings and per-function summaries. It reuses existing comparison
+and family range policies. Source changes require explicit recapture; ordinary
+checks only replay retained data. The generator updates consumers but never
+silently manufactures new native observations. Capture is a separate explicit
+step after rebuilding tools/runtime. Performance acceptance and cumulative
+implementation closure remain separate work.

@@ -1,14 +1,15 @@
 # Standard Scalar Math
 
-Status: **public scalar API implemented; final audits pending**. This document
+Status: **public scalar API implemented and numerically audited; performance and closure pending**. This document
 owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
 family, real cube root, safe magnitude, floating real power, forward trigonometry,
 paired sine/cosine, angle conversions, inverse trigonometry, the complete
 hyperbolic/inverse hyperbolic family and both error functions are implemented.
-`powi` is implemented as an ordinary source composition. Numerical/composition,
-performance and cumulative audits remain tracked by the roadmap.
+`powi` is implemented as an ordinary source composition. The complete numerical/
+composition audit passes; performance acceptance and cumulative closure remain
+tracked by the roadmap.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
 source statics and inline values. Functions remain addressable through ordinary
@@ -670,3 +671,22 @@ corpus. More reproducible or correctly rounded transcendental algorithms can
 be introduced later within the published approximation contract. Preserve the
 separately specified composition behavior unless that contract is reviewed.
 
+
+## Complete numerical audit
+
+The [per-entry numerical audit](../../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+reconciles all 60 functions, 24 constants, two result layouts and four fields
+with source signatures, private leaves and runtime exports. It retains current
+host/libc/compiler/flags provenance, exact-result checks and per-function worst
+finite error/classification/sign/range results. Every function executes through
+direct and function-value calls under both MIR profiles and with reachability
+disabled, against the entire independent common corpus. Typed layout construction,
+copying, transport and static storage execute in all three profiles as well.
+
+This is sampled conformance evidence, not an exhaustive input-space or universal
+correct-rounding claim. Existing broad family sweeps, special-case/range checks,
+malformed compiler-product checks, strict runtime tests and independent
+composition oracles remain required. Cross-family tests preserve exact special
+results, inline field transport, static activation, optional argument order and
+explicit casts. Numerical NaNs/infinities do not panic until an explicit invalid
+integer cast; invalid clamp bounds retain their separate language panic.

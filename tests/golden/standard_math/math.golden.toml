@@ -928,3 +928,45 @@ source = "spoof_powi_leaf.ska"
 [test.expect.stderr]
 match = "contains"
 inline = "intrinsic"
+
+[[test]]
+name = "complete_corpus"
+mode = "run"
+source = "complete_corpus.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--module-root", "cases"]
+
+[[test.run]]
+name = "every_frozen_scalar_signature_direct_and_indirect"
+stdin = { file = "complete_corpus_input.txt" }
+
+[[test]]
+name = "compositions"
+mode = "run"
+source = "compositions.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+
+[[test.run]]
+name = "native_exact_compositions_statics_casts_and_inline_results"
+
+[[test]]
+name = "composition_cast"
+mode = "run"
+source = "composition_cast.ska"
+variants = ["default", "optimization-none", "reachability-disabled"]
+compiler_args = ["--omit-runtime-trace"]
+
+[[test.run]]
+name = "domain_nan_traps_only_at_explicit_cast"
+args = ["domain"]
+expect = { exit = "failure", stderr = { inline = "panic: floating-point cast out of range\n" } }
+
+[[test.run]]
+name = "native_overflow_traps_only_at_explicit_cast"
+args = ["overflow"]
+expect = { exit = "failure", stderr = { inline = "panic: floating-point cast out of range\n" } }
+
+[[test.run]]
+name = "source_power_infinity_survives_inline_transport_before_cast"
+args = ["sequence"]
+expect = { exit = "failure", stderr = { inline = "panic: floating-point cast out of range\n" } }

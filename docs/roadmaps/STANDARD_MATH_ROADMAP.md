@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M17 complete; M18 is next.
+Status: in progress; M00–M18 complete; M19 is next.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -117,7 +117,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M15 — Hyperbolic and inverse hyperbolic functions
 - [x] M16 — Error functions and complementary tails
 - [x] M17 — Specified integer exponentiation
-- [ ] M18 — Complete numerical qualification and composition audit
+- [x] M18 — Complete numerical qualification and composition audit
 - [ ] M19 — Emitted-code and performance acceptance
 - [ ] M20 — Cumulative review, cleanup and closure
 
@@ -1288,15 +1288,15 @@ Committing remains manual; M18 is next.
 **Purpose:** demonstrate the whole public library's numerical and integration
 coverage before performance acceptance and closure.
 
-- [ ] Reconcile the complete M00 inventory with implemented source, constants,
+- [x] Reconcile the complete M00 inventory with implemented source, constants,
   leaves, runtime exports, specs and ordinary function-value signatures.
-- [ ] Publish per-function target/libc/compiler/flags/corpus provenance, observed
+- [x] Publish per-function target/libc/compiler/flags/corpus provenance, observed
   worst error, classification/sign failures and exact-result checks.
-- [ ] Replay the full independent corpus and add cross-family/native compositions,
+- [x] Replay the full independent corpus and add cross-family/native compositions,
   static initializers, explicit casts, nested arguments and both MIR profiles.
-- [ ] Resolve failures within the frozen contracts. Record an explicit design
+- [x] Resolve failures within the frozen contracts. Record an explicit design
   revision before any threshold exception; do not weaken the corpus silently.
-- [ ] Audit verification/effect/retention/dump coverage and document the completed
+- [x] Audit verification/effect/retention/dump coverage and document the completed
   numerical surface with any remaining measured performance obligations.
 
 **Tests:** full math reference/native suite, malformed compiler products,
@@ -1306,6 +1306,68 @@ CLI/golden linkage. No live MPFR dependency in the ordinary gate.
 **Exit criteria:** every public entry has its required semantic and independent
 numeric evidence; there are no unqualified families, skipped failures or
 unknown coverage entries. Performance and cumulative closure remain pending.
+
+M18 completion evidence (2026-12-09; task baseline `d543aaa6`, committed M17;
+changes awaiting manual commit): the read-only inventory audit reconciles all
+90 frozen entries (60 functions, 24 constants, two result layouts and four fields)
+with public source signatures, namespace construction/finality, 56 private
+leaves including the legacy bit conversions, and all 29 runtime declarations,
+definitions and exact exports. It rejects missing numeric coverage, changed
+signatures/modes and inconsistent C signatures/exports. Existing f64 bit-conversion
+functions and BoxF64 remain explicitly outside the frozen additions.
+
+Four integer limit constants previously had only generated source assertions;
+independent exact records now close their common-corpus coverage. All 21,690
+prior records remain unchanged and earlier family digests still validate. The
+complete corpus contains 21,694 records. An inventory-generated explicitly typed
+source consumer executes every function through direct/function-value calls and
+reads every constant in default, optimization-none and reachability-disabled
+profiles. Native capture records 130,164 observations over six profile/form runs,
+with identical streams deduplicated without losing any run binding. It separately
+compiles and executes the typed constructor/field/copy/transport/static results
+program in all three profiles.
+
+The [per-entry numerical audit](../../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+and retained JSON publish target, host/libc, Skald/C compiler, strict runtime
+configuration, implementation baseline, capture date, source/corpus digests,
+per-entry exact-case counts, worst finite errors and class/sign/accuracy/exact/
+range failures. Every failure count is zero. Existing four/eight-step limits,
+exact-result/zero signs, composition order and erfc cutoff remain unchanged;
+no exception or design revision was needed. Existing family range policies are
+reused, including protection against within-budget endpoint escapes. Native
+capture remains explicit; ordinary reference tests validate retained evidence
+without loading a compiler or MPFR, and current source goldens replay the same
+independent expectations.
+
+Corruption tests reject missing profile/forms or layouts, source signature/mode
+and C declaration/definition/export drift, stale digests, changed summaries,
+and self-consistently rehashed numerical/range failures. Consumer generation and
+per-entry Markdown are checked for byte-for-byte currency. The complete compiler
+owner audit records exact canonical publication, conservative forwarding,
+independent MIR operand/result checks, shared identity traversal, control effects,
+static/retention paths, exhaustive dumps, floating folding/CSE exclusions and
+checked native ABI/effects/clobbers, with the corresponding owner-local malformed
+product and deterministic phase-product tests. No compiler verifier or purity
+boundary changed.
+
+New cross-family compositions use only frozen exact special cases or specified
+exact operations, without inventing a composed approximation budget. They retain
+static activation, optional/nested argument order, managed cleanup, inline and
+function-value transport, live values and successful explicit casts. Separate
+domain, native-overflow and source-power/inline cases carry numerical NaN/infinity
+to the explicit invalid integer cast before the expected cast panic. Existing
+invalid-clamp and detailed trace goldens retain their distinct panic/attribution
+contracts. All cases execute in both MIR profiles and with reachability disabled.
+
+Validation: `make check` passed with 3,349 compiler unit tests and 1,691 golden
+leaves, including 214 math leaves, with no stage failures or cancellations.
+`make msrv-check`, all 60 reference-tool tests, current complete native capture,
+strict C/build/export harnesses, documentation, formatting and whitespace checks
+pass. Final read-only validator/documentation refinements were replayed through
+the complete reference-tool suite and documentation check. No temporary scaffold,
+unknown coverage entry, unresolved numerical failure or new deferred independent
+finding remains. Measured performance acceptance and cumulative closure remain
+M19/M20 work; existing discoveries keep their boundaries. Committing stays manual.
 
 ### M19 — Emitted-code and performance acceptance
 

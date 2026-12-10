@@ -4,13 +4,14 @@ Status: accepted and frozen on 2026-12-07; implementation is in progress.
 Assessment baseline: Skald `27383e9c`, inspected on 2026-12-07.
 Accepted design revision: `0dfb3978`, with the freeze recorded in this change.
 Delivery: [standard math implementation roadmap](STANDARD_MATH_ROADMAP.md).
-Next step: audit complete numerical qualification and compositions; conformance fixtures, constants,
+Next step: measure emitted code and performance; conformance fixtures, constants,
 inline results, abs, certified forwarders, binary64 representation helpers,
 sign/selection/clamp, rounding/fract, native square root, strict runtime/FMA,
 exact floating remainders, binary decomposition/scaling, exponentials/logarithms,
 real roots/magnitude/power, forward angles/pairs/conversions, inverse angles/branch
 cuts, the hyperbolic family, error functions/complementary tails and specified
-integer power are complete.
+integer power are complete. The complete numerical inventory and cross-family
+compositions have been audited; measured performance and cumulative closure remain.
 
 The public surface, numerical policies, accuracy classes and implementation
 boundaries below are settled for implementation. Changes to these decisions

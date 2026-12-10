@@ -4495,3 +4495,22 @@ remain represented by an unsigned magnitude. Independent rational fixtures
 check the rounded sequence exactly in both MIR profiles and with reachability
 disabled. Separate MPFR real-power observations impose no ULP acceptance bound
 on this specified composition.
+
+## Complete math numerical and composition audit
+
+The [complete numerical audit](../../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+reconciles source signatures/private leaves and runtime exports with the frozen
+inventory, then executes every signature through direct and function-value calls
+in both MIR profiles and with reachability disabled. Typed inline layouts/fields
+execute separately. This audit introduces no compiler operation or verifier bypass.
+
+The reviewed boundaries remain: exact resolver/type-checker signatures and
+conservative forwarding certification; independently checked MIR unary/binary,
+FMA and scaling operands/results; shared local-identity traversal for every
+operand; static/retention analysis through existing pure operations and ordinary
+aggregate calls; exhaustive HIR/MIR dumping; and checked backend signatures,
+effects, ABI locations and caller clobbers. Existing owner-local corruption tests
+and qualified-operation folding/CSE exclusions remain mandatory. Cross-family
+statics, optional argument effects, inline transport and cast failures exercise
+these owners together. Performance and cumulative implementation review remain
+separate roadmap tasks.

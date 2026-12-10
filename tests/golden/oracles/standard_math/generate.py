@@ -254,6 +254,8 @@ def generate():
     from powi import write_consumers as write_powi_consumers, write_real_error_observations
     write_powi_consumers(corpus)
     write_real_error_observations(oracle, corpus)
+    from audit_inventory import write_consumers as write_audit_consumers
+    write_audit_consumers(load("manifest.json"), corpus)
     write_remainder_consumers()
 
 

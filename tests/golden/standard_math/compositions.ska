@@ -1,0 +1,51 @@
+import std::math as m;
+import std::f64 as f;
+from std::test import assert_eq_i64, assert_eq_u64;
+
+class State { static order: i64 = 0; init() {} }
+class Startup {
+    static value: f64 = m::scale_pow2(m::sqrt(m::fma(3.0, 3.0, 7.0)), -1);
+    static pair: m::SinCos = m::sin_cos(m::ln(m::exp(0.0)));
+    static parts: m::ExponentParts = m::split_exponent(m::powi(2.0, -3));
+    init() {}
+}
+class Scalar {
+    value: f64;
+    init(value: f64) { self.value = value; }
+    destroy { State.order = State.order * 10 + 4; }
+}
+fn input(digit: i64, value: f64) -> f64 { State.order = State.order * 10 + digit; return value; }
+fn optional() -> f64? { return input(2, 0.0); }
+fn preserve(x: f64) -> f64 {
+    var live: f64 = x + 1.0;
+    var operation: fn(f64) -> f64 = m::exp;
+    return live + m::fma(operation(x), m::cosh(x), m::sqrt(4.0)) + live;
+}
+fn main() -> i64 {
+    assert_eq_u64(f::to_bits(Startup.value), f::to_bits(2.0));
+    assert_eq_u64(f::to_bits(Startup.pair.sine), 0u);
+    assert_eq_u64(f::to_bits(Startup.pair.cosine), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(Startup.parts.significand), f::to_bits(0.5));
+    assert_eq_i64(Startup.parts.exponent, -2);
+    assert_eq_u64(f::to_bits(m::scale_pow2(Startup.parts.significand, Startup.parts.exponent)), f::to_bits(0.125));
+    var paired: fn(f64) -> m::SinCos = m::sin_cos;
+    var parts: fn(f64) -> m::ExponentParts = m::split_exponent;
+    var pair: m::SinCos = paired(m::ln_1p(m::exp_m1(-0.0)));
+    var decomposed: m::ExponentParts = parts(pair.sine);
+    assert_eq_u64(f::to_bits(decomposed.significand), 0x8000000000000000u);
+    assert_eq_i64(decomposed.exponent, 0);
+    assert_eq_u64(f::to_bits(m::atan2(m::sinh(-0.0), -m::cosh(0.0))), 0xc00921fb54442d18u);
+    assert_eq_u64(f::to_bits(m::asin(m::tanh(-0.0))), 0x8000000000000000u);
+    assert_eq_u64(f::to_bits(m::erfc(m::asinh(0.0))), f::to_bits(1.0));
+    assert_eq_u64(f::to_bits(m::pow(m::erf(f::Limits.neg_infinity), 3.0)), f::to_bits(-1.0));
+    assert_eq_u64(f::to_bits(m::remainder_nearest(m::scale_pow2(3.0, 2), 8.0)), f::to_bits(-4.0));
+    assert_eq_i64((i64)m::floor(m::sqrt(m::fma(3.0, 3.0, 7.0))), 4);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::fma(m::exp(input(1, 0.0)), m::cos(optional()!), m::sqrt(input(3, 4.0)))), f::to_bits(3.0));
+    assert_eq_i64(State.order, 123);
+    State.order = 0;
+    assert_eq_u64(f::to_bits(m::erfc(m::asinh(Scalar(-0.0).value))), f::to_bits(1.0));
+    assert_eq_i64(State.order, 4);
+    assert_eq_u64(f::to_bits(preserve(0.0)), f::to_bits(5.0));
+    return 0;
+}

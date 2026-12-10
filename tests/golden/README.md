@@ -278,3 +278,9 @@ Integer-power consumers separately replay the exact specified binary64 sequence
 for full-width exponents, with ordinary direct/function-value calls. Mathematical
 real-power error observations remain separate from composition acceptance; see
 [integer-power evidence](oracles/standard_math/POWI_COMPOSITION_EVIDENCE.md).
+
+The complete scalar-math consumer checks every frozen signature/constant against
+the common independent corpus in three profiles and both call forms, with
+separate cross-family static/inline/cast compositions. The [per-entry audit](oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+retains native evidence; ordinary reference checks validate it without a compiler
+or MPFR, while goldens replay current implementation behavior.

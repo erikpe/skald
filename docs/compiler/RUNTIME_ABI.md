@@ -843,3 +843,10 @@ flow and adds no runtime export, dependency or version change. It can execute
 against a version-9 archive without the additive math object. The driver
 compatibility test executes integer power against that archive before verifying
 that native math leaves fail linking without replacing the existing output.
+
+The [complete math audit](../../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+reconciles all 29 primitive math exports with C declarations/definitions, the
+exact symbol inventory and source signatures. Current source-level observations
+retain the actual strict runtime build configuration alongside compiler/libc
+provenance. Numerical qualification changes no ABI version, effect contract or
+exception policy, and does not replace the strict C/build/symbol tests.
