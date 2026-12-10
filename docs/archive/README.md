@@ -25,6 +25,8 @@ For current information, use:
 
 Archived plans:
 
+- [Standard scalar math frozen design](STANDARD_MATH_DESIGN_PROPOSAL.md)
+- [Standard scalar math library delivery](STANDARD_MATH_ROADMAP.md)
 - [Arbitrary-precision integer standard library](BIGINT_STANDARD_LIBRARY_ROADMAP.md)
 - [BigInt standard library resolved discoveries](BIGINT_STANDARD_LIBRARY_DISCOVERIES.md)
 - [x86 integer compare-to-branch fusion eligibility audit](X86_INTEGER_COMPARE_BRANCH_FUSION_INVESTIGATION.md)

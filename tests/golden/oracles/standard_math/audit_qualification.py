@@ -171,9 +171,10 @@ def capture(compiler, directory, captured_on):
 
 def markdown(report, manifest):
     lines = ['# Complete standard math numerical audit', '',
-             'Captured on ' + report['captured_on'] + '; implementation baseline `' + report['implementation_baseline'][:8] + '` plus the uncommitted audit change.',
+             'Captured on ' + report['captured_on'] + '; implementation baseline `' + report['implementation_baseline'][:8] + '`.',
              'The [observation record](complete_qualification.json) retains exact host, libc,',
              'compiler, runtime flags, source/corpus digests and deduplicated native streams.',
+             'Source digests identify the captured library and consumers, including uncommitted changes.',
              'All entries below use that provenance. This is sampled qualification, without',
              'a universal correct-rounding or cross-libc last-bit promise.', '',
              f'Target: `{report["target"]}`; libc: {" ".join(report["libc"])}; C compiler: {report["c_compiler"]}.',
@@ -213,8 +214,8 @@ def markdown(report, manifest):
               'Ordinary checks replay observations without executing a compiler or MPFR.',
               'Source goldens execute current code against the same independent expectations.',
               'Full source/compiler-owner verification and composition audit findings are',
-              'recorded in the math roadmap. Measured performance acceptance and cumulative',
-              'closure remain separate; this audit claims no timing or allocation improvement.', '']
+              'recorded in the completed math roadmap. The separately retained efficiency',
+              'evidence owns timings and allocation counts; this audit establishes numerical behavior.', '']
     lines += [
         '## Compiler and integration owner audit', '',
         '| Boundary | Reviewed owner and evidence |',

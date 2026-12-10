@@ -1,8 +1,9 @@
 # Standard Math Discoveries
 
-Status: deferred follow-up after the standard math implementation roadmap.
+Status: actionable follow-up; standard math delivery is complete.
 Evidence baselines are recorded per finding.
-The [delivery roadmap](STANDARD_MATH_ROADMAP.md) remains the active scope.
+The [completed delivery roadmap](../archive/STANDARD_MATH_ROADMAP.md) records the delivered
+contract. These candidates require their own measured implementation boundaries.
 
 ## Checked word selection
 

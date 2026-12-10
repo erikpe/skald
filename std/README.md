@@ -203,7 +203,7 @@ The `std::math` module currently provides independently rounded final static
 initializers are private; result fields are public and final, and complete result
 values retain ordinary copy and assignment behavior. These additions use existing
 bit conversion, static lifecycle and inline result transport without a new
-intrinsic, runtime symbol or heap allocation. Other numerical families remain frozen for later implementation. See the
+intrinsic, runtime symbol or heap allocation. See the
 [math contract](../docs/language/MATH.md) for availability and exact definitions.
 
 `std::math::abs(x: f64) -> f64` clears only the sign bit, preserving all other
@@ -211,7 +211,7 @@ bits including signaling NaN payloads. Its private validated intrinsic normalize
 to the existing checked primitive vocabulary. The public function supports normal
 function values. Certified direct calls avoid wrapper-call overhead; indirect
 calls retain the ordinary body and calling convention. It requires
-no libm/runtime change; other numerical functions remain pending.
+no libm/runtime call.
 
 `std::f64` also supplies eight classification/sign predicates, `next_up`,
 `next_down` and `total_cmp`. These ordinary addressable functions use exact integer
@@ -329,4 +329,5 @@ disabled. The retained inventory includes all constants and inline result fields
 range checks and exact composition rules remain separate from real-power error.
 [Emitted-code/performance acceptance](../tests/measurements/standard_math/efficiency_8401f7c9/README.md)
 passes the structural requirements and records observed costs and compiler
-follow-ups. Cumulative roadmap closure remains pending.
+follow-ups. The [completed roadmap](../docs/archive/STANDARD_MATH_ROADMAP.md)
+records delivery and validation history.

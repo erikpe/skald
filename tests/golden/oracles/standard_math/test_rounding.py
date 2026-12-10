@@ -2,7 +2,7 @@
 import unittest
 from fractions import Fraction
 from exact_binary64 import decode, encode_exact
-from rounding import ROOT, expected, records, sweep_inputs, sweep_text
+from rounding import ROOT, OPERATIONS, expected, records, sweep_inputs, sweep_text
 from reference import load
 
 
@@ -33,8 +33,9 @@ class RoundingTests(unittest.TestCase):
         self.assertEqual((ROOT.parents[1] / 'standard_math/rounding_input.txt').read_text(), sweep_text())
         self.assertEqual({(b >> 52) & 2047 for b in sweep_inputs()}, set(range(2048)))
         self.assertEqual({b >> 63 for b in sweep_inputs()}, {0, 1})
-        manifest = {e['identity'] for e in load('manifest.json')['entries'] if e['task'] == 'M06'}
-        self.assertEqual({r['identity'] for r in retained}, manifest)
+        identities = {f'std::math::{name}' for name in OPERATIONS}
+        self.assertTrue(identities <= {e['identity'] for e in load('manifest.json')['entries']})
+        self.assertEqual({r['identity'] for r in retained}, identities)
 
 
 if __name__ == '__main__':

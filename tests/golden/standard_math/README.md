@@ -3,8 +3,8 @@
 The complete frozen scalar API is implemented. These goldens exercise ordinary
 source functions, qualified native functions, representation helpers, constants
 and inline results against independent retained data. The [contract](../../../docs/language/MATH.md)
-owns availability and semantics; the [roadmap](../../../docs/roadmaps/STANDARD_MATH_ROADMAP.md)
-tracks remaining numerical/composition, performance and cumulative audits.
+owns availability and semantics; the [completed roadmap](../../../docs/archive/STANDARD_MATH_ROADMAP.md)
+records numerical/composition, performance and cumulative validation.
 
 `math.golden.toml` owns all sources here. The constants program imports the
 provider under `cases/`, generated from the independent retained oracle data.

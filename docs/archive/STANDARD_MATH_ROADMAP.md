@@ -1,6 +1,6 @@
 # Standard Math Library Implementation Roadmap
 
-Status: in progress; M00–M19 complete; M20 is next.
+Status: complete; M00–M20 closed on 2026-12-10.
 Design: [accepted and frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md).
 Planning baseline: `0dfb39783ebdbc21ead475b8ba2c264eb0d30a0b`.
 Confirmed implementation baseline: `77e7f20b` (freeze/roadmap commit).
@@ -119,7 +119,7 @@ manifest is validation evidence, not a second language authority or codegen regi
 - [x] M17 — Specified integer exponentiation
 - [x] M18 — Complete numerical qualification and composition audit
 - [x] M19 — Emitted-code and performance acceptance
-- [ ] M20 — Cumulative review, cleanup and closure
+- [x] M20 — Cumulative review, cleanup and closure
 
 ## PR-sized implementation sequence
 
@@ -392,7 +392,7 @@ floating operations or hardware min/max in the six-operation dynamic probe.
 Living documentation and indexes reflect current availability.
 
 No temporary scaffold remains. Shared builders/validators replace their former
-representation-only ownership. The separate [discoveries](STANDARD_MATH_DISCOVERIES.md)
+representation-only ownership. The separate [discoveries](../roadmaps/STANDARD_MATH_DISCOVERIES.md)
 record preserves measured code-size evidence and a checked word-selection
 follow-up for after this roadmap; it does not expand the active math delivery.
 
@@ -434,7 +434,7 @@ counts are valid for every encoding (constant 52 or masked to 0..63), so no math
 shift-range failure is possible. Rounding HIR is marked internally control-changing
 so completed left values survive RHS shift diamonds even with a pure RHS input.
 Some unreachable guard code remains in both profiles; the separate
-[discoveries](STANDARD_MATH_DISCOVERIES.md) records bounded-count proof/discharge
+[discoveries](../roadmaps/STANDARD_MATH_DISCOVERIES.md) records bounded-count proof/discharge
 for after this roadmap without weakening current shift verification.
 
 Independent exact-rational tooling supplies a retained sweep of 8,796 encodings:
@@ -729,7 +729,7 @@ Living API/compiler/runtime documentation and indexes reflect current behavior.
 No temporary scaffold remains. A general shared integer leading-bit operation
 could replace duplicated word scans in decomposition, big integers and decimal
 parsing; that larger API/checked-native task is recorded in the indexed
-[discoveries](STANDARD_MATH_DISCOVERIES.md) for after math delivery. Earlier
+[discoveries](../roadmaps/STANDARD_MATH_DISCOVERIES.md) for after math delivery. Earlier
 word-selection and internal-bound discoveries retain their existing scope.
 
 ### M11 — Exponentials and logarithms
@@ -1431,23 +1431,23 @@ criterion. Cumulative review/cleanup/closure remains M20; committing stays manua
 **Purpose:** review the delivered library/compiler/runtime change as one whole
 and remove transitions before marking the roadmap complete.
 
-- [ ] Review baseline-to-HEAD `--stat`, `--name-status` and complete diffs,
+- [x] Review baseline-to-HEAD `--stat`, `--name-status` and complete diffs,
   including staged, unstaged and untracked work and any recorded baseline updates.
-- [ ] Reconcile all frozen API/semantics/accuracy/efficiency requirements and
+- [x] Reconcile all frozen API/semantics/accuracy/efficiency requirements and
   task exits, independently reviewed certificates/verifiers and native recipes.
-- [ ] Audit the artifact ledger plus symbol/history searches for stubs, duplicate
+- [x] Audit the artifact ledger plus symbol/history searches for stubs, duplicate
   math implementations, temporary admission gates, exported helper leaks,
   allowances, stale names and abandoned instrumentation. Remove due transitions.
-- [ ] Confirm retained generators/corpora/benchmarks have documented ownership,
+- [x] Confirm retained generators/corpora/benchmarks have documented ownership,
   reproducibility and continuing purpose. Remove task codes from living code,
   test names and documentation; retain them only in roadmap/archive history.
-- [ ] Reconcile living language/compiler/ABI/toolchain/testing/stdlib documentation
+- [x] Reconcile living language/compiler/ABI/toolchain/testing/stdlib documentation
   and the status matrix with the delivered library; retain findings needing
   independent work in a separately indexed discoveries record.
-- [ ] After final fixes, run `make check` and applicable `make msrv-check` from
+- [x] After final fixes, run `make check` and applicable `make msrv-check` from
   an artifact-free snapshot or clean checkout, then replay numerical qualification
   and the final efficiency evidence. Record exact commands/results and endpoint.
-- [ ] Mark complete only after those checks pass. Archive this roadmap and the
+- [x] Mark complete only after those checks pass. Archive this roadmap and the
   completed design decision record, update both indexes and repair relative links.
   Leave committing to the user unless explicitly requested.
 
@@ -1457,6 +1457,68 @@ and qualification replay; final documentation links and diff/format checks.
 **Exit criteria:** no required task, exit criterion or temporary artifact remains
 unresolved; reviewed baseline/endpoint, uncommitted changes and artifact
 dispositions are recorded, and current documentation describes actual behavior.
+
+M20 completion evidence (2026-12-10; task baseline `3513d6f0`, committed M19):
+cumulative review covered `77e7f20b..3513d6f0` (`--stat`, `--name-status` and
+owner diffs), plus this uncommitted closing change. The intervening history is
+exactly M00–M19, with no unrelated commits. The cumulative committed change has
+356 files; generated corpora, source/C consumers and retained measurements are
+reviewed through their independent validators and provenance rather than treated
+as handwritten algorithms. Reviewed source ownership spans canonical declarations,
+forwarder certification, typed HIR/MIR, evaluation/identity/effect traversal,
+normalization, checked native recipes, runtime adapters and ordered target linkage.
+
+All 90 frozen entries reconcile: 60 functions, 24 constants, two inline layouts
+and four fields, with 56 private leaves including the two existing bit conversions,
+and exactly 29 primitive runtime adapters. ABI version 9, full-width exponent
+handling, nearest/ties-even arithmetic, subnormals, specified composition order,
+NaN/zero policies, ordinary callable bodies, changed-provider effects, diagnostic/
+trace attribution and malformed-product rejection remain intact. No accuracy
+threshold, corpus record, native algorithm, public interface or compiler/runtime
+behavior changed during closure. Living documentation now describes delivered
+behavior rather than pending slices, and fixture coverage selects semantic
+families/public identities rather than delivery task numbers. Manifest task labels
+remain historical provenance in the retained reference data, not feature gates.
+
+Symbol/history searches and the artifact ledger found no math stubs, temporary
+admission gates, duplicate fallback algorithms, new lint allowances or exported
+helper leaks. Public wrappers remain permanent callable APIs. Minimal replacement
+standard-library support is intentional and retains canonical declaration checks.
+Independent generators/certificates, source/C corpora and the benchmark-only
+bridge/allocation instrumentation remain permanent, documented validation assets.
+Their ownership, reproduction, instruction-preservation and allocation-control
+checks justify retention; the ledger review is complete. The independently scoped
+[discoveries](../roadmaps/STANDARD_MATH_DISCOVERIES.md) remain actionable; no new
+correctness or delivery blocker was found.
+
+Validation used a source-only snapshot at `/tmp/skald-math-closure-j08kzd1e`,
+created without `target/` or `build/` and with a read-only Git metadata pointer
+for provenance. `make check` passed from that artifact-free snapshot: 3,349
+compiler unit tests, 1,691 golden leaves (214 math leaves), no stage failures or
+cancellations, runtime/build/export checks, all 60 reference-tool tests and seven
+efficiency-tool tests. `make msrv-check` passed with Rust 1.85.0. The closing
+change also passes all 85 measurement-tool tests.
+
+After those gates, the snapshot's `audit_qualification.capture` replayed the full
+21,694-case corpus through all six profile/call-form runs: 130,164 observations
+and three typed-layout executions exactly reproduce the retained streams and
+summaries with zero numerical/range failures. The numerical replay calls
+`audit_qualification.capture(Path("target/golden/skac"), Path("build/math-closure/numerical"), "2026-12-10")`
+and compares its streams/run summaries with `complete_qualification.json`.
+`make math-benchmark MATH_BENCHMARK_ARGS='--output build/math-closure/efficiency --captured-on 2026-12-10'`
+produced 144 validation rows and 720 repeated observations; all zero-allocation/positive-control,
+checksum, direct-call and trace-enabled/omitted structural rules pass. Both
+profiles' complete structural records and kernel counts match the retained
+acceptance capture. No portable timing ratio or new ISA assumption was introduced.
+Fresh operational reports stay under the ignored snapshot build directory;
+the published independent numerical and efficiency evidence remains unchanged.
+
+Final archival/index/link changes are replayed through documentation, reference,
+measurement and whitespace checks in the final source state. The roadmap and
+frozen design record are archived together; the active index retains independent
+discoveries and application feasibility work. Reviewed endpoint is committed
+`3513d6f0` plus the uncommitted M20 documentation/test cleanup and archival changes.
+All tasks and exit criteria are satisfied. Committing remains manual.
 
 ## Ordering and dependencies
 
@@ -1521,7 +1583,7 @@ folding or ISA acceleration needs separately measured, contract-preserving work.
 
 ## Artifact ledger and follow-up discipline
 
-Independent follow-up: [standard math discoveries](STANDARD_MATH_DISCOVERIES.md)
+Independent follow-up: [standard math discoveries](../roadmaps/STANDARD_MATH_DISCOVERIES.md)
 records checked word selection, internal shift-bound proofs, shared integer
 leading-bit operations, primitive frame traffic and trivial inline cleanup for
 after this roadmap; current primitive lowering remains the validated implementation.
@@ -1532,8 +1594,8 @@ duplicate paths, provisional checks, instrumentation, stubs and lint allowances.
 
 | Artifact / symbol | Introducing task / commit | Removal or review task | Final disposition |
 | --- | --- | --- | --- |
-| None at planning baseline | Freeze/roadmap change | M20 verifies absence | No implementation artifacts introduced |
-| Benchmark-only assembly aliases/entry rename and allocation wrapper | M19; task baseline `8401f7c9` | M20 audits retention | Permanent validation machinery: only generated benchmark binaries use it; retain while instruction preservation, allocation controls and offline evidence replay remain checked |
+| None at planning baseline | Freeze/roadmap change | M20 verified absence | No temporary implementation scaffold remains |
+| Benchmark-only assembly aliases/entry rename and allocation wrapper | M19; task baseline `8401f7c9` | M20 retention audit passed | Retained permanent validation machinery: only generated benchmark binaries use it; retain while instruction preservation, allocation controls and offline evidence replay remain checked |
 
 M02's ordinary public wrapper is permanent, not disposable scaffolding; M03
 removed direct-call overhead while preserving its function-value body. Reference

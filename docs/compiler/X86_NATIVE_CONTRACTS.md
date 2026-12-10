@@ -344,10 +344,9 @@ ABI transfer, stack alignment, live-value preservation and physical call recipes
 Their closed effects include the call without Skald memory, allocation or reporting.
 No FMA3/AVX capability is assumed or emitted; libm owns its supported-host dispatch.
 Public Skald wrappers remain callable indirectly, while certified direct calls
-reach `ska_rt_math_fma`, `ska_rt_math_rem_trunc`, `ska_rt_math_remainder_nearest`
-or `ska_rt_math_scale_pow2`, plus the seven prefixed exponential/logarithmic
-adapters, real-root/magnitude/power adapters and the three forward-trig adapters,
-without a public-wrapper call. Remainder calls do not generate floating division,
+reach their corresponding prefixed runtime adapters without a public-wrapper
+call. The [runtime ABI](RUNTIME_ABI.md#primitive-math-adapters) owns the complete
+adapter inventory. Remainder calls do not generate floating division,
 quotient rounding, integer conversion or an inline x87 remainder sequence. The
 target's link policy requires libm after the runtime archive. Optional hardware FMA selection is deferred.
 Exponential/logarithmic, real-root/power and forward-trig functions use no inline x87

@@ -1,33 +1,27 @@
 # Standard Math Library Design Proposal
 
-Status: accepted and frozen on 2026-12-07; implementation is in progress.
+Status: accepted and frozen on 2026-12-07; delivered and closed on 2026-12-10.
 Assessment baseline: Skald `27383e9c`, inspected on 2026-12-07.
 Accepted design revision: `0dfb3978`, with the freeze recorded in this change.
 Delivery: [standard math implementation roadmap](STANDARD_MATH_ROADMAP.md).
-Next step: cumulative review, cleanup and closure; conformance fixtures, constants,
-inline results, abs, certified forwarders, binary64 representation helpers,
-sign/selection/clamp, rounding/fract, native square root, strict runtime/FMA,
-exact floating remainders, binary decomposition/scaling, exponentials/logarithms,
-real roots/magnitude/power, forward angles/pairs/conversions, inverse angles/branch
-cuts, the hyperbolic family, error functions/complementary tails and specified
-integer power are complete. The complete numerical inventory and cross-family
-compositions have been audited. Emitted-code/performance acceptance passes with
-[retained costs and follow-ups](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md);
-cumulative closure remains.
+The complete contract is delivered. The [living math contract](../language/MATH.md)
+owns current behavior; the [numerical audit](../../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+and [efficiency evidence](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md)
+record acceptance and its limits. Independent compiler optimization discoveries
+remain active outside this completed delivery.
 
 The public surface, numerical policies, accuracy classes and implementation
 boundaries below are settled for implementation. Changes to these decisions
 require an explicit design revision; implementation convenience or host-library
-defaults do not supersede them. Frozen design does not imply compiler support.
-The [status matrix](../language/STATUS.md) owns current availability, and the
-roadmap owns task ordering and progress.
+defaults do not supersede them. The [status matrix](../language/STATUS.md) owns current availability, and the
+archived roadmap preserves task ordering and validation history.
 
 ## Purpose and scope
 
 Provide a general scalar math library for Skald with explicit numerical
 semantics, a useful breadth of operations, and efficient implementations of
 common primitives. Application compatibility, including the
-[Traci port](TRACI_PORT_FEASIBILITY.md), must be implemented on top of this
+[Traci port](../roadmaps/TRACI_PORT_FEASIBILITY.md), must be implemented on top of this
 contract rather than determining it.
 
 The frozen initial complete scope includes binary64 elementary and hyperbolic

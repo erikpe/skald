@@ -51,7 +51,8 @@ class ReferenceTests(unittest.TestCase):
         consumer = ROOT.parents[1] / 'standard_math/cases/representation_checks.ska'
         self.assertEqual(consumer.read_text(), representation_checks(self.manifest, self.corpus))
         records = [r for r in self.corpus['records'] if r['id'].startswith('representation_')]
-        expected = {e['identity'] for e in self.manifest['entries'] if e['task'] == 'M04'}
+        expected = {e['identity'] for e in self.manifest['entries']
+                    if e['identity'].startswith('std::f64::') and e['category'] == 'exact'}
         self.assertEqual({r['identity'] for r in records}, expected)
 
     def test_generated_selection_consumer_is_current(self):
@@ -59,7 +60,9 @@ class ReferenceTests(unittest.TestCase):
         consumer = ROOT.parents[1] / 'standard_math/cases/selection_checks.ska'
         self.assertEqual(consumer.read_text(), selection_checks(self.manifest, self.corpus))
         records = [r for r in self.corpus['records'] if r['id'].startswith('selection_')]
-        expected = {e['identity'] for e in self.manifest['entries'] if e['task'] == 'M05'}
+        expected = {f'std::math::{name}' for name in
+                    ('copysign', 'signum', 'min', 'max', 'min_number', 'max_number', 'clamp')}
+        self.assertTrue(expected <= {e['identity'] for e in self.manifest['entries']})
         self.assertEqual({r['identity'] for r in records}, expected)
 
     def test_constants_and_layout_inventory(self):

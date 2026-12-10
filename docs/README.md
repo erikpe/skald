@@ -209,6 +209,7 @@ a CI configuration.
 The frozen [standard scalar math contract](language/MATH.md) defines the implemented
 scalar API, constants, inline results, representation helpers, qualified native
 functions and ordinary compositions, including full-width integer `powi`.
-The [math roadmap](roadmaps/STANDARD_MATH_ROADMAP.md) tracks the remaining performance and cumulative audits. The [complete numerical
+The [math delivery record](archive/STANDARD_MATH_ROADMAP.md) preserves implementation
+and validation history. The [complete numerical
 audit](../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md) records
 per-entry independent evidence and all-profile direct/function-value results.

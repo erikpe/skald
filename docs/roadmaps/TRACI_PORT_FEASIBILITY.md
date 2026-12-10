@@ -3,8 +3,13 @@
 Status: actionable investigation; no implementation roadmap started.
 Assessed: 2026-12-07, against Skald `27383e9c`, Traci `f78b44c`, and
 Niflheim `3dcd543` plus their current local working trees.
-Next step: settle a small scalar math contract and its link support, then port
-the numeric types and a tiny headless renderer alongside the existing frontend.
+Next step: port the numeric types and a tiny headless renderer alongside the
+existing frontend, using the delivered scalar math library and normal linkage.
+
+The assessment below records the original baseline. The scalar-math gap is now
+resolved by the [implemented math library](../language/MATH.md), with independent
+numerical qualification and retained performance evidence. Renderer throughput
+and the remaining port adaptations still need application-level validation.
 
 ## Assessment
 
@@ -153,7 +158,7 @@ but importing a C image library or GUI directly is not a one-line extern change.
 
 ## Math library: the highest-value addition
 
-The [frozen standard math design](STANDARD_MATH_DESIGN_PROPOSAL.md) owns the
+The [frozen standard math design](../archive/STANDARD_MATH_DESIGN_PROPOSAL.md) owns the
 accepted general-purpose library direction. The inventory below records Traci's
 requirements; it does not define or limit that library's API or semantics.
 

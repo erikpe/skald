@@ -1,6 +1,6 @@
 # Standard Scalar Math
 
-Status: **public scalar API implemented; numerical and structural efficiency checks pass; closure pending**. This document
+Status: **implemented and qualified on the supported x86-64 target**. This document
 owns the accepted source API and numerical contract. Constants, inline result
 classes, representation helpers, abs, sign/selection/clamp, rounding/fract, sqrt,
 fma, both remainders, decomposition/scaling and the complete exponential/logarithmic
@@ -10,8 +10,8 @@ hyperbolic/inverse hyperbolic family and both error functions are implemented.
 `powi` is implemented as an ordinary source composition. The complete numerical/
 composition audit and structural efficiency checks pass.
 [Retained measurements](../../tests/measurements/standard_math/efficiency_8401f7c9/README.md)
-record observed costs and compiler follow-ups; cumulative closure remains tracked
-by the roadmap.
+record observed costs and compiler follow-ups. Numerical qualification is sampled
+and does not promise universal correct rounding for approximate functions.
 
 `std::math::Constants`, `std::f64::Limits`, `SinCos` and `ExponentParts` use ordinary
 source statics and inline values. Functions remain addressable through ordinary
@@ -19,10 +19,10 @@ function values. Canonical direct calls bypass public wrappers only when their
 bodies are certified primitive forwarders; changed bodies retain their ordinary
 semantics and costs. `clamp` and source bit decomposition keep ordinary bodies.
 
-The [accepted design](../roadmaps/STANDARD_MATH_DESIGN_PROPOSAL.md) owns implementation
-boundaries and rationale; the [roadmap](../roadmaps/STANDARD_MATH_ROADMAP.md) owns
-delivery progress. Follow [types and values](TYPES_AND_VALUES.md) for existing
-primitive arithmetic/casts and [status](STATUS.md) for availability.
+The [accepted design](../archive/STANDARD_MATH_DESIGN_PROPOSAL.md) preserves design
+rationale; the [completed roadmap](../archive/STANDARD_MATH_ROADMAP.md) records
+delivery and validation history. Follow [types and values](TYPES_AND_VALUES.md)
+for existing primitive arithmetic/casts and [status](STATUS.md) for availability.
 
 ## Public organization
 
@@ -40,8 +40,7 @@ The natural logarithm is named `ln`; no second natural-log alias named `log`
 is proposed. Use descriptive names for the two different floating remainders
 and rounding tie policies.
 
-Illustrative future source: constants and representation helpers are implemented;
-this example also calls `hypot`, which remains unavailable:
+For example:
 
 ```ska
 import std::math as math;
@@ -196,9 +195,8 @@ rounding requirement.
 Use current `final static name: f64 = expression;` syntax and existing
 reachability-gated static lifecycle. Top-level constants, const evaluation and
 new constant syntax are not prerequisites. Scalar statics need no dynamic
-allocation or per-call initialization guard. Constant propagation may improve
-their loads later; this proposal does not claim that final static fields already
-behave as compiler immediates.
+allocation or per-call initialization guard. Final scalar statics are not
+generally compiler immediates; further constant propagation is independent work.
 
 ### Binary64 limits
 
@@ -350,7 +348,7 @@ The adapter is built under strict floating-point options, with contraction disab
 and the explicit C function kept as a library call. ABI version 9 is retained;
 older version-9 archives missing the additive symbol fail normal linking.
 
-Ordinary `x * y + z` keeps its two operations. This proposal grants no automatic
+Ordinary `x * y + z` keeps its two operations. The math library grants no automatic
 contraction, reassociation, approximate reciprocal or fast-math permission.
 
 ### Exponentials, logarithms and real powers
@@ -413,7 +411,7 @@ implementation. Finite qualification limits are four adjacent-value steps for
 separately. The [retained family qualification](../../tests/golden/oracles/standard_math/ROOTS_POWER_QUALIFICATION.md)
 owns observations, independent data and supported-host provenance.
 
-`powi` preserves all 64 exponent bits. Its initial value contract is a specified
+`powi` preserves all 64 exponent bits. Its value contract is a specified
 composition of existing binary64 operations, not a correctly rounded real power:
 
 - Exponent zero returns `1.0` for every base.
@@ -646,20 +644,20 @@ are separated into three classes:
 | Qualified elementary functions | Trig/inverse/hyperbolic functions, exponential/logarithmic functions, `cbrt`, `hypot`, real `pow`, `erf`, `erfc`, components of `sin_cos` | Explicit domains/special cases plus platform-dependent numerical approximation, qualified against independent reference data |
 | Specified compositions | `powi`, degree/radian conversions | The stated sequence/factors using existing binary64 operations; no stronger real-result rounding promise |
 
-The initial implementation should use the supported platform's libm for the
-second class. It must not promise universally correctly rounded transcendental
-results or last-bit identity across libc versions, CPUs and targets. GNU libc
+The implementation uses the supported platform's libm for the second class,
+with adapters enforcing the specified special cases. It does not promise
+universally correctly rounded transcendental results or last-bit identity across libc versions, CPUs and targets. GNU libc
 itself distinguishes exact IEEE operations from its broader elementary-function
 accuracy goals in its [math accuracy documentation](https://sourceware.org/glibc/manual/latest/html_node/Errors-in-Math-Functions.html).
 
-However, "uses libm" is not the complete release criterion. Before adoption,
-publish a per-function qualification record containing the target, libc/libm
-version, compiler flags, corpus version, observed worst errors and failures.
-Initial review thresholds for finite reference results are four adjacent-value
-steps for the qualified unary functions and `hypot`, and eight for real `pow`.
+The [per-function qualification record](../../tests/golden/oracles/standard_math/COMPLETE_NUMERICAL_AUDIT.md)
+contains the target, libc/libm version, compiler flags, corpus version, observed
+worst errors and failures. Acceptance thresholds for finite reference results
+are four adjacent-value steps for the qualified unary functions and `hypot`, and eight for real `pow`.
 These are corpus acceptance thresholds, not a theorem about all possible inputs.
-The roadmap must retain and explain any proposed exception before adoption;
-it must not silently widen a threshold to accommodate a failed implementation.
+No threshold exception was needed for delivery. Future changes require an
+explicit contract revision before relaxing a threshold; a failed implementation
+must not silently widen its acceptance budget.
 
 Check signs, classification, domain endpoints and exact specified values
 separately. Near underflow, overflow and zero, an ordered-bit distance alone

@@ -24,7 +24,10 @@ in `make test-core` and therefore `make check`. Tests cross-check function
 identities/signatures against the frozen contract, retained recipes against
 cases, basic constant values, corrupt schemas/encodings, categories, convergence
 certificates, comparison failures and typed result layouts. Review manifest
-changes alongside the source contract; task ownership is traceability metadata.
+changes alongside the source contract. The retained manifest's task ownership
+is historical delivery metadata linked to the archived roadmap; it does not
+select implemented features or current test coverage. Tests use semantic
+families and exact public identities.
 
 To regenerate, install a compatible MPFR shared library in the development
 host's loader path, then run:
