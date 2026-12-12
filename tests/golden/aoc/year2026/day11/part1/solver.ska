@@ -1,0 +1,30 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+public fn solve(input: Str) -> Str {
+    var acc: i64 = 2026;
+    for (line in input.splitlines()) {
+        var words: Vec<Str> = line.split(" ");
+        // Conditions inspect the accumulator before the instruction executes.
+        if (words.len() > 5u) {
+            var threshold: i64 = words[8].to_i64()!;
+            if (words[7] == "<") {
+                if (acc >= threshold) { continue; }
+            } else {
+                if (acc <= threshold) { continue; }
+            }
+        }
+        if (words[2] == "acc") {
+            acc = acc + words[4].to_i64()!;
+        } else {
+            acc = words[2].to_i64()! - acc;
+        }
+    }
+    return Str.from_i64(acc);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

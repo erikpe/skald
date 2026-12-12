@@ -1,0 +1,55 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "40\n" } }
+
+[[test.run]]
+name = "empty_program"
+stdin = { inline = "" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "negative_location"
+stdin = { inline = "acc = acc + 3000\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "two_adjacent_predecessors"
+stdin = { inline = "acc = 4051 - acc if acc < 2026\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "conditional_identity_is_counted_once"
+stdin = { inline = "acc = acc + 0 if acc < 2026\nacc = 4052 - acc if acc > 2026\n" }
+expect = { stdout = { inline = "1\n" } }
+
+[[test.run]]
+name = "no_predecessor"
+stdin = { inline = "acc = acc + 1 if acc > 2025\n" }
+expect = { stdout = { inline = "0\n" } }
+
+[[test.run]]
+name = "two_separated_predecessors"
+stdin = { inline = "acc = acc + 10 if acc < 2020\n" }
+expect = { stdout = { inline = "2\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "235077761236140\n" } }
+
+[[test]]
+name = "inverse_matches_forward_execution"
+mode = "run"
+source = "reference_checks.ska"
+compiler_args = ["--module-root", "."]
+[[test.run]]
+name = "generated_programs_with_complete_enumeration_bounds"
+expect = { stdout = { inline = "" } }

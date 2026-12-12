@@ -1,0 +1,59 @@
+from std::str import Str;
+from std::test import assert_eq_i64;
+import .::solver;
+
+fn main() -> i64 {
+    var random: i64 = 7;
+    for (program in 0 .. 64) {
+        var addition: bool[] = bool[](4u);
+        var values: i64[] = i64[](4u);
+        var conditions: i64[] = i64[](4u);
+        var thresholds: i64[] = i64[](4u);
+        var text: Str = "";
+        var bound: i64 = 2026;
+        for (index in 0 .. 4) {
+            random = random * 48271 % 2147483647;
+            addition[index] = random % 2 == 0;
+            random = random * 48271 % 2147483647;
+            values[index] = random % 17 - 8;
+            if (!addition[index]) {
+                if (random % 2 == 0) { values[index] = values[index] + 4052; }
+                else { values[index] = values[index] - 4052; }
+            }
+            random = random * 48271 % 2147483647;
+            conditions[index] = random % 3;
+            random = random * 48271 % 2147483647;
+            thresholds[index] = 2026 + random % 17 - 8;
+            if (values[index] < 0) { bound = bound - values[index]; }
+            else { bound = bound + values[index]; }
+            var instruction: Str = "acc = ";
+            if (addition[index]) {
+                instruction = instruction + "acc + " + Str.from_i64(values[index]);
+            } else {
+                instruction = instruction + Str.from_i64(values[index]) + " - acc";
+            }
+            if (conditions[index] != 0) {
+                instruction = instruction + " if acc ";
+                if (conditions[index] == 1) { instruction = instruction + "< "; }
+                else { instruction = instruction + "> "; }
+                instruction = instruction + Str.from_i64(thresholds[index]);
+            }
+            text = text + instruction + "\n";
+        }
+        // Every operation changes absolute magnitude by at most |X|. Thus
+        // every preimage of 2026 lies inside this complete enumeration bound.
+        var expected: i64 = 0;
+        for (location in -bound .. bound + 1) {
+            var acc: i64 = location;
+            for (index in 0 .. 4) {
+                if (conditions[index] == 1 && acc >= thresholds[index]) { continue; }
+                if (conditions[index] == 2 && acc <= thresholds[index]) { continue; }
+                if (addition[index]) { acc = acc + values[index]; }
+                else { acc = values[index] - acc; }
+            }
+            if (acc == 2026) { expected = expected + 1; }
+        }
+        assert_eq_i64(solver::solve(text).to_i64()!, expected);
+    }
+    return 0;
+}

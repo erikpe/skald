@@ -1,0 +1,20 @@
+Room "T":
+
+XTX
+TTT
+XTX
+
+#.#
+...
+#.#
+
+
+Room "X":
+
+XXX
+XXX
+XXX
+
+#.#
+.#.
+#.#

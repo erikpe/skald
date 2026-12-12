@@ -1,0 +1,42 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "19472200\n" } }
+
+[[test.run]]
+name = "straight_fractal_cross"
+stdin = { file = "cross_input.txt" }
+expect = { stdout = { inline = "59048\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "856517188256424\n" } }
+
+[[test]]
+name = "summaries_match_explicit_expansion"
+mode = "run"
+source = "reference_checks.ska"
+compiler_args = ["--module-root", "."]
+
+[[test.run]]
+name = "sample_at_two_small_depths"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "" } }
+
+[[test.run]]
+name = "multiple_connected_ports_per_side"
+stdin = { inline = "Room \"T\":\n\nTTT\nTTT\nTTT\n\n#.#\n...\n#.#\n" }
+expect = { stdout = { inline = "" } }
+
+[[test.run]]
+name = "dead_end_components"
+stdin = { file = "cross_input.txt" }
+expect = { stdout = { inline = "" } }

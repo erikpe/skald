@@ -1,0 +1,114 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Interval {
+    low: i64;
+    high: i64;
+    init(low: i64, high: i64) {
+        self.low = low;
+        self.high = high;
+    }
+}
+
+fn append(mut ref intervals: Vec<Interval>, low: i64, high: i64) -> unit {
+    if (!intervals.is_empty()) {
+        var last: i64 = (i64) intervals.len() - 1;
+        var previous: Interval = intervals[last];
+        if (low <= previous.high + 1) {
+            if (high > previous.high) { intervals[last] = Interval(previous.low, high); }
+            return;
+        }
+    }
+    intervals.push(Interval(low, high));
+}
+
+fn merge(ref active: Vec<Interval>, ref skipped: Vec<Interval>) -> Vec<Interval> {
+    var result: Vec<Interval> = Vec<Interval>();
+    var left: i64 = 0;
+    var right: i64 = 0;
+    while (left < (i64) active.len() || right < (i64) skipped.len()) {
+        if (right == (i64) skipped.len()
+            || (left < (i64) active.len() && active[left].low <= skipped[right].low)) {
+            var interval: Interval = active[left];
+            append(result, interval.low, interval.high);
+            left = left + 1;
+        } else {
+            var interval: Interval = skipped[right];
+            append(result, interval.low, interval.high);
+            right = right + 1;
+        }
+    }
+    return result;
+}
+
+public fn solve(input: Str) -> Str {
+    var lines: Vec<Str> = input.splitlines();
+    var intervals: Vec<Interval> = Vec<Interval>();
+    intervals.push(Interval(2026, 2026));
+    var instruction: i64 = (i64) lines.len();
+    while (instruction > 0) {
+        instruction = instruction - 1;
+        var words: Vec<Str> = lines[instruction].split(" ");
+        var addition: bool = words[2] == "acc";
+        var value: i64 = 0;
+        if (addition) { value = words[4].to_i64()!; }
+        else { value = words[2].to_i64()!; }
+        var conditional: bool = words.len() > 5u;
+        var less: bool = false;
+        var threshold: i64 = 0;
+        if (conditional) {
+            less = words[7] == "<";
+            threshold = words[8].to_i64()!;
+        }
+        var active: Vec<Interval> = Vec<Interval>();
+        var skipped: Vec<Interval> = Vec<Interval>();
+        for (index in 0 .. (i64) intervals.len()) {
+            // A shift preserves interval order; a reflection reverses it.
+            var source: i64 = index;
+            if (!addition) { source = (i64) intervals.len() - 1 - index; }
+            var interval: Interval = intervals[source];
+            var low: i64 = 0;
+            var high: i64 = 0;
+            if (addition) {
+                low = interval.low - value;
+                high = interval.high - value;
+            } else {
+                low = value - interval.high;
+                high = value - interval.low;
+            }
+            // The condition constrains the accumulator BEFORE execution.
+            if (conditional) {
+                if (less) {
+                    if (high >= threshold) { high = threshold - 1; }
+                } else {
+                    if (low <= threshold) { low = threshold + 1; }
+                }
+            }
+            if (low <= high) { active.push(Interval(low, high)); }
+
+            if (conditional) {
+                var original: Interval = intervals[index];
+                low = original.low;
+                high = original.high;
+                if (less) {
+                    if (low < threshold) { low = threshold; }
+                } else {
+                    if (high > threshold) { high = threshold; }
+                }
+                if (low <= high) { skipped.push(Interval(low, high)); }
+            }
+        }
+        intervals = merge(active, skipped);
+    }
+    var count: i64 = 0;
+    for (interval in intervals) {
+        count = count + interval.high - interval.low + 1;
+    }
+    return Str.from_i64(count);
+}
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}

@@ -1,0 +1,83 @@
+from std::io import read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+from std::test import assert_eq_str;
+import .::solver;
+
+// Expand actual cells, independently of the solver's boundary graphs.
+fn expand(ref cells: u8[], width: i64, ref diagrams: u8[][], size: i64, ref ids: i64[]) -> u8[] {
+    var result: u8[] = u8[]((u64) (width * size * width * size));
+    var next_width: i64 = width * size;
+    for (y in 0 .. next_width) {
+        for (x in 0 .. next_width) {
+            var kind: i64 = ids[(i64) cells[(y / size) * width + x / size]];
+            result[y * next_width + x] = diagrams[kind][(y % size) * size + x % size];
+        }
+    }
+    return result;
+}
+
+fn breadth_first(ref cells: u8[], width: i64) -> i64 {
+    var distance: i64[] = i64[](cells.len(); index => -1);
+    var queue: i64[] = i64[](cells.len());
+    var head: i64 = 0;
+    var tail: i64 = 0;
+    for (y in 0 .. width) {
+        if (cells[y * width] == '.') {
+            queue[tail] = y * width;
+            tail = tail + 1;
+            distance[y * width] = 0;
+        }
+    }
+    while (head < tail) {
+        var node: i64 = queue[head];
+        head = head + 1;
+        var x: i64 = node % width;
+        var y: i64 = node / width;
+        if (x == width - 1) { return distance[node]; }
+        for (direction in 0 .. 4) {
+            var nx: i64 = x;
+            var ny: i64 = y;
+            if (direction == 0) { nx = nx - 1; }
+            if (direction == 1) { nx = nx + 1; }
+            if (direction == 2) { ny = ny - 1; }
+            if (direction == 3) { ny = ny + 1; }
+            if (nx < 0 || nx >= width || ny < 0 || ny >= width) { continue; }
+            var next: i64 = ny * width + nx;
+            if (cells[next] == '.' && distance[next] < 0) {
+                distance[next] = distance[node] + 1;
+                queue[tail] = next;
+                tail = tail + 1;
+            }
+        }
+    }
+    return 1000000000000000000;
+}
+
+fn main() -> i64 {
+    var input: Str = read_stdin();
+    var blocks: Vec<Str> = input.strip().split("\n\n\n");
+    var recursive: u8[][] = u8[][](blocks.len());
+    var mundane: u8[][] = u8[][](blocks.len());
+    var ids: i64[] = i64[](256u; index => -1);
+    var size: i64 = 0;
+    for (index in 0 .. (i64) blocks.len()) {
+        var sections: Vec<Str> = blocks[index].split("\n\n");
+        ids[(i64) sections[0][6]] = index;
+        size = (i64) sections[1].splitlines().len();
+        recursive[index] = "".join(sections[1].splitlines()).to_bytes();
+        mundane[index] = "".join(sections[2].splitlines()).to_bytes();
+    }
+    for (depth in 0 .. 2) {
+        var cells: u8[] = u8[](1u; index => 'T');
+        var width: i64 = 1;
+        for (level in 0 .. depth + 1) {
+            cells = expand(cells, width, recursive, size, ids);
+            width = width * size;
+        }
+        cells = expand(cells, width, mundane, size, ids);
+        width = width * size;
+        assert_eq_str(solver::solve_with_expansions(input, depth), Str.from_i64(breadth_first(cells, width)));
+    }
+    return 0;
+}

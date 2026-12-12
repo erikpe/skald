@@ -1,0 +1,46 @@
+schema = 1
+
+[[test]]
+name = "solver"
+mode = "run"
+source = "solver.ska"
+
+[[test.run]]
+name = "example_input"
+stdin = { file = "test1_input.txt" }
+expect = { stdout = { inline = "3545\n" } }
+
+[[test.run]]
+name = "empty_program"
+stdin = { inline = "" }
+expect = { stdout = { inline = "2026\n" } }
+
+[[test.run]]
+name = "strict_conditional_boundaries"
+stdin = { inline = "acc = acc + 999 if acc < 2026\nacc = acc + -999 if acc > 2026\n" }
+expect = { stdout = { inline = "2026\n" } }
+
+[[test.run]]
+name = "taken_and_skipped_instructions"
+stdin = { inline = "acc = acc + 4 if acc < 2027\nacc = 5000 - acc if acc > 2029\nacc = acc + 100 if acc < 2970\nacc = 0 - acc if acc > 2970\n" }
+expect = { stdout = { inline = "2970\n" } }
+
+[[test.run]]
+name = "condition_uses_old_accumulator"
+stdin = { inline = "acc = acc + 10 if acc < 2027\nacc = acc + 10 if acc < 2027\n" }
+expect = { stdout = { inline = "2036\n" } }
+
+[[test.run]]
+name = "negative_values_and_thresholds"
+stdin = { inline = "acc = 0 - acc\nacc = acc + -3 if acc < -2025\nacc = -2000 - acc if acc > -2030\n" }
+expect = { stdout = { inline = "29\n" } }
+
+[[test.run]]
+name = "wide_accumulator"
+stdin = { inline = "acc = acc + 100000000000000\nacc = -100000000000000 - acc\n" }
+expect = { stdout = { inline = "-200000000002026\n" } }
+
+[[test.run]]
+name = "full_input"
+stdin = { file = "input.txt" }
+expect = { stdout = { inline = "309390566\n" } }

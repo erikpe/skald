@@ -1,0 +1,257 @@
+from std::io import println_str, read_stdin;
+from std::str import Str;
+from std::vec import Vec;
+
+class Paths {
+    final static infinity: i64 = 1000000000000000000;
+    private init() {}
+}
+class Room {
+    recursive: Str;
+    mundane: Str;
+    init(recursive: Str, mundane: Str) { self.recursive = recursive; self.mundane = mundane; }
+}
+class Edge {
+    to: i64;
+    cost: i64;
+    next: i64;
+    init(to: i64, cost: i64, next: i64) { self.to = to; self.cost = cost; self.next = next; }
+}
+class Graph {
+    heads: i64[];
+    edges: Vec<Edge>;
+    init(size: u64) {
+        self.heads = i64[](size; index => -1);
+        self.edges = Vec<Edge>();
+    }
+    mut fn connect(a: i64, b: i64, cost: i64) -> unit {
+        self.edges.push(Edge(b, cost, self.heads[a]));
+        self.heads[a] = (i64) self.edges.len() - 1;
+        self.edges.push(Edge(a, cost, self.heads[b]));
+        self.heads[b] = (i64) self.edges.len() - 1;
+    }
+}
+class Port {
+    side: i64;
+    position: i64;
+    node: i64;
+    init(side: i64, position: i64, node: i64) {
+        self.side = side; self.position = position; self.node = node;
+    }
+}
+class Summary {
+    size: i64;
+    sides: i64[];
+    positions: i64[];
+    distance: i64[][];
+    init(size: i64, sides: i64[], positions: i64[], distance: i64[][]) {
+        self.size = size; self.sides = sides; self.positions = positions; self.distance = distance;
+    }
+}
+class Entry {
+    node: i64;
+    distance: i64;
+    init(node: i64, distance: i64) { self.node = node; self.distance = distance; }
+}
+
+fn push(mut ref heap: Vec<Entry>, node: i64, distance: i64) -> unit {
+    heap.push(Entry(node, distance));
+    var child: i64 = (i64) heap.len() - 1;
+    while (child > 0) {
+        var parent: i64 = (child - 1) / 2;
+        if (heap[parent].distance <= distance) { break; }
+        heap[child] = heap[parent];
+        child = parent;
+    }
+    heap[child] = Entry(node, distance);
+}
+fn pop(mut ref heap: Vec<Entry>) -> Entry {
+    var first: Entry = heap[0];
+    var last: Entry = heap.pop();
+    if (!heap.is_empty()) {
+        var parent: i64 = 0;
+        var child: i64 = 1;
+        while (child < (i64) heap.len()) {
+            if (child + 1 < (i64) heap.len() && heap[child + 1].distance < heap[child].distance) {
+                child = child + 1;
+            }
+            if (last.distance <= heap[child].distance) { break; }
+            heap[parent] = heap[child];
+            parent = child;
+            child = parent * 2 + 1;
+        }
+        heap[parent] = last;
+    }
+    return first;
+}
+fn shortest_paths(ref graph: Graph, start: i64) -> i64[] {
+    var distance: i64[] = i64[](graph.heads.len(); index => Paths.infinity);
+    distance[start] = 0;
+    var heap: Vec<Entry> = Vec<Entry>();
+    push(heap, start, 0);
+    while (!heap.is_empty()) {
+        var entry: Entry = pop(heap);
+        if (entry.distance != distance[entry.node]) { continue; }
+        var edge: i64 = graph.heads[entry.node];
+        while (edge >= 0) {
+            var next: Edge = graph.edges[edge];
+            var candidate: i64 = entry.distance + next.cost;
+            if (candidate < distance[next.to]) {
+                distance[next.to] = candidate;
+                push(heap, next.to, candidate);
+            }
+            edge = next.next;
+        }
+    }
+    return distance;
+}
+
+fn summarize(size: i64, ref graph: Graph, ref ports: Vec<Port>) -> Summary {
+    var component: i64[] = i64[](graph.heads.len(); index => -1);
+    var counts: i64[] = i64[](graph.heads.len());
+    var queue: i64[] = i64[](graph.heads.len());
+    for (port in ports) {
+        if (component[port.node] < 0) {
+            var head: i64 = 0;
+            var tail: i64 = 1;
+            queue[0] = port.node;
+            component[port.node] = port.node;
+            while (head < tail) {
+                var node: i64 = queue[head];
+                head = head + 1;
+                var edge: i64 = graph.heads[node];
+                while (edge >= 0) {
+                    var next: Edge = graph.edges[edge];
+                    if (component[next.to] < 0) {
+                        component[next.to] = port.node;
+                        queue[tail] = next.to;
+                        tail = tail + 1;
+                    }
+                    edge = next.next;
+                }
+            }
+        }
+        counts[component[port.node]] = counts[component[port.node]] + 1;
+    }
+    // A component touching only one boundary port is a dead end for any
+    // through-route. Keep all other ports, including multiple on the same side.
+    var kept: Vec<Port> = Vec<Port>();
+    for (port in ports) {
+        if (counts[component[port.node]] > 1) { kept.push(port); }
+    }
+    var distance: i64[][] = i64[][](kept.len());
+    for (source in 0 .. (i64) kept.len()) {
+        var all: i64[] = shortest_paths(graph, kept[source].node);
+        distance[source] = i64[](kept.len(); target => all[kept[target].node]);
+    }
+    return Summary(size, i64[](kept.len(); index => kept[index].side),
+        i64[](kept.len(); index => kept[index].position), distance);
+}
+
+fn mundane(ref text: Str) -> Summary {
+    var rows: Vec<Str> = text.splitlines();
+    var size: i64 = (i64) rows.len();
+    var graph: Graph = Graph((u64) (size * size));
+    var ports: Vec<Port> = Vec<Port>();
+    for (y in 0 .. size) {
+        for (x in 0 .. size) {
+            if (rows[y][x] != '.') { continue; }
+            var node: i64 = y * size + x;
+            if (x + 1 < size && rows[y][x + 1] == '.') { graph.connect(node, node + 1, 1); }
+            if (y + 1 < size && rows[y + 1][x] == '.') { graph.connect(node, node + size, 1); }
+            // Sides are north=0, east=1, south=2, west=3.
+            if (y == 0) { ports.push(Port(0, x, node)); }
+            if (x == size - 1) { ports.push(Port(1, y, node)); }
+            if (y == size - 1) { ports.push(Port(2, x, node)); }
+            if (x == 0) { ports.push(Port(3, y, node)); }
+        }
+    }
+    return summarize(size, graph, ports);
+}
+
+fn compose(ref text: Str, ref children: Summary[], ref ids: i64[]) -> Summary {
+    var rows: Vec<Str> = text.splitlines();
+    var size: i64 = (i64) rows.len();
+    var child_size: i64 = children[0].size;
+    var starts: i64[] = i64[]((u64) (size * size + 1));
+    for (cell in 0 .. size * size) {
+        var kind: i64 = ids[(i64) rows[cell / size][cell % size]];
+        starts[cell + 1] = starts[cell] + (i64) children[kind].sides.len();
+    }
+    var graph: Graph = Graph((u64) starts[size * size]);
+    var ports: Vec<Port> = Vec<Port>();
+    for (y in 0 .. size) {
+        for (x in 0 .. size) {
+            var kind: i64 = ids[(i64) rows[y][x]];
+            var base: i64 = starts[y * size + x];
+            for (a in 0 .. (i64) children[kind].sides.len()) {
+                for (b in a + 1 .. (i64) children[kind].sides.len()) {
+                    var cost: i64 = children[kind].distance[a][b];
+                    if (cost < Paths.infinity) { graph.connect(base + a, base + b, cost); }
+                }
+                var side: i64 = children[kind].sides[a];
+                var position: i64 = children[kind].positions[a];
+                if ((side == 0 && y == 0) || (side == 1 && x == size - 1)
+                    || (side == 2 && y == size - 1) || (side == 3 && x == 0)) {
+                    var offset: i64 = y;
+                    if (side == 0 || side == 2) { offset = x; }
+                    ports.push(Port(side, offset * child_size + position, base + a));
+                }
+                var neighbor: i64 = -1;
+                var opposite: i64 = 0;
+                if (side == 1 && x + 1 < size) {
+                    neighbor = y * size + x + 1;
+                    opposite = 3;
+                }
+                if (side == 2 && y + 1 < size) {
+                    neighbor = (y + 1) * size + x;
+                }
+                if (neighbor >= 0) {
+                    var other: i64 = ids[(i64) rows[neighbor / size][neighbor % size]];
+                    for (b in 0 .. (i64) children[other].sides.len()) {
+                        if (children[other].sides[b] == opposite && children[other].positions[b] == position) {
+                            graph.connect(base + a, starts[neighbor] + b, 1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return summarize(size * child_size, graph, ports);
+}
+
+public fn solve_with_expansions(input: Str, expansions: i64) -> Str {
+    var rooms: Vec<Room> = Vec<Room>();
+    var ids: i64[] = i64[](256u; index => -1);
+    for (block in input.strip().split("\n\n\n")) {
+        var sections: Vec<Str> = block.split("\n\n");
+        ids[(i64) sections[0][6]] = (i64) rooms.len();
+        rooms.push(Room(sections[1], sections[2]));
+    }
+    var definitions: Room[] = rooms.to_array();
+    var summaries: Summary[] = Summary[](definitions.len(); index => mundane(definitions[index].mundane));
+    // Deploying T recursively already contributes one template level before
+    // the requested additional recursive expansions.
+    for (level in 0 .. expansions + 1) {
+        var next: Summary[] = Summary[](definitions.len(); index => compose(definitions[index].recursive, summaries, ids));
+        summaries = next;
+    }
+    var entry: i64 = ids[(i64) 'T'];
+    var answer: i64 = Paths.infinity;
+    for (left in 0 .. (i64) summaries[entry].sides.len()) {
+        if (summaries[entry].sides[left] != 3) { continue; }
+        for (right in 0 .. (i64) summaries[entry].sides.len()) {
+            if (summaries[entry].sides[right] == 1 && summaries[entry].distance[left][right] < answer) {
+                answer = summaries[entry].distance[left][right];
+            }
+        }
+    }
+    return Str.from_i64(answer);
+}
+
+public fn solve(input: Str) -> Str { return solve_with_expansions(input, 8); }
+
+fn main() -> i64 {
+    println_str(solve(read_stdin()));
+    return 0;
+}
